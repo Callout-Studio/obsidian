@@ -1043,17 +1043,23 @@ checks with: the plugin's rules, and the typings `no-deprecated` and
 reporting it.
 
 `obsidian` pins its CodeMirror peers exactly (1.14.4: `@codemirror/view`
-6.43.13, `@codemirror/state` 6.7.6), and `package.json` pins
-`@codemirror/view` exactly too. Dependabot raises only `obsidian`, so a
-typings release that moves CodeMirror arrives as a PR whose `npm ci` fails
-with `ERESOLVE`. That raise is done on master instead: `obsidian` and
-`@codemirror/view` in one commit, at the versions the new typings name, after
-which Dependabot closes its own PR as up to date. Both packages are external
-in the bundle - Obsidian supplies CodeMirror at runtime - so the pin decides
-only what the typecheck and the tests run against. A CodeMirror internal can
-still go missing at such a raise (6.39 replaced the elements' `cmView` with
-`cmTile`), which is why the plugin and its tests reach CodeMirror through
-public API only.
+6.43.13, `@codemirror/state` 6.7.6), so `obsidian` - not `package.json` -
+decides which CodeMirror the typecheck and the tests run against, and it is
+the one that Obsidian release ships. That is why `package.json` gives both
+as `^` ranges, never exact versions: when Dependabot raises `obsidian`, npm
+moves them to the new pinned versions inside the range, in the same PR. An
+exact pin cannot follow; that is how the 1.13.1 → 1.14.4 PR failed `npm ci`
+with `ERESOLVE`. The lockfile is what keeps installs reproducible either
+way. Both packages are external in the bundle - Obsidian supplies CodeMirror
+at runtime.
+
+Do not raise `@codemirror/view` or `@codemirror/state` by hand. A bare
+`npm install @codemirror/view` (or `npm update`) takes the newest release,
+past the version `obsidian` pins, and leaves an invalid tree; `npm ci` then
+fails with `ERESOLVE`, so CI catches it, but the fix is to put the version
+`obsidian` names back. A CodeMirror internal can still go missing at a
+raise (6.39 replaced the elements' `cmView` with `cmTile`), which is why the
+plugin and its tests reach CodeMirror through public API only.
 
 ### `release.yml`
 
