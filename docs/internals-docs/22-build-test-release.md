@@ -1042,6 +1042,19 @@ checks with: the plugin's rules, and the typings `no-deprecated` and
 `no-unsupported-api` read - stale typings hide a deprecation instead of
 reporting it.
 
+`obsidian` pins its CodeMirror peers exactly (1.14.4: `@codemirror/view`
+6.43.13, `@codemirror/state` 6.7.6), and `package.json` pins
+`@codemirror/view` exactly too. Dependabot raises only `obsidian`, so a
+typings release that moves CodeMirror arrives as a PR whose `npm ci` fails
+with `ERESOLVE`. That raise is done on master instead: `obsidian` and
+`@codemirror/view` in one commit, at the versions the new typings name, after
+which Dependabot closes its own PR as up to date. Both packages are external
+in the bundle - Obsidian supplies CodeMirror at runtime - so the pin decides
+only what the typecheck and the tests run against. A CodeMirror internal can
+still go missing at such a raise (6.39 replaced the elements' `cmView` with
+`cmTile`), which is why the plugin and its tests reach CodeMirror through
+public API only.
+
 ### `release.yml`
 
 ```text
@@ -1273,14 +1286,16 @@ Code that needs a newer API before the raise has two choices: guard the call
 (`typeof … === "function"`, with a fallback), or point the lint rule at the
 target version in `scripts/eslint.config.mts` until the raise commit deletes
 that override. The `obsidian` typings in `devDependencies` are pinned to an
-exact version no newer than the minimum, so the compiler cannot offer an API
-the minimum lacks.
+exact version, but it follows the latest release (Dependabot, above), so it
+can be newer than the minimum and the compiler will offer an API the minimum
+lacks. `no-unsupported-api` is what refuses one: it reads each API's `@since`
+from those same typings, so `TExternalFile.getRealPath()` (1.14.4) under a
+1.13.4 minimum is a lint error naming both versions.
 
 The minimum went from 1.7.2 to **1.13.4** for the declarative settings tab
 (`getSettingDefinitions`, `SettingGroup`, `setErrorMessage`,
 `addDisplayValue`, `ConfirmationModal`); 1.13.4 was the first public 1.13
-build. The typings stay at 1.13.1, the version they were written against. One
-API the plugin uses is newer still and is guarded:
+build. One API the plugin uses is newer still and is guarded:
 `app.setting.openPagePath` (1.14), which opens a settings sub-page for a
 jump (26 § Jumping to a row).
 

@@ -20,11 +20,11 @@
  * - **Quote depth comes from the header prefix**, which is what keeps a click
  *   inside a nested callout from resolving to its parent.
  *
- * The DOM is `tests/support/fakeDom.ts`. The CodeMirror side is reached the way
- * `EditorView.findFromDOM` reaches it — `node.cmView.rootView.view`, which is
- * literally what CodeMirror reads — so the two live-preview branches
- * (`posAtDOM` for a heading, `posAtCoords` for a block) are exercised through
- * the real lookup rather than around it.
+ * The DOM is `tests/support/fakeDom.ts`. The CodeMirror side is reached through
+ * `EditorView.findFromDOM`, the public lookup the resolver uses, which this
+ * suite answers for the `.cm-editor` elements it builds. The suite therefore
+ * depends on CodeMirror's API, not on where a given release hangs its view on
+ * the DOM: that was `cmView` up to 6.38 and is `cmTile` from 6.39.
  */
 import assert from "node:assert";
 import { describe, it } from "node:test";
@@ -32,8 +32,10 @@ import { describe, it } from "node:test";
 // test loads (see tests/support/fakeDom.ts).
 import { asEl, el, fakeDom, type FakeElement } from "./support/fakeDom";
 import { asEditor, editor, FakeEditor } from "./support/fakeEditor";
-import { MarkdownView } from "obsidian";
-import type { WorkspaceLeaf } from "obsidian";
+import { EditorState } from "@codemirror/state";
+import { EditorView } from "@codemirror/view";
+import { editorInfoField, MarkdownView } from "obsidian";
+import type { MarkdownFileInfo, WorkspaceLeaf } from "obsidian";
 import {
 	CALLOUT_FOLD_MARK_REGEX,
 	CALLOUT_HEADER_REGEX,
@@ -103,22 +105,35 @@ function trigger(
 	};
 }
 
+/** The fake CodeMirror views, by the `.cm-editor` element each one belongs to. */
+const editorViews = new WeakMap<object, EditorView>();
+// Each suite is bundled and run on its own (scripts/run-tests.mjs), so this
+// answers for this file only.
+EditorView.findFromDOM = (dom) => editorViews.get(dom) ?? null;
+
 /**
- * Attach a fake CodeMirror view to a `.cm-editor` element, exactly where
- * `EditorView.findFromDOM` looks for it (`ContentView.get(dom)` is
- * `node.cmView`, and it falls back to the element itself when there is no
- * `.cm-content` under it).
+ * Attach a fake CodeMirror view to a `.cm-editor` element. It carries the
+ * members the resolver reads: the two position lookups, `contentDOM` (the
+ * `.cm-editor` itself unless a case says otherwise) and a real state whose
+ * `editorInfoField` names the Obsidian editor, when the case gives one.
  */
 function attachEditorView(
 	cmEditor: FakeElement,
 	impl: {
 		posAtDOM?: (element: unknown) => number;
 		posAtCoords?: (coords: { x: number; y: number }, precise?: false) => number | null;
+		editor?: FakeEditor;
+		contentDOM?: FakeElement;
 	},
 ): void {
-	(cmEditor as unknown as { cmView: unknown }).cmView = {
-		rootView: { view: impl },
-	};
+	const ed = impl.editor;
+	const info = ed ? [editorInfoField.init(() => ({ editor: asEditor(ed) }) as MarkdownFileInfo)] : [];
+	editorViews.set(cmEditor, {
+		posAtDOM: impl.posAtDOM,
+		posAtCoords: impl.posAtCoords,
+		contentDOM: impl.contentDOM ?? cmEditor,
+		state: EditorState.create({ extensions: info }),
+	} as unknown as EditorView);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -528,24 +543,39 @@ describe("resolveContext — heading callout, live preview", () => {
 /* -------------------------------------------------------------------------- */
 
 describe("resolveContext — native callout widget", () => {
-	function widgetCase(source: string, start: number, live = true) {
+	/**
+	 * One `.cm-callout` widget starting at `start`. `rendered` lists the
+	 * rendered callouts around the clicked element, outermost first — Obsidian
+	 * draws a whole callout, nested ones included, inside the one widget. With
+	 * none, the click lands on the widget's own chrome.
+	 */
+	function widgetCase(source: string, start: number, opts: { live?: boolean; rendered?: string[] } = {}) {
+		const { live = true, rendered = [] } = opts;
 		const target = el({ tag: "span", text: "body" });
-		const widgetEl = el({ cls: "cm-callout", children: [target] });
+		let inner = target;
+		for (const id of [...rendered].reverse()) {
+			inner = el({ cls: "callout", attrs: { "data-callout": id }, children: [inner] });
+		}
+		const widgetEl = el({ cls: "cm-callout", children: [inner] });
 		const ed = editor(source);
-		(widgetEl as unknown as { cmView: unknown }).cmView = {
-			widget: { editor: { editor: asEditor(ed) }, start },
-		};
 		const cmEditor = el({ cls: "cm-editor", children: [widgetEl] });
+		// CodeMirror answers posAtDOM for any node inside a block widget with
+		// the widget's own start; anything else here would be a test bug.
+		const posAtDOM = (node: unknown): number => {
+			if (!widgetEl.contains(node as FakeElement)) throw new Error("not in the widget");
+			return start;
+		};
+		attachEditorView(cmEditor, { editor: ed, posAtDOM });
 		const surfaceEl = el({
 			cls: live ? "markdown-source-view is-live-preview" : "markdown-source-view",
 			children: [cmEditor],
 		});
 		const container = el({ children: [surfaceEl] });
 		const v = view({ containerEl: container, editor: ed });
-		return { target, widgetEl, editor: ed, plugin: plugin(v), view: v };
+		return { target, widgetEl, cmEditor, container, posAtDOM, editor: ed, plugin: plugin(v), view: v };
 	}
 
-	it("reads the header line straight off the widget's own offset", () => {
+	it("reads the header line off the widget's own position", () => {
 		const source = "intro\n> [!warning] Careful\n> body";
 		const c = widgetCase(source, source.indexOf("> [!warning]"));
 		const result = resolveContext(c.plugin, trigger(c.target));
@@ -560,34 +590,99 @@ describe("resolveContext — native callout widget", () => {
 		assert.strictEqual(result.surface, "live-preview");
 	});
 
-	it("counts every quote marker in the prefix, so a nested callout is not its parent", () => {
-		const source = "> [!note] Outer\n> > [!warning] Inner";
-		const c = widgetCase(source, source.indexOf("> > [!warning]"));
-		const result = resolveContext(c.plugin, trigger(c.target));
+	describe("a nested callout, drawn inside its parent's widget", () => {
+		// The widget starts on the OUTER header whichever callout was clicked,
+		// so the rendered callout under the pointer has to pick the line.
+		const source = "> [!note] Outer\n> > [!warning] Inner\n> > inner body\n>\n> outer tail\n\nafter";
 
-		assert.strictEqual(result?.role === "regular" && result.callout.quoteDepth, 2);
-		assert.strictEqual(result?.id, "warning");
+		it("resolves a click inside the inner callout to the inner header", () => {
+			const c = widgetCase(source, 0, { rendered: ["note", "warning"] });
+			const result = resolveContext(c.plugin, trigger(c.target));
+
+			assert.strictEqual(result?.id, "warning");
+			assert.strictEqual(result?.role === "regular" && result.callout.headerLine, 1);
+			assert.strictEqual(result?.role === "regular" && result.callout.quoteDepth, 2);
+		});
+
+		it("resolves a click in the parent's own text, below the child, to the parent", () => {
+			// Walking up from the pointer's line would meet the child's header
+			// first here; the rendered element does not.
+			const c = widgetCase(source, 0, { rendered: ["note"] });
+			const result = resolveContext(c.plugin, trigger(c.target));
+
+			assert.strictEqual(result?.id, "note");
+			assert.strictEqual(result?.role === "regular" && result.callout.headerLine, 0);
+		});
+
+		it("tells a child from a parent of the same type by depth", () => {
+			const same = "> [!note] Outer\n> > [!note] Inner";
+			const inner = widgetCase(same, 0, { rendered: ["note", "note"] });
+			const outer = widgetCase(same, 0, { rendered: ["note"] });
+
+			const innerResult = resolveContext(inner.plugin, trigger(inner.target));
+			const outerResult = resolveContext(outer.plugin, trigger(outer.target));
+			assert.strictEqual(innerResult?.role === "regular" && innerResult.callout.headerLine, 1);
+			assert.strictEqual(outerResult?.role === "regular" && outerResult.callout.headerLine, 0);
+		});
+
+		it("counts depth from the widget's own header, not from the page", () => {
+			// A callout in an editor that itself sits inside a rendered callout
+			// (an embed): the enclosing one must not shift the depth, or this
+			// click on the parent would land on its same-type child.
+			const c = widgetCase("> [!note] Outer\n> > [!note] Inner", 0, { rendered: ["note"] });
+			el({ cls: "callout", attrs: { "data-callout": "note" }, children: [c.container] });
+			const result = resolveContext(c.plugin, trigger(c.target));
+			assert.strictEqual(result?.role === "regular" && result.callout.headerLine, 0);
+		});
+
+		it("gives a click on the widget's chrome to the outer callout", () => {
+			const c = widgetCase(source, 0);
+			assert.strictEqual(resolveContext(c.plugin, trigger(c.target))?.id, "note");
+		});
+
+		it("only reads the widget's own lines, not a callout after it", () => {
+			const twoBlocks = "> [!note] First\n> body\n\n> [!warning] Second";
+			const c = widgetCase(twoBlocks, 0, { rendered: ["warning"] });
+			// No `warning` in this widget: the ladder ends at its first callout.
+			assert.strictEqual(resolveContext(c.plugin, trigger(c.target))?.id, "note");
+		});
 	});
 
 	it("reports source mode when the editor is not in Live Preview", () => {
-		const c = widgetCase("> [!note] N", 0, false);
+		const c = widgetCase("> [!note] N", 0, { live: false });
 		assert.strictEqual(resolveContext(c.plugin, trigger(c.target))?.surface, "source");
 	});
 
 	it("resolves even when no markdown leaf holds the element", () => {
-		// The widget carries its own editor, so a detached one (a canvas card,
-		// an editable transclusion) still resolves — with `view: null`.
+		// The editor comes from the CodeMirror state's editorInfoField, so a
+		// canvas card or an editable transclusion still resolves — with
+		// `view: null`.
 		const c = widgetCase("> [!note] N", 0);
 		const result = resolveContext(plugin(), trigger(c.target));
 
 		assert.ok(result);
 		assert.strictEqual(result.view, null);
 		assert.strictEqual(result.id, "note");
+		assert.strictEqual(result.editor, asEditor(c.editor));
 	});
 
-	it("stands down when the widget carries no editor or no start offset", () => {
+	it("stands down when no CodeMirror view answers for the editor element", () => {
 		const c = widgetCase("> [!note] N", 0);
-		(c.widgetEl as unknown as { cmView: unknown }).cmView = { widget: {} };
+		editorViews.delete(c.cmEditor);
+		assert.strictEqual(resolveContext(plugin(), trigger(c.target)), null);
+	});
+
+	it("stands down when the view names no Obsidian editor", () => {
+		const c = widgetCase("> [!note] N", 0);
+		attachEditorView(c.cmEditor, { posAtDOM: c.posAtDOM });
+		assert.strictEqual(resolveContext(plugin(), trigger(c.target)), null);
+	});
+
+	it("stands down when the widget is no longer in the editor's content", () => {
+		// posAtDOM answers 0 or the doc's end for a node outside the content
+		// instead of throwing, which on a callout at line 0 would look right.
+		const c = widgetCase("> [!note] N", 0);
+		attachEditorView(c.cmEditor, { editor: c.editor, posAtDOM: () => 0, contentDOM: el({}) });
 		assert.strictEqual(resolveContext(plugin(), trigger(c.target)), null);
 	});
 

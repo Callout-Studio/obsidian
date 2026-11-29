@@ -337,8 +337,6 @@ export class FakeElement {
 	 */
 	isConnected = false;
 	ownerDocument: FakeDocument;
-	/** Set by the suites that build a `.cm-callout` widget host. */
-	cmView?: unknown;
 
 	private readonly attrs = new Map<string, string>();
 	private datasetView?: Record<string, string | undefined>;

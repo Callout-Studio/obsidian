@@ -930,9 +930,26 @@ resolveContext(plugin, trigger) =
 
 Inline pills are checked first (their DOM - `.cs-inline-callout` - is
 identical between Live Preview and Reading view), then heading callouts, then
-the native block callout (which itself tries the CodeMirror widget, editor
-coordinates, and reading-view DOM, in that order - unchanged from the
-pre-multi-role implementation). A content pill's own links get special
+the native block callout, which tries three routes in order:
+
+- **The Live Preview widget** (`.cm-callout`), read through public API only:
+  `EditorView.findFromDOM` on its `.cm-editor`, the Obsidian editor from that
+  state's `editorInfoField` - so a canvas card or an editable embed, which no
+  markdown leaf holds, resolves too, with `view: null` - and `posAtDOM`, which
+  CodeMirror answers for any node inside a block widget with the widget's
+  start. One widget draws a whole callout, nested ones included, so that start
+  is always the *outermost* header. The rendered `.callout` under the pointer
+  then picks the line: `findCalloutInWidget` matches it against the widget's
+  quoted lines with `findCalloutInSection`, reading view's matcher, its depth
+  counted from the widget's own header. A click on the widget's chrome,
+  outside any rendered callout, is the outer callout's. (Up to CodeMirror 6.38
+  the widget object hung off the element as `cmView`; 6.39 replaced it with
+  `cmTile`. Neither is read.)
+- **Editor coordinates** - `posAtCoords`, then a walk up to the nearest
+  header - for source mode, where there is no widget.
+- **Reading-view DOM** - the rendered callout's section and attribute id.
+
+A content pill's own links get special
 treatment: `resolveInlinePillContext` explicitly bails if the click landed on
 an `<a>` inside the pill's payload, so right-clicking a link *inside*
 `[!warning]{see [docs](url)}` opens Obsidian's own link menu, not the callout

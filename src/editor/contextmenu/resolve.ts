@@ -5,11 +5,10 @@
  * Resolution order (most specific first):
  *   1. inline callout (`.cs-inline-callout` — same DOM on both surfaces)
  *   2. heading callout (`.cs-heading-callout` line/hN or its `.cs-heading-token`)
- *   3. block callout (native widget → editor coords → reading DOM),
- *      unchanged from the pre-role implementation.
+ *   3. block callout (Live Preview widget → editor coords → reading DOM)
  */
 import { EditorView } from "@codemirror/view";
-import { Editor, type MarkdownSectionInformation, MarkdownView } from "obsidian";
+import { Editor, editorInfoField, type MarkdownSectionInformation, MarkdownView } from "obsidian";
 import type CalloutStudioPlugin from "../../main";
 import { normalizeCalloutId, obsidianCalloutAttrId } from "../../utils/calloutId";
 import { scanLineForCalloutTokens } from "../calloutTokens";
@@ -60,15 +59,6 @@ export type ResolvedCalloutContext =
 
 interface PreviewSectionLookup {
 	getSectionInfo(el: HTMLElement): MarkdownSectionInformation | null;
-}
-
-interface CalloutWidgetElement extends HTMLElement {
-	cmView?: {
-		widget?: {
-			editor?: { editor?: Editor };
-			start?: number;
-		};
-	};
 }
 
 // ─── Top-level resolver ──────────────────────────────────────────────────────
@@ -181,31 +171,34 @@ function resolveHeadingContext(plugin: CalloutStudioPlugin, trigger: PointerCont
 	};
 }
 
-// ─── Block callout resolvers (pre-existing behavior) ────────────────────────
+// ─── Block callout resolvers ─────────────────────────────────────────────────
 
+// Live Preview's rendered callout (`.cm-callout`) is one CodeMirror block
+// widget. Everything is read through public API: the view from its
+// `.cm-editor`, the Obsidian editor from `editorInfoField` (a canvas card's or
+// an editable embed's as well as a leaf's, so no markdown leaf is needed), and
+// the widget's first line from `posAtDOM`, which CodeMirror answers for any
+// node inside a widget with the widget's own start.
 function resolveCalloutWidgetContext(plugin: CalloutStudioPlugin, targetEl: Element): ResolvedCalloutContext | null {
-	const calloutEl = targetEl.closest<CalloutWidgetElement>(".cm-callout");
-	const widget = calloutEl?.cmView?.widget;
-	const editor = widget?.editor?.editor;
-	if (!calloutEl || !editor || widget.start === undefined) return null;
+	const calloutEl = targetEl.closest(".cm-callout");
+	const cmRoot = calloutEl?.closest(".cm-editor");
+	if (!calloutEl || !cmRoot?.instanceOf(HTMLElement)) return null;
 
-	const headerLine = editor.offsetToPos(widget.start).line;
-	const text = editor.getLine(headerLine);
-	const match = CALLOUT_HEADER_REGEX.exec(text);
-	if (!match || match[1] === undefined || match[2] === undefined) return null;
+	const editorView = EditorView.findFromDOM(cmRoot);
+	const editor = editorView?.state.field(editorInfoField, false)?.editor;
+	// posAtDOM answers 0 or the doc's end for a node outside the content
+	// rather than throwing, so a detached widget has to be turned away here.
+	if (!editorView || !editor || !editorView.contentDOM.contains(calloutEl)) return null;
+
+	const widgetLine = editor.offsetToPos(editorView.posAtDOM(calloutEl)).line;
+	const callout = findCalloutInWidget(editor, widgetLine, calloutEl, targetEl);
+	if (!callout) return null;
 
 	const view = findMarkdownViewForTarget(plugin, targetEl);
-	const prefix = match[1];
-	const id = normalizeCalloutId(match[2]);
 	return {
 		role: "regular",
-		id,
-		callout: {
-			id,
-			headerLine,
-			prefix,
-			quoteDepth: countQuoteDepth(prefix),
-		},
+		id: callout.id,
+		callout,
 		editor,
 		view,
 		surface: targetEl.closest(LIVE_PREVIEW_SELECTOR) ? "live-preview" : "source",
@@ -290,6 +283,44 @@ function findCalloutAtLine(editor: Editor, startLine: number): CalloutInfo | nul
 	return null;
 }
 
+// One Live Preview widget draws a whole callout, nested callouts included, so
+// the line it starts on is always the OUTERMOST header. The rendered `.callout`
+// under the pointer says which one was clicked; it is matched against the
+// widget's source lines exactly as reading view matches a section, with its
+// depth counted from the widget's own header. A click on the widget's chrome,
+// outside any rendered callout, is the outer callout's.
+function findCalloutInWidget(
+	editor: Editor,
+	widgetLine: number,
+	calloutEl: Element,
+	targetEl: Element,
+): CalloutInfo | null {
+	const header = editor.getLine(widgetLine);
+	const match = CALLOUT_HEADER_REGEX.exec(header);
+	if (!match || match[1] === undefined || match[2] === undefined) return null;
+	const outer: CalloutInfo = {
+		id: normalizeCalloutId(match[2]),
+		headerLine: widgetLine,
+		prefix: match[1],
+		quoteDepth: countQuoteDepth(match[1]),
+	};
+
+	const renderedEl = targetEl.closest(READING_CALLOUT_SELECTOR);
+	if (!renderedEl?.instanceOf(HTMLElement) || !calloutEl.contains(renderedEl)) return outer;
+	const calloutAttrId = obsidianCalloutAttrId(renderedEl.getAttribute("data-callout") ?? "");
+	if (!calloutAttrId) return outer;
+
+	// The widget's source: its header and the quoted lines that follow it.
+	const lines = [header];
+	for (let line = widgetLine + 1; line < editor.lineCount(); line++) {
+		const text = editor.getLine(line);
+		if (!/^\s*>/.test(text)) break;
+		lines.push(text);
+	}
+	const quoteDepth = outer.quoteDepth - 1 + getCalloutDomDepth(renderedEl, calloutEl);
+	return findCalloutInSection({ lineStart: widgetLine, text: lines.join("\n") }, calloutAttrId, quoteDepth);
+}
+
 // Scan a rendered section's source text for a callout header matching the
 // given id and quote depth. Falls back: same id → same depth → first callout.
 //
@@ -299,7 +330,7 @@ function findCalloutAtLine(editor: Editor, startLine: number): CalloutInfo | nul
 // caller's attribute against the space-form source ids would never match. For
 // ids that legitimately contain dashes the projection is the identity.
 function findCalloutInSection(
-	sectionInfo: MarkdownSectionInformation,
+	sectionInfo: Pick<MarkdownSectionInformation, "lineStart" | "text">,
 	calloutAttrId: string,
 	quoteDepth: number,
 ): CalloutInfo | null {
@@ -367,11 +398,13 @@ function getSectionInfo(view: MarkdownView, targetEl: HTMLElement): MarkdownSect
 	return null;
 }
 
-function getCalloutDomDepth(calloutEl: HTMLElement): number {
+// How many rendered callouts enclose `calloutEl`, itself included — only those
+// inside `within`, when given.
+function getCalloutDomDepth(calloutEl: HTMLElement, within?: Element): number {
 	let depth = 0;
 	let current: HTMLElement | null = calloutEl;
 
-	while (current) {
+	while (current && (!within || within.contains(current))) {
 		if (current.matches(READING_CALLOUT_SELECTOR)) depth += 1;
 		current = current.parentElement?.closest(READING_CALLOUT_SELECTOR) ?? null;
 	}
