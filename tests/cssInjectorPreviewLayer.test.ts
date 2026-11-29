@@ -5,10 +5,8 @@
  *
  * The palette editor repaints its stand-in callout on every step of a colour
  * drag, and the callout editor its draft on every slider step and every typed
- * name. The ordinary pass writes every callout's rules, twice (the adopted
- * sheet and the `<style>` copy), and Obsidian copies that `<style>` text into
- * each pop-out window, Settings included: about 25 ms a step in a vault with
- * 750 callouts. `CSSInjector.repaintPreview` lifts the preview's rules out of
+ * name. The ordinary pass writes every callout's rules into every window's
+ * sheet, Settings included: about 25 ms a step in a vault with 750 callouts. `CSSInjector.repaintPreview` lifts the preview's rules out of
  * that text into `PreviewLayer`, which is a few hundred bytes.
  *
  * What is pinned here is the contract that makes that safe:
@@ -24,11 +22,11 @@
  *   alone, and a pass with it up writes the big sheet it would without. A
  *   built-in's draft still takes the theme's colour for that built-in.
  * - **A demo raised over a real callout takes the ordinary pass.**
- * - **Releasing the preview takes the layer away**, element and sheet both.
+ * - **Releasing the preview empties the layer.**
  *
  * `{} as App` will not do here: the layer touches `app.workspace`, and the
  * injector wants a document with adopted sheets. The fake below records every
- * write to either sheet or either `<style>` element so a test can count them.
+ * write to either sheet so a test can count them.
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -38,37 +36,8 @@ import { CSSInjector } from "../src/manager/CSSInjector";
 import { PREVIEW_PLACEHOLDER_ID, RESERVED_DEMO_IDS } from "../src/constants";
 import type { CalloutDefinition } from "../src/types";
 import { definition, parseRules } from "./support/cssInjectorHarness";
+import { type FakeSheet, withSheets } from "./support/fakeSheets";
 
-class FakeSheet {
-	disabled = false;
-	/** Every text `replaceSync` was handed, in order. */
-	writes: string[] = [];
-	get text(): string {
-		return this.writes.at(-1) ?? "";
-	}
-	replaceSync(text: string): void {
-		this.writes.push(text);
-	}
-}
-
-class FakeStyleEl {
-	id = "";
-	disabled = false;
-	isConnected = false;
-	writes: string[] = [];
-	get textContent(): string {
-		return this.writes.at(-1) ?? "";
-	}
-	set textContent(text: string) {
-		this.writes.push(text);
-	}
-	remove(): void {
-		this.isConnected = false;
-	}
-}
-
-const MAIN_EL_ID = "callout-studio-dynamic-css";
-const LAYER_EL_ID = "callout-studio-preview-css";
 const DEMO_ID = "palette-demo";
 
 interface Env {
@@ -79,8 +48,6 @@ interface Env {
 	 * Read fresh each time: the injector assigns a new array on every adoption.
 	 */
 	readonly sheets: FakeSheet[];
-	mainEl(): FakeStyleEl;
-	layerEl(): FakeStyleEl | null;
 	/** The page's other stylesheets (`document.styleSheets`): a theme's, a snippet's. */
 	readonly pageSheets: unknown[];
 }
@@ -89,30 +56,14 @@ function withEnv(body: (env: Env) => void): void {
 	const g = globalThis as Record<string, unknown>;
 	const saved = {
 		activeDocument: g.activeDocument,
-		createEl: g.createEl,
-		HTMLStyleElement: g.HTMLStyleElement,
 		window: g.window,
 	};
-	const elements = new Map<string, FakeStyleEl>();
-	const adopted: FakeSheet[] = [];
 	const pageSheets: unknown[] = [];
-	const doc = {
-		adoptedStyleSheets: adopted,
+	const doc = withSheets({
 		styleSheets: pageSheets,
-		defaultView: { CSSStyleSheet: FakeSheet },
-		head: {
-			appendChild(el: FakeStyleEl) {
-				el.isConnected = true;
-				elements.set(el.id, el);
-			},
-		},
-		getElementById: (id: string) => {
-			const el = elements.get(id);
-			return el?.isConnected ? el : null;
-		},
 		querySelectorAll: () => [],
 		body: { classList: { contains: () => false } },
-	};
+	});
 	const app = {
 		appId: "test-vault",
 		workspace: {
@@ -123,21 +74,19 @@ function withEnv(body: (env: Env) => void): void {
 	} as unknown as App;
 
 	g.activeDocument = doc;
-	g.createEl = () => new FakeStyleEl();
-	g.HTMLStyleElement = FakeStyleEl;
 	g.window = { localStorage: { getItem: () => null, setItem: () => {} } };
 	try {
 		const registry = new CalloutRegistry();
 		registry.load(null);
 		const injector = new CSSInjector(app, registry);
+		// The main window, met as main.ts meets it.
+		injector.adoptInto(doc as unknown as Document);
 		body({
 			registry,
 			injector,
 			get sheets() {
 				return doc.adoptedStyleSheets;
 			},
-			mainEl: () => elements.get(MAIN_EL_ID) as FakeStyleEl,
-			layerEl: () => doc.getElementById(LAYER_EL_ID),
 			pageSheets,
 		});
 	} finally {
@@ -161,11 +110,9 @@ describe("a demo preview in the preview layer", () => {
 		withEnv((env) => {
 			step(env, demo("#a1b2c3"));
 			const [main, layer] = env.sheets;
-			assert.ok(main && layer, "a second sheet is adopted after the main one");
+			assert.ok(main && layer, "the layer is adopted after the main sheet");
 			assert.ok(layer.text.includes("#a1b2c3"), "the demo's accent is in the layer");
 			assert.ok(!main.text.includes("#a1b2c3"), "and not in the big sheet");
-			assert.ok(!env.mainEl().textContent.includes("#a1b2c3"), "nor in its <style> copy");
-			assert.ok(env.layerEl()?.textContent.includes("#a1b2c3"), "the layer's own <style> copy carries it");
 		});
 	});
 
@@ -174,13 +121,11 @@ describe("a demo preview in the preview layer", () => {
 			step(env, demo("#a1b2c3"));
 			const [main] = env.sheets as [FakeSheet];
 			const mainWrites = main.writes.length;
-			const mainElWrites = env.mainEl().writes.length;
 
 			step(env, demo("#c3b2a1"));
 			step(env, demo("#112233"));
 
 			assert.equal(main.writes.length, mainWrites, "the big sheet is not touched");
-			assert.equal(env.mainEl().writes.length, mainElWrites, "nor its <style> copy");
 			const layer = env.sheets[1] as FakeSheet;
 			assert.ok(layer.text.includes("#112233"));
 			assert.ok(!layer.text.includes("#a1b2c3"), "the old accent is gone, not left beside the new");
@@ -238,16 +183,15 @@ describe("a demo preview in the preview layer", () => {
 		});
 	});
 
-	it("takes the layer away, sheet and element, when the preview is released", () => {
+	it("empties the layer when the preview is released", () => {
 		withEnv((env) => {
 			step(env, demo("#a1b2c3"));
-			assert.equal(env.sheets.length, 2);
+			assert.ok((env.sheets[1] as FakeSheet).text.includes("#a1b2c3"));
 
 			env.registry.setPreviewDefinition(null);
 			env.injector.inject(false);
 
-			assert.equal(env.sheets.length, 1, "only the main sheet is left adopted");
-			assert.equal(env.layerEl(), null);
+			assert.equal((env.sheets[1] as FakeSheet).text, "", "the layer holds nothing");
 			assert.ok(!env.sheets[0]?.text.includes("#a1b2c3"));
 		});
 	});
@@ -302,7 +246,11 @@ describe("a demo preview in the preview layer", () => {
 			env.registry.setPreviewDefinition({ ...note, colorLight: "#a1b2c3", colorDark: "#a1b2c3" }, true);
 			env.injector.repaintPreview();
 
-			assert.equal(env.sheets.length, 1, "no layer: the callout keeps its place in the big sheet");
+			assert.equal(
+				(env.sheets[1] as FakeSheet).text,
+				"",
+				"no layer: the callout keeps its place in the big sheet",
+			);
 			assert.ok(env.sheets[0]?.text.includes("#a1b2c3"));
 		});
 	});
@@ -310,7 +258,7 @@ describe("a demo preview in the preview layer", () => {
 	it("takes the ordinary pass when there is no preview at all", () => {
 		withEnv((env) => {
 			env.injector.repaintPreview();
-			assert.equal(env.sheets.length, 1);
+			assert.equal((env.sheets[1] as FakeSheet).text, "");
 			assert.ok(env.sheets[0]?.text.includes("Auto-generated by Callout Studio"));
 		});
 	});
@@ -319,11 +267,15 @@ describe("a demo preview in the preview layer", () => {
 		withEnv((env) => {
 			step(env, demo("#a1b2c3"));
 			const restore = env.injector.suspendOwnStyles();
-			assert.equal((env.sheets[1] as FakeSheet).disabled, true);
-			assert.equal(env.layerEl()?.disabled, true);
+			assert.deepEqual(
+				env.sheets.map((sheet) => sheet.disabled),
+				[true, true],
+			);
 			restore();
-			assert.equal((env.sheets[1] as FakeSheet).disabled, false);
-			assert.equal(env.layerEl()?.disabled, false);
+			assert.deepEqual(
+				env.sheets.map((sheet) => sheet.disabled),
+				[false, false],
+			);
 		});
 	});
 
@@ -331,8 +283,7 @@ describe("a demo preview in the preview layer", () => {
 		withEnv((env) => {
 			step(env, demo("#a1b2c3"));
 			env.injector.destroy();
-			assert.equal(env.layerEl(), null);
-			assert.ok(!env.sheets.some((s) => s.text.includes("#a1b2c3")) || env.sheets.length < 2);
+			assert.equal(env.sheets.length, 0, "both sheets leave the window");
 		});
 	});
 });
@@ -374,8 +325,7 @@ describe("a demo on a reserved id", () => {
 			env.registry.setPreviewDefinition(null);
 			env.injector.releasePreview();
 			assert.equal(main.writes.length, writes, "nor on the way down");
-			assert.equal(env.sheets.length, 1, "the layer is taken away");
-			assert.equal(env.layerEl(), null);
+			assert.equal((env.sheets[1] as FakeSheet).text, "", "the layer is emptied");
 		});
 	});
 
@@ -591,10 +541,9 @@ describe("the draft and the rules the page aims at its name", () => {
 		withEnv((env) => {
 			env.registry.add(mine());
 			env.injector.inject(false);
-			env.pageSheets.push(pageSheet('.callout[data-callout="mine"]', env.mainEl()));
-			env.injector.inject(false);
+			assert.match((env.sheets[0] as FakeSheet).text, /#102030/, "the saved callout is in the big sheet");
 
-			assert.doesNotMatch(previewOf(env, "mine"), /dashed purple/);
+			assert.doesNotMatch(previewOf(env, "mine"), /#102030/, "and none of it reaches the draft");
 		});
 	});
 

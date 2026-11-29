@@ -26,10 +26,8 @@
  * Obsidian keeps the theme in one `<style>` in the main window and gives every
  * other window a clone of it — pop-outs, the 1.14 Settings window, the hidden
  * window a PDF export prints from — each parsed on its own. So the rules come
- * out per document: the main one at once, the others as they are met. Pop-outs
- * announce themselves (`window-open`); the Settings window and the PDF export's
- * window do not, and are found where a callout is drawn in them — a markdown
- * post-processor, and an editor extension for Live Preview. A watch on each
+ * out per document: the main one at once, the others as they are met
+ * (`../windowDocuments.ts`). A watch on each
  * window's `<head>` catches a `<style>` written anew (a theme switched or
  * reloaded, a Style Settings change, the relay's fresh clone) before it is
  * painted: mutation records are delivered as a microtask, ahead of the frame.
@@ -41,17 +39,14 @@
  * mutating is what makes Obsidian copy fresh clones into the other windows.
  * Unloading the plugin takes the same way back.
  */
-import type { App, EventRef, MarkdownPostProcessor } from "obsidian";
-import type { Extension } from "@codemirror/state";
-import { ViewPlugin } from "@codemirror/view";
+import { watchWindowDocuments, type WindowDocumentsHost } from "../windowDocuments";
 import { hasThemeStyle, reparseStyle, themeStyleIn } from "./customCssApi";
 import { pinCoreCalloutDefaults, stripCalloutRules } from "./themeCalloutStrip";
 
 /** Style Settings' own `<style>`: where a theme's options set its variables. */
 const STYLE_SETTINGS_ID = "css-settings-manager";
 
-export interface ThemeCalloutsOffHost {
-	app: App;
+export interface ThemeCalloutsOffHost extends WindowDocumentsHost {
 	registry: {
 		settings: { themeCalloutStyles: { enabled: boolean } };
 		onChange(callback: () => void): void;
@@ -64,9 +59,6 @@ export interface ThemeCalloutsOffHost {
 	/** Re-derive the theme's facts; absent until settings have loaded. */
 	refreshThemeAppearance?: () => void;
 	register(callback: () => void): void;
-	registerEvent(ref: EventRef): void;
-	registerMarkdownPostProcessor(processor: MarkdownPostProcessor): MarkdownPostProcessor;
-	registerEditorExtension(extension: Extension): void;
 }
 
 export class ThemeCalloutsOff {
@@ -217,19 +209,10 @@ export function registerThemeCalloutsOff(host: ThemeCalloutsOffHost): ThemeCallo
 	// Registered before the theme sweep's own listener, so a theme written
 	// anew has lost its callout rules before anything in that sweep reads it.
 	host.registerEvent(host.app.workspace.on("css-change", () => off.refresh()));
-	host.registerEvent(host.app.workspace.on("window-open", (_win, win) => off.ensure(win.document)));
-	host.registerEvent(host.app.workspace.on("window-close", (_win, win) => off.forget(win.document)));
-	// The windows no workspace event announces are found where a callout is
-	// drawn in them.
-	host.registerMarkdownPostProcessor((el) => {
-		off.ensure(el.ownerDocument);
-		off.ensure(activeDocument);
-	});
-	host.registerEditorExtension(
-		ViewPlugin.define((view) => {
-			off.ensure(view.dom.ownerDocument);
-			return {};
-		}),
+	watchWindowDocuments(
+		host,
+		(doc) => off.ensure(doc),
+		(doc) => off.forget(doc),
 	);
 	host.registry.onChange(() => off.sync());
 	host.register(() => off.destroy());

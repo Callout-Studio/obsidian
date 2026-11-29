@@ -32,6 +32,7 @@ function device() {
 	let foregroundRun = Promise.resolve();
 	const app = {
 		appId: `recovery-${deviceNumber++}`,
+		workspace: { containerEl: { ownerDocument: { visibilityState: "visible" } } },
 		vault: {
 			configDir: ".obsidian",
 			getName: () => "recovery",

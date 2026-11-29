@@ -29,7 +29,7 @@
  *   or the real CSS moments later would be skipped as "already installed".
  *
  * Both halves need ambient browser globals Node has none of (`window`,
- * `activeDocument`, `createEl`). Everything below is a recorder rather than a
+ * `activeDocument`). Everything below is a recorder rather than a
  * DOM: it counts writes and hands back the text.
  */
 import assert from "node:assert";
@@ -38,6 +38,7 @@ import type { App } from "obsidian";
 import { CalloutRegistry } from "../src/manager/CalloutRegistry";
 import { CSSInjector } from "../src/manager/CSSInjector";
 import { StartupStyleCache } from "../src/manager/StartupStyleCache";
+import { withSheets } from "./support/fakeSheets";
 import { STARTUP_CSS_STORAGE_KEY, LEGACY_STARTUP_CSS_STORAGE_KEY } from "../src/manager/startupStyleKeys";
 import { must } from "./support/cssInjectorHarness";
 
@@ -408,79 +409,29 @@ describe("StartupStyleCache — a store that refuses", () => {
  * injectFromCache — the read, with an empty registry
  * ──────────────────────────────────────────────────────────────────────────── */
 
-/** A constructed stylesheet, as `replaceSync` sees it. */
-class FakeSheet {
-	text = "";
-	replaceSync(css: string): void {
-		this.text = css;
-	}
-}
-
-interface FakeStyleEl {
-	id: string;
-	textContent: string;
-	isConnected: boolean;
-}
-
 interface Recorder {
 	registry: CalloutRegistry;
 	injector: CSSInjector;
-	/** Text writes that reached the `<style>` element, in order. */
+	/** Text writes that reached the main window's sheet, in order. */
 	writes: string[];
 	/** Every `workspace.trigger` name, in order. */
 	triggers: string[];
 	/** How many times the icon repaint walked the open leaves. */
 	leafWalks: number;
-	/** Whether a `<style>` element was ever created at all. */
-	created: () => boolean;
-	/** The adopted sheet, when the document supports one. */
-	sheet: () => FakeSheet | undefined;
 	store: FakeStorage;
 	restore: () => void;
 }
 
-/**
- * The smallest world `injectFromCache()` touches.
- *
- * `adopted` chooses between the two style targets the injector keeps in step:
- * with it off, `ensureStyleSheet` takes its early return and the `<style>`
- * element (the one Obsidian's PDF export actually reads) is the single
- * observable target; with it on, both are.
- */
-function harness(opts: { cached?: string; adopted?: boolean } = {}): Recorder {
-	const writes: string[] = [];
+/** The smallest world `injectFromCache()` touches: one window, whose sheet records its writes. */
+function harness(opts: { cached?: string } = {}): Recorder {
 	const triggers: string[] = [];
 	const store = storage();
 	let leafWalks = 0;
-	let created = false;
 
-	const styleEl: FakeStyleEl = {
-		id: "",
-		isConnected: true,
-		get textContent() {
-			return writes.at(-1) ?? "";
-		},
-		set textContent(value: string) {
-			writes.push(value);
-		},
-	};
-
-	let attached = false;
-	const doc: Record<string, unknown> = {
-		head: {
-			appendChild(el: FakeStyleEl) {
-				attached = true;
-				el.isConnected = true;
-			},
-		},
-		getElementById: (id: string) => (attached && id === styleEl.id ? styleEl : null),
+	const doc = withSheets({
 		querySelectorAll: () => [],
 		body: { classList: { contains: () => false } },
-	};
-	if (opts.adopted) {
-		doc.adoptedStyleSheets = [] as FakeSheet[];
-		doc.defaultView = { CSSStyleSheet: FakeSheet };
-	}
+	});
 
 	const app = {
 		appId: "test-vault",
@@ -497,17 +448,9 @@ function harness(opts: { cached?: string; adopted?: boolean } = {}): Recorder {
 	const g = globalThis as Record<string, unknown>;
 	const saved = {
 		activeDocument: g.activeDocument,
-		createEl: g.createEl,
-		HTMLStyleElement: g.HTMLStyleElement,
 		window: g.window,
 	};
 	g.activeDocument = doc;
-	g.createEl = (tag: string) => {
-		assert.strictEqual(tag, "style");
-		created = true;
-		return styleEl;
-	};
-	g.HTMLStyleElement = class {} as unknown;
 	g.window = windowFor(store);
 
 	if (opts.cached !== undefined) {
@@ -516,25 +459,26 @@ function harness(opts: { cached?: string; adopted?: boolean } = {}): Recorder {
 
 	const registry = new CalloutRegistry();
 	const injector = new CSSInjector(app, registry);
+	// The main window, met as main.ts meets it.
+	injector.adoptInto(doc as unknown as Document);
+	const sheet = doc.adoptedStyleSheets[0]!;
 
 	return {
 		registry,
 		injector,
-		writes,
+		writes: sheet.writes,
 		triggers,
 		store,
-		created: () => created,
 		get leafWalks() {
 			return leafWalks;
 		},
-		sheet: () => (doc.adoptedStyleSheets as FakeSheet[] | undefined)?.[0],
 		restore() {
 			Object.assign(g, saved);
 		},
 	};
 }
 
-function withHarness(opts: { cached?: string; adopted?: boolean }, body: (h: Recorder) => void): void {
+function withHarness(opts: { cached?: string }, body: (h: Recorder) => void): void {
 	const h = harness(opts);
 	try {
 		body(h);
@@ -544,7 +488,7 @@ function withHarness(opts: { cached?: string; adopted?: boolean }, body: (h: Rec
 }
 
 describe("injectFromCache — the startup fast path", () => {
-	it("installs the previous session's CSS into the <style> element", () =>
+	it("installs the previous session's CSS into the stylesheet", () =>
 		withHarness({ cached: ".cached{}" }, (h) => {
 			h.injector.injectFromCache();
 			assert.deepStrictEqual(h.writes, [".cached{}"]);
@@ -580,28 +524,16 @@ describe("injectFromCache — the startup fast path", () => {
 			assert.deepStrictEqual(h.store.writes, []);
 		}));
 
-	it("does nothing at all — not even create the element — with no snapshot", () =>
+	it("writes nothing at all with no snapshot", () =>
 		withHarness({}, (h) => {
 			h.injector.injectFromCache();
-			assert.strictEqual(h.created(), false);
 			assert.deepStrictEqual(h.writes, []);
 		}));
 
 	it("treats an empty snapshot the same way", () =>
 		withHarness({ cached: "" }, (h) => {
 			h.injector.injectFromCache();
-			assert.strictEqual(h.created(), false);
 			assert.deepStrictEqual(h.writes, []);
-		}));
-
-	it("writes the adopted stylesheet too, when the document has one", () =>
-		withHarness({ cached: ".cached{}", adopted: true }, (h) => {
-			// The two targets exist for different readers — `adoptedStyleSheets`
-			// for the screen, the `<style>` element for PDF export — and the
-			// snapshot has to land in both or the fast path only half applies.
-			h.injector.injectFromCache();
-			assert.strictEqual(must(h.sheet(), "adopted sheet").text, ".cached{}");
-			assert.deepStrictEqual(h.writes, [".cached{}"]);
 		}));
 
 	it("never leaves the injector believing the snapshot is the current CSS", () =>

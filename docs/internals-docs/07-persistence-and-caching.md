@@ -109,8 +109,8 @@ because their previews appear here. See
 
 ## Generated/derived state
 
-- **The adopted stylesheet and `<style>` element text** - entirely derived
-  from the registry; regenerated on every `inject()`.
+- **The text of every window's adopted stylesheet** - entirely derived from
+  the registry; regenerated on every `inject()`.
 - **DOM icon artwork** (the `::after` mask images in CSS, and the baked
   `<svg>`/`<span>` copies in the DOM) - derived from `iconSvgCache` +
   whatever's on disk; repainted by `paintIcons()`.

@@ -345,6 +345,11 @@ export class FakeElement {
 	/** What {@link onNodeInserted} was handed, until {@link insert} runs it. */
 	private readonly insertListeners: { listener: () => unknown; once: boolean }[] = [];
 
+	/** Obsidian's cross-window `instanceof`; here every element shares one realm. */
+	instanceOf(type: abstract new (...args: never[]) => unknown): boolean {
+		return this instanceof type;
+	}
+
 	/**
 	 * Obsidian's hook for "this element is now in the document". Nothing is
 	 * ever inserted here on its own, so a suite says when with {@link insert}.

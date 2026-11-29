@@ -49,24 +49,19 @@ function setFonts(doc: FakeDocument) {
 	Object.defineProperty(doc, "fonts", { value: set, configurable: true });
 	return set;
 }
-function links(): HTMLLinkElement[] {
-	return dom.document.head.querySelectorAll("link") as unknown as HTMLLinkElement[];
-}
-function loadLink(link: HTMLLinkElement): void {
-	link.onload?.call(link, new Event("load"));
-}
-async function loadFromNetwork() {
-	const pending = ensureMaterialFontLoaded("outlined");
-	await tick();
-	const link = links()[0];
-	assert.ok(link);
-	const face = new TestFontFace(family);
-	face.status = "loaded";
-	fonts.add(face);
-	loadLink(link);
-	assert.equal(await pending, "ready");
-	await tick();
-	return link;
+const STYLESHEET = "src: url(https://fonts.gstatic.com/s/material.woff2) format('woff2');";
+const FONT_URL = "https://fonts.gstatic.com/s/material.woff2";
+
+/** Serve Google's two answers: the stylesheet naming the file, then the file. */
+function serveGoogle(): string[] {
+	const requested: string[] = [];
+	globals.__CS_REQUEST_URL__ = async (url) => {
+		requested.push(url);
+		return url === FONT_URL
+			? { text: "", arrayBuffer: bytes }
+			: { text: STYLESHEET, arrayBuffer: new ArrayBuffer(0) };
+	};
+	return requested;
 }
 
 beforeEach(() => {
@@ -99,7 +94,8 @@ afterEach(() => {
 });
 
 describe("Material font loader lifetime", () => {
-	it("stops a pending cache read without creating a face or starting a link", async () => {
+	it("stops a pending cache read without creating a face or starting a download", async () => {
+		const requested = serveGoogle();
 		const read = deferred<ArrayBuffer | null>();
 		mock.method(store, "read", () => read.promise);
 		const pending = ensureMaterialFontLoaded("outlined");
@@ -108,7 +104,7 @@ describe("Material font loader lifetime", () => {
 		read.resolve(bytes);
 		await tick();
 		assert.equal(constructed.length, 0);
-		assert.equal(links().length, 0);
+		assert.deepEqual(requested, []);
 		assert.equal(await ensureMaterialFontLoaded("outlined"), "failed");
 	});
 
@@ -124,7 +120,6 @@ describe("Material font loader lifetime", () => {
 		face.resolve();
 		await tick();
 		assert.equal(fonts.size, 0);
-		assert.equal(links().length, 0);
 	});
 
 	it("removes owned cached faces from every document and preserves unrelated ones", async () => {
@@ -142,87 +137,57 @@ describe("Material font loader lifetime", () => {
 		assert.equal(isMaterialFontReady("outlined"), false);
 	});
 
-	it("clears pending link timers and ignores a queued old onload callback", async () => {
-		const verify = mock.fn(async (): Promise<TestFontFace[]> => []);
-		fonts.load = verify;
+	it("downloads the file the stylesheet names, adds it, and saves those same bytes", async () => {
+		const requested = serveGoogle();
+		assert.equal(await ensureMaterialFontLoaded("outlined"), "ready");
+		await tick();
+		assert.equal(requested.length, 2);
+		assert.match(requested[0]!, /^https:\/\/fonts\.googleapis\.com\/css2\?family=Material\+Symbols\+Outlined:/);
+		assert.equal(requested[1], FONT_URL);
+		assert.deepEqual(
+			[...fonts].map((face) => face.family),
+			[family],
+		);
+		assert.deepEqual(writes, [bytes]);
+		assert.equal(isMaterialFontReady("outlined"), true);
+		assert.equal(dom.window.pendingTimers(), 0, "every request timer is cleared");
+	});
+
+	it("ends a request that never answers, and clears its timer", async () => {
+		globals.__CS_REQUEST_URL__ = () => new Promise(() => {});
 		const pending = ensureMaterialFontLoaded("outlined");
 		await tick();
-		const link = links()[0]!;
-		const delayed = link.onload!;
 		assert.equal(dom.window.pendingTimers(), 1);
-		stopMaterialFontLoader();
+		dom.window.flushTimers();
 		assert.equal(await pending, "failed");
-		assert.equal(link.onload, null);
-		assert.equal(link.onerror, null);
-		assert.equal(links().length, 0);
-		assert.equal(dom.window.pendingTimers(), 0);
-		delayed.call(link, new Event("load"));
-		assert.equal(verify.mock.callCount(), 0);
+		assert.equal(constructed.length, 0);
 	});
 
-	it("ignores font verification that completes after disable", async () => {
-		const verification = deferred<TestFontFace[]>();
-		fonts.load = () => verification.promise;
-		const pending = ensureMaterialFontLoaded("outlined");
-		await tick();
-		loadLink(links()[0]!);
-		stopMaterialFontLoader();
-		assert.equal(await pending, "failed");
-		verification.resolve([]);
-		await tick();
-		assert.equal(links().length, 0);
-		assert.equal(writes.length, 0);
-	});
-
-	it("removes a loaded stylesheet and cancels the CORS cache reader", async () => {
-		await loadFromNetwork();
-		const reader = links().find((link) => link.media === "not all")!;
-		assert.ok(reader);
-		const delayed = reader.onload!;
-		let requests = 0;
-		globals.__CS_REQUEST_URL__ = async () => {
-			requests++;
-			return { text: "", arrayBuffer: bytes };
-		};
-		stopMaterialFontLoader();
-		delayed.call(reader, new Event("load"));
-		await tick();
-		assert.equal(links().length, 0);
-		assert.equal(dom.window.pendingTimers(), 0);
-		assert.equal(requests, 0);
-	});
-
-	it("does not persist a cache request that resolves after disable", async () => {
+	it("ignores a stylesheet that answers after disable, and clears its timer", async () => {
 		const response = deferred<{ text: string; arrayBuffer: ArrayBuffer }>();
 		const requested: string[] = [];
 		globals.__CS_REQUEST_URL__ = (url) => {
 			requested.push(url);
 			return response.promise;
 		};
-		await loadFromNetwork();
-		const reader = links().find((link) => link.media === "not all")!;
-		Object.defineProperty(reader, "sheet", {
-			value: { cssRules: [{ cssText: "src:url(https://fonts.gstatic.com/font.woff2)" }] },
-		});
-		loadLink(reader);
+		const pending = ensureMaterialFontLoaded("outlined");
 		await tick();
-		assert.deepEqual(requested, ["https://fonts.gstatic.com/font.woff2"]);
 		stopMaterialFontLoader();
-		response.resolve({ text: "", arrayBuffer: bytes });
+		assert.equal(await pending, "failed");
+		assert.equal(dom.window.pendingTimers(), 0);
+		response.resolve({ text: STYLESHEET, arrayBuffer: new ArrayBuffer(0) });
 		await tick();
+		assert.equal(requested.length, 1, "the font file is never requested");
+		assert.equal(constructed.length, 0);
 		assert.equal(writes.length, 0);
 	});
 
-	it("does not create a cache-reader link after a delayed cache check finishes", async () => {
-		const cached = deferred<boolean>();
-		mock.method(store, "has", () => cached.promise);
-		await loadFromNetwork();
-		assert.equal(links().length, 1);
+	it("removes a downloaded face on disable", async () => {
+		serveGoogle();
+		assert.equal(await ensureMaterialFontLoaded("outlined"), "ready");
 		stopMaterialFontLoader();
-		cached.resolve(false);
-		await tick();
-		assert.equal(links().length, 0);
-		assert.equal(dom.window.pendingTimers(), 0);
+		assert.equal(fonts.size, 0);
+		assert.equal(isMaterialFontReady("outlined"), false);
 	});
 
 	it("starts again without an old pending memo or failure cooldown", async () => {
@@ -231,11 +196,13 @@ describe("Material font loader lifetime", () => {
 		stopMaterialFontLoader();
 		assert.equal(await old, "failed");
 		startMaterialFontLoader();
-		const retry = ensureMaterialFontLoaded("outlined");
-		await tick();
-		assert.equal(links().length, 1);
-		links()[0]!.onerror?.call(links()[0]!, new Event("error"));
-		assert.equal(await retry, "failed");
+		const requested: string[] = [];
+		globals.__CS_REQUEST_URL__ = (url) => {
+			requested.push(url);
+			return Promise.reject(new Error("offline"));
+		};
+		assert.equal(await ensureMaterialFontLoaded("outlined"), "failed");
+		assert.equal(requested.length, 1, "the fresh session really tried");
 		resetMaterialFontLoader();
 		mock.method(store, "read", async () => bytes);
 		assert.equal(await ensureMaterialFontLoaded("outlined"), "ready");

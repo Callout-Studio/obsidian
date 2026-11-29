@@ -101,6 +101,7 @@ export function launchDevice(world: World) {
 	const retries: { callback: () => void; delayMs: number }[] = [];
 	const app = {
 		appId: world.id,
+		workspace: { containerEl: { ownerDocument: { visibilityState: "visible" } } },
 		vault: {
 			configDir: ".obsidian",
 			getName: () => world.id,

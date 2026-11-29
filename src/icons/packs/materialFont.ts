@@ -15,28 +15,26 @@
  *   resolved its promise from `link.onerror`, so one transient failure was
  *   cached as "loaded" for the rest of the session. Only `ready` is memoized
  *   here; a failure clears its entry so the next call genuinely retries.
- * - **Loading is verified, not assumed.** `doc.fonts.load()` resolves happily
- *   with an empty list when no matching face was ever registered, so success is
- *   confirmed afterwards by finding a loaded face — see `isFamilyLoaded`, and
- *   note that `doc.fonts.check()` cannot be used for this.
- * - **A dead `<link>` is replaced, not reused.** Links left by an older plugin
- *   instance may outlive its memo. This loader also owns and removes its links
- *   and cached FontFaces on unload, and cancels all delayed continuations.
+ * - **Loading is verified, not assumed.** A face counts only once its own
+ *   `load()` has resolved, and "is it here?" is answered by finding a loaded
+ *   face — see `isFamilyLoaded`; `doc.fonts.check()` is true even for an
+ *   absent family, so it cannot be used for this.
+ * - **Nothing outlives the plugin.** This loader owns and removes its
+ *   FontFaces on unload, and cancels all delayed continuations.
  * - **State is per document.** `activeDocument` is the pop-out's document when
  *   one has focus, and a `FontFace` added to one document is unknown to the
  *   other, so a shared memo could report a font the window in front never got.
- * - **A hung request still ends.** Neither `onload` nor `onerror` fires on a
- *   connection that never answers, which left the picker awaiting forever.
+ * - **A hung request still ends.** A connection that never answers left the
+ *   picker awaiting forever; every download now has a timeout.
  *
  * Outlined and Filled share one family (filled is that font at `FILL 1`), so
  * they share one entry here — the reason a failure always took both styles out
  * together while Rounded and Sharp, each its own family, carried on working.
  */
-import { requestUrl } from "obsidian";
 import type { MaterialIconStyle } from "../../types";
 import { materialFontStore } from "../materialFontStore";
 import { MaterialFontSession } from "./materialFontSession";
-import { isFamilyLoaded, loadMaterialFontLink, resolveMaterialWoff2Url } from "./materialFontLink";
+import { downloadMaterialFont } from "./materialFontDownload";
 
 export type FontLoadResult = "ready" | "failed";
 
@@ -44,7 +42,7 @@ export type FontLoadResult = "ready" | "failed";
  * `FontFaceSet` is `setlike` in the spec, but TypeScript's DOM lib models only
  * its query half — `add` and `delete` are missing from `lib.dom.d.ts`. Narrowed
  * here rather than cast through `any`, so the call stays type-checked; a realm
- * that genuinely lacks it throws, and `addFromCache` treats that as a miss.
+ * that genuinely lacks it throws, and `addFace` treats that as a miss.
  */
 interface SetlikeFontFaceSet {
 	add(font: FontFace): FontFaceSet;
@@ -54,9 +52,9 @@ interface SetlikeFontFaceSet {
 /**
  * How long a failed family waits before the next unforced attempt.
  *
- * `CSSInjector.updateMaterialFontLinks` asks on every inject, and now that a
- * failure no longer sticks, without this a genuinely offline vault would retry
- * on each one. The Try again button passes `force` to skip the wait, because
+ * The picker asks each time it draws Material cells, and now that a failure
+ * no longer sticks, without this a genuinely offline vault would retry on
+ * each one. The Try again button passes `force` to skip the wait, because
  * that press *is* the user saying the connection changed.
  */
 const FAILURE_COOLDOWN_MS = 60_000;
@@ -132,7 +130,7 @@ export function ensureMaterialFontLoaded(
 	if (!scope?.active) return Promise.resolve("failed");
 	const family = materialFontFamily(style);
 	// A caller with a surface to paint passes the document that surface is in.
-	// Defaulting to `activeDocument` alone would put the <link> in whichever
+	// Defaulting to `activeDocument` alone would add the font to whichever
 	// window happens to have focus, which for a font added per document means
 	// the grid asking for it could be left in the one that never got it.
 	const doc = opts?.doc ?? activeDocument;
@@ -170,25 +168,37 @@ export function ensureMaterialFontLoaded(
 }
 
 async function loadFamily(doc: Document, family: string, scope: MaterialFontSession): Promise<FontLoadResult> {
-	if (await addFromCache(doc, family, scope)) return "ready";
-	if (!scope.active || !(await loadMaterialFontLink(doc, family, scope))) return "failed";
+	const store = materialFontStore();
+	const cached = canUseStore(scope, store) ? await readCached(store, family, scope) : null;
+	if (cached && (await addFace(doc, family, cached, scope))) return "ready";
 	if (!scope.active) return "failed";
+
+	const downloaded = await downloadMaterialFont(family, scope);
+	if (!downloaded || !(await addFace(doc, family, downloaded, scope))) return "failed";
 	// The grid is already painted; this only buys the next launch its offline
 	// start, so it is deliberately not awaited.
-	void cacheToDisk(doc, family, scope);
+	void saveToCache(family, downloaded, scope);
 	return "ready";
 }
 
-/**
- * Register a previously cached font. Zero network, and the whole reason the
- * reported bug cannot come back once a vault has loaded Material even once.
- */
-async function addFromCache(doc: Document, family: string, scope: MaterialFontSession): Promise<boolean> {
-	const store = materialFontStore();
-	if (!canUseStore(scope, store)) return false;
+/** The bytes saved by an earlier download. Zero network. */
+async function readCached(store: FontStore, family: string, scope: MaterialFontSession): Promise<ArrayBuffer | null> {
 	try {
 		const bytes = await store.read(family);
-		if (!bytes || !canUseStore(scope, store)) return false;
+		return bytes && canUseStore(scope, store) ? bytes : null;
+	} catch {
+		return null;
+	}
+}
+
+/** Register a font file in one document, owned by this session. */
+async function addFace(
+	doc: Document,
+	family: string,
+	bytes: ArrayBuffer,
+	scope: MaterialFontSession,
+): Promise<boolean> {
+	try {
 		// The weight range spans the variable font's whole axis. Without it the
 		// descriptor defaults to 400, and every other weight the toolbar offers
 		// would be matched against a face that claims not to cover it.
@@ -197,39 +207,44 @@ async function addFromCache(doc: Document, family: string, scope: MaterialFontSe
 			style: "normal",
 		});
 		await face.load();
-		if (!canUseStore(scope, store)) return false;
+		if (!scope.active) return false;
 		(doc.fonts as FontFaceSet & SetlikeFontFaceSet).add(face);
 		scope.own(() => (doc.fonts as FontFaceSet & SetlikeFontFaceSet).delete(face));
 		return true;
 	} catch (e) {
-		if (scope.active) console.warn(`[CalloutStudio] cached "${family}" webfont unusable`, e);
+		if (scope.active) console.warn(`[CalloutStudio] "${family}" webfont unusable`, e);
 		return false;
 	}
 }
 
 /**
- * Keep the bytes the browser just drew with, so later launches skip the network.
+ * Keep the bytes just drawn with, so later launches skip the network.
  *
  * Entirely best-effort: every failure here is silent, because the grid the user
- * is looking at has already been painted by the path above. All this can cost
- * is the next launch's head start.
+ * is looking at has already been painted. All this can cost is the next
+ * launch's head start.
  */
-async function cacheToDisk(doc: Document, family: string, scope: MaterialFontSession): Promise<void> {
+async function saveToCache(family: string, bytes: ArrayBuffer, scope: MaterialFontSession): Promise<void> {
 	const store = materialFontStore();
 	if (!canUseStore(scope, store)) return;
 	try {
-		if (await store.has(family)) return;
-		if (!canUseStore(scope, store)) return;
-		const url = await resolveMaterialWoff2Url(doc, family, scope);
-		if (!url || !canUseStore(scope, store)) return;
-		// The font file is a plain static asset — unlike the stylesheet naming
-		// it, nothing about the caller changes what comes back — so the actual
-		// megabyte goes through the sanctioned API.
-		const response = await requestUrl({ url });
-		if (canUseStore(scope, store)) await store.write(family, response.arrayBuffer);
+		await store.write(family, bytes);
 	} catch (e) {
 		if (scope.active) console.warn(`[CalloutStudio] could not cache the "${family}" webfont`, e);
 	}
+}
+
+/** fonts.check is true even for an absent family; inspect loaded faces instead. */
+function isFamilyLoaded(doc: Document, family: string): boolean {
+	let loaded = false;
+	try {
+		doc.fonts.forEach((face) => {
+			if (face.family.replace(/^["']|["']$/g, "") === family && face.status === "loaded") loaded = true;
+		});
+	} catch {
+		return false;
+	}
+	return loaded;
 }
 
 function memoFor(doc: Document): Map<string, Promise<FontLoadResult>> {

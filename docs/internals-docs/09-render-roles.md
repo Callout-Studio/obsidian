@@ -468,9 +468,10 @@ for what each service is given.
 
 A note shared with the **Share Note** plugin is not a fourth host. Share Note
 serves the reading view itself - the DOM the post-processor already built and
-the stylesheets of the window - so heading and inline callouts arrive drawn,
-and nothing here runs on the page. What it rebuilds is a block callout's icon,
-by name; see [CSS generation § A page shared with Share Note](06-css-generation.md#a-page-shared-with-share-note).
+the window's `document.styleSheets` - and nothing here runs on the page. Since
+this plugin's CSS lives only in adopted sheets, which that list leaves out, a
+page shared with Share Note 1.6.2 carries none of it; see
+[CSS generation § A page shared with Share Note](06-css-generation.md#a-page-shared-with-share-note).
 
 ### What the renderer shares
 

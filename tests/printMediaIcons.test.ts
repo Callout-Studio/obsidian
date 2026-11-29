@@ -35,6 +35,7 @@ import { describe, it } from "node:test";
 // test loads (see tests/support/fakeDom.ts).
 import { asEl, el } from "./support/fakeDom";
 import { definition, harness, parseRules, type CssRule } from "./support/cssInjectorHarness";
+import { withSheets } from "./support/fakeSheets";
 import { CalloutRegistry } from "../src/manager/CalloutRegistry";
 import { CSSInjector } from "../src/manager/CSSInjector";
 import { FALLBACK_ICON_SENTINEL } from "../src/manager/css/calloutIconProp";
@@ -458,41 +459,16 @@ describe("paintIcons — weak unknown-callout fallback", () => {
  * The smallest thing `inject()` will run against.
  *
  * A recorder, not a DOM: it counts nothing and lays nothing out, it just keeps
- * the last text written to the `<style>` element. `adoptedStyleSheets` is left
- * off deliberately — that sends `ensureStyleSheet` down its early return and
- * leaves the element as the single observable target, which is also the honest
- * one, because it is the element Obsidian's PDF export reads.
+ * the last text written to the one window's sheet.
  *
  * A leaner cousin of `cssInjectorInject.test.ts`'s, which observes write counts
  * and `css-change` triggers this file has no use for.
  */
 function injected(build: (registry: CalloutRegistry) => void): string {
-	const writes: string[] = [];
-	const styleEl = {
-		id: "",
-		isConnected: true,
-		remove(): void {
-			this.isConnected = false;
-		},
-		get textContent(): string {
-			return writes.at(-1) ?? "";
-		},
-		set textContent(value: string) {
-			writes.push(value);
-		},
-	};
-
-	let attached = false;
-	const doc = {
-		head: {
-			appendChild(): void {
-				attached = true;
-			},
-		},
-		getElementById: (id: string) => (attached && id === styleEl.id ? styleEl : null),
+	const doc = withSheets({
 		querySelectorAll: () => [],
 		body: { classList: { contains: () => false } },
-	};
+	});
 	const app = {
 		appId: "test-vault",
 		workspace: {
@@ -505,13 +481,9 @@ function injected(build: (registry: CalloutRegistry) => void): string {
 	const g = globalThis as Record<string, unknown>;
 	const saved = {
 		activeDocument: g.activeDocument,
-		createEl: g.createEl,
-		HTMLStyleElement: g.HTMLStyleElement,
 		window: g.window,
 	};
 	g.activeDocument = doc;
-	g.createEl = () => styleEl;
-	g.HTMLStyleElement = class {} as unknown;
 	g.window = {
 		localStorage: { getItem: () => null, setItem: () => {} },
 	};
@@ -523,8 +495,10 @@ function injected(build: (registry: CalloutRegistry) => void): string {
 		// suite is about what happens when the plugin IS painting. See
 		// tests/styleMode.test.ts for the default itself.
 		build(registry);
-		new CSSInjector(app, registry).inject(false);
-		return writes.at(-1) ?? "";
+		const injector = new CSSInjector(app, registry);
+		injector.adoptInto(doc as unknown as Document);
+		injector.inject(false);
+		return doc.adoptedStyleSheets[0]?.text ?? "";
 	} finally {
 		Object.assign(g, saved);
 	}

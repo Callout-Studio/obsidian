@@ -93,10 +93,11 @@ export default tseslint.config(
 		// The web runtime never runs inside Obsidian. It is bundled on its own
 		// (scripts/lib/webAssets.mjs) and executed by a visitor's browser on a
 		// published site, where `createSpan` and `activeDocument` do not exist —
-		// so the rule that steers plugin code towards them points the wrong
+		// so the rules that steer plugin code towards them point the wrong
 		// way here. Scoped to the one folder, like the fixtures below.
 		files: ["src/web/**/*.ts"],
 		rules: {
+			"obsidianmd/prefer-active-doc": "off",
 			"obsidianmd/prefer-create-el": "off",
 		},
 	},

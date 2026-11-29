@@ -162,7 +162,7 @@ export function addCode(
 /** The line the buttons of a step's line are on: the last thing in it if that is one, else a new one. */
 function buttonsOf(body: HTMLElement): HTMLElement {
 	const last = body.lastElementChild;
-	return last instanceof HTMLElement && last.hasClass("cs-web-row-actions")
+	return last?.instanceOf(HTMLElement) && last.hasClass("cs-web-row-actions")
 		? last
 		: body.createDiv({ cls: "cs-web-row-actions" });
 }

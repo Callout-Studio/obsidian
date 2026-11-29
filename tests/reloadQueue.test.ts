@@ -66,6 +66,8 @@ function host(disk: { content: string | null }) {
 
 	const app = {
 		appId: `device-${devices}`,
+		// The main window's document, which the foreground watcher listens on.
+		workspace: { containerEl: { ownerDocument: { visibilityState: "visible" } } },
 		vault: {
 			getName: () => "shared-vault",
 			configDir: ".obsidian",
@@ -402,7 +404,6 @@ describe("transient settings transfers recover without another file event", () =
 	});
 
 	it("queues a malformed foreground read so its repair is not stranded until the next foreground", async () => {
-		(globalThis as unknown as { document: unknown }).document = { visibilityState: "visible" };
 		const disk = { content: "{ truncated" };
 		const { host: h, registry } = host(disk);
 		registry.load(null);
@@ -426,7 +427,6 @@ describe("transient settings transfers recover without another file event", () =
 	});
 
 	it("keeps a newer foreground event while an older baseline read is still in flight", async () => {
-		(globalThis as unknown as { document: unknown }).document = { visibilityState: "visible" };
 		const disk = { content: "{}" };
 		const { host: h, registry } = host(disk);
 		registry.load(null);
