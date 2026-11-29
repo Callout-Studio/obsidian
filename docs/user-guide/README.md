@@ -2,6 +2,8 @@
 
 There's a lot to explore in Callout Studio - from callout types and custom colors to icons, styling, and handy workflows. Dive into any topic that catches your eye, or start wherever you like.
 
+On iPhone and iPad, Callout Studio's styles need iOS 16.4 or later. On an older version, your callouts show without them.
+
 ## All chapters
 
 ### Getting started
@@ -38,7 +40,7 @@ There's a lot to explore in Callout Studio - from callout types and custom color
 | --- | --- |
 | [14 - Import, export & sharing](14-import-export-and-sharing.md) | Migrate from other plugins, import a backup, export CSS, or set up a website. |
 | [15 - Syncing & backups](15-syncing-and-backups.md) | Compare, restore and delete earlier versions, understand backup retention, recover paused saving, and use synced vaults safely. |
-| [16 - Publish to the web](16-publish-to-the-web.md) | Show your callouts as you set them up on Obsidian Publish, Quartz, or Digital Garden, and in notes shared with Share Note. |
+| [16 - Publish to the web](16-publish-to-the-web.md) | Show your callouts as you set them up on Obsidian Publish, Quartz, or Digital Garden, and what happens with Share Note. |
 
 ### Reference and edge cases
 

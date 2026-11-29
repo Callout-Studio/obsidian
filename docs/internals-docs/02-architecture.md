@@ -56,7 +56,7 @@ Only a handful of classes actually **own** state:
 | `SettingsCheckpoint` / `DeviceLocalStore` | Independent recovery snapshot and device UI/prior-use markers | Device-local IndexedDB and vault-scoped localStorage, respectively; neither is the primary settings file. |
 | `CalloutOccurrenceIndex` | Per-file source occurrences, invalidation versions and read failures | No - session memory only, never saved definitions |
 | `ManualCalloutDiscovery` | one in-flight manual scan | No - only its successfully saved definitions persist |
-| `CSSInjector` | the adopted stylesheet, the `<style>` element, `lastCssText` | No (but mirrors to `StartupStyleCache` → localStorage) |
+| `CSSInjector` | one adopted stylesheet per window (`css/documentSheets.ts`), `lastCssText` | No (but mirrors to `StartupStyleCache` → localStorage) |
 | `IconService` / `PackDataStore` | in-flight fetches, failure flags | Artwork lands in the registry's `iconSvgCache` (persisted); pack files live on disk under `icon-packs/` |
 | `LocaleStore` | per-locale load state, in-flight downloads | Locale files live on disk under `translations/`; the *table* is registered into `i18n/index.ts`'s module-level map (runtime only) |
 | `CustomCommandManager` | nothing of its own - re-derives from `settings.customCommands` on every registry change | `settings.customCommands` is persisted by the registry |

@@ -7,30 +7,50 @@ from the registry and writes one CSS stylesheet that restyles Obsidian's block
 callouts and paints the plugin's own heading/inline DOM. It also paints icon
 DOM directly (not just via CSS) - see [Icon painting](#icon-painting) below.
 
-## Two write targets
+## One sheet in every window
 
 ```ts
-private ensureStyleSheet(): void   // document.adoptedStyleSheets - one per window
-private ensureStyleEl(): void      // a real <style id="callout-studio-dynamic-css"> in <head>
+adoptInto(doc: Document): void       // this window gets the main sheet, then the preview layer's
+forgetDocument(doc: Document): void  // its window closed
 ```
 
-Every inject writes the same CSS text to **both**:
+The generated CSS lives only in constructed stylesheets, one per window, kept
+by [`css/documentSheets.ts`](../../src/manager/css/documentSheets.ts). The
+plugin creates no `<style>` element: `eslint-plugin-obsidianmd`'s
+`no-forbidden-elements`, which the community scanner runs as an error,
+reports one.
 
-1. **`adoptedStyleSheets`** - the fast path for live Reading view and Live
-   Preview, and for any pop-out window (`ensureStyleSheet` registers a
-   per-`window` singleton via `window.__calloutStudioStyleSheet` so a second
-   plugin instance in the same window realm adopts the existing sheet rather
-   than fighting over it).
-2. **A real `<style>` element in `<head>`** - because Obsidian's "Export to
-   PDF" renders in a context that honours `<style>`/snippet CSS but **ignores
-   `adoptedStyleSheets` entirely**. Without this element, callout colours and
-   Material/emoji icons simply would not appear in an exported PDF.
+Obsidian draws into more windows than the main one, and it copies the main
+window's `<style>` and `<link>` elements into each of them but never
+`adoptedStyleSheets` (read in Obsidian 1.15.1's own code: pop-outs, the
+Settings window, an embedded editor's iframe and the hidden window **Export to
+PDF** prints from all go through the same copier). So every window gets a
+sheet of its own, met the way `theme/themeCalloutsOff.ts` meets them
+([`windowDocuments.ts`](../../src/manager/windowDocuments.ts)):
 
-`ensureStyleSheet` constructs the `CSSStyleSheet` using the *target document's*
-`defaultView`, not the global constructor - using the global one when
-`activeDocument` belongs to a pop-out window throws
-`"Sharing constructed stylesheets in multiple documents"` in some Electron
-builds, because sheet construction and adoption are realm-scoped.
+- the main window, and any pop-out already open, in `initialize()`;
+- a pop-out opened later, on `window-open`;
+- the Settings window and the PDF export's window, which no event announces,
+  where a callout is drawn in them: a markdown post-processor and an editor
+  extension.
+
+Each sheet is made with its own window's `CSSStyleSheet`
+(`doc.defaultView.CSSStyleSheet`): a sheet constructed in another window's
+realm cannot be adopted (`NotAllowedError`, "Sharing constructed stylesheets
+in multiple documents"). A window met later starts with the text already
+written, every write goes to all of them, and a closed window is dropped on
+the way. An adopted sheet sorts after every `<style>` and `<link>` in the
+document ([Where the CSS lands in the cascade](#where-the-css-lands-in-the-cascade)),
+so a window's sheet beats the theme at equal weight wherever it is.
+
+Two readers see none of this CSS, because neither has adopted sheets:
+
+- **Anything that collects `document.styleSheets`**, which never lists an
+  adopted sheet. Share Note is the one that matters here - see
+  [A page shared with Share Note](#a-page-shared-with-share-note).
+- **WebKit before iOS 16.4**, which has no constructable stylesheets.
+  Obsidian still supports iOS 15, and there a callout this plugin styles shows
+  as Obsidian draws it.
 
 ## `inject()` - the re-entrancy latch
 
@@ -131,9 +151,9 @@ generation alone is about 7 ms:
 ```text
 generate CSS text
   → compare against this.lastCssText
-      ├─ unchanged → skip: stylesheet swap, <style> textContent write,
+      ├─ unchanged → skip: the write to every window's sheet, the
       │              css-change trigger
-      └─ changed   → do all three, then set lastCssText = new text
+      └─ changed   → do both, then set lastCssText = new text
   → startup snapshot queued regardless, unless a preview is registered
     (persistSoon: written once the sheet has been still for a second;
     StartupStyleCache's own memo skips text it already holds)
@@ -175,9 +195,10 @@ every step, and what it changes is the rules of **one** stand-in callout
 the vault. Measured in a vault with 766 callouts (a 735 KB sheet), one step cost
 about 23 ms of script and 36 ms of frame, a profile that was almost all
 writing the sheet: `replaceSync` on the adopted sheet (~7 ms), the same text
-again into the `<style>` element (~8 ms), Obsidian copying that `<style>` text
+again into a `<style>` element (~8 ms), Obsidian copying that `<style>` text
 into the Settings pop-out window (~7 ms, on a mutation observer after the
-step), the style recalculation that follows, and under all of it generating a
+step) - the two copies the injector kept before every window had a sheet of
+its own - the style recalculation that follows, and under all of it generating a
 rule block for 766 callouts (~6 ms). A browser reports the colour many times a
 second while the picker is dragged, so the editor "stuck". The callout editor
 paid the same bill on every slider step and every letter typed into
@@ -187,12 +208,10 @@ and the editor open and close slowly).
 
 `CSSInjector.repaintPreview()` is what both editors' `beforeRender` calls
 instead of `inject(false)`. The preview's rules live in
-`manager/css/PreviewLayer.ts`: a second adopted sheet (adopted after the main
-one, so it wins a tie as the rules would have inside it) and a second `<style>`
-element with its own id (`callout-studio-preview-css`), written to the same two
-places the main sheet is for the same reason - the preview can sit in the main
-window, which shows the adopted sheet, or in a pop-out, which only gets the
-`<style>` copy. Which preview goes there, and how a step repaints it, is
+`manager/css/PreviewLayer.ts`: a second sheet in every window, adopted right
+after the main one there (`CSSInjector.adoptInto`), so it wins a tie as the
+rules would have inside it - the preview can sit in any window, the Settings
+window most of all. Which preview goes there, and how a step repaints it, is
 [`css/previewRepaint.ts`](../../src/manager/css/previewRepaint.ts)
 (`PreviewRepaint`, which the injector owns): it remembers which preview the main
 sheet was written without (`layered`: its kind and its id), tells each pass
@@ -339,7 +358,7 @@ injectFromCache(): void   // called once, synchronously, before loadData() is ev
 
 Reads a CSS snapshot from `localStorage` via `StartupStyleCache` (see
 [Persistence and caching](07-persistence-and-caching.md#the-startup-css-snapshot))
-and writes it directly to both targets, with the registry still empty and
+and writes it straight into the main window's sheet, with the registry still empty and
 **no** `css-change` emitted. It exists purely to shrink the flash-of-unstyled
 window on a slow mobile launch; `initialize()` (called moments later, once the
 registry actually holds data) replaces it with a real generated pass.
@@ -573,9 +592,8 @@ and understanding why both exist matters for anyone touching icon rendering:
 2. **A visible inline-SVG (or text) node baked directly into the DOM**
    (`paintIcon()`, called from `paintIcons()`), hidden on screen via the same
    `@media screen` rule that hides the CSS icon in print. This DOM copy is
-   what actually shows in exported PDFs, because Obsidian's PDF export drops
-   `adoptedStyleSheets` (see the two-target section above) - a CSS mask alone
-   would simply be invisible there. The colour is baked as an **inline style
+   what actually shows in exported PDFs: Chromium's print pipeline draws real
+   DOM far more reliably than a CSS mask. The colour is baked as an **inline style
    with `!important`** on the root and every shape, since a presentation
    `fill` attribute loses to core/theme CSS.
 
@@ -694,11 +712,16 @@ it; the fake DOM's elements say for themselves whether they are on the page
 [`css/shareNoteCSS.ts`](../../src/manager/css/shareNoteCSS.ts). The Share Note
 community plugin (`share-note`) does not render Markdown: it serves a note's
 reading view as it stands, its DOM plus every stylesheet in
-`document.styleSheets`. That is why this sheet's `<style>` element matters
-there too ([Two write targets](#two-write-targets)):
-`adoptedStyleSheets` are not in that list. Colours, backgrounds, heading and
-inline tokens, metadata colours and the `::after` icons all arrive with nothing
-done for them.
+`activeDocument.styleSheets` (`collectCssRules` in its
+`src/pipeline/capture.ts`). Adopted sheets are not in that list, so a page
+shared with Share Note 1.6.2 gets **none** of this plugin's CSS
+([One sheet in every window](#one-sheet-in-every-window)): its callouts show
+as Obsidian draws them. It needs Share Note to collect
+`activeDocument.adoptedStyleSheets` after the document's own sheets; then
+colours, backgrounds, heading and inline tokens, metadata colours and the
+`::after` icons arrive with nothing done for them, as they did while this
+plugin wrote a `<style>` element. The rules below are still written while
+Share Note is on, for that version.
 
 One thing is rebuilt on the way, and it is a block callout's icon. Share Note
 (1.6.2) empties the first `<svg>` in `.callout-icon` down to a placeholder
