@@ -6,11 +6,8 @@
  *
  * Two of these need a document, which Node has none of. `injectHarness()` below
  * builds the smallest fake that `inject()` actually touches — deliberately a
- * *recorder*, not a DOM: it counts writes and hands back the text, and pretends
- * to lay nothing out. `adoptedStyleSheets` is left off it on purpose, which
- * takes `ensureStyleSheet` down its early return and leaves the `<style>`
- * element as the single observable target. That is the honest half to observe
- * anyway: it is the one Obsidian's PDF export reads.
+ * *recorder*, not a DOM: its one window's sheet counts writes and hands back
+ * the text, and nothing is laid out.
  *
  * ── Two findings are recorded here rather than asserted ──────────────────────
  *
@@ -37,6 +34,7 @@ import type { App } from "obsidian";
 import { CalloutRegistry } from "../src/manager/CalloutRegistry";
 import { CSSInjector } from "../src/manager/CSSInjector";
 import { definition, outline, parseRules } from "./support/cssInjectorHarness";
+import { withSheets } from "./support/fakeSheets";
 import { pluginSourceFiles, readRepoFile } from "./support/sourceScan";
 import type { CalloutDefinition } from "../src/types";
 
@@ -44,18 +42,11 @@ import type { CalloutDefinition } from "../src/types";
  * A fake just wide enough for inject()
  * ──────────────────────────────────────────────────────────────────────────── */
 
-interface FakeStyleEl {
-	id: string;
-	textContent: string;
-	isConnected: boolean;
-	remove(): void;
-}
-
 interface Recorder {
 	registry: CalloutRegistry;
 	injector: CSSInjector;
-	/** Text writes that actually reached the <style> element. */
-	writes: string[];
+	/** Text writes that actually reached the main window's sheet. */
+	readonly writes: string[];
 	/** Every `workspace.trigger` name, in order. */
 	triggers: string[];
 	/** localStorage writes (the startup snapshot). */
@@ -84,38 +75,13 @@ function withInjector(body: (h: Recorder) => void): void {
 }
 
 function injectHarness(): Recorder {
-	const writes: string[] = [];
 	const triggers: string[] = [];
 	const persists: string[] = [];
 
-	const styleEl: FakeStyleEl = {
-		id: "",
-		isConnected: true,
-		remove() {
-			this.isConnected = false;
-		},
-		get textContent() {
-			return writes.at(-1) ?? "";
-		},
-		set textContent(value: string) {
-			writes.push(value);
-		},
-	};
-
-	// `head.appendChild` is where the element becomes findable; before that
-	// `getElementById` must miss, exactly as a real head does.
-	let attached = false;
-	const doc = {
-		head: {
-			appendChild(el: FakeStyleEl) {
-				attached = true;
-				el.isConnected = true;
-			},
-		},
-		getElementById: (id: string) => (attached && id === styleEl.id ? styleEl : null),
+	const doc = withSheets({
 		querySelectorAll: () => [],
 		body: { classList: { contains: () => false } },
-	};
+	});
 
 	const app = {
 		appId: "test-vault",
@@ -129,22 +95,12 @@ function injectHarness(): Recorder {
 	const g = globalThis as Record<string, unknown>;
 	const saved = {
 		activeDocument: g.activeDocument,
-		createEl: g.createEl,
-		HTMLStyleElement: g.HTMLStyleElement,
 		window: g.window,
 	};
 
-	// `activeDocument`, `createEl` and `HTMLStyleElement` are ambient globals in
-	// the Obsidian renderer; esbuild leaves them as free identifiers, so seeding
-	// globalThis is all it takes. Note the LACK of `adoptedStyleSheets` — that
-	// sends ensureStyleSheet down its early return and leaves the <style>
-	// element as the one observable target.
+	// `activeDocument` is an ambient global in the Obsidian renderer; esbuild
+	// leaves it as a free identifier, so seeding globalThis is all it takes.
 	g.activeDocument = doc;
-	g.createEl = (tag: string) => {
-		assert.strictEqual(tag, "style");
-		return styleEl;
-	};
-	g.HTMLStyleElement = class {} as unknown;
 	g.window = {
 		localStorage: {
 			getItem: () => null,
@@ -158,14 +114,18 @@ function injectHarness(): Recorder {
 	// suites are about what the plugin emits when it IS painting. The
 	// default itself lives in tests/styleMode.test.ts.
 	const injector = new CSSInjector(app, registry);
+	// The main window, met as main.ts meets it. Held on to, so a suite can
+	// still read what reached it after destroy() takes it out of the document.
+	injector.adoptInto(doc as unknown as Document);
+	const sheet = doc.adoptedStyleSheets[0]!;
 
 	return {
 		registry,
 		injector,
-		writes,
+		writes: sheet.writes,
 		triggers,
 		persists,
-		css: () => writes.at(-1) ?? "",
+		css: () => sheet.text,
 		restore() {
 			Object.assign(g, saved);
 		},

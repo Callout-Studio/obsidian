@@ -34,6 +34,7 @@ import { registerPausedIndicator } from "./settings/pausedIndicator";
 import { ReloadQueue } from "./manager/reloadQueue";
 import { registerThemeAppearance } from "./manager/theme/themeAppearanceSync";
 import { registerThemeCalloutsOff, type ThemeCalloutsOff } from "./manager/theme/themeCalloutsOff";
+import { watchWindowDocuments } from "./manager/windowDocuments";
 import { removeLegacyStartupSnippet } from "./manager/legacyStartupSnippet";
 import { runLaunchSequence } from "./manager/launchSequence";
 import { onActiveLayoutReady } from "./manager/activeLayoutReady";
@@ -172,6 +173,12 @@ export default class CalloutStudioPlugin extends Plugin {
 		// Restore cached CSS before awaiting disk so mobile keeps its prior styles.
 		this.cssInjector = new CSSInjector(this.app, this.registry);
 		this.cssInjector.injectFromCache();
+		// Every window gets the generated stylesheet as it is met.
+		watchWindowDocuments(
+			this,
+			(doc) => this.cssInjector.adoptInto(doc),
+			(doc) => this.cssInjector.forgetDocument(doc),
+		);
 		// Before data.json is read: when the snapshot just replayed paints every
 		// callout because the theme's callout styling was off, it goes off now.
 		this.themeCalloutsOff = registerThemeCalloutsOff(this);
@@ -237,7 +244,7 @@ export default class CalloutStudioPlugin extends Plugin {
 		// Paint callout icons (Lucide/Material/emoji) directly into the DOM for
 		// every rendered note. Material and emoji glyphs are baked into the DOM
 		// here rather than drawn via CSS so they survive Obsidian's PDF export,
-		// which clones the rendered DOM but drops our adopted stylesheet.
+		// where they print far more reliably than a CSS mask.
 		this.registerMarkdownPostProcessor((el) => {
 			this.cssInjector.paintIcons(el);
 		});

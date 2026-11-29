@@ -25,7 +25,7 @@
  * are assembled from a prefix and a variant (`cs-import-issue-${severity}`),
  * some are pure JS hooks with no styling by design, some are ids or filenames
  * that merely share the naming convention (`callout-studio-do-not-delete` is a
- * *file*, `callout-studio-dynamic-css` is a stylesheet id). So both directions
+ * *file*, `callout-studio-css-v2` is a localStorage key). So both directions
  * are ratchets over a frozen list of today's exceptions, each grouped by the
  * reason it is exempt. The lists are long, and their length is the finding: it
  * is the accumulated cost of two names for one thing.
@@ -201,8 +201,6 @@ describe("class names in styles.css and src/ agree", () => {
 		"callout-studio-css-v2", // current startup CSS snapshot
 		"callout-studio-local", // localStorage key for the device-local state
 		"callout-studio-theme-claims-v1", // localStorage key for the claim check's verdicts
-		"callout-studio-dynamic-css", // <style> element id
-		"callout-studio-preview-css", // <style> element id of the preview layer
 		"callout-studio-do-not-delete", // the legacy vault snippet's filename
 		"callout-studio-custom", // the exported vault snippet's filename
 		"callout-studio-web", // the exported website script's filename, and its <style> element id on a published page

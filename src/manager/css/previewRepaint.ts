@@ -53,7 +53,7 @@ import { SNIPPET_BASENAME } from "../cssSnippetExport";
 import { LEGACY_SNIPPET_NAME } from "../legacyStartupSnippet";
 import { enabledSnippetStyles } from "../theme/customCssApi";
 import { borrowedRulesCss, collectCalloutAimedRules, type CalloutAimedRule } from "./borrowedCalloutRules";
-import { PREVIEW_EL_ID, PreviewLayer } from "./PreviewLayer";
+import { PreviewLayer } from "./PreviewLayer";
 
 /** Which kind of preview the layer holds — see the file header. */
 type PreviewKind = "demo" | "reserved";
@@ -81,8 +81,6 @@ export interface PreviewRepaintHost {
 	calloutCss(def: CalloutDefinition): string;
 	/** The global style rules for `def` alone, without the role frames. */
 	globalCssFor(def: CalloutDefinition): string;
-	/** This plugin's own `<style>` element, never read for borrowed rules. */
-	ownStyleEl(): unknown;
 	/** The main sheet is whole again with no pass to say so: snapshot it. */
 	persistMainSheet(): void;
 }
@@ -105,7 +103,7 @@ export class PreviewRepaint {
 	private aimedRules: CalloutAimedRule[] | null = null;
 
 	constructor(private readonly host: PreviewRepaintHost) {
-		this.layer = new PreviewLayer(host.app);
+		this.layer = new PreviewLayer();
 	}
 
 	/** Repaint after the registry's demo preview changed. */
@@ -165,6 +163,15 @@ export class PreviewRepaint {
 			this.layered = null;
 			this.layer.clear();
 		}
+	}
+
+	/** Give `doc` the layer's sheet (`CSSInjector.adoptInto`). */
+	adoptInto(doc: Document): void {
+		this.layer.adoptInto(doc);
+	}
+
+	forget(doc: Document): void {
+		this.layer.forget(doc);
 	}
 
 	/** Switch the layer off until the returned function runs. */
@@ -236,7 +243,8 @@ export class PreviewRepaint {
 		if (id === null) return "";
 		if (this.aimedRules === null) {
 			const doc = this.host.app.workspace.containerEl.ownerDocument;
-			const skip = new Set<unknown>([this.host.ownStyleEl(), doc.getElementById?.(PREVIEW_EL_ID)]);
+			// This plugin's own sheets are adopted, so `styleSheets` never lists them.
+			const skip = new Set<unknown>();
 			for (const { name, el } of enabledSnippetStyles(this.host.app)) {
 				if (name === SNIPPET_BASENAME || name === LEGACY_SNIPPET_NAME) skip.add(el);
 			}

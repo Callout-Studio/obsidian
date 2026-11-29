@@ -21,6 +21,7 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 // test loads (see tests/support/fakeDom.ts).
 import { asEl, el, type FakeElement } from "./support/fakeDom";
 import { definition, parseRules, type CssRule } from "./support/cssInjectorHarness";
+import { withSheets } from "./support/fakeSheets";
 import { cssAttachments, fixCalloutIcons, reachesPage } from "./support/shareNoteSim";
 import { CalloutRegistry } from "../src/manager/CalloutRegistry";
 import { CSSInjector } from "../src/manager/CSSInjector";
@@ -84,31 +85,10 @@ const EMOJI: CalloutIcon = { type: "emoji", value: "🌵" };
  * A recorder in place of a DOM, as in `printMediaIcons.test.ts`.
  */
 function sheet(shareNoteOn: boolean, build: (registry: CalloutRegistry) => void = () => {}): string {
-	const writes: string[] = [];
-	const styleEl = {
-		id: "",
-		isConnected: true,
-		remove(): void {
-			this.isConnected = false;
-		},
-		get textContent(): string {
-			return writes.at(-1) ?? "";
-		},
-		set textContent(value: string) {
-			writes.push(value);
-		},
-	};
-	let attached = false;
-	const doc = {
-		head: {
-			appendChild(): void {
-				attached = true;
-			},
-		},
-		getElementById: (id: string) => (attached && id === styleEl.id ? styleEl : null),
+	const doc = withSheets({
 		querySelectorAll: () => [],
 		body: { classList: { contains: () => false } },
-	};
+	});
 	const app = {
 		appId: "test-vault",
 		plugins: { enabledPlugins: new Set(shareNoteOn ? ["share-note"] : ["dataview"]) },
@@ -122,20 +102,18 @@ function sheet(shareNoteOn: boolean, build: (registry: CalloutRegistry) => void 
 	const g = globalThis as Record<string, unknown>;
 	const saved = {
 		activeDocument: g.activeDocument,
-		createEl: g.createEl,
-		HTMLStyleElement: g.HTMLStyleElement,
 		window: g.window,
 	};
 	g.activeDocument = doc;
-	g.createEl = () => styleEl;
-	g.HTMLStyleElement = class {} as unknown;
 	g.window = { localStorage: { getItem: () => null, setItem: () => {} } };
 	try {
 		const registry = new CalloutRegistry();
 		registry.load(null);
 		build(registry);
-		new CSSInjector(app, registry).inject(false);
-		return writes.at(-1) ?? "";
+		const injector = new CSSInjector(app, registry);
+		injector.adoptInto(doc as unknown as Document);
+		injector.inject(false);
+		return doc.adoptedStyleSheets[0]?.text ?? "";
 	} finally {
 		Object.assign(g, saved);
 	}
