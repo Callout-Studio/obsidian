@@ -13,7 +13,7 @@ import { performCalloutEditorSave, type CalloutEditorSaveState } from "../src/se
 import { idOwnership, takeMovedIds, type IdMove } from "../src/settings/editor/idMoves";
 import { LEAVE_NOTES } from "../src/settings/editor/noteChanges";
 import type { CalloutEditorPlugin } from "../src/settings/editor/types";
-import type { CalloutDefinition, PluginData } from "../src/types";
+import type { CalloutDefinition } from "../src/types";
 import { DEFAULT_TEXT_COLOR_DARK, DEFAULT_TEXT_COLOR_LIGHT } from "../src/utils/colorUtils";
 
 function def(over: Partial<CalloutDefinition> & { id: string }): CalloutDefinition {
@@ -32,7 +32,7 @@ function def(over: Partial<CalloutDefinition> & { id: string }): CalloutDefiniti
 
 function registryWith(...callouts: CalloutDefinition[]): CalloutRegistry {
 	const registry = new CalloutRegistry();
-	registry.load({ callouts } as Partial<PluginData>);
+	registry.load({ callouts });
 	return registry;
 }
 

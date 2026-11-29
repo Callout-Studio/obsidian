@@ -49,7 +49,7 @@ function def(over: Partial<CalloutDefinition> = {}): CalloutDefinition {
 }
 
 function saved(callouts: CalloutDefinition[]): Partial<PluginData> {
-	return { callouts } as Partial<PluginData>;
+	return { callouts };
 }
 
 function loaded(data: Partial<PluginData> | null = null): CalloutRegistry {

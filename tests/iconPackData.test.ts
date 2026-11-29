@@ -135,7 +135,7 @@ describe("parsePackFile — what a pack file has to be", () => {
 			/bad drawing for "alert@16"/,
 		);
 		assert.match(
-			reject(packFile({ icons: { alert: { "16": { w: Number.NaN, p: [{ d: "M1 1" }] } } } as never })),
+			reject(packFile({ icons: { alert: { "16": { w: Number.NaN, p: [{ d: "M1 1" }] } } } })),
 			/bad drawing for "alert@16"/,
 		);
 		assert.match(reject(packFile({ icons: { alert: { "16": { w: 16, p: [] } } } })), /bad drawing for "alert@16"/);

@@ -843,7 +843,7 @@ describe("callout occurrence sidebar", () => {
 		let cleared = false;
 		dom.window.setTimeout = (callback, delay) => {
 			assert.equal(delay, 2_000);
-			delayed = callback as () => void;
+			delayed = callback;
 			return 42;
 		};
 		dom.window.clearTimeout = (id) => {

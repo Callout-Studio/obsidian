@@ -425,7 +425,7 @@ describe("precise setup field changes", () => {
 		after.added.content = "mutated input";
 		assert.deepEqual(fields[1]!.before, { content: "initial" });
 		assert.deepEqual(fields[2]!.after, { content: "initial" });
-		(fields[2]!.after as { content: string }).content = "mutated report";
+		fields[2]!.after.content = "mutated report";
 		assert.equal(after.added.content, "mutated input");
 	});
 });

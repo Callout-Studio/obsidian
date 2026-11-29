@@ -25,7 +25,7 @@ import { CalloutCombobox } from "../src/settings/calloutCombobox";
 import { buildCalloutRow } from "../src/settings/command/calloutRow";
 import { createFallbackPicker, setFallbackCallout } from "../src/settings/sections/fallbackPicker";
 import { ListboxPopup } from "../src/ui/listboxPopup";
-import type { CalloutDefinition, PluginData } from "../src/types";
+import type { CalloutDefinition } from "../src/types";
 
 function def(over: Partial<CalloutDefinition> = {}): CalloutDefinition {
 	return {
@@ -44,7 +44,7 @@ function def(over: Partial<CalloutDefinition> = {}): CalloutDefinition {
 
 function registryWith(callouts: CalloutDefinition[]): CalloutRegistry {
 	const registry = new CalloutRegistry();
-	registry.load({ callouts } as Partial<PluginData>);
+	registry.load({ callouts });
 	return registry;
 }
 

@@ -377,7 +377,7 @@ describe("toSaveData() — what reaches data.json", () => {
 		const registry = new CalloutRegistry();
 		registry.load({
 			materialSvgCache: [{ name: "home", style: "outlined", weight: 400, svg: "<svg/>" }],
-		} as Partial<PluginData>);
+		});
 
 		const out = registry.toSaveData() as PluginData & {
 			materialSvgCache?: unknown;

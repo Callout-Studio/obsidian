@@ -322,7 +322,7 @@ describe("syncAll after a rename — the Obsidian command registration", () => {
 
 	it("drops a malformed stored entry without taking the rest of the list down", () => {
 		const { registry, manager } = harness([
-			{ id: "", calloutId: "old", role: "regular" } as CustomCommand,
+			{ id: "", calloutId: "old", role: "regular" },
 			command({ id: "cc-2", calloutId: "old" }),
 		]);
 		registry.add(def({ id: "old", displayName: "Old" }));

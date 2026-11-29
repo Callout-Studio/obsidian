@@ -12,7 +12,6 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { RecoverySource } from "../src/manager/settingsRecoveryService";
 import { mergeVersions, versionCategory, type VersionCategory } from "../src/manager/setupVersions";
-import type { PluginData } from "../src/types";
 
 const MINUTE = 60_000;
 const T = Date.UTC(2026, 9, 3, 12);
@@ -27,7 +26,7 @@ function source(
 	return {
 		kind,
 		time,
-		data: data as Partial<PluginData> | null,
+		data,
 		origin: kind === "copy" ? null : "this-device",
 		path:
 			kind === "history"

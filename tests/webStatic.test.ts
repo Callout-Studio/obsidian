@@ -672,8 +672,8 @@ describe("a Digital Garden note", () => {
 			},
 		};
 		const host = eleventy(core, DATA);
-		host.setupMarkdown(md as never);
-		host.setupMarkdown(md as never);
+		host.setupMarkdown(md);
+		host.setupMarkdown(md);
 		assert.strictEqual(md.render("[!tip]").split("cs-inline-callout").length, 2, "drawn once, not twice");
 		assert.deepStrictEqual(calls, ["[!tip]"]);
 	});

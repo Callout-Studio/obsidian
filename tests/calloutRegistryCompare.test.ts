@@ -165,7 +165,7 @@ describe("isBuiltInModified — the persistence gate", () => {
 	it("sees a difference in an icon field other than type and value", () => {
 		const registry = loaded();
 		registry.update("note", {
-			icon: { type: "lucide", value: "pencil", recolor: true } as CalloutDefinition["icon"],
+			icon: { type: "lucide", value: "pencil", recolor: true },
 		});
 		assert.strictEqual(registry.isBuiltInModified("note"), true);
 	});

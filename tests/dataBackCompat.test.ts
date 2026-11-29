@@ -728,5 +728,5 @@ function retiredBuiltIn(): CalloutDefinition {
 		defaultFolded: false,
 		builtIn: true,
 		source: "builtin",
-	} as CalloutDefinition;
+	};
 }

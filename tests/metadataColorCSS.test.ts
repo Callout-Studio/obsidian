@@ -36,7 +36,7 @@ interface MetaInternals {
 	generateMetadataColorCSS(standalone?: boolean): string;
 	generateCalloutCSS(def: ReturnType<typeof definition>): string;
 }
-const internals = (h: Harness): MetaInternals => h.injector as unknown as MetaInternals;
+const internals = (h: Harness): MetaInternals => h.injector;
 
 const palette = (name: string, over: Partial<CustomPalette> = {}): CustomPalette => ({
 	id: `cp-${name}`,

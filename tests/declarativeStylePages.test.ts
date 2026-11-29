@@ -80,7 +80,7 @@ function drawStyle(plugin: object) {
 	};
 	const tab = new CalloutStudioSettingsTab({} as App, plugin as SettingsTabPlugin);
 	tab.getSettingDefinitions = () => toObsidianItems([calloutStyleGroup(ctx)]);
-	const harness = new DeclarativeHarness(tab as never);
+	const harness = new DeclarativeHarness(tab);
 	tab.update();
 	return { tab, harness, redraws: () => redraws };
 }

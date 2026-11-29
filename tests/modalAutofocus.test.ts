@@ -87,7 +87,7 @@ describe("the field a window opens on", () => {
 		const win = openWindow();
 		onDevice(false, () => autofocusOnDesktop(win.input));
 		assert.strictEqual(win.focusCount(), 1);
-		assert.strictEqual(fakeDom.document.activeElement, win.input as unknown);
+		assert.strictEqual(fakeDom.document.activeElement, win.input);
 	});
 
 	it("asks for the focus WITHOUT a scroll", () => {

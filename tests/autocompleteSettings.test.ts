@@ -406,7 +406,7 @@ function drawPage(options: { themeCallouts?: boolean; themeWords?: boolean; paus
 	const tab = new CalloutStudioSettingsTab(app, plugin as unknown as SettingsTabPlugin);
 	const page = autocompletePage(ctx);
 	tab.getSettingDefinitions = () => toObsidianItems(page.items ?? []);
-	const harness = new DeclarativeHarness(tab as never);
+	const harness = new DeclarativeHarness(tab);
 	tab.update();
 	/** Whether the row with this id is drawn and shown. */
 	const shown = (id: string): boolean => {

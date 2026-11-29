@@ -300,7 +300,7 @@ function createStyle(custom: Map<string, string>): FakeStyle {
 			return previous;
 		},
 	};
-	return style as FakeStyle;
+	return style;
 }
 
 /** `csOrig` → `data-cs-orig`, the mapping `dataset` is defined by. */
@@ -920,7 +920,7 @@ export class FakeElement {
 			bottom: 36,
 			left: 0,
 			toJSON: () => ({}),
-		} as DOMRect;
+		};
 	}
 
 	getContext(type: "2d"): CanvasRenderingContext2D | null {

@@ -226,7 +226,7 @@ describe("the Live Preview block widget a flash lights", () => {
 	const CONTENT = "> [!note] Outer\n> body\n> > [!tip] Inner\n> > text\n\n> [!info] Next";
 	function view(widgets: Array<{ line: number; ids: string[] }>) {
 		const state = EditorState.create({ doc: CONTENT });
-		const contentDOM = dom.document.createElement("div") as unknown as FakeElement;
+		const contentDOM = dom.document.createElement("div");
 		const positions = new Map<unknown, number>();
 		for (const widget of widgets) {
 			const el = contentDOM.createDiv({ cls: ["cm-embed-block", "cm-callout"] });

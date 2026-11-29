@@ -77,7 +77,7 @@ function load(data: Partial<PluginData> | null): CalloutRegistry {
  * left to repair" — and for those the difference is the whole point.
  */
 function current(callouts: CalloutDefinition[]): Partial<PluginData> {
-	return { callouts: [...callouts] } as Partial<PluginData>;
+	return { callouts: [...callouts] };
 }
 
 /** A saved custom palette whose six colors are all spelled out. */

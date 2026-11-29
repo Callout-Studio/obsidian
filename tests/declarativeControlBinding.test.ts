@@ -109,7 +109,7 @@ describe("the settings tab's control binding", () => {
 		tab.getSettingDefinitions = () => [
 			{ name: "Align", control: { type: "toggle", key: "globalStyle.block.alignContentWithTitle" } },
 		];
-		const harness = new DeclarativeHarness(tab as never);
+		const harness = new DeclarativeHarness(tab);
 		tab.update();
 		const toggle = harness.row("Align")!.setting.components[0] as ToggleComponent;
 		return { plugin, log, tab, toggle };

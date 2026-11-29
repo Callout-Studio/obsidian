@@ -176,7 +176,7 @@ describe("raster dimensions before decode", () => {
 			}
 		};
 		try {
-			const file = new File([png(100_000, 100_000) as Uint8Array<ArrayBuffer>], "bomb.png");
+			const file = new File([png(100_000, 100_000)], "bomb.png");
 			const result = await importImageFile(file);
 			assert.equal(result.ok, false);
 			assert.equal(attempted, false);

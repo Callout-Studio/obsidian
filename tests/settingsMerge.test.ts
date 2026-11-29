@@ -305,7 +305,7 @@ describe("mergeSavedSettings — every saved value comes back", () => {
 		if (FORCED.has(leaf.name)) continue;
 		it(`${leaf.name}`, () => {
 			const wanted = ENUM_LEAVES[leaf.name] ?? twist(leaf.value);
-			const merged = mergeSavedSettings(nest(leaf.path, wanted) as Partial<PluginSettings>);
+			const merged = mergeSavedSettings(nest(leaf.path, wanted));
 			assert.deepStrictEqual(
 				read(merged, leaf.path),
 				wanted,
@@ -317,7 +317,7 @@ describe("mergeSavedSettings — every saved value comes back", () => {
 	for (const name of FORCED) {
 		it(`${name} is forced on, whatever the file says`, () => {
 			const path = name.split(".");
-			const merged = mergeSavedSettings(nest(path, false) as Partial<PluginSettings>);
+			const merged = mergeSavedSettings(nest(path, false));
 			assert.strictEqual(read(merged, path), true);
 		});
 	}
@@ -349,7 +349,7 @@ describe("mergeSavedSettings — keys that must NOT survive", () => {
 		// make the list look unexpectedly empty.
 		const merged = mergeSavedSettings({
 			quickInsertSource: "only-the-purple-ones",
-		} as unknown as Partial<PluginSettings>);
+		});
 
 		assert.strictEqual(merged.quickInsertSource, "all");
 	});
@@ -470,11 +470,7 @@ describe("mergeSavedSettings — keys that must NOT survive", () => {
 		// The one legacy settings key still honoured: the context menu used to
 		// be a floating popup, and its on/off switch is the only part of it that
 		// still means anything.
-		assert.strictEqual(
-			mergeSavedSettings({ popup: { enabled: false } } as Parameters<typeof mergeSavedSettings>[0]).contextMenu
-				.enabled,
-			false,
-		);
+		assert.strictEqual(mergeSavedSettings({ popup: { enabled: false } }).contextMenu.enabled, false);
 	});
 
 	it("prefers a real `contextMenu.enabled` over the legacy one", () => {
@@ -500,7 +496,7 @@ describe("mergeSavedSettings — the icon library order and hidden list", () => 
 		// dropping its id here would undo that build's order on the next save.
 		const merged = mergeSavedSettings({
 			iconLibraries: { order: ["emoji", "phosphor", "lucide"], hidden: ["material"] },
-		} as Partial<PluginSettings>);
+		});
 		assert.deepStrictEqual(merged.iconLibraries, {
 			order: ["emoji", "phosphor", "lucide"],
 			hidden: ["material"],
@@ -744,7 +740,7 @@ function command(over: Partial<CustomCommand> = {}): CustomCommand {
 		calloutId: "note",
 		role: "inline",
 		...over,
-	} as CustomCommand;
+	};
 }
 
 describe("mergeSavedSettings — the lists the user builds up", () => {

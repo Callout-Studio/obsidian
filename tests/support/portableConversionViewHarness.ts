@@ -121,8 +121,7 @@ export function portableConversionViewHarness(
 	};
 	/** Dimmed rather than `disabled`, so a press still arrives and can be answered. */
 	const blocked = (action: string): boolean => button(action).getAttribute("aria-disabled") === "true";
-	const inputs = (): (FakeElement & { checked: boolean })[] =>
-		root.querySelectorAll("input[data-change-id]") as (FakeElement & { checked: boolean })[];
+	const inputs = (): (FakeElement & { checked: boolean })[] => root.querySelectorAll("input[data-change-id]");
 	const click = (action: string): void => {
 		root.fire("click", { target: button(action) });
 	};

@@ -15,7 +15,7 @@ import { describe, it } from "node:test";
 import { CalloutRegistry } from "../src/manager/CalloutRegistry";
 import { resolvePaletteEntry } from "../src/settings/paletteEntryResolution";
 import type { PaletteEntry } from "../src/settings/paletteCombobox";
-import type { CalloutDefinition, PluginData } from "../src/types";
+import type { CalloutDefinition } from "../src/types";
 import { metadataColorEntries } from "../src/utils/calloutMetadata";
 import {
 	findPresetByPaletteId,
@@ -48,7 +48,7 @@ function def(over: Partial<CalloutDefinition> = {}): CalloutDefinition {
 
 function loaded(callouts: CalloutDefinition[]): CalloutRegistry {
 	const registry = new CalloutRegistry();
-	registry.load({ callouts } as Partial<PluginData>);
+	registry.load({ callouts });
 	return registry;
 }
 

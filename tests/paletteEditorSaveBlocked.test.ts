@@ -137,7 +137,7 @@ describe("a palette saved before a preset took its name or colours", () => {
 	const yellowColors = { ...bakePaletteColors(yellow), colorMode: "advanced" as const };
 
 	it("still saves an existing palette wearing a new preset's exact colours", () => {
-		const existing = saved("Sun", yellowColors as Partial<CustomPalette>);
+		const existing = saved("Sun", yellowColors);
 		const { internals, save } = editor({ existing });
 		internals.updateValidity();
 		assert.equal(internals.colorClash, null);
@@ -145,7 +145,7 @@ describe("a palette saved before a preset took its name or colours", () => {
 	});
 
 	it("still refuses those colours for a new palette, naming the preset", () => {
-		const seed = saved("Sun", yellowColors as Partial<CustomPalette>);
+		const seed = saved("Sun", yellowColors);
 		const { internals } = editor({ seedName: "Sun", seed });
 		assert.equal(internals.saveBlockedReason(), t("palette.colorExists", { name: yellow.name }));
 	});

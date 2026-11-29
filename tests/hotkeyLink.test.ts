@@ -169,7 +169,7 @@ describe("hotkeysForCommand — the modifiers, off a Mac", () => {
 	it("ignores a modifier Obsidian's table does not know", () => {
 		assert.strictEqual(
 			one({
-				modifiers: ["Hyper" as unknown as "Mod", "Alt"],
+				modifiers: ["Hyper", "Alt"],
 				key: "K",
 			}),
 			"Alt + K",

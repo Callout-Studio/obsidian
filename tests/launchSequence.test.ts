@@ -30,7 +30,6 @@ import { SettingsWriter } from "../src/manager/SettingsWriter";
 import { runLaunchSequence } from "../src/manager/launchSequence";
 import { PORTABLE_CONVERSION_VIEW } from "../src/portable/PortableConversionView";
 import { WEB_PANEL_VIEW } from "../src/webPanel/viewType";
-import type { SettingsBootResult } from "../src/manager/settingsBoot";
 import type CalloutStudioPlugin from "../src/main";
 import { installFakeDom } from "./support/fakeDom";
 import { WelcomeModal } from "../src/settings/WelcomeModal";
@@ -170,7 +169,7 @@ function launch(
 		},
 	} as unknown as CalloutStudioPlugin;
 
-	const run = (isFreshInstall: boolean) => runLaunchSequence(plugin, { isFreshInstall } as SettingsBootResult);
+	const run = (isFreshInstall: boolean) => runLaunchSequence(plugin, { isFreshInstall });
 
 	return { plugin, settingsWriter, seen, run };
 }

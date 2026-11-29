@@ -143,10 +143,8 @@ describe("one Undo for everything a save wrote", () => {
 		const h = vault(notes);
 		const process = h.app.vault.process.bind(h.app.vault);
 		let failB = true;
-		h.app.vault.process = ((file: TFile, transform: (text: string) => string) =>
-			failB && file.path === "b.md"
-				? Promise.reject(new Error("locked"))
-				: process(file, transform)) as typeof h.app.vault.process;
+		h.app.vault.process = (file: TFile, transform: (text: string) => string) =>
+			failB && file.path === "b.md" ? Promise.reject(new Error("locked")) : process(file, transform);
 		const told = announcements();
 		const plan = createCalloutVaultSavePlan(renameInput(h.app, told.announce));
 		assert.ok(plan);

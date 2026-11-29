@@ -60,7 +60,7 @@ function resetButton(box: FakeElement): FakeElement {
 }
 
 function sliders(): SliderComponent[] {
-	return createdSliders as unknown as SliderComponent[];
+	return createdSliders;
 }
 
 describe("renderIconAdjustGroup — an Obsidian group", () => {

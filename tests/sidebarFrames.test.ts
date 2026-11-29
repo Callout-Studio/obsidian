@@ -49,7 +49,7 @@ describe("shared sidebar headers", () => {
 			assert.equal(searchRow.contains(picker), true);
 			assert.equal(searchRow.children.length, 2, "the field and the filter button, nothing else");
 			assert.equal(searchRow.children[0], picker);
-			assert.equal(searchRow.children[1] as unknown, usage.filter as unknown, "the filter comes after the field");
+			assert.equal(searchRow.children[1], usage.filter, "the filter comes after the field");
 			assert.equal(usage.filter.getAttribute("aria-label"), t("usage.filterFormat"));
 			assert.equal(usage.scroll.contains(usage.results), true);
 			assert.equal(usage.scroll.contains(usage.pickerHost), false);
@@ -61,8 +61,8 @@ describe("shared sidebar headers", () => {
 			// Review conversion: Convert with the help button at its end, in a row of its own.
 			const convertRow = portable.convert.parentElement!;
 			assert.ok(convertRow.hasClass("cs-portable-convert-row"));
-			assert.equal(convertRow.children[0], portable.convert as unknown);
-			assert.equal(convertRow.children[1], portable.help as unknown, "help comes after Convert selected");
+			assert.equal(convertRow.children[0], portable.convert);
+			assert.equal(convertRow.children[1], portable.help, "help comes after Convert selected");
 			assert.equal(portable.help.getAttribute("aria-label"), t("portable.help"));
 			assert.equal(portable.scroll.contains(portable.results), true);
 			assert.equal(portable.scroll.contains(portable.convert), false);

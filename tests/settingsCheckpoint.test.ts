@@ -140,13 +140,13 @@ describe("durable recovery transaction boundaries", () => {
 		const f = fixture();
 		let attempts = 0;
 		try {
-			f.db.transaction = ((...args: unknown[]) => {
+			f.db.transaction = (...args: unknown[]) => {
 				attempts++;
 				if (args.length === 3) throw new TypeError("Options unsupported");
 				return Object.assign(f.transaction, {
 					objectStore: () => ({ get: () => f.operation, put: () => f.operation }),
 				});
-			}) as typeof f.db.transaction;
+			};
 			let saved = false;
 			const write = f.store.write({}).then(() => {
 				saved = true;
@@ -167,10 +167,10 @@ describe("durable recovery transaction boundaries", () => {
 		const f = fixture();
 		let attempts = 0;
 		try {
-			f.db.transaction = (() => {
+			f.db.transaction = () => {
 				attempts++;
 				throw new DOMException("Permission denied", "SecurityError");
-			}) as typeof f.db.transaction;
+			};
 			const read = f.store.read();
 			const rejected = assert.rejects(read, /Permission denied/);
 			await f.open();

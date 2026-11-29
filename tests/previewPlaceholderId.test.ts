@@ -47,7 +47,7 @@ import { suggestableCallouts } from "../src/utils/usableCallouts";
 import { validateIdString } from "../src/utils/importValidator";
 import { sanitizeCalloutIdInput } from "../src/utils/calloutId";
 import { readRepoFile } from "./support/sourceScan";
-import type { CalloutDefinition, PluginData } from "../src/types";
+import type { CalloutDefinition } from "../src/types";
 
 function def(over: Partial<CalloutDefinition> = {}): CalloutDefinition {
 	return {
@@ -71,7 +71,7 @@ function def(over: Partial<CalloutDefinition> = {}): CalloutDefinition {
  */
 function loaded(callouts: CalloutDefinition[] = []): CalloutRegistry {
 	const registry = new CalloutRegistry();
-	registry.load({ callouts } as Partial<PluginData>);
+	registry.load({ callouts });
 	return registry;
 }
 

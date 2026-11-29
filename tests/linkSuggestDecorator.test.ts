@@ -157,7 +157,7 @@ describe("install", () => {
 
 	it("stands down entirely when the internal shape is not what it expects", () => {
 		// A changed internal simply disables the cleanup rather than breaking.
-		assert.doesNotThrow(() => harness(undefined as never).decorator.install([]));
+		assert.doesNotThrow(() => harness(undefined).decorator.install([]));
 		assert.doesNotThrow(() => harness({ not: "an array" }).decorator.install([]));
 	});
 

@@ -41,7 +41,7 @@ import { CalloutRegistry } from "../src/manager/CalloutRegistry";
 import { DEFAULT_TEXT_COLOR_DARK, DEFAULT_TEXT_COLOR_LIGHT, bgTintFor } from "../src/utils/colorUtils";
 import { DEFAULT_ICON_ADJUST, resolveIconAdjust } from "../src/utils/iconAdjust";
 import type { App } from "obsidian";
-import type { CalloutDefinition, PluginData } from "../src/types";
+import type { CalloutDefinition } from "../src/types";
 import { calloutIdentity } from "../src/utils/calloutId";
 
 const ACCENT = "#448aff";
@@ -145,7 +145,7 @@ type Harness = {
 
 function harness(stored: CalloutDefinition[] = [], files: Record<string, string> = {}): Harness {
 	const registry = new CalloutRegistry();
-	registry.load({ callouts: stored } as Partial<PluginData>);
+	registry.load({ callouts: stored });
 
 	const migrations: Array<[string, string]> = [];
 	const fetched: CalloutDefinition["icon"][] = [];

@@ -33,7 +33,7 @@ import assert from "node:assert";
 import { describe, it } from "node:test";
 import { CalloutRegistry } from "../src/manager/CalloutRegistry";
 import { PREVIEW_PLACEHOLDER_ID } from "../src/constants";
-import type { CalloutDefinition, PluginData } from "../src/types";
+import type { CalloutDefinition } from "../src/types";
 
 function def(over: Partial<CalloutDefinition> = {}): CalloutDefinition {
 	return {
@@ -52,7 +52,7 @@ function def(over: Partial<CalloutDefinition> = {}): CalloutDefinition {
 
 function loaded(callouts: CalloutDefinition[] = []): CalloutRegistry {
 	const registry = new CalloutRegistry();
-	registry.load({ callouts } as Partial<PluginData>);
+	registry.load({ callouts });
 	return registry;
 }
 

@@ -59,7 +59,7 @@ describe("SelectDropdown — the field", () => {
 		try {
 			assert.equal(host.querySelector("select"), null, "not the operating system's <select>");
 			assert.equal(host.querySelector("input"), null);
-			assert.equal(button as unknown, select.el as unknown, "the field is the dropdown's own element");
+			assert.equal(button, select.el, "the field is the dropdown's own element");
 			assert.equal(
 				button.tagName.toLowerCase(),
 				"div",

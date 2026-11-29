@@ -118,7 +118,7 @@ function drawGeneral(plugin: object, app: object = {}) {
 	};
 	const tab = new CalloutStudioSettingsTab(app as App, plugin as SettingsTabPlugin);
 	tab.getSettingDefinitions = () => toObsidianItems([{ type: "group", id: "general", items: [fallbackRow(ctx)] }]);
-	const harness = new DeclarativeHarness(tab as never);
+	const harness = new DeclarativeHarness(tab);
 	tab.update();
 	/** The drawn row with this id. */
 	const row = (id: string) => {

@@ -50,8 +50,7 @@ function plan(selected: string[]): PortableCalloutConversionPlan {
 function list() {
 	const root = el();
 	const snapshots: boolean[][] = [];
-	const boxes = (): (FakeElement & { checked: boolean })[] =>
-		root.querySelectorAll("input") as (FakeElement & { checked: boolean })[];
+	const boxes = (): (FakeElement & { checked: boolean })[] => root.querySelectorAll("input");
 	Object.defineProperty(root, "offsetWidth", {
 		get: () => {
 			snapshots.push(boxes().map((box) => box.checked));

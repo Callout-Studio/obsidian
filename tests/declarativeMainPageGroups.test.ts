@@ -191,7 +191,7 @@ describe("the footer", () => {
 
 	/** Every tile, in order: its tooltip (the version tile has words instead) and its address. */
 	function tilesOf(harness: DeclarativeHarness): HTMLElement[] {
-		const row = rowOf(harness).settingEl as unknown as HTMLElement;
+		const row = rowOf(harness).settingEl;
 		return Array.from(row.querySelectorAll<HTMLElement>(".cs-footer-tile"));
 	}
 
@@ -201,7 +201,7 @@ describe("the footer", () => {
 		const { harness } = drawMainPage(treeContext());
 		const footer = harness.rendered.find((box) => box.def.id === "footer")!;
 		assert.equal(footer.children.length, 1);
-		const row = rowOf(harness).settingEl as unknown as HTMLElement;
+		const row = rowOf(harness).settingEl;
 		assert.equal(row.hasClass("cs-footer-row"), true);
 		assert.equal(row.querySelectorAll(".cs-footer-tiles").length, 1);
 	});
@@ -310,10 +310,7 @@ describe("the footer", () => {
 		const { tab, harness } = drawMainPage(treeContext());
 		tab.update();
 		assert.equal(tilesOf(harness).length, 5);
-		assert.equal(
-			(rowOf(harness).settingEl as unknown as HTMLElement).querySelectorAll(".cs-footer-tiles").length,
-			1,
-		);
+		assert.equal(rowOf(harness).settingEl.querySelectorAll(".cs-footer-tiles").length, 1);
 	});
 });
 

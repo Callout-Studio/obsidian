@@ -296,7 +296,7 @@ function emptyVault(): CalloutRegistry {
  */
 function emptyVaultOfSameEra(): CalloutRegistry {
 	const registry = new CalloutRegistry();
-	registry.load({ version: 3, callouts: [] } as Partial<PluginData>);
+	registry.load({ version: 3, callouts: [] });
 	return registry;
 }
 

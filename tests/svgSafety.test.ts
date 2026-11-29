@@ -23,7 +23,7 @@ import type { FakeElement } from "./support/fakeDom";
 function tags(root: FakeElement): string[] {
 	const out: string[] = [];
 	const walk = (node: FakeElement): void => {
-		for (const child of node.children as unknown as FakeElement[]) {
+		for (const child of node.children) {
 			out.push(child.tagName.toLowerCase());
 			walk(child);
 		}

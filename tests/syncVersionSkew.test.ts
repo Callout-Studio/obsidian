@@ -123,7 +123,7 @@ describe("a settings field only the newer build knows", () => {
 
 describe("a top-level key only the newer build knows", () => {
 	it("survives too, since a future release can add one of those as easily", () => {
-		const saved = loadedFrom(fromNewerBuild({ themeProfiles: [{ name: "night" }] })) as unknown as CalloutRegistry;
+		const saved = loadedFrom(fromNewerBuild({ themeProfiles: [{ name: "night" }] }));
 		const out = saved.toSaveData() as unknown as Record<string, unknown>;
 
 		assert.deepStrictEqual(out.themeProfiles, [{ name: "night" }]);
@@ -195,19 +195,19 @@ describe("a file from a build that changed what a field means", () => {
 	 * nothing.
 	 */
 	it("is recognised by its version alone", () => {
-		assert.strictEqual(isFromNewerBuild({ version: CURRENT_DATA_VERSION + 1 } as Partial<PluginData>), true);
+		assert.strictEqual(isFromNewerBuild({ version: CURRENT_DATA_VERSION + 1 }), true);
 	});
 
 	it("does not mistake this build's own file, or an older one", () => {
-		assert.strictEqual(isFromNewerBuild({ version: CURRENT_DATA_VERSION } as Partial<PluginData>), false);
-		assert.strictEqual(isFromNewerBuild({ version: 1 } as Partial<PluginData>), false);
+		assert.strictEqual(isFromNewerBuild({ version: CURRENT_DATA_VERSION }), false);
+		assert.strictEqual(isFromNewerBuild({ version: 1 }), false);
 	});
 
 	it("does not read a missing or junk version as the future", () => {
 		// Every file this plugin has written carries one, so a file without it
 		// is far likelier to be old — or hand-edited — than to be ahead of us.
 		assert.strictEqual(isFromNewerBuild(null), false);
-		assert.strictEqual(isFromNewerBuild({} as Partial<PluginData>), false);
+		assert.strictEqual(isFromNewerBuild({}), false);
 		assert.strictEqual(isFromNewerBuild({ version: "9" } as unknown as Partial<PluginData>), false);
 	});
 });

@@ -50,7 +50,7 @@ function device(ready: readonly IconPackId[] = []): PackStates {
 	return {
 		state: (id: IconPackId) => (ready.includes(id) ? "ready" : "unavailable"),
 		info: (id: IconPackId) => PACK_MANIFEST[id],
-	} as PackStates;
+	};
 }
 
 function prefs(over: Partial<IconLibrarySettings> = {}): IconLibrarySettings {

@@ -225,7 +225,7 @@ describe("buildStateSnapshot — how the JSON shape behaves", () => {
 			calloutId,
 			displayName,
 			...rest,
-		} as SnapshotInput);
+		});
 		assert.notStrictEqual(reordered, buildStateSnapshot(baseSnapshot));
 	});
 });

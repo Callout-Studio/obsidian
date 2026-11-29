@@ -36,7 +36,7 @@ function def(over: Partial<CalloutDefinition> = {}): Record<string, unknown> {
 		builtIn: false,
 		source: "user",
 		...over,
-	} satisfies CalloutDefinition as unknown as Record<string, unknown>;
+	} satisfies CalloutDefinition;
 }
 
 /** A `data.json` carrying the retired fields, as the branch used to write it. */

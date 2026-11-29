@@ -141,7 +141,7 @@ function fakePlugin() {
 function drawTab() {
 	const made = fakePlugin();
 	const tab = new CalloutStudioSettingsTab(made.app as unknown as App, made.plugin as unknown as SettingsTabPlugin);
-	const harness = new DeclarativeHarness(tab as never);
+	const harness = new DeclarativeHarness(tab);
 	tab.update();
 	return { ...made, tab, harness };
 }
@@ -306,7 +306,7 @@ describe("the settings tab as a tree", () => {
 			made.app as unknown as App,
 			made.plugin as unknown as SettingsTabPlugin,
 		);
-		const harness = new DeclarativeHarness(tab as never);
+		const harness = new DeclarativeHarness(tab);
 		tab.update();
 		assert.equal(
 			harness.rendered.some((box) => box.def.id === "language-box"),
@@ -388,7 +388,7 @@ describe("the settings tab as a tree", () => {
 			made.app as unknown as App,
 			made.plugin as unknown as SettingsTabPlugin,
 		);
-		const harness = new DeclarativeHarness(tab as never);
+		const harness = new DeclarativeHarness(tab);
 		tab.update();
 		assert.equal(harness.row(t("iconLibraries.title"))?.def.displayValue, undefined);
 	});

@@ -1185,18 +1185,17 @@ const EVERYTHING = CATALOG.flatMap((id) => [...libraryFiles(id)]);
 
 type Harness = ReturnType<typeof mount>;
 
-const rect = (top: number, bottom: number): DOMRect =>
-	({
-		x: 0,
-		y: top,
-		top,
-		bottom,
-		left: 0,
-		right: 240,
-		width: 240,
-		height: bottom - top,
-		toJSON: () => ({}),
-	}) as DOMRect;
+const rect = (top: number, bottom: number): DOMRect => ({
+	x: 0,
+	y: top,
+	top,
+	bottom,
+	left: 0,
+	right: 240,
+	width: 240,
+	height: bottom - top,
+	toJSON: () => ({}),
+});
 
 /** Lay the window out, and return the way back. */
 function withLayout(h: Harness, view = VIEW): () => void {
