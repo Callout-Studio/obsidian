@@ -551,14 +551,23 @@ lifetime. `main.ts` calls `startMaterialFontLoader()` on load and
 enabled session when its resources need rebuilding. Pending loads share a
 per-document memo only within that session.
 
-`materialFontSession.ts` cancels waiters and owns cached `FontFace` registrations,
-stylesheet links, and link timers across the main document and pop-outs.
-`materialFontLink.ts` clears link callbacks when they settle or are cancelled.
-Every continuation after a cache read, face load, stylesheet verification, or
-network response checks its captured session; cache work also checks that its
-store is still current and alive. Browser requests already in progress cannot
-be aborted through Obsidian's `requestUrl`, but their late results cannot add a
-font, start another request, or write through a stale loader after disable.
+A family loads from the disk cache when it can, and otherwise from Google
+(`materialFontDownload.ts`), with no `<link>` element: `requestUrl` fetches the
+stylesheet, then the woff2 file it names, and the bytes become a `FontFace`
+added to the document the picker draws in and are saved to the cache from that
+same download. Google chooses the file by user-agent - a browser it knows gets
+the one variable woff2 with the FILL axis, anything else a static TTF per
+weight - and `requestUrl` sends the platform's own (a phone's is its native
+HTTP client's), so the stylesheet request names a desktop Chrome.
+
+`materialFontSession.ts` cancels waiters and owns the `FontFace` registrations
+and request timers across the main document and pop-outs. Every request ends:
+on an answer, after 15 seconds, or when the session does. Every continuation
+after a cache read, face load or network response checks its captured session;
+cache work also checks that its store is still current and alive. Requests
+already in progress cannot be aborted through Obsidian's `requestUrl`, but
+their late results cannot add a font, start another request, or write through
+a stale loader after disable.
 
 ## `IconResolver`
 

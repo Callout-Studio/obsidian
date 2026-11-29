@@ -565,7 +565,7 @@ describe("the network surface is exactly what the README discloses", () => {
 	const ALLOWED_REQUEST_URL: Record<string, string> = {
 		"src/icons/PackDataStore.ts": "whole icon packs, SHA-256 verified against packManifest.ts",
 		"src/icons/packs/material.ts": "one Material Symbols drawing, on demand from the picker",
-		"src/icons/packs/materialFont.ts": "the Material Symbols webfont, for the picker grid",
+		"src/icons/packs/materialFontDownload.ts": "the Material Symbols webfont, for the picker grid",
 		"src/i18n/LocaleStore.ts": "the user's UI language — the one background fetch, argued for in AGENTS.md",
 	};
 
