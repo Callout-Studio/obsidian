@@ -3338,6 +3338,15 @@ The welcome screen can be reopened via the info icon in settings or the
 dev-convenience protocol handler `obsidian://callout-studio-welcome`
 registered in `main.ts`.
 
+The sample's three examples use the splash's own demo callout, `demo`
+(`settings/welcomeDemo.ts`), which no theme names. A theme's generic rules
+still reach it, so `styles.css` restates its look inside `.cs-welcome-modal`
+with selectors heavy enough to outweigh any ordinary theme rule, and no
+`!important`. Where a theme forces one of those properties with an
+`!important` of its own (seven of the dev vault's 257 themes), the splash shows
+the theme's choice, as the user's own callouts there would; see
+[CSS generation § `!important` in `styles.css`](06-css-generation.md#important-in-stylescss).
+
 The sample's **Learn more** link uses `USER_GUIDE_URL` in `WelcomeModal.ts`,
 passed through the existing `repoUrl` translation placeholder. It opens
 `https://callout-studio.github.io/docs/`, the home page of the user guide's

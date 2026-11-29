@@ -20,7 +20,7 @@
  * that a theme can reach its colour through variables, `color-mix()`,
  * inheritance or a Style Settings class, and a text parser sees none of it.
  *
- * ## Four things about the rendering that are load-bearing
+ * ## Five things about the rendering that are load-bearing
  *
  * **The ancestry.** Callouts are rendered inside
  * `.markdown-preview-view > .markdown-rendered`, exactly as
@@ -45,6 +45,11 @@
  * light/dark mode. The cache is dropped on `css-change`, which Obsidian fires
  * for a theme switch, a snippet toggle and an appearance change alike.
  *
+ * **Transitions are finished before the read.** A theme's `transition` on a
+ * callout would hand back a value on the way to the one its rules settle on;
+ * `finishTransitions` jumps every running one to its end, as the claim check
+ * does before each of its reads.
+ *
  * ## The limit, stated once
  *
  * Only the *current* appearance mode can be read. Wrapping the probe in a
@@ -58,6 +63,7 @@ import { obsidianCalloutAttrId } from "../../utils/calloutId";
 import { readThemeAppearance, UNKNOWN_APPEARANCE, type ThemeAppearance } from "./themeAppearance";
 import { stylingSignature } from "./customCssApi";
 import { domReader, readCalloutStyle, type ComputedStyleReader } from "./readCalloutStyle";
+import { finishTransitions } from "./finishTransitions";
 
 export type { ComputedStyleReader } from "./readCalloutStyle";
 
@@ -238,6 +244,8 @@ export class ThemeAppearanceProbe {
 				"",
 				component,
 			);
+			// What the render started (see "Transitions are finished" above).
+			finishTransitions(target);
 			// Each rendered callout names its own id, so ask it rather than
 			// counting. Reading `rendered[index]` instead assumes the renderer
 			// produced exactly one `.callout` per line in the order they were

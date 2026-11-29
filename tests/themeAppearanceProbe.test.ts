@@ -35,7 +35,7 @@
  */
 import assert from "node:assert";
 import { describe, it } from "node:test";
-import { FakeDocument, installFakeDom } from "./support/fakeDom";
+import { FakeDocument, FakeElement, installFakeDom } from "./support/fakeDom";
 import { ThemeAppearanceProbe } from "../src/manager/theme/ThemeAppearanceProbe";
 import type { ComputedStyleReader } from "../src/manager/theme/ThemeAppearanceProbe";
 import { MarkdownRenderer } from "obsidian";
@@ -543,6 +543,54 @@ describe("reading the nodes a theme actually paints", () => {
 			assert.strictEqual(probe.get("note").accent, "theme-violet");
 		} finally {
 			renderer.render = original;
+		}
+	});
+});
+
+describe("a theme's transitions", () => {
+	// A `transition` the theme put on a callout answers a read with a value on
+	// its way to the one the rules settle on. The fake: a transition is running
+	// on every rendered callout, and until it is finished the reader answers
+	// with a colour from before.
+	function transitioning(canFinish: boolean): { read: ComputedStyleReader; restore: () => void } {
+		let running = true;
+		const proto = FakeElement.prototype as unknown as { getAnimations?: unknown };
+		proto.getAnimations = canFinish
+			? () => (running ? [{ transitionProperty: "color", finish: () => void (running = false) }] : [])
+			: undefined;
+		const restoreRender = emitCallouts(["note"]);
+		const read: ComputedStyleReader = (el, pseudo) =>
+			running
+				? { getPropertyValue: (prop: string) => (prop === "color" ? "color-before" : "") }
+				: labelReader(el, pseudo);
+		return {
+			read,
+			restore: () => {
+				restoreRender();
+				delete proto.getAnimations;
+			},
+		};
+	}
+
+	it("finishes them before reading, so the colour is the one the rules settle on", async () => {
+		const { read, restore } = transitioning(true);
+		try {
+			const probe = new ThemeAppearanceProbe(fakeApp(), read);
+			await probe.ensure(["note"], () => {});
+			assert.strictEqual(probe.get("note").accent, "color-note");
+		} finally {
+			restore();
+		}
+	});
+
+	it("reads the colour from before when nothing finishes them (the fake's control)", async () => {
+		const { read, restore } = transitioning(false);
+		try {
+			const probe = new ThemeAppearanceProbe(fakeApp(), read);
+			await probe.ensure(["note"], () => {});
+			assert.strictEqual(probe.get("note").accent, "color-before");
+		} finally {
+			restore();
 		}
 	});
 });

@@ -347,6 +347,51 @@ describe("heading callouts", () => {
 		assert.ok(!widgets(h).some((w) => w instanceof CalloutTokenWidget));
 	});
 
+	/** The widget-less replaces in the raised set: the heading's hidden marks. */
+	const hiddenMarks = (h: Harness): Array<[number, number]> =>
+		ranges(h.instance.raised)
+			.filter(([, , widget]) => widget === undefined)
+			.map(([from, to]) => [from, to]);
+
+	it("hides the `##` and its space itself while the token is collapsed", () => {
+		// Core hides them too, but on a schedule that stalls (see
+		// CSS_HEADING_HIDE_MARKS); a stylesheet cannot, because core declares
+		// `font-size: inherit !important` on the very span.
+		const h = harness(DOC, { selection: AWAY });
+		assert.deepStrictEqual(hiddenMarks(h), [[0, 3]]);
+	});
+
+	it("gives the marks back while the caret is on the line", () => {
+		const h = harness(DOC, { selection: 5 });
+		assert.deepStrictEqual(hiddenMarks(h), []);
+	});
+
+	it("hides exactly the marks core would, at any level", () => {
+		// The hashes and ONE space or tab: further spaces before `[!` stay
+		// shown, as they do on a plain heading. After a tab Live Preview draws
+		// no heading and hides nothing, but Obsidian's parser, reading view and
+		// the Outline read one, so the plugin hides the marks there too.
+		const cases: Array<[string, Array<[number, number]>]> = [
+			["# [!note] Title\nbody", [[0, 2]]],
+			["###### [!note] Title\nbody", [[0, 7]]],
+			["###   [!note] Title\nbody", [[0, 4]]],
+			["- ## [!note] Title\nbody", [[2, 5]]],
+			["##\t[!note] Title\nbody", [[0, 3]]],
+		];
+		for (const [doc, marks] of cases) {
+			const h = harness(doc, { selection: doc.length });
+			assert.deepStrictEqual(hiddenMarks(h), marks, JSON.stringify(doc));
+		}
+	});
+
+	it("outranks a hide core opens where the marks do", () => {
+		// Core's hide opens at the same offset; ours ranks first, so it is the
+		// one drawn there, whatever range core's covers.
+		const h = harness(DOC, { selection: AWAY });
+		const opening = pointsDrawn(h, DOC, [[0, 2]]).filter(([from, to]) => from === 0 && to > from);
+		assert.deepStrictEqual(opening, [[0, 3, undefined]]);
+	});
+
 	it("stays collapsed while the editor is not focused", () => {
 		// An embedded settings preview parks its caret at position 0, which
 		// would otherwise permanently reveal a token on the first line.

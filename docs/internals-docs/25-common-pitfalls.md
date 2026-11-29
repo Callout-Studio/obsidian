@@ -198,6 +198,13 @@ sufficient**. Common cases that also need an explicit follow-up call:
   exclusions: that would put Studio border/radius/scale/alignment onto every
   unrecognized native Block and defeat the deliberately weak fallback. See
   [CSS generation § standing down](06-css-generation.md#standing-down-three-mechanisms).
+- **`styles.css` takes no `!important`** (`tests/repoStyles.test.ts` fails on
+  one). It loads before the theme, so a heavier selector beats any ordinary
+  theme rule; repeat a class instead. A property a theme forces with an
+  `!important` of its own is the theme's to keep. To hide text in the editor
+  that core styles with `!important`, use a replace decoration, as the
+  heading's `###` does. See
+  [CSS generation § `!important` in `styles.css`](06-css-generation.md#important-in-stylescss).
 - **The unknown Block fallback also wraps its complete exclusion list in
   `:where()`**, leaving the selector at exactly `(0,1,0)` regardless of how
   many known ids and aliases exist. Do not replace it with a growing `:not()`

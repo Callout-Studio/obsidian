@@ -71,7 +71,9 @@ interface BuiltDecorations {
 	/**
 	 * The replace widgets that open where core may open a replace of its own:
 	 * the heading token, both kinds of pill, and the whole-link replacement of
-	 * a title-less reference (`[[#[!id]]]`).
+	 * a title-less reference (`[[#[!id]]]`). Also the plain replace that hides a
+	 * heading callout's `###`, which opens exactly where core's own hide of the
+	 * same marks does.
 	 *
 	 * Core hides brackets with replaces of its own — a wikilink's `[[`, and the
 	 * `[` and `]` of anything it reads as a reference link, which `[!a] [!b]`
@@ -100,6 +102,20 @@ const SKIP_NODE_RE = /codeblock|frontmatter|yaml|inline-code|math|comment/i;
 /** True when `text[i]` is a space or tab (bounds-safe). */
 function isSpaceAt(text: string, i: number): boolean {
 	return text[i] === " " || text[i] === "\t";
+}
+
+/**
+ * Where a heading token's ATX marks sit on its line: the hashes and the one
+ * space or tab after them. After a space that is the span core hides on a
+ * plain heading (`cm-formatting-header`). After a tab, Live Preview draws no
+ * heading and hides nothing, though Obsidian's own parser, reading view and the
+ * Outline all read one; hiding the marks here makes the editor match them. Any
+ * further whitespace before `[!` stays shown, as it does on a plain heading.
+ */
+function headingMarksRange(lineText: string, token: { from: number; headingLevel: number }): [number, number] {
+	let hashesEnd = token.from;
+	while (isSpaceAt(lineText, hashesEnd - 1)) hashesEnd--;
+	return [hashesEnd - token.headingLevel, hashesEnd + 1];
 }
 
 export function createCalloutViewPlugin(host: LivePreviewHost) {
@@ -434,8 +450,9 @@ function decorateLine(
 			if (!headingEnabled) continue;
 			const resolved = resolveCalloutDef(host.registry, token.rawId);
 			// One predicate for the whole heading: it decides the token widget
-			// below AND the class that hides the ATX `###`. Obsidian owns the
-			// hashes on a rebuild schedule that is allowed to stall (see
+			// below, the replace that hides the ATX `###` with it, and the class
+			// that marks the line collapsed. Obsidian hides the hashes on a
+			// rebuild schedule that is allowed to stall (see
 			// CSS_HEADING_HIDE_MARKS), so leaving them to it lets a raw `###`
 			// surface in front of an otherwise finished bar.
 			const collapsed = !selectionTouches(lineFrom, lineTo);
@@ -483,6 +500,15 @@ function decorateLine(
 			// …but the token collapses to icon(+name) only while the caret
 			// is elsewhere, so the raw syntax is editable in place.
 			if (collapsed) {
+				// Raised for the token's reason: core's own hide of the marks
+				// opens at the same offset, and the tie has to be ours.
+				const [marksFrom, marksTo] = headingMarksRange(lineText, token);
+				midLine.push({
+					from: lineFrom + marksFrom,
+					to: lineFrom + marksTo,
+					deco: Decoration.replace({}),
+					raised: true,
+				});
 				const headingLine = view.state.doc.lineAt(lineFrom).number - 1;
 				midLine.push({
 					from,

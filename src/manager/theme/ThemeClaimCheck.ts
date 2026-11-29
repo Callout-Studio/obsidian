@@ -39,6 +39,7 @@ import { Component, MarkdownRenderer, Platform, type App } from "obsidian";
 import { obsidianCalloutAttrId } from "../../utils/calloutId";
 import { reparseTheme, themeCss, themeSheet, themeSignature } from "./customCssApi";
 import { localClaimVerdicts, type ClaimVerdictStore } from "./themeClaimCache";
+import { finishTransitions } from "./finishTransitions";
 import { domReader, type ComputedStyleReader } from "./readCalloutStyle";
 import { changesVisibly, sampledStyle, type CalloutStyle } from "./themeClaimEffect";
 import { namesInSelector, styleSettingsClasses, withoutName } from "./themeClaimSelectors";
@@ -121,34 +122,6 @@ function classesUnder(root: Element): Set<string> {
 	};
 	walk(root);
 	return out;
-}
-
-/**
- * Jump every CSS transition running in `el`'s subtree, pseudo-elements
- * included, to its end, so a computed value read now is the one the rules
- * settle on and not a frame of the way there.
- *
- * A theme's `transition` on a callout would otherwise answer the switch with
- * the value it had a moment ago and hide the very difference being measured.
- * `styles.css` already turns transitions off inside the probe, but a theme
- * rule with `!important` and more weight wins that. Keyframe animations are
- * left alone: an infinite one cannot finish, and it reads the same both ways.
- */
-function finishTransitions(el: Element): void {
-	const running =
-		(el as Element & { getAnimations?: (options?: { subtree?: boolean }) => Animation[] }).getAnimations?.({
-			subtree: true,
-		}) ?? [];
-	for (const animation of running) {
-		if (typeof (animation as Animation & { transitionProperty?: unknown }).transitionProperty !== "string") {
-			continue;
-		}
-		try {
-			animation.finish();
-		} catch {
-			/* one that cannot finish keeps running; the read errs toward the theme */
-		}
-	}
 }
 
 /** Ids per synchronous pass on a phone or tablet - see {@link ThemeClaimCheck.compare}. */

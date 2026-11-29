@@ -16,16 +16,20 @@ export const CSS_INLINE_TOKEN = "cs-inline-callout";
 export const CSS_HEADING_LINE = "cs-heading-callout";
 /**
  * Live Preview only: added to the bar for exactly as long as the `[!id]` token
- * is collapsed behind its widget, so the CSS rule that hides the ATX `###` runs
- * off the SAME predicate the widget does.
+ * is collapsed behind its widget — the same span the view plugin hides the ATX
+ * `###` for, with a replace decoration of its own. Nothing styles the class;
+ * the context-click guard (livepreview/contextClick.ts) recognises a rendered
+ * heading by it.
  *
- * Obsidian hides the hashes with a replace decoration of its own, on its own
- * rebuild schedule — one that skips entirely while the mouse is held (on mobile
- * that is a 700ms window after EVERY caret move), while an IME is composing,
- * and while the syntax tree sits behind the viewport. This plugin's rebuilds
- * have no such skips, so the two pipelines can disagree for a frame or longer
- * and the raw `###` surfaces in front of a fully rendered bar. Owning the
- * hashes here makes that disagreement unreachable.
+ * Obsidian hides the hashes with a replace decoration too, on its own rebuild
+ * schedule — one that skips entirely while the mouse is held (on mobile that is
+ * a 700ms window after EVERY caret move), while an IME is composing, and while
+ * the syntax tree sits behind the viewport. This plugin's rebuilds have no such
+ * skips, so the two pipelines can disagree for a frame or longer and the raw
+ * `###` surfaces in front of a fully rendered bar. Hiding the hashes off the
+ * SAME predicate as the widget makes that disagreement unreachable. A
+ * stylesheet cannot: core declares `font-size: inherit !important` on the very
+ * span that holds them (`.HyperMD-header .cm-header-N`).
  */
 export const CSS_HEADING_HIDE_MARKS = "cs-heading-hide-marks";
 export const CSS_HEADING_TOKEN = "cs-heading-token";

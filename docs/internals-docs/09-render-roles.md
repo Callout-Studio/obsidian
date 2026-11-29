@@ -335,12 +335,42 @@ make it a link) kept its pill until the caret went in and back out.
 
 So `buildDecorations` returns two sets. Every replace widget over a token goes
 in `raised`, which the plugin `provide`s at `Prec.highest`: the heading token,
-both kinds of pill, and the whole-link replacement. Marks, line decorations,
+both kinds of pill, and the whole-link replacement - and with them the plain
+replace that hides a heading's `###` (below). Marks, line decorations,
 the in-link ref icons and the fold chevron stay in `decorations` at default
 precedence. The widgets then always open their range, and core's hides inside
 them are skipped. Marks stay at default precedence because precedence also
 decides how mark decorations nest. Raising the heading title mark, for
 example, would wrap it outside core's header spans.
+
+### Hiding the heading's hashes
+
+While a heading's token is collapsed, the plugin hides the ATX marks in front
+of it as well: the hashes and the one space or tab after them
+(`headingMarksRange`). After a space that is the `cm-formatting-header` span
+core hides on a plain heading. After a tab (`##\t[!id]`) Live Preview draws no
+heading and hides nothing, though Obsidian's own parser, reading view and the
+Outline all read one, so hiding the marks there makes the editor match them.
+Further spaces before `[!` stay shown, as they do on a plain heading. It is a widget-less `Decoration.replace` in `raised`, built off
+the same `collapsed` predicate and frozen selection as the token widget, so the
+two can never disagree. The line carries `cs-heading-hide-marks` for the same
+span; nothing styles it, and the context-click guard finds rendered headings by
+it.
+
+Core hides the marks too, but its view plugin declines to rebuild while the
+mouse is held (on mobile, for 700 ms after every caret move), while an IME is
+composing, and while the syntax tree is behind the viewport. Left to core, a
+raw `###` would show in front of a bar that had otherwise finished drawing.
+Core's hide opens at the same offset as this one, which is why it is raised:
+the tie goes to the plugin, and core's hide inside it is skipped.
+
+Why not a stylesheet rule: no rule can shrink the span without `!important`,
+because core declares `.HyperMD-header .cm-header-N { font-size: inherit
+!important }` on it (Obsidian 1.15.1's `app.css`). Even with `!important`, a
+theme's heavier one won: Catppuccin, Maple and Carbon, and Willemstad and
+MagicUser behind an option. A decoration has no such contest, and it keeps
+`styles.css` free of the flag Obsidian's plugin review warns about (see
+[CSS generation § `!important` in `styles.css`](06-css-generation.md#important-in-stylescss)).
 
 ### `refreshAllCalloutEditors()`
 

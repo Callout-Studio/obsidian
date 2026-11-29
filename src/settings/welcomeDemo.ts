@@ -14,8 +14,9 @@
  * preview slot under an id of its own, `WELCOME_DEMO_ID`. No theme has a rule
  * for an id it has never heard of, which removes the by-name attack;
  * `styles.css` then pins the result inside `.cs-welcome-modal` against a
- * theme's *generic* callout selectors, which is the half an id change cannot
- * fix.
+ * theme's ordinary *generic* callout selectors, which is the half an id change
+ * cannot fix. A property a theme forces with `!important` stays the theme's,
+ * as it does on the user's own callouts there.
  *
  * That id is `demo` and is **not** in `RESERVED_DEMO_IDS`, unlike the one the
  * per-role style popups use — the splash sample is copy a user reads, so it is

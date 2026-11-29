@@ -257,6 +257,7 @@ describe("class names in styles.css and src/ agree", () => {
 		"cs-icon-libraries", // Manage icon libraries' body, a hook for tests and snippets; its groups are Obsidian's SettingGroups
 		"cs-icon-library-reset", // finds the Available heading's reset arrow in tests; Obsidian draws the extra button, cs-reset-idle hides it
 		"cs-box", // marks every box of the plugin's settings (declarative/rowParts.ts); tests find the boxes by it. No rule keys on it since the rows went back to Obsidian's own alignment
+		"cs-heading-hide-marks", // marks a heading bar whose token is collapsed; the context-click guard finds rendered headings by it, and a replace decoration hides the `###`
 		// Window classes that only set a width until 2026-10-23. The windows are
 		// Obsidian's 560px dialog now; the classes stay as hooks a user's own
 		// snippet may already target.
@@ -505,6 +506,29 @@ describe("styles.css declares no multi-column property", () => {
 			hits,
 			[],
 			report("Rewrite these without a multi-column property (e.g. column-gap → gap):", hits),
+		);
+	});
+});
+
+/* -------------------------------------------------------------------------- */
+/* No !important                                                              */
+/* -------------------------------------------------------------------------- */
+
+describe("styles.css declares nothing !important", () => {
+	// Obsidian's plugin review warns on every one ("Avoid !important — override
+	// styles by increasing selector specificity or using CSS variables
+	// instead"). This file loads before the theme, so a heavier selector beats
+	// any ordinary theme rule — repeat a class. What it cannot beat, a theme's
+	// own `!important`, it leaves to the theme on purpose: the welcome splash
+	// then shows what the user's callouts look like there
+	// (docs/internals-docs/06-css-generation.md, "!important in styles.css").
+	// Comments are blanked, so explaining a rule is still allowed.
+	it("has no !important declaration", () => {
+		const hits = [...css.matchAll(/!important/g)].map((m) => `styles.css:${lineOf(cssRaw, m.index ?? 0)}`);
+		assert.deepStrictEqual(
+			hits,
+			[],
+			report("Raise the selector's weight instead of marking these !important:", hits),
 		);
 	});
 });

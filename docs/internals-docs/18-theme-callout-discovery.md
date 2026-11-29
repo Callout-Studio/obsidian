@@ -639,15 +639,18 @@ Decisions in the measurement:
   reaches another's callout), never hide one. Reading view first; only an id it
   shows no difference for is read again in Live Preview's ancestry, and the
   "rules on" side is read lazily, stopping at the first visible difference.
-- **A theme's transitions are finished before each read** (`finishTransitions`).
+- **A theme's transitions are finished before each read**
+  ([`finishTransitions`](../../src/manager/theme/finishTransitions.ts)).
   Switching a rule off starts any `transition` the theme put on the callout,
   and a value read right then is the one it had a moment ago - the difference
-  hidden, the callout wrongly handed back. `styles.css` turns transitions off
-  inside `.cs-theme-probe`, but a theme rule with `!important` and more weight
-  wins that, so every CSS transition in the rendered callouts (pseudo-elements
-  included, `getAnimations({ subtree: true })`) is jumped to its end after the
-  rules go off and again after they come back. Keyframe animations are left
-  alone: an infinite one cannot finish, and it reads the same both ways.
+  hidden, the callout wrongly handed back. So every CSS transition in the
+  rendered callouts (pseudo-elements included, `getAnimations({ subtree: true
+  })`) is jumped to its end after the rules go off and again after they come
+  back. Nothing in `styles.css` turns them off: the theme loads after it, so a
+  static rule loses to any theme transition at equal weight (Origami's
+  `.callout { transition: all 750ms !important }` beat even the one that
+  carried `!important`). Keyframe animations are left alone: an infinite one
+  cannot finish, and it reads the same both ways.
 - **Passes are tasks of their own, in idle time** (`compare`, `nextIdleTask`).
   The check waits for an idle moment (`requestIdleCallback`, at most a second;
   a macrotask where a webview lacks it) after the `css-change` or the launch
@@ -914,6 +917,8 @@ it. Four things about that rendering are load-bearing:
   layout and no used values for masks or backgrounds; every theme would read as
   unknown. The host is parked at `left: -10000px` with `contain: layout style`
   (`.cs-theme-probe` in `styles.css`).
+- **A theme's transitions are finished before the read**, once after the
+  render, with the same `finishTransitions` the claim check uses.
 - **One batch per theme change.** Every wanted id goes into a single
   `MarkdownRenderer.render` call as `> [!id] ` lines - the header alone, never
   the user's display name, because a name carrying a newline would split into two

@@ -1519,6 +1519,58 @@ The print resets are the subtle half. `textSweepRules`' `@media print` block and
 importance as what they cancel. An `!important` sweep above an ordinary reset
 would print the unclipped block over the title that the reset exists to undo.
 
+### `!important` in `styles.css`
+
+The static sheet is the other way round: it has none. Obsidian's plugin review
+reads `styles.css` and warns on every `!important` in it ("Avoid !important —
+override styles by increasing selector specificity or using CSS variables
+instead"); it does not see the generated sheet. `tests/repoStyles.test.ts`
+fails on any.
+
+`styles.css` is inserted **before** the theme
+([Where the CSS lands in the cascade](#where-the-css-lands-in-the-cascade)), so
+a tie goes to the theme and a heavier selector is how this file wins: the house
+style is a class repeated once more than the rule it fights. That beats any
+ordinary theme rule. What no selector outranks is a theme's own `!important` on
+the same property, and this file lets the theme have it.
+
+The only place that costs something visible is the welcome splash's demo
+([Settings UI § `WelcomeModal`](16-settings-ui-and-modals.md#welcomemodal---the-one-chrome-opt-out)),
+which restates the plugin's look with heavy selectors. Across the dev vault's
+257 themes, in light and dark, these themes force a property of it with
+`!important` on a selector naming no callout, and the splash shows their
+choice:
+
+| Property | Forced by |
+| --- | --- |
+| the box's `background-color` | Bolt, GitHubDHC, Ultra Lobster (`.callout { background-color: … !important }`), Minimal Dracula |
+| the box's `border-color` | Firefly (`* { border-color: currentColor !important }`), Ultra Lobster, Minimal Dracula |
+| the title's `color`, and its icon's | Notation 2 (`.callout-title`), Minimal Dracula (`.callout-title`, `.callout-icon`) |
+| the inline pill's `background-color` | Brainhack (`.markdown-rendered { background-color: … !important }`, a class a pill with text carries itself, see `livepreview/widgets.ts`) |
+
+That is deliberate, not a loss: it is how the user's own callouts look under
+those themes too, and the splash's job is to show what they will get, as the
+live preview does (`settings/LiveCalloutPreview.ts`). Everything else in the
+splash holds under every theme: the generated sheet already sets `--cs-accent`
+on that callout with `!important`, and a theme's `!important` heading rule lands
+on the heading's line, never on its title, icon or pill, which declare their
+own colour.
+
+The list was measured, and a change here should be measured the same way: drop
+a flag and compare computed styles across all 257 themes in light and dark,
+first in a real Chromium with Obsidian 1.15.1's `app.css`, this sheet and the
+plugin's generated CSS, then in Obsidian itself. The pill's `.markdown-rendered`
+showed up only there; the Chromium fixture did not carry the class.
+
+Two more that are not here, on purpose:
+
+- **The heading's `###`** is hidden by a replace decoration, not by
+  `font-size: 0`: core declares `font-size: inherit !important` on that span
+  ([Render roles § Hiding the heading's hashes](09-render-roles.md#hiding-the-headings-hashes)).
+- **The theme probes** turn no transitions off in CSS. A static rule loses to
+  any theme transition at equal weight, and both readers finish them in script
+  instead ([Theme callout discovery](18-theme-callout-discovery.md)).
+
 ## Detecting what the theme claims
 
 Emission needs two answers out of `manager/theme/`, and they come from one text

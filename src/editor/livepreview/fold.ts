@@ -97,8 +97,9 @@ const PARSE_CATCHUP_MS = 30;
  * fill the same screen. So on a note big enough for Lezer's incremental parse to
  * be behind, toggling a heading leaves every plain `#### Title` that came into
  * view showing its raw hashes until the idle parse worker happens to catch up.
- * (Heading callouts never show this: their hashes are hidden by this plugin's
- * own CSS_HEADING_HIDE_MARKS, which has none of core's brakes.)
+ * (Heading callouts never show this: this plugin hides their hashes itself,
+ * with a replace decoration that has none of core's brakes — see
+ * CSS_HEADING_HIDE_MARKS.)
  *
  * Nudging the parser past the viewport ourselves ends it in the same frame:
  * forceParsing dispatches an empty transaction whenever the tree advances, and
