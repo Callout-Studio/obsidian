@@ -117,6 +117,10 @@ A callout can have several IDs, for example `[!описание]`, `[!вид]` a
 
 Built-in callouts work the same way, with one difference: Obsidian's own extra names for a built-in, such as `[!cite]` for Quote or `[!tldr]` for Abstract, don't count. A theme that restyles `[!quote]` takes the whole Quote callout even if it never mentions `[!cite]`, and Obsidian keeps drawing `[!cite]` as it always has. That stays true if you add an ID of your own to Quote: your ID uses your design, and `[!quote]` and `[!cite]` look as they did.
 
+## Known theme conflicts
+
+- **Brainhack:** in the editor, an Inline callout with text (`[!type]{text}`) appears without its background tint; its icon and text keep their color. Reading view shows it as usual. Brainhack paints a background on rendered Markdown, which these callouts use to format code and highlights in their text.
+
 ## If a callout moved after an update
 
 Callout Studio checks whether your theme really draws each built-in callout, and each callout you made, that its stylesheet mentions. After updating to a version with this check you may notice:

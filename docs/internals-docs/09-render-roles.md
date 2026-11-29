@@ -79,6 +79,18 @@ for it (flashing a half-typed payload would be noise), but discovery/statistics
 must still count the token, which is why the parser *reports* it and lets
 renderers decide, mirroring `shouldRenderToken`'s split.
 
+In Live Preview the pill itself wears `markdown-rendered`
+(`CalloutContentPillWidget.toDOM`), because Obsidian styles inline code and
+highlights only through that ancestor (`.markdown-rendered code`, `… mark` in
+`app.css`). Themes read the class as reading view's surface, and what they
+paint on it reaches the pill: Brainhack's `background-color:
+var(--background-2) !important` takes the pill's tint (the colour of its
+editor, so the pill's text and icon stay coloured on the page). Dropping the
+class would cost more: 130 of the dev vault's 257 themes style rendered inline
+code directly and 97 style highlights, and pills would stop following them. So
+it stays, and users are told about Brainhack
+([Theme integration](../user-guide/19-theme-integration.md#known-theme-conflicts)).
+
 Nested `{…}` payloads (`[!a]{outer [!b]{inner}}`) are **not a supported
 syntax**, but `nestedInlineTokens()` still needs the scanner to report the
 inner token - omitting it would desync the reading-view escape-pairing logic,

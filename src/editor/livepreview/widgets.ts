@@ -379,6 +379,9 @@ export class CalloutContentPillWidget extends WidgetType {
 		// is the one this plugin's other MarkdownRenderer hosts already use
 		// (stylePreview.ts's spacing demo, LiveCalloutPreview's fallback), and the
 		// unwrap guard keeps block content out, so only inline rules can apply.
+		// A theme that paints the class as reading view's surface reaches the
+		// pill too (Brainhack takes its tint); the trade is in
+		// docs/internals-docs/09-render-roles.md, "The `{…}` pill text".
 		el.classList.add("markdown-rendered");
 
 		// A widget can be re-rendered without an intervening destroy(); never
