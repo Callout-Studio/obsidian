@@ -102,6 +102,11 @@ export class FakeText {
 		this.text = nodeValue;
 	}
 
+	/** Obsidian puts its cross-window `instanceof` on every Node, text included. */
+	instanceOf(type: abstract new (...args: never[]) => unknown): boolean {
+		return this instanceof type;
+	}
+
 	get nodeValue(): string {
 		return this.text;
 	}

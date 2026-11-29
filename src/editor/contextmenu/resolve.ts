@@ -8,11 +8,13 @@
  *   3. block callout (Live Preview widget → editor coords → reading DOM)
  */
 import { EditorView } from "@codemirror/view";
-import { Editor, editorInfoField, type MarkdownSectionInformation, MarkdownView } from "obsidian";
+import { Editor, editorInfoField, MarkdownView } from "obsidian";
 import type CalloutStudioPlugin from "../../main";
 import { normalizeCalloutId, obsidianCalloutAttrId } from "../../utils/calloutId";
 import { scanLineForCalloutTokens } from "../calloutTokens";
 import { CSS_HEADING_LINE, CSS_HEADING_TOKEN, CSS_INLINE_TOKEN } from "../renderShared";
+import { analyzeQuoteLines } from "./quoteLines";
+import { findReadingSection, type ReadingSection, sectionText } from "./readingSections";
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -20,6 +22,7 @@ export const CALLOUT_HEADER_REGEX = /^(\s*>[\s>]*)\[!([^\]]+)\]/;
 export const CALLOUT_FOLD_MARK_REGEX = /^(\s*>[\s>]*)\[!([^\]]+)\]([+-])?/;
 const LIVE_PREVIEW_SELECTOR = ".markdown-source-view.is-live-preview";
 const READING_CALLOUT_SELECTOR = ".callout[data-callout]";
+const QUOTE_LINE = /^\s*>/;
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -57,8 +60,16 @@ export type ResolvedCalloutContext =
 	  })
 	| (BaseContext & { role: "inline" });
 
-interface PreviewSectionLookup {
-	getSectionInfo(el: HTMLElement): MarkdownSectionInformation | null;
+/** A rendered callout, described the way the source matcher needs it. */
+interface RenderedCallout {
+	/** Its `data-callout`, in Obsidian's attribute space. */
+	attrId: string;
+	/** Its depth, in the source's terms (`>` markers). */
+	quoteDepth: number;
+	/** Rendered callouts before it in the same block with its id… */
+	sameIdBefore: number;
+	/** …and with its id at its depth. */
+	sameIdAndDepthBefore: number;
 }
 
 // ─── Top-level resolver ──────────────────────────────────────────────────────
@@ -150,8 +161,7 @@ function resolveHeadingContext(plugin: CalloutStudioPlugin, trigger: PointerCont
 			}
 		}
 	} else {
-		const sectionInfo = getSectionInfo(view, headingEl);
-		if (sectionInfo) headingLine = sectionInfo.lineStart;
+		headingLine = readingSection(view, headingEl)?.info.lineStart ?? null;
 	}
 	if (headingLine == null) return null;
 
@@ -182,7 +192,7 @@ function resolveHeadingContext(plugin: CalloutStudioPlugin, trigger: PointerCont
 function resolveCalloutWidgetContext(plugin: CalloutStudioPlugin, targetEl: Element): ResolvedCalloutContext | null {
 	const calloutEl = targetEl.closest(".cm-callout");
 	const cmRoot = calloutEl?.closest(".cm-editor");
-	if (!calloutEl || !cmRoot?.instanceOf(HTMLElement)) return null;
+	if (!calloutEl?.instanceOf(HTMLElement) || !cmRoot?.instanceOf(HTMLElement)) return null;
 
 	const editorView = EditorView.findFromDOM(cmRoot);
 	const editor = editorView?.state.field(editorInfoField, false)?.editor;
@@ -240,16 +250,14 @@ function resolveReadingContext(view: MarkdownView, targetEl: Element): ResolvedC
 	const calloutEl = targetEl.closest(READING_CALLOUT_SELECTOR);
 	if (!calloutEl?.instanceOf(HTMLElement)) return null;
 
-	const sectionInfo = getSectionInfo(view, calloutEl);
-	if (!sectionInfo) return null;
+	const section = readingSection(view, calloutEl);
+	if (!section) return null;
 
-	// Obsidian writes the DASH form here (`> [!multi word callout]` becomes
-	// `data-callout="multi-word-callout"`), so match the source lines in that
-	// same space rather than against the space-form normalized id.
-	const calloutAttrId = obsidianCalloutAttrId(calloutEl.getAttribute("data-callout") ?? "");
-	if (!calloutAttrId) return null;
+	const rendered = describeRenderedCallout(calloutEl, section.el, 0);
+	if (!rendered) return null;
 
-	const callout = findCalloutInSection(sectionInfo, calloutAttrId, getCalloutDomDepth(calloutEl));
+	const { info } = section;
+	const callout = findCalloutInSection(info.lineStart, sectionText(info), rendered);
 	if (!callout) return null;
 
 	return {
@@ -265,22 +273,40 @@ function resolveReadingContext(view: MarkdownView, targetEl: Element): ResolvedC
 
 // ─── Callout finders ─────────────────────────────────────────────────────────
 
-// Walk up from startLine until we hit a callout header or a non-quote line.
+// The callout a source line belongs to: the nearest header above it that still
+// encloses it. Nearest alone is not enough once callouts nest — a parent's line
+// below a child would land on the child — so each line's depth (see
+// quoteLines.ts) bounds the walk: a header deeper than any line between it and
+// the clicked one is a child that had already ended.
 function findCalloutAtLine(editor: Editor, startLine: number): CalloutInfo | null {
-	for (let line = startLine; line >= 0; line--) {
-		const text = editor.getLine(line);
-		const match = CALLOUT_HEADER_REGEX.exec(text);
-		if (match && match[1] !== undefined && match[2] !== undefined) {
-			return {
-				id: normalizeCalloutId(match[2]),
-				headerLine: line,
-				prefix: match[1],
-				quoteDepth: countQuoteDepth(match[1]),
-			};
-		}
-		if (!/^\s*>/.test(text)) return null;
+	if (!QUOTE_LINE.test(editor.getLine(startLine))) return null;
+	let top = startLine;
+	while (top > 0 && QUOTE_LINE.test(editor.getLine(top - 1))) top--;
+
+	const lines: string[] = [];
+	for (let line = top; line <= startLine; line++) lines.push(editor.getLine(line));
+	const analysis = analyzeQuoteLines(lines);
+
+	let bound = Infinity;
+	for (let index = lines.length - 1; index >= 0; index--) {
+		const quoteLine = analysis[index];
+		if (!quoteLine) continue;
+		bound = Math.min(bound, quoteLine.depth);
+		const callout = quoteLine.isHeader ? headerAt(lines[index] ?? "", top + index) : null;
+		if (callout && callout.quoteDepth <= bound) return callout;
 	}
 	return null;
+}
+
+function headerAt(text: string, line: number): CalloutInfo | null {
+	const match = CALLOUT_HEADER_REGEX.exec(text);
+	if (!match || match[1] === undefined || match[2] === undefined) return null;
+	return {
+		id: normalizeCalloutId(match[2]),
+		headerLine: line,
+		prefix: match[1],
+		quoteDepth: countQuoteDepth(match[1]),
+	};
 }
 
 // One Live Preview widget draws a whole callout, nested callouts included, so
@@ -292,80 +318,84 @@ function findCalloutAtLine(editor: Editor, startLine: number): CalloutInfo | nul
 function findCalloutInWidget(
 	editor: Editor,
 	widgetLine: number,
-	calloutEl: Element,
+	calloutEl: HTMLElement,
 	targetEl: Element,
 ): CalloutInfo | null {
 	const header = editor.getLine(widgetLine);
-	const match = CALLOUT_HEADER_REGEX.exec(header);
-	if (!match || match[1] === undefined || match[2] === undefined) return null;
-	const outer: CalloutInfo = {
-		id: normalizeCalloutId(match[2]),
-		headerLine: widgetLine,
-		prefix: match[1],
-		quoteDepth: countQuoteDepth(match[1]),
-	};
+	const outer = headerAt(header, widgetLine);
+	if (!outer) return null;
 
 	const renderedEl = targetEl.closest(READING_CALLOUT_SELECTOR);
 	if (!renderedEl?.instanceOf(HTMLElement) || !calloutEl.contains(renderedEl)) return outer;
-	const calloutAttrId = obsidianCalloutAttrId(renderedEl.getAttribute("data-callout") ?? "");
-	if (!calloutAttrId) return outer;
+	const rendered = describeRenderedCallout(renderedEl, calloutEl, outer.quoteDepth - 1);
+	if (!rendered) return outer;
 
 	// The widget's source: its header and the quoted lines that follow it.
 	const lines = [header];
 	for (let line = widgetLine + 1; line < editor.lineCount(); line++) {
 		const text = editor.getLine(line);
-		if (!/^\s*>/.test(text)) break;
+		if (!QUOTE_LINE.test(text)) break;
 		lines.push(text);
 	}
-	const quoteDepth = outer.quoteDepth - 1 + getCalloutDomDepth(renderedEl, calloutEl);
-	return findCalloutInSection({ lineStart: widgetLine, text: lines.join("\n") }, calloutAttrId, quoteDepth);
+	return findCalloutInSection(widgetLine, lines.join("\n"), rendered);
 }
 
-// Scan a rendered section's source text for a callout header matching the
-// given id and quote depth. Falls back: same id → same depth → first callout.
+// Which rendered callout `renderedEl` is within `block` — a Live Preview widget
+// or a reading-view section: its id, its depth (`depthOffset` plus the rendered
+// callouts around it inside `block`) and how many callouts before it, in
+// document order, share its id. Document order is source order, so that count
+// is what tells two same-type siblings apart.
 //
-// The id match runs in Obsidian's *attribute* space (see obsidianCalloutAttrId)
+// The id is read in Obsidian's *attribute* space (see obsidianCalloutAttrId)
 // because that projection is all the rendered DOM preserves: `> [!multi word
-// callout]` renders as `data-callout="multi-word-callout"`, so comparing the
-// caller's attribute against the space-form source ids would never match. For
-// ids that legitimately contain dashes the projection is the identity.
-function findCalloutInSection(
-	sectionInfo: Pick<MarkdownSectionInformation, "lineStart" | "text">,
-	calloutAttrId: string,
-	quoteDepth: number,
-): CalloutInfo | null {
-	let sameIdMatch: CalloutInfo | null = null;
-	let sameDepthMatch: CalloutInfo | null = null;
-	let firstCallout: CalloutInfo | null = null;
+// callout]` renders as `data-callout="multi-word-callout"`.
+function describeRenderedCallout(
+	renderedEl: HTMLElement,
+	block: HTMLElement,
+	depthOffset: number,
+): RenderedCallout | null {
+	const attrId = obsidianCalloutAttrId(renderedEl.getAttribute("data-callout") ?? "");
+	if (!attrId) return null;
+	const depthOf = (el: HTMLElement): number => depthOffset + getCalloutDomDepth(el, block);
+	const quoteDepth = depthOf(renderedEl);
 
-	for (const [index, lineText] of sectionInfo.text.split("\n").entries()) {
-		const match = CALLOUT_HEADER_REGEX.exec(lineText);
-		if (!match || match[1] === undefined || match[2] === undefined) {
-			continue;
-		}
+	let sameIdBefore = 0;
+	let sameIdAndDepthBefore = 0;
+	for (const other of Array.from(block.querySelectorAll<HTMLElement>(READING_CALLOUT_SELECTOR))) {
+		if (other === renderedEl) break;
+		if (obsidianCalloutAttrId(other.getAttribute("data-callout") ?? "") !== attrId) continue;
+		sameIdBefore++;
+		if (depthOf(other) === quoteDepth) sameIdAndDepthBefore++;
+	}
+	return { attrId, quoteDepth, sameIdBefore, sameIdAndDepthBefore };
+}
 
-		const callout: CalloutInfo = {
-			id: normalizeCalloutId(match[2]),
-			headerLine: sectionInfo.lineStart + index,
-			prefix: match[1],
-			quoteDepth: countQuoteDepth(match[1]),
-		};
-
-		if (!firstCallout) firstCallout = callout;
-
-		// `callout.id` stays space-form for the caller; only the comparison
-		// moves into attribute space.
-		const attrId = obsidianCalloutAttrId(callout.id);
-
-		if (attrId === calloutAttrId && callout.quoteDepth === quoteDepth) {
-			return callout;
-		}
-
-		if (!sameIdMatch && attrId === calloutAttrId) sameIdMatch = callout;
-		if (!sameDepthMatch && callout.quoteDepth === quoteDepth) sameDepthMatch = callout;
+// The source header of a rendered callout, among a block's lines (`text`, which
+// starts on line `lineStart`). Ladder: same id and depth → same id → same depth
+// → first callout; on each id rung the rendered callout's place among its
+// look-alikes picks which one. Only real headers count (see quoteLines.ts).
+function findCalloutInSection(lineStart: number, text: string, rendered: RenderedCallout): CalloutInfo | null {
+	const lines = text.split("\n");
+	const analysis = analyzeQuoteLines(lines);
+	const headers: CalloutInfo[] = [];
+	for (const [index, line] of lines.entries()) {
+		const callout = analysis[index]?.isHeader ? headerAt(line, lineStart + index) : null;
+		if (callout) headers.push(callout);
 	}
 
-	return sameIdMatch ?? sameDepthMatch ?? firstCallout;
+	// `callout.id` stays space-form for the caller; only the comparison moves
+	// into attribute space.
+	const sameId = headers.filter((callout) => obsidianCalloutAttrId(callout.id) === rendered.attrId);
+	const exact = sameId.filter((callout) => callout.quoteDepth === rendered.quoteDepth);
+	return (
+		exact[rendered.sameIdAndDepthBefore] ??
+		exact[0] ??
+		sameId[rendered.sameIdBefore] ??
+		sameId[0] ??
+		headers.find((callout) => callout.quoteDepth === rendered.quoteDepth) ??
+		headers[0] ??
+		null
+	);
 }
 
 // ─── Shared helpers ──────────────────────────────────────────────────────────
@@ -385,17 +415,13 @@ export function findMarkdownViewForTarget(plugin: CalloutStudioPlugin, targetEl:
 	return null;
 }
 
-function getSectionInfo(view: MarkdownView, targetEl: HTMLElement): MarkdownSectionInformation | null {
-	const previewMode = view.previewMode as MarkdownView["previewMode"] & Partial<PreviewSectionLookup>;
-	let current: HTMLElement | null = targetEl;
-
-	while (current && view.previewMode.containerEl.contains(current)) {
-		const info = previewMode.getSectionInfo?.(current) ?? null;
-		if (info) return info;
-		current = current.parentElement;
-	}
-
-	return null;
+// The reading-view section `el` was rendered from, when it is this view's own
+// note. A section of another note — an embed — is refused: its lines are not
+// this view's, and every action writes through `view.editor`.
+function readingSection(view: MarkdownView, el: HTMLElement): ReadingSection | null {
+	const section = findReadingSection(el, view.previewMode.containerEl);
+	if (!section || section.sourcePath !== view.file?.path) return null;
+	return section;
 }
 
 // How many rendered callouts enclose `calloutEl`, itself included — only those

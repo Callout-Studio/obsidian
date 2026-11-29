@@ -14,6 +14,8 @@ import type CalloutStudioPlugin from "../../main";
 import { findMarkdownViewForTarget, resolveContext, type PointerContext } from "./resolve";
 import { addItems } from "./items";
 import { isReadOnlyPreviewTarget, stripEditingItems } from "./readOnlyPreview";
+import { rememberReadingSection } from "./readingSections";
+import { watchWindowDocuments } from "../../manager/windowDocuments";
 
 const MENU_MOUSE_PATCH_KEY = "callout-studio-context-menu.show-at-mouse-event@obsidian-plugin-callout-studio";
 const MENU_POSITION_PATCH_KEY = "callout-studio-context-menu.show-at-position@obsidian-plugin-callout-studio";
@@ -22,7 +24,14 @@ const MENU_TRIGGER_POSITION_TOLERANCE_PX = 12;
 
 export function registerContextMenu(plugin: CalloutStudioPlugin): void {
 	const injectedMenus = new WeakSet<Menu>();
+	// The pointer events some menu was opened for, so the reading-view path at
+	// the end can tell a right-click that was already answered.
+	const answeredEvents = new WeakSet<Event>();
 	let lastTrigger: PointerContext | null = null;
+
+	// Reading view's source positions are public only through the context a
+	// post-processor is handed; this one just remembers it (readingSections.ts).
+	plugin.registerMarkdownPostProcessor(rememberReadingSection);
 
 	// Capture-phase listener keeps lastTrigger fresh for all three paths below.
 	plugin.registerDomEvent(
@@ -59,6 +68,7 @@ export function registerContextMenu(plugin: CalloutStudioPlugin): void {
 	const uninstallPatch = around(Menu.prototype, {
 		showAtMouseEvent(old) {
 			return dedupe(MENU_MOUSE_PATCH_KEY, old, function (this: Menu, event: MouseEvent) {
+				answeredEvents.add(event);
 				const trigger = capturePointerContext(event);
 				if (trigger) {
 					lastTrigger = trigger;
@@ -84,6 +94,62 @@ export function registerContextMenu(plugin: CalloutStudioPlugin): void {
 
 	// plugin.register ensures the patch is removed when the plugin unloads.
 	plugin.register(uninstallPatch);
+
+	// Last path: reading view opens no menu at all on a callout's text or
+	// title — only on links and the like — so the paths above have nothing to
+	// add to there. A window's bubble phase runs after every handler below it,
+	// so this opens a menu only when nothing else answered. Every window that
+	// draws a note listens, met as windowDocuments.ts finds it — the main one
+	// and each pop-out — and stops when it closes or the plugin unloads.
+	const onContextMenu = (event: MouseEvent): void =>
+		answerReadingContextMenu(plugin, event, answeredEvents, injectedMenus);
+	const listening = new Map<Document, () => void>();
+	watchWindowDocuments(
+		plugin,
+		(doc) => {
+			const win = doc.defaultView;
+			if (!win || listening.has(doc)) return;
+			win.addEventListener("contextmenu", onContextMenu);
+			listening.set(doc, () => win.removeEventListener("contextmenu", onContextMenu));
+		},
+		(doc) => {
+			listening.get(doc)?.();
+			listening.delete(doc);
+		},
+	);
+	plugin.register(() => {
+		for (const stop of listening.values()) stop();
+		listening.clear();
+	});
+}
+
+/**
+ * Open this plugin's own menu for a right-click in reading view that nothing
+ * else answered — no other menu opened for it, and its default not prevented.
+ */
+export function answerReadingContextMenu(
+	plugin: CalloutStudioPlugin,
+	event: MouseEvent,
+	answeredEvents: WeakSet<Event>,
+	injectedMenus: WeakSet<Menu>,
+): void {
+	if (event.defaultPrevented || answeredEvents.has(event)) return;
+	// A long press on a touch screen selects text; it is not a request for a
+	// menu, and taking it over would cost the user that selection.
+	if ("pointerType" in event && event.pointerType === "touch") return;
+	if (!plugin.settings.contextMenu.enabled) return;
+
+	const trigger = capturePointerContext(event);
+	const context = trigger ? resolveContext(plugin, trigger) : null;
+	if (context?.surface !== "reading") return;
+	if (!plugin.settings.contextMenu.items[context.role].some((item) => item.enabled)) return;
+
+	const menu = new Menu();
+	injectedMenus.add(menu);
+	menu.onHide(() => injectedMenus.delete(menu));
+	addItems(plugin, menu, context);
+	event.preventDefault();
+	menu.showAtMouseEvent(event);
 }
 
 // Guard: skip if the menu was already injected (deduplicate across the three
@@ -123,8 +189,14 @@ function maybeAddItems(
 }
 
 function capturePointerContext(event: MouseEvent): PointerContext | null {
+	// Obsidian's `instanceOf`, never `instanceof`: a pop-out window has its own
+	// Element and Node, and `instanceof` against this window's constructors
+	// missed its nodes now and then — the pointer then had no target, and the
+	// menu opened without this plugin's items. `instanceOf` also asks the node's
+	// own window. Every Node has it; a Window or a bare EventTarget does not.
 	const { target } = event;
-	const targetEl = target instanceof Element ? target : target instanceof Node ? target.parentElement : null;
+	const node = target && "instanceOf" in target ? (target as Node) : null;
+	const targetEl = node?.instanceOf(Element) ? node : (node?.parentElement ?? null);
 	if (!targetEl) return null;
 
 	return {

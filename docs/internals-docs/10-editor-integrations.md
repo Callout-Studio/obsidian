@@ -894,32 +894,53 @@ deliberate claim on it, exactly like `customized: true`. See
 ## The right-click context menu
 
 [`src/editor/contextmenu/`](../../src/editor/contextmenu/) is split into three
-concerns: **injection** (`index.ts`), **target resolution** (`resolve.ts`),
-and **item construction** (`items.ts` + `sectionOps.ts`).
+concerns: **injection** (`index.ts`), **target resolution** (`resolve.ts`,
+with `quoteLines.ts` and `readingSections.ts`), and **item construction**
+(`items.ts` + `sectionOps.ts`).
 
-### Injection: three paths into `Menu`
+### Injection: four paths into `Menu`
 
 ```ts
 registerContextMenu(plugin): void
 ```
 
 Because Obsidian doesn't expose one reliable hook for "user right-clicked a
-callout," this hooks **three** paths simultaneously, all funneling into the
-same `maybeAddItems` guard (deduplicated per-menu via a `WeakSet`):
+callout," this hooks **four** paths simultaneously, all deduplicated per menu
+via a `WeakSet`:
 
 1. **`workspace.on("editor-menu")`** - the primary, most reliable path for
    Source mode and Live Preview.
 2. **A monkey-patched `Menu.prototype.showAtMouseEvent`** - catches menus
-   opened outside the `editor-menu` event, notably Reading view.
+   opened outside the `editor-menu` event: a link's menu in Reading view, a
+   canvas card's editor, third-party menus.
 3. **A monkey-patched `Menu.prototype.showAtPosition`** - catches
    touch/keyboard-opened menus, matched against the most recent captured
    pointer event by **position tolerance (12px) and age (750ms)**, since a
    position-only call carries no target element of its own.
+4. **Its own menu in Reading view** (`answerReadingContextMenu`). Obsidian
+   opens no menu at all on a callout's text or title there - only on links
+   and the like - so paths 1-3 have nothing to add to. A `contextmenu`
+   listener at each window's bubble phase, which runs after every handler
+   below it, opens one when nothing else answered: the event's default not
+   prevented and no `showAtMouseEvent` call recorded for it (the patch in
+   path 2 notes each event it sees). It acts only on a context whose surface
+   is `reading`, and never on a touch `pointerType`, where a long press is
+   text selection. The window is found with `watchWindowDocuments` - the main
+   one, each pop-out - and its listener removed when it closes or the plugin
+   unloads.
 
 A capture-phase `contextmenu` listener on `activeDocument` keeps a
 `lastTrigger` snapshot (target element, click coordinates, timestamp) fresh
-for all three paths to consult. The monkey-around patch is uninstalled via
+for paths 1-3 to consult. The monkey-around patch is uninstalled via
 `plugin.register(uninstallPatch)`, so it never survives unload.
+
+`capturePointerContext` turns an event's target into an element with
+Obsidian's `Node.instanceOf`, never `instanceof`. A pop-out window has its
+own `Element` and `Node`, and `instanceof` against the main window's
+constructors missed its nodes now and then - in real Obsidian, roughly one
+right-click in four in a fresh pop-out after an in-session plugin reload - so
+the pointer had no target and the menu opened without this plugin's items.
+`instanceOf` also asks the node's own window.
 
 ### Resolution: most specific first
 
@@ -945,9 +966,38 @@ the native block callout, which tries three routes in order:
   outside any rendered callout, is the outer callout's. (Up to CodeMirror 6.38
   the widget object hung off the element as `cmView`; 6.39 replaced it with
   `cmTile`. Neither is read.)
-- **Editor coordinates** - `posAtCoords`, then a walk up to the nearest
-  header - for source mode, where there is no widget.
+- **Editor coordinates** - `posAtCoords`, then `findCalloutAtLine` - for
+  source mode, where there is no widget. It walks up to the nearest header
+  that still *encloses* the clicked line: each line's depth bounds the walk,
+  so a header deeper than any line in between is a child that had already
+  ended, and a parent's text below its child goes to the parent.
 - **Reading-view DOM** - the rendered callout's section and attribute id.
+  `MarkdownView.previewMode` has no `getSectionInfo` (Obsidian keeps it on
+  the preview's internal renderer), so `readingSections.ts` registers a
+  post-processor that only remembers each section element's
+  `MarkdownPostProcessorContext`, and the resolver calls that context's
+  public `getSectionInfo` at click time. Two traps are handled there: the
+  answer's `text` is the **whole note**, so the section's own lines are
+  sliced out by `lineStart`/`lineEnd`; and a section rendered from another
+  note (an embed, `ctx.sourcePath` differing from the view's file) resolves to
+  nothing, since every action writes through `view.editor`. The innermost
+  recorded section answers even with `null` - the next one out is the note
+  around the embed. Heading callouts in reading view use the same lookup.
+
+`findCalloutInSection` is one ladder for the widget and reading view: same id
+and depth, then same id, then same depth, then the first callout. On both id
+rungs the rendered callout's place among look-alikes before it, in document
+order (which is source order), picks which one, so two same-type siblings are
+told apart. Its candidates, and `findCalloutAtLine`'s, are only *real*
+headers, as [`quoteLines.ts`](../../src/editor/contextmenu/quoteLines.ts)
+decides. It is built on `quotePrefix.ts` - its marker count and its
+`opensCallout` rule, that `[!x]` opens a callout only on the first line of its
+quote - and adds what one line cannot tell: a line's effective depth follows
+CommonMark lazy continuation (a line with fewer `>` straight after a paragraph
+continues it - Obsidian renders it inside the deeper callout), `opensCallout`
+is asked against the line above's *effective* depth, and a `[!x]` on a lazy
+line or in a fenced code block is text. It is enough of the grammar to tell
+nested callouts apart, not a Markdown parser.
 
 A content pill's own links get special
 treatment: `resolveInlinePillContext` explicitly bails if the click landed on

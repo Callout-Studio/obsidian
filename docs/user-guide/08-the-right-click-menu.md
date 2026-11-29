@@ -8,6 +8,10 @@ opens a new editor with that token's ID already filled in.
 
 ![The right-click actions for a block callout, including copying Markdown and changing its fold state](../../assets/user-guide/context-menu.svg)
 
+The menu works in Live Preview, Source mode and Reading view, in pop-out windows, and in a canvas card while you edit it. In a nested callout, the actions apply to the callout you right-clicked, not to the one around it.
+
+A callout inside an embedded note has no menu, because its actions would change the note you are reading rather than the embedded one. On a touch screen, a long press in Reading view selects text as usual and opens no menu.
+
 ## Heading callouts
 
 A heading callout's actions can work on the entire section below that heading:
