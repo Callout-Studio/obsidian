@@ -1,6 +1,8 @@
-# Track eslint-plugin-obsidianmd. A new release lands here as a PR that
-# lint.yml runs against, so a rule the Obsidian community-plugin scanner
-# added shows up as a red PR instead of a surprise at submission time.
+# Track what the Obsidian community-plugin scanner checks against:
+# eslint-plugin-obsidianmd (its rules) and obsidian (the typings that
+# no-deprecated and no-unsupported-api read; stale ones hide deprecations).
+# A new release of either lands here as one PR that lint.yml runs against,
+# so a new finding shows up as a red PR instead of a surprise on the Scorecard.
 # See docs/internals-docs/22-build-test-release.md.
 version: 2
 updates:
@@ -10,5 +12,11 @@ updates:
           interval: weekly
       allow:
           - dependency-name: "eslint-plugin-obsidianmd"
+          - dependency-name: "obsidian"
+      groups:
+          obsidian-toolchain:
+              patterns:
+                  - "eslint-plugin-obsidianmd"
+                  - "obsidian"
       commit-message:
           prefix: chore

@@ -1035,8 +1035,12 @@ edited without the regenerated output committed alongside it, which would
 otherwise fail every download's checksum for the next release, discovered
 only in users' vaults instead of here.
 
-`.github/dependabot.yml` also watches `eslint-plugin-obsidianmd` (weekly)
-and opens a PR on each new release, which `lint.yml` then runs against.
+`.github/dependabot.yml` also watches `eslint-plugin-obsidianmd` and
+`obsidian` (weekly) and opens one grouped PR when either releases, which
+`lint.yml` then runs against. They are what the community-plugin scanner
+checks with: the plugin's rules, and the typings `no-deprecated` and
+`no-unsupported-api` read - stale typings hide a deprecation instead of
+reporting it.
 
 ### `release.yml`
 
