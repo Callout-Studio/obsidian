@@ -12,8 +12,9 @@ import type CalloutStudioPlugin from "../src/main";
 import { CalloutRegistry } from "../src/manager/CalloutRegistry";
 import { CalloutEditor } from "../src/settings/CalloutEditor";
 import { addItems } from "../src/editor/contextmenu/items";
-import type { ResolvedCalloutContext } from "../src/editor/contextmenu/resolve";
+import type { CalloutInfo, ResolvedCalloutContext } from "../src/editor/contextmenu/resolve";
 import type { CalloutDefinition } from "../src/types";
+import { asEditor, editor as fakeEditor } from "./support/fakeEditor";
 
 interface RecordedItem {
 	title: string;
@@ -302,5 +303,65 @@ describe("the right-click menu speaks Obsidian's menu conventions", () => {
 			rows.map((row) => [row.title, row.warning]),
 			[[t("contextMenu.deleteSection"), true]],
 		);
+	});
+});
+
+describe("Copy callout Markdown", () => {
+	/** What clicking the item puts on the clipboard, for the callout at `headerLine`. */
+	function copied(source: string, headerLine: number): string[] {
+		const registry = new CalloutRegistry();
+		registry.load(null);
+		registry.settings.contextMenu.items.regular = [{ id: "copyMarkdown", enabled: true }];
+		const plugin = { app: {}, registry, settings: registry.settings } as unknown as CalloutStudioPlugin;
+		const header = source.split("\n")[headerLine] ?? "";
+		const prefix = /^(\s*>[\s>]*)/.exec(header)?.[1] ?? "";
+		const callout: CalloutInfo = { id: "x", headerLine, prefix, quoteDepth: prefix.split(">").length - 1 };
+		const recorded = recordingMenu();
+		addItems(plugin, recorded.menu, {
+			role: "regular",
+			id: "x",
+			callout,
+			editor: asEditor(fakeEditor(source)),
+			view: null,
+			surface: "source",
+			targetEl: {} as Element,
+		});
+
+		const written: string[] = [];
+		const saved = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+		Object.defineProperty(globalThis, "navigator", {
+			configurable: true,
+			value: {
+				clipboard: {
+					writeText: (text: string) => {
+						written.push(text);
+						return Promise.resolve();
+					},
+				},
+			},
+		});
+		try {
+			recorded.items.find((item) => item.title === t("contextMenu.copyMarkdown"))?.click?.();
+		} finally {
+			if (saved) Object.defineProperty(globalThis, "navigator", saved);
+			else Reflect.deleteProperty(globalThis, "navigator");
+		}
+		return written;
+	}
+
+	const tail = "> [!note] Outer\n> outer body\n>\n> > [!tip] Inner\n> > inner body\n>\n> outer tail\n\nafter";
+
+	it("copies a nested callout without the parent's text after it", () => {
+		assert.deepEqual(copied(tail, 3), ["> > [!tip] Inner\n> > inner body"]);
+	});
+
+	it("copies a parent whole, nested callouts included, up to the blank line", () => {
+		assert.deepEqual(copied(tail, 0), [tail.split("\n\n")[0]]);
+	});
+
+	it("stops a nested callout before its same-type sibling", () => {
+		const siblings = "> [!note] Outer\n> > [!tip] A\n> > a\n>\n> > [!tip] B\n> > b";
+		assert.deepEqual(copied(siblings, 1), ["> > [!tip] A\n> > a"]);
+		assert.deepEqual(copied(siblings, 4), ["> > [!tip] B\n> > b"]);
 	});
 });

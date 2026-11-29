@@ -13,6 +13,7 @@ import type { CalloutRenderRole, ContextMenuItemId } from "../../types";
 import { t } from "../../i18n";
 import { CalloutEditor } from "../../settings/CalloutEditor";
 import { openCalloutEditorFor } from "../../settings/openCalloutEditor";
+import { blockCalloutEndLine } from "../calloutExtent";
 import { resolveCalloutDef } from "../renderShared";
 import { CALLOUT_FOLD_MARK_REGEX, type CalloutInfo, type ResolvedCalloutContext } from "./resolve";
 import {
@@ -194,17 +195,19 @@ function foldOptions(): Array<{
 	];
 }
 
-function copyCalloutMarkdown(editor: Editor, info: CalloutInfo): void {
+// The callout's own lines, by the block rule calloutExtent.ts shares with the
+// sidebar and wrap/unwrap: from the header down to the first blank line or the
+// first line quoted shallower than it. So a nested callout's copy stops where
+// its parent's text resumes, instead of running on to the end of the quote.
+function calloutMarkdown(editor: Editor, info: CalloutInfo): string {
+	const end = blockCalloutEndLine(editor, info.headerLine, Math.max(1, info.quoteDepth));
 	const lines: string[] = [];
-	const totalLines = editor.lineCount();
+	for (let line = info.headerLine; line <= end; line++) lines.push(editor.getLine(line));
+	return lines.join("\n");
+}
 
-	for (let line = info.headerLine; line < totalLines; line++) {
-		const text = editor.getLine(line);
-		if (line > info.headerLine && !/^\s*>/.test(text)) break;
-		lines.push(text);
-	}
-
-	void navigator.clipboard.writeText(lines.join("\n"));
+function copyCalloutMarkdown(editor: Editor, info: CalloutInfo): void {
+	void navigator.clipboard.writeText(calloutMarkdown(editor, info));
 }
 
 function setRegularFoldMark(editor: Editor, info: CalloutInfo, mark: "" | "+" | "-"): void {

@@ -35,7 +35,7 @@ An inline callout keeps the menu simple:
 
 A block callout offers:
 
-- Copy the callout's Markdown.
+- Copy the callout's Markdown. A nested callout copies only its own lines, not the text of the callout around it.
 - Change its folding state between open, closed, and non-collapsible. The menu lists only the two states the callout is not in.
 - Create or edit the callout type.
 - Open the main Callout Studio settings.

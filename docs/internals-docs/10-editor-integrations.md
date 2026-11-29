@@ -1024,6 +1024,13 @@ that only make sense for some roles.
   callout `a b` edits that definition. A genuinely unknown id merely borrows
   the fallback's *appearance*, not its identity, so the same configured action
   instead opens a new editor seeded with the token's exact normalized id.
+- **Block-role `copyMarkdown`** copies the callout's own lines by
+  `blockCalloutEndLine` ([`calloutExtent.ts`](../../src/editor/calloutExtent.ts)),
+  the block rule the sidebar's flash and cursor-follow share: the header down
+  to the first blank line or the first line quoted shallower than it. A nested
+  callout's copy therefore stops where its parent's text, or a sibling, begins.
+  That rule ends a callout at a lazy line, which the resolver above counts as
+  the deeper callout's - the one place the two still differ.
 - **Block-role `foldDefaults`** offers the fold states the callout is *not* in -
   two of closed / open / non-collapsible - and no ✓: "set it to what it
   already is" would do nothing, so that row is left out
