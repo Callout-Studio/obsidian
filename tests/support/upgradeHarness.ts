@@ -71,7 +71,7 @@ export function upgradeHarness(legacyRaw: string, saved?: unknown) {
 			},
 		},
 		metadataCache: { on: () => ({}) as EventRef },
-		workspace: { activeEditor: null },
+		workspace: { activeEditor: null, containerEl: { ownerDocument: { visibilityState: "visible" } } },
 	} as unknown as App;
 	const manifest = { id: "callout-studio", dir: ".obsidian/plugins/callout-studio" } as PluginManifest;
 	const registry = new CalloutRegistry();

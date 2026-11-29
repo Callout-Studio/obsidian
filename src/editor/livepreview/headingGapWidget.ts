@@ -28,8 +28,9 @@ const FALLBACK_PX_PER_EM = 16;
  * The spacer's painted height is an `em` against `.cm-content`, which inherits
  * `.markdown-source-view { font-size: var(--font-text-size) }` — the Appearance
  * → Font size setting, commonly 18-20px on a phone. Obsidian keeps that value
- * current as an inline custom property on `document.body` (`updateFontSize`),
- * so this is an inline-style read: no getComputedStyle, no layout.
+ * current as an inline custom property on `document.body` (`updateFontSize`)
+ * and copies it onto every pop-out's body, so this is an inline-style read of
+ * the focused window's: no getComputedStyle, no layout.
  *
  * Hardcoding 16 here (as this did) left every gap CodeMirror had not painted
  * yet short by `(realPx - 16) x em` in its height map, always with the same
@@ -42,7 +43,7 @@ const FALLBACK_PX_PER_EM = 16;
  * invalidation would be.
  */
 function pxPerEm(): number {
-	const raw = document.body?.style.getPropertyValue("--font-text-size");
+	const raw = activeDocument.body?.style.getPropertyValue("--font-text-size");
 	const px = raw ? Number.parseFloat(raw) : Number.NaN;
 	return Number.isFinite(px) && px > 0 ? px : FALLBACK_PX_PER_EM;
 }

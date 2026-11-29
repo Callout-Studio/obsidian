@@ -71,9 +71,8 @@ export function dragSortHarness(
 		const active = animations.filter((animation) => animation.row === node && animation.running).at(-1);
 		return translation(active?.transform ?? node.style.transform);
 	};
-	/** What the FLIP needs of every element it may slide: its type, and animations. */
+	/** What the FLIP needs of every element it may slide: animations. */
 	const animatable = (node: FakeElement): void => {
-		Object.assign(node, { instanceOf: (ctor: typeof FakeElement) => node instanceof ctor });
 		asEl(node).animate = (frames) => {
 			const first = (frames as Keyframe[])[0];
 			const animation = new DragAnimation(node, String(first?.transform ?? ""));

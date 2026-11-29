@@ -148,7 +148,7 @@ export function watchForLateSettings(host: ExternalReloadHost): void {
 	// whichever window had focus at the instant this ran. Bind to a popout and
 	// the watcher dies with it, and a popout's visibility says nothing about
 	// whether the app was in the background anyway.
-	const doc = document;
+	const doc = host.app.workspace.containerEl.ownerDocument;
 	/** Minimal hosts without a reload queue still serialize their own reads. */
 	let checking = false;
 

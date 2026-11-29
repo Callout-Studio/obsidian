@@ -123,7 +123,7 @@ function resolveInlinePillContext(plugin: CalloutStudioPlugin, targetEl: Element
 
 function resolveHeadingContext(plugin: CalloutStudioPlugin, trigger: PointerContext): ResolvedCalloutContext | null {
 	const headingEl = trigger.targetEl.closest(`.${CSS_HEADING_LINE}, .${CSS_HEADING_TOKEN}`);
-	if (!(headingEl instanceof HTMLElement)) return null;
+	if (!headingEl?.instanceOf(HTMLElement)) return null;
 
 	const view = findMarkdownViewForTarget(plugin, trigger.targetEl);
 	if (!view) return null;
@@ -132,7 +132,7 @@ function resolveHeadingContext(plugin: CalloutStudioPlugin, trigger: PointerCont
 	// in reading view.
 	let headingLine: number | null = null;
 	const cmRoot = trigger.targetEl.closest(".cm-editor");
-	if (cmRoot instanceof HTMLElement) {
+	if (cmRoot?.instanceOf(HTMLElement)) {
 		const editorView = EditorView.findFromDOM(cmRoot);
 		if (editorView) {
 			// `headingEl` is the bar itself — a Decoration.line, so it IS the
@@ -217,7 +217,7 @@ function resolveCalloutWidgetContext(plugin: CalloutStudioPlugin, targetEl: Elem
 // coordinates to a document position, then walk up to the callout header.
 function resolveEditorContext(view: MarkdownView, trigger: PointerContext): ResolvedCalloutContext | null {
 	const cmRoot = trigger.targetEl.closest(".cm-editor");
-	if (!(cmRoot instanceof HTMLElement)) return null;
+	if (!cmRoot?.instanceOf(HTMLElement)) return null;
 
 	const editorView = EditorView.findFromDOM(cmRoot);
 	if (!editorView) return null;
@@ -245,7 +245,7 @@ function resolveEditorContext(view: MarkdownView, trigger: PointerContext): Reso
 // then match back to the raw markdown line.
 function resolveReadingContext(view: MarkdownView, targetEl: Element): ResolvedCalloutContext | null {
 	const calloutEl = targetEl.closest(READING_CALLOUT_SELECTOR);
-	if (!(calloutEl instanceof HTMLElement)) return null;
+	if (!calloutEl?.instanceOf(HTMLElement)) return null;
 
 	const sectionInfo = getSectionInfo(view, calloutEl);
 	if (!sectionInfo) return null;

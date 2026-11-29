@@ -44,6 +44,7 @@ export async function device(dir: string, seed?: unknown) {
 	let checkpointHook: (() => Promise<void>) | null = null;
 	const app = {
 		appId: dir,
+		workspace: { containerEl: { ownerDocument: { visibilityState: "visible" } } },
 		vault: {
 			configDir: ".obsidian",
 			getName: () => dir,

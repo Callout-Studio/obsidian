@@ -236,6 +236,7 @@ describe("looking again while paused", () => {
 		const w = writer();
 		let checks = 0;
 		const host = {
+			app: { workspace: { containerEl: { ownerDocument: { visibilityState: visibility } } } } as unknown as App,
 			settingsWriter: w,
 			registerInterval: (id: number) => id,
 			onExternalSettingsChange: () => {

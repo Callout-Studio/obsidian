@@ -8,6 +8,7 @@
  * because the settings file is missing or unreadable, this checks again once a
  * minute, and only while the app is on screen.
  */
+import type { App } from "obsidian";
 import type { SettingsWriter } from "./SettingsWriter";
 import type { SettingsSaveReason } from "./settingsSaveStatus";
 
@@ -23,13 +24,14 @@ export function rechecksWhilePaused(reason: SettingsSaveReason | null | undefine
 }
 
 export interface PausedRecheckHost {
+	app: Pick<App, "workspace">;
 	settingsWriter: Pick<SettingsWriter, "isVisiblyPaused" | "isDestroyed" | "status">;
 	onExternalSettingsChange(): Promise<void>;
 	registerInterval(id: number): number;
 }
 
 /** One look: only while visibly paused for a missing or unreadable file, and on screen. */
-export function recheckIfPaused(host: PausedRecheckHost, doc: Pick<Document, "visibilityState"> = document): void {
+export function recheckIfPaused(host: PausedRecheckHost, doc: Pick<Document, "visibilityState">): void {
 	const writer = host.settingsWriter;
 	if (writer.isDestroyed || !writer.isVisiblyPaused || doc.visibilityState === "hidden") return;
 	if (!rechecksWhilePaused(writer.status.frozenReason)) return;
@@ -39,5 +41,8 @@ export function recheckIfPaused(host: PausedRecheckHost, doc: Pick<Document, "vi
 }
 
 export function registerPausedRecheck(host: PausedRecheckHost): void {
-	host.registerInterval(window.setInterval(() => recheckIfPaused(host), PAUSED_RECHECK_MS));
+	// The main window's document: a pop-out's visibility says nothing about
+	// whether the app itself is on screen.
+	const doc = host.app.workspace.containerEl.ownerDocument;
+	host.registerInterval(window.setInterval(() => recheckIfPaused(host, doc), PAUSED_RECHECK_MS));
 }

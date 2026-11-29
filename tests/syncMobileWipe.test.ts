@@ -96,7 +96,7 @@ function phone(name: string, disk: Disk) {
 			on: () => ({}) as EventRef,
 		},
 		metadataCache: { on: () => ({}) as EventRef },
-		workspace: { activeEditor: null },
+		workspace: { activeEditor: null, containerEl: { ownerDocument: { visibilityState: "visible" } } },
 	} as unknown as App;
 
 	// The foreground listener the plugin registers, captured so a test can fire
