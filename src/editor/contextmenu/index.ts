@@ -12,7 +12,7 @@ import { around, dedupe } from "monkey-around";
 import { MarkdownView, Menu, type MenuPositionDef } from "obsidian";
 import type CalloutStudioPlugin from "../../main";
 import { findMarkdownViewForTarget, resolveContext, type PointerContext } from "./resolve";
-import { addItems } from "./items";
+import { addItems, hasItems } from "./items";
 import { isReadOnlyPreviewTarget, stripEditingItems } from "./readOnlyPreview";
 import { rememberReadingSection } from "./readingSections";
 import { watchWindowDocuments } from "../../manager/windowDocuments";
@@ -142,7 +142,9 @@ export function answerReadingContextMenu(
 	const trigger = capturePointerContext(event);
 	const context = trigger ? resolveContext(plugin, trigger) : null;
 	if (context?.surface !== "reading") return;
-	if (!plugin.settings.contextMenu.items[context.role].some((item) => item.enabled)) return;
+	// Asked of the items reading view keeps, not of every enabled one: a menu
+	// whose only items change the note would otherwise open empty.
+	if (!hasItems(plugin, context)) return;
 
 	const menu = new Menu();
 	injectedMenus.add(menu);

@@ -18,6 +18,7 @@ import { createdMenus, type Menu } from "./support/obsidianStub";
 import { MarkdownView } from "obsidian";
 import type { MarkdownPostProcessorContext, WorkspaceLeaf } from "obsidian";
 import { CalloutRegistry } from "../src/manager/CalloutRegistry";
+import { t } from "../src/i18n";
 import { answerReadingContextMenu } from "../src/editor/contextmenu/index";
 import { rememberReadingSection } from "../src/editor/contextmenu/readingSections";
 
@@ -97,6 +98,15 @@ describe("answerReadingContextMenu", () => {
 
 		assert.ok(menu, "a menu was opened");
 		assert.ok(menu.items.length > 0, "with the callout's items in it");
+		// Reading view does not edit the note, so its menu does not offer to.
+		const titles = menu.items.map((item) => item.title);
+		for (const key of [
+			"contextMenu.setFoldClosed",
+			"contextMenu.setFoldOpen",
+			"contextMenu.setFoldNone",
+		] as const) {
+			assert.ok(!titles.includes(t(key)), `no "${t(key)}"`);
+		}
 		assert.strictEqual(menu.showEvent, event as unknown as MouseEvent, "at the pointer");
 		assert.strictEqual(event.defaultPrevented, true);
 		// Marked as filled, so the showAtMouseEvent patch does not add them twice.
@@ -132,6 +142,14 @@ describe("answerReadingContextMenu", () => {
 			enabled: false,
 		}));
 		assert.strictEqual(answer(c.plugin, rightClick(c.body)).menu, undefined);
+	});
+
+	it("stays out when every item left on is one that changes the note", () => {
+		// Reading view leaves those out, so this menu would open empty.
+		c.settings.contextMenu.items.regular = [{ id: "foldDefaults", enabled: true }];
+		const event = rightClick(c.body);
+		assert.strictEqual(answer(c.plugin, event).menu, undefined);
+		assert.strictEqual(event.defaultPrevented, false);
 	});
 
 	it("does nothing on text that is no callout", () => {

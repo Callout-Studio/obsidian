@@ -11,7 +11,7 @@ import { t } from "../src/i18n";
 import type CalloutStudioPlugin from "../src/main";
 import { CalloutRegistry } from "../src/manager/CalloutRegistry";
 import { CalloutEditor } from "../src/settings/CalloutEditor";
-import { addItems } from "../src/editor/contextmenu/items";
+import { addItems, hasItems } from "../src/editor/contextmenu/items";
 import type { CalloutInfo, ResolvedCalloutContext } from "../src/editor/contextmenu/resolve";
 import type { CalloutDefinition } from "../src/types";
 import { asEditor, editor as fakeEditor } from "./support/fakeEditor";
@@ -44,6 +44,9 @@ function recordingMenu(): { menu: Menu; items: RecordedItem[] } {
 				},
 				setSection(value: string) {
 					recorded.section = value;
+					return this;
+				},
+				setWarning() {
 					return this;
 				},
 				onClick(value: () => void) {
@@ -303,6 +306,73 @@ describe("the right-click menu speaks Obsidian's menu conventions", () => {
 			rows.map((row) => [row.title, row.warning]),
 			[[t("contextMenu.deleteSection"), true]],
 		);
+	});
+});
+
+/**
+ * Reading view is not an editor, and an item that writes through
+ * `context.editor` there wrote to the hidden editor of the editing mode: the
+ * file never changed, yet the next menu read the change back. So reading view
+ * keeps only the items that leave the note as it is.
+ */
+describe("the menu in reading view leaves the note alone", () => {
+	type Surface = ResolvedCalloutContext["surface"];
+
+	/** The titles the default menu shows, on `surface`, for `role`. */
+	function titles(role: "regular" | "heading", surface: Surface): string[] {
+		const registry = new CalloutRegistry();
+		registry.load(null);
+		const plugin = { app: {}, registry, settings: registry.settings } as unknown as CalloutStudioPlugin;
+		const base = {
+			id: "note",
+			editor: asEditor(fakeEditor("> [!note]- Title\n> body")),
+			view: null,
+			surface,
+			targetEl: {} as Element,
+		};
+		const context: ResolvedCalloutContext =
+			role === "regular"
+				? { ...base, role, callout: { id: "note", headerLine: 0, prefix: "> ", quoteDepth: 1 } }
+				: { ...base, role, headingLine: 0, headingLevel: 2 };
+		const recorded = recordingMenu();
+		addItems(plugin, recorded.menu, context);
+		assert.equal(hasItems(plugin, context), recorded.items.length > 0, "hasItems agrees with addItems");
+		return recorded.items.map((item) => item.title);
+	}
+
+	it("leaves the fold states out of a block callout's menu, and keeps the rest", () => {
+		assert.deepEqual(titles("regular", "reading"), [
+			t("contextMenu.copyMarkdown"),
+			t("contextMenu.editCallout"),
+			t("contextMenu.openSettings"),
+		]);
+	});
+
+	it("leaves Cut and Delete section out of a heading callout's menu, and keeps Copy section", () => {
+		assert.deepEqual(titles("heading", "reading"), [
+			t("contextMenu.copySection"),
+			t("contextMenu.editCallout"),
+			t("contextMenu.openSettings"),
+		]);
+	});
+
+	it("still offers all of them where the note can be edited", () => {
+		for (const surface of ["live-preview", "source"] as const) {
+			assert.deepEqual(titles("regular", surface), [
+				t("contextMenu.copyMarkdown"),
+				t("contextMenu.setFoldOpen"),
+				t("contextMenu.setFoldNone"),
+				t("contextMenu.editCallout"),
+				t("contextMenu.openSettings"),
+			]);
+			assert.deepEqual(titles("heading", surface), [
+				t("contextMenu.cutSection"),
+				t("contextMenu.copySection"),
+				t("contextMenu.deleteSection"),
+				t("contextMenu.editCallout"),
+				t("contextMenu.openSettings"),
+			]);
+		}
 	});
 });
 

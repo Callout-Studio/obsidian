@@ -980,7 +980,8 @@ the native block callout, which tries three routes in order:
   answer's `text` is the **whole note**, so the section's own lines are
   sliced out by `lineStart`/`lineEnd`; and a section rendered from another
   note (an embed, `ctx.sourcePath` differing from the view's file) resolves to
-  nothing, since every action writes through `view.editor`. The innermost
+  nothing, since every action reads (and, in the editing modes, writes)
+  through `view.editor`. The innermost
   recorded section answers even with `null` - the next one out is the note
   around the embed. Heading callouts in reading view use the same lookup.
 
@@ -1017,6 +1018,23 @@ merge logic in `settingsMerge.ts`) and invokes whichever builder exists for
 each id on that role. An id with no builder for a given role (e.g.
 `copyMarkdown` on `heading`) is simply skipped - one config shape covers ids
 that only make sense for some roles.
+
+**Reading view leaves out the items that change the note** - `EDITS_NOTE`:
+`foldDefaults`, `cutSection`, `deleteSection`. They could not work there.
+They write through `context.editor`, which in reading view is
+`view.editor`: the editor of the editing mode, kept hidden while reading view
+shows and saves its *own* copy of the note. The write never reached the file
+but stayed in that editor, so the next menu (which reads the fold mark from
+it) and Copy Markdown read a note that was not the one on disk, and leaving
+reading view threw the change away. Making them write the file instead
+(`Vault.process`) was rejected: reading view does not edit in Obsidian (its
+own menu there has no Format/Paragraph/Insert, and its fold arrow folds only
+for the moment), it has no undo for a mistaken *Delete section*, and it would
+be a second writer racing the view's own save. One private `buildersFor`
+applies the rule - enabled, has a builder, and not an `EDITS_NOTE` id on the
+`reading` surface - for both `addItems` and `hasItems`, which
+`answerReadingContextMenu` asks before opening a menu, so a role whose only
+enabled items change the note opens none rather than an empty one.
 
 - **`edit`** is the stable persisted id for one adaptive create/edit action.
   It resolves through `resolveCalloutDef` (the same ladder the renderer uses)

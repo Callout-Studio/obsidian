@@ -168,17 +168,44 @@ const BUILDERS: Record<CalloutRenderRole, Partial<Record<ContextMenuItemId, Item
 	},
 };
 
+// The items that change the note. Reading view shows them nowhere: it is not
+// an editor, and these could not work there anyway. Every item writes through
+// `context.editor`, which in reading view is the hidden editor of the editing
+// mode — reading view shows and saves its own copy of the note. A write there
+// never reached the file, yet stayed in that editor, so the next menu (and
+// Copy Markdown) read a note that was not the one on disk.
+const EDITS_NOTE: ReadonlySet<ContextMenuItemId> = new Set<ContextMenuItemId>([
+	"foldDefaults",
+	"cutSection",
+	"deleteSection",
+]);
+
+// The builders to run for this context: the role's enabled items, in the
+// user's saved order, less those this surface cannot carry out.
+function buildersFor(plugin: CalloutStudioPlugin, context: ResolvedCalloutContext): ItemBuilder[] {
+	const builders = BUILDERS[context.role];
+	const reading = context.surface === "reading";
+	const run: ItemBuilder[] = [];
+	for (const { id, enabled } of plugin.settings.contextMenu.items[context.role]) {
+		const build = builders[id];
+		if (!enabled || !build || (reading && EDITS_NOTE.has(id))) continue;
+		run.push(build);
+	}
+	return run;
+}
+
+/** Whether `addItems` would add anything for this context. */
+export function hasItems(plugin: CalloutStudioPlugin, context: ResolvedCalloutContext): boolean {
+	return buildersFor(plugin, context).length > 0;
+}
+
 /**
  * Add the configured, enabled menu items for the resolved context's role,
- * in the user's saved order.
+ * in the user's saved order — in reading view, only those that leave the
+ * note as it is.
  */
 export function addItems(plugin: CalloutStudioPlugin, menu: Menu, context: ResolvedCalloutContext): void {
-	const configured = plugin.settings.contextMenu.items[context.role];
-	const builders = BUILDERS[context.role];
-	for (const { id, enabled } of configured) {
-		if (!enabled) continue;
-		builders[id]?.(plugin, menu, context);
-	}
+	for (const build of buildersFor(plugin, context)) build(plugin, menu, context);
 }
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────

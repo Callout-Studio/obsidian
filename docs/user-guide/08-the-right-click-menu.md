@@ -10,15 +10,17 @@ opens a new editor with that token's ID already filled in.
 
 The menu works in Live Preview, Source mode and Reading view, in pop-out windows, and in a canvas card while you edit it. In a nested callout, the actions apply to the callout you right-clicked, not to the one around it.
 
+Reading view doesn't edit the note, so its menu leaves out the actions that would: changing the folding state, and cutting or deleting a section. Copying and the callout-type actions are still there. For the rest, switch to Live Preview or Source mode.
+
 A callout inside an embedded note has no menu, because its actions would change the note you are reading rather than the embedded one. On a touch screen, a long press in Reading view selects text as usual and opens no menu.
 
 ## Heading callouts
 
 A heading callout's actions can work on the entire section below that heading:
 
-- Cut the section.
+- Cut the section. Not in Reading view.
 - Copy the section.
-- Delete the section. Like every Delete in Obsidian's menus, it is red.
+- Delete the section. Like every Delete in Obsidian's menus, it is red. Not in Reading view.
 - Create or edit the callout type.
 - Open the main Callout Studio settings.
 
@@ -36,7 +38,7 @@ An inline callout keeps the menu simple:
 A block callout offers:
 
 - Copy the callout's Markdown. A nested callout copies only its own lines, not the text of the callout around it.
-- Change its folding state between open, closed, and non-collapsible. The menu lists only the two states the callout is not in.
+- Change its folding state between open, closed, and non-collapsible. The menu lists only the two states the callout is not in. Not in Reading view.
 - Create or edit the callout type.
 - Open the main Callout Studio settings.
 
