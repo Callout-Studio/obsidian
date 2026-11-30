@@ -1212,7 +1212,7 @@ export const da: Record<string, string> = {
 	"saveStatus.changed":
 		"Indstillingsfilen ændrede sig, mens du redigerede. Dit udkast er stadig tilgængeligt. Vælg Prøv igen for at indlæse de indkomne indstillinger, og gennemgå derefter dit udkast og gem igen.",
 	"saveStatus.missing":
-		"Gemning er sat på pause, fordi indstillingsfilen mangler. Det kan ske efter geninstallation, eller mens synkronisering stadig kører. Afslut synkroniseringen, og prøv igen. For bevidst at erstatte den manglende fil skal du bruge Opret en ny indstillingsfil i Callout Studios indstillinger.",
+		"Gemning er sat på pause, fordi indstillingsfilen mangler. Hvis pluginet slettes på en anden enhed, kan sletningen blive synkroniseret hertil; filen venter måske også på at blive hentet. Indstillinger, der allerede er indlæst på denne enhed, er stadig tilgængelige. Lad din synkroniseringstjeneste blive færdig, og gør vaulten tilgængelig offline. Hvis filen ikke kommer tilbage, kan du på denne enhed gendanne de indstillinger, der vises i Callout Studios indstillinger.",
 	"saveStatus.restoreSettings": "Gendan disse indstillinger",
 	"saveStatus.createSettingsFile": "Opret indstillingsfil",
 	"saveStatus.checkAgain": "Kontrollér igen",
@@ -1267,13 +1267,8 @@ export const da: Record<string, string> = {
 	"saveStatus.calm.opening": "Først og fremmest: træk vejret dybt — alt bliver godt.",
 	"saveStatus.calm.kept": "Dine noter er i sikkerhed, og dine callouts er stadig her på denne enhed.",
 	"saveStatus.calm.safe": "Dine noter er i sikkerhed.",
-	"saveStatus.calm.pausedPage":
-		"Callout Studio har kun sat gemningen på pause for at beskytte din opsætning, så denne side er skrivebeskyttet for nu.",
-	"saveStatus.calm.paused": "Callout Studio har kun sat gemningen på pause for at beskytte din opsætning.",
-	"saveStatus.explain.missing":
-		"Callout Studio kan ikke finde sin indstillingsfil. Det sker som regel, mens din synkroniseringsapp stadig henter den, eller efter at Callout Studio er blevet fjernet på en anden enhed.",
-	"saveStatus.explain.stillMissing":
-		"Indstillingsfilen er stadig ikke tilbage. Kontrollen leder kun efter den og opretter aldrig en ny. Hvis dit vault ligger i iCloud, OneDrive, Google Drive eller Dropbox, så sørg for, at det er indstillet til at blive hentet og forblive på denne enhed.",
+	"saveStatus.explain.missing": "Callout Studio kan ikke finde sin indstillingsfil.",
+	"saveStatus.explain.stillMissing": "Indstillingsfilen er stadig ikke tilbage.",
 	"saveStatus.explain.unreadable":
 		"Callout Studio kan ikke læse sin indstillingsfil lige nu, så den har ladet filen ligge præcis som den er.",
 	"saveStatus.explain.recoveryRead":
@@ -1284,12 +1279,10 @@ export const da: Record<string, string> = {
 		"Indstillingsfilen ændrede sig, mens Callout Studio arbejdede med den, så den stoppede uden at erstatte noget.",
 	"saveStatus.guide.rechecks":
 		"Callout Studio tjekker igen hvert minut, så længe Obsidian er åben, så det løser sig ofte af sig selv.",
-	"saveStatus.guide.rechecksCheckNow":
-		"Callout Studio tjekker igen hvert minut, så længe Obsidian er åben, så det løser sig ofte af sig selv — eller vælg Kontrollér igen for at tjekke med det samme.",
 	"saveStatus.guide.restore":
-		"Hvis dine indstillinger ikke kommer tilbage, så vælg Gendan disse indstillinger for at beholde de callouts, du ser her.",
+		"Hvis filen stadig synkroniseres, genoptages gemningen automatisk, når filen ankommer. Ellers kan du vælge Gendan disse indstillinger for at beholde de callouts, du ser her.",
 	"saveStatus.guide.create":
-		"Hvis dine indstillinger ikke kommer tilbage, så vælg Opret indstillingsfil for at begynde at gemme igen.",
+		"Hvis filen stadig synkroniseres, genoptages gemningen automatisk, når filen ankommer. Ellers kan du vælge Opret indstillingsfil for at begynde at gemme igen.",
 	"saveStatus.guide.recoveryRetry":
 		"Sørg for, at der er noget ledig lagerplads på denne enhed, og vælg derefter Prøv igen.",
 	"saveStatus.guide.recoveryDiscard":
@@ -1532,9 +1525,6 @@ export const da: Record<string, string> = {
 	"recovery.delete": "Slet",
 
 	// Version history
-	"saveStatus.guide.versions":
-		"Når det virker at gemme igen, kan du også vende tilbage til en gemt version med Gendan en tidligere version.",
-	"saveStatus.goToVersions": "Gå til versionshistorikken",
 	"versions.title": "Versionshistorik",
 	"versions.intro":
 		"Callout Studio gemmer automatisk versioner af din opsætning.\nÆldre versioner ryddes op med tiden.\nGendannelse af en version erstatter din nuværende opsætning på alle synkroniserede enheder.",

@@ -27,15 +27,15 @@ import { toObsidianItems, type TreeContext } from "../src/settings/declarative/t
 import { armCompetitorImportBanner } from "../src/settings/competitorImportState";
 import type { WebExportMemory } from "../src/manager/DeviceLocalStore";
 import { refreshWebOffer } from "../src/manager/web/webOffer";
-import { SettingsSaveStatus } from "../src/manager/settingsSaveStatus";
+import { SettingsSaveStatus, type SettingsSaveReason } from "../src/manager/settingsSaveStatus";
 import { t } from "../src/i18n";
 
 installFakeDom();
 
-/** A plugin whose saving is paused because the settings file is missing (or not). */
-function fakePlugin(paused: boolean) {
+/** A plugin whose saving is paused (because the settings file is missing, unless told otherwise), or not. */
+function fakePlugin(paused: boolean, reason: SettingsSaveReason = "missing") {
 	const status = new SettingsSaveStatus();
-	if (paused) status.freeze("missing");
+	if (paused) status.freeze(reason);
 	let finishRetry: (worked: boolean) => void = () => {};
 	return {
 		plugin: {
@@ -59,7 +59,7 @@ function fakePlugin(paused: boolean) {
 }
 
 /** The banners box drawn through the test renderer, with the jumps it asks for recorded. */
-function drawBanners(plugin: object, app: object = { setting: { openPagePath() {} } }) {
+function drawBanners(plugin: object, app: object = {}) {
 	const jumps: string[] = [];
 	const jumpPaths: (readonly string[] | undefined)[] = [];
 	let redraws = 0;
@@ -120,12 +120,12 @@ describe("the saving notice", () => {
 	});
 
 	it("stays the same notice, still busy, through redraws in the middle of an action", () => {
-		const { plugin, finishRetry } = fakePlugin(true);
+		const { plugin, finishRetry } = fakePlugin(true, "recovery-read");
 		const { tab, harness } = drawBanners(plugin);
 		const notice = (): HTMLElement => harness.rows().find((r) => r.def.id === "saving-notice")!.settingEl;
 		const part = noticePart(notice());
 		assert.ok(part);
-		buttonWithText(notice(), t("saveStatus.checkAgain")).click();
+		buttonWithText(notice(), t("saveStatus.tryAgain")).click();
 		tab.update();
 		tab.update();
 		assert.equal(notice().querySelectorAll(".cs-readonly-banner").length, 1, "not doubled");
@@ -135,19 +135,11 @@ describe("the saving notice", () => {
 		finishRetry(false);
 	});
 
-	it("opens the Version history page with Go to version history", () => {
-		const { harness, jumps, jumpPaths } = drawBanners(fakePlugin(true).plugin);
-		const notice = harness.rows().find((r) => r.def.id === "saving-notice")!.settingEl;
-		buttonWithText(notice, t("saveStatus.goToVersions")).click();
-		assert.deepEqual(jumps, ["earlier-versions"]);
-		assert.deepEqual(jumpPaths, [["earlier-versions"]], "the page itself is where it goes");
-	});
-
-	it("leaves Go to version history out where Obsidian cannot open a page from code (1.13.x)", () => {
-		const { harness } = drawBanners(fakePlugin(true).plugin, { setting: {} });
+	it("offers one way out of a missing file, and no way to the versions it cannot restore yet", () => {
+		const { harness } = drawBanners(fakePlugin(true).plugin);
 		const notice = harness.rows().find((r) => r.def.id === "saving-notice")!.settingEl;
 		const labels = Array.from(notice.querySelectorAll("button")).map((button) => button.textContent);
-		assert.ok(!labels.includes(t("saveStatus.goToVersions")), "a button that cannot go anywhere is not offered");
+		assert.deepEqual(labels, [t("saveStatus.restoreSettings")]);
 	});
 });
 

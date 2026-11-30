@@ -1251,7 +1251,7 @@ export const he: Record<string, string> = {
 	"saveStatus.changed":
 		"קובץ ההגדרות השתנה בזמן שערכתם. הטיוטה שלכם עדיין זמינה. יש לבחור בניסיון נוסף כדי לטעון את ההגדרות שהגיעו, ואז לבדוק את הטיוטה ולשמור שוב.",
 	"saveStatus.missing":
-		"השמירה מושהית מפני שקובץ ההגדרות חסר. זה יכול לקרות אחרי התקנה מחדש או בזמן שהסנכרון עדיין רץ. יש לסיים את הסנכרון ולנסות שוב. כדי להחליף את הקובץ החסר במכוון, יש להשתמש ביצירת קובץ הגדרות חדש בהגדרות Callout Studio.",
+		"השמירה מושהית מפני שקובץ ההגדרות חסר. מחיקת התוסף במכשיר אחר עלולה לגרום לסנכרון המחיקה גם לכאן. ייתכן גם שהקובץ עדיין ממתין להורדה. הגדרות שכבר נטענו במכשיר הזה נשארות זמינות. כדאי לתת לשירות הסנכרון לסיים ולהגדיר את הכספת כזמינה במצב לא מקוון. אם הקובץ לא חוזר, אפשר לשחזר במכשיר הזה את ההגדרות שמוצגות בהגדרות Callout Studio.",
 	"saveStatus.restoreSettings": "שחזור ההגדרות האלה",
 	"saveStatus.createSettingsFile": "יצירת קובץ הגדרות",
 	"saveStatus.checkAgain": "בדיקה שוב",
@@ -1304,13 +1304,8 @@ export const he: Record<string, string> = {
 	"saveStatus.calm.opening": "קודם כול, קחו נשימה עמוקה — הכול יהיה בסדר.",
 	"saveStatus.calm.kept": "ההערות שלכם בטוחות, ותיבות־ההבלטה שלכם עדיין כאן, במכשיר הזה.",
 	"saveStatus.calm.safe": "ההערות שלכם בטוחות.",
-	"saveStatus.calm.pausedPage":
-		"Callout Studio רק השהה את השמירה כדי להגן על ההגדרות שלכם, ולכן הדף הזה במצב קריאה בלבד לעת עתה.",
-	"saveStatus.calm.paused": "Callout Studio רק השהה את השמירה כדי להגן על ההגדרות שלכם.",
-	"saveStatus.explain.missing":
-		"Callout Studio לא מוצא את קובץ ההגדרות שלו. זה קורה בדרך כלל כשאפליקציית הסנכרון עדיין מורידה אותו, או אחרי ש-Callout Studio הוסר במכשיר אחר.",
-	"saveStatus.explain.stillMissing":
-		"קובץ ההגדרות עדיין לא חזר. הבדיקה רק מחפשת אותו ואף פעם לא יוצרת קובץ חדש. אם הכספת שלכם ב-iCloud, OneDrive, Google Drive או Dropbox, כדאי לוודא שהיא מוגדרת להישאר מורדת במכשיר הזה.",
+	"saveStatus.explain.missing": "Callout Studio לא מוצא את קובץ ההגדרות שלו.",
+	"saveStatus.explain.stillMissing": "קובץ ההגדרות עדיין לא חזר.",
 	"saveStatus.explain.unreadable":
 		"Callout Studio לא מצליח לקרוא כרגע את קובץ ההגדרות שלו, ולכן השאיר את הקובץ בדיוק כפי שהוא.",
 	"saveStatus.explain.recoveryRead":
@@ -1320,11 +1315,10 @@ export const he: Record<string, string> = {
 	"saveStatus.explain.changed": "קובץ ההגדרות השתנה בזמן ש-Callout Studio עבד איתו, ולכן הוא עצר בלי להחליף דבר.",
 	"saveStatus.guide.rechecks":
 		"Callout Studio בודק שוב בכל דקה כל עוד Obsidian פתוח, ולכן לעיתים קרובות זה מסתדר מעצמו.",
-	"saveStatus.guide.rechecksCheckNow":
-		"Callout Studio בודק שוב בכל דקה כל עוד Obsidian פתוח, ולכן לעיתים קרובות זה מסתדר מעצמו — או שאפשר לבחור בבדיקה שוב כדי לבדוק עכשיו.",
 	"saveStatus.guide.restore":
-		"אם ההגדרות לא חוזרות, יש לבחור בשחזור ההגדרות האלה כדי לשמור את תיבות־ההבלטה שאתם רואים כאן.",
-	"saveStatus.guide.create": "אם ההגדרות לא חוזרות, יש לבחור ביצירת קובץ הגדרות כדי להתחיל לשמור שוב.",
+		"אם הקובץ עדיין מסתנכרן, השמירה תתחדש אוטומטית כשהוא יגיע. אחרת, יש לבחור בשחזור ההגדרות האלה כדי לשמור את תיבות־ההבלטה שאתם רואים כאן.",
+	"saveStatus.guide.create":
+		"אם הקובץ עדיין מסתנכרן, השמירה תתחדש אוטומטית כשהוא יגיע. אחרת, יש לבחור ביצירת קובץ הגדרות כדי להתחיל לשמור שוב.",
 	"saveStatus.guide.recoveryRetry": "יש לוודא שיש במכשיר הזה קצת מקום פנוי באחסון, ואז לבחור בניסיון נוסף.",
 	"saveStatus.guide.recoveryDiscard":
 		"אם זה לא עוזר, יש לבחור במחיקת עותק השחזור. קודם נשמר עותק מדויק, ולקובץ ההגדרות לא נוגעים.",
@@ -1564,8 +1558,6 @@ export const he: Record<string, string> = {
 	"recovery.delete": "מחיקה",
 
 	// Version history
-	"saveStatus.guide.versions": "כשהשמירה תחזור לפעול, תוכלו גם לחזור לגרסה שמורה דרך שחזור גרסה קודמת.",
-	"saveStatus.goToVersions": "מעבר להיסטוריית הגרסאות",
 	"versions.title": "היסטוריית גרסאות",
 	"versions.intro":
 		"Callout Studio שומר גרסאות של התצורה שלכם אוטומטית.\nגרסאות ישנות נמחקות בהדרגה.\nשחזור גרסה מחליף את התצורה הנוכחית בכל מכשיר מסונכרן.",

@@ -1231,7 +1231,7 @@ export const cs: Record<string, string> = {
 	"saveStatus.changed":
 		"Soubor nastavení se změnil, zatímco jste upravovali. Váš koncept je stále k dispozici. Zvolte Zkusit znovu, načtěte příchozí nastavení a pak koncept zkontrolujte a uložte znovu.",
 	"saveStatus.missing":
-		"Ukládání je pozastaveno, protože soubor s nastavením chybí. To se může stát po přeinstalování nebo během probíhající synchronizace. Dokončete synchronizaci a zkuste to znovu. Chcete-li chybějící soubor záměrně nahradit, použijte Vytvořit nový soubor s nastavením v nastavení Callout Studia.",
+		"Ukládání je pozastaveno, protože soubor s nastavením chybí. Smazání pluginu na jiném zařízení se může synchronizací přenést i sem; soubor také může teprve čekat na stažení. Nastavení, která už jsou na tomto zařízení načtená, zůstávají dostupná. Nechte synchronizační službu dokončit práci a zpřístupněte vault offline. Pokud se soubor nevrátí, můžete na tomto zařízení obnovit nastavení zobrazená v nastavení Callout Studia.",
 	"saveStatus.restoreSettings": "Obnovit tato nastavení",
 	"saveStatus.createSettingsFile": "Vytvořit soubor nastavení",
 	"saveStatus.checkAgain": "Zkontrolovat znovu",
@@ -1285,13 +1285,8 @@ export const cs: Record<string, string> = {
 	"saveStatus.calm.opening": "Nejprve se zhluboka nadechněte — všechno bude v pořádku.",
 	"saveStatus.calm.kept": "Vaše poznámky jsou v bezpečí a vaše callouty jsou stále tady na tomto zařízení.",
 	"saveStatus.calm.safe": "Vaše poznámky jsou v bezpečí.",
-	"saveStatus.calm.pausedPage":
-		"Callout Studio jen pozastavil ukládání, aby ochránil vaše nastavení, proto je tato stránka zatím jen pro čtení.",
-	"saveStatus.calm.paused": "Callout Studio jen pozastavil ukládání, aby ochránil vaše nastavení.",
-	"saveStatus.explain.missing":
-		"Callout Studio nemůže najít svůj soubor nastavení. Obvykle se to stane, když ho synchronizační aplikace ještě stahuje, nebo poté, co byl Callout Studio odebrán na jiném zařízení.",
-	"saveStatus.explain.stillMissing":
-		"Soubor nastavení se stále nevrátil. Kontrola ho jen hledá a nikdy nevytváří nový. Pokud je váš vault v iCloudu, OneDrive, Google Drive nebo Dropboxu, ujistěte se, že je nastaven tak, aby zůstal stažený na tomto zařízení.",
+	"saveStatus.explain.missing": "Callout Studio nemůže najít svůj soubor nastavení.",
+	"saveStatus.explain.stillMissing": "Soubor nastavení se stále nevrátil.",
 	"saveStatus.explain.unreadable":
 		"Callout Studio teď nemůže přečíst svůj soubor nastavení, proto ho nechal přesně tak, jak je.",
 	"saveStatus.explain.recoveryRead":
@@ -1302,12 +1297,10 @@ export const cs: Record<string, string> = {
 		"Soubor nastavení se změnil, zatímco s ním Callout Studio pracoval, a proto se zastavil, aniž by cokoli nahradil.",
 	"saveStatus.guide.rechecks":
 		"Callout Studio kontroluje znovu každou minutu, dokud je Obsidian otevřený, takže se to často spraví samo.",
-	"saveStatus.guide.rechecksCheckNow":
-		"Callout Studio kontroluje znovu každou minutu, dokud je Obsidian otevřený, takže se to často spraví samo — nebo zvolte Zkontrolovat znovu a zkontrolujte to hned.",
 	"saveStatus.guide.restore":
-		"Pokud se vaše nastavení nevrátí, zvolte Obnovit tato nastavení, abyste si ponechali callouty, které tu vidíte.",
+		"Pokud se soubor ještě synchronizuje, ukládání se po jeho doručení automaticky obnoví. V opačném případě zvolte Obnovit tato nastavení, abyste si ponechali callouty, které tu vidíte.",
 	"saveStatus.guide.create":
-		"Pokud se vaše nastavení nevrátí, zvolte Vytvořit soubor nastavení a začněte znovu ukládat.",
+		"Pokud se soubor ještě synchronizuje, ukládání se po jeho doručení automaticky obnoví. V opačném případě zvolte Vytvořit soubor nastavení a začněte znovu ukládat.",
 	"saveStatus.guide.recoveryRetry":
 		"Ujistěte se, že je na tomto zařízení trochu volného místa, a pak zvolte Zkusit znovu.",
 	"saveStatus.guide.recoveryDiscard":
@@ -1550,9 +1543,6 @@ export const cs: Record<string, string> = {
 	"recovery.delete": "Smazat",
 
 	// Version history
-	"saveStatus.guide.versions":
-		"Jakmile bude ukládání opět fungovat, můžete se vrátit k uložené verzi pomocí Obnovit dřívější verzi.",
-	"saveStatus.goToVersions": "Přejít do historie verzí",
 	"versions.title": "Historie verzí",
 	"versions.intro":
 		"Callout Studio automaticky ukládá verze vaší konfigurace.\nStarší se postupně odstraňují.\nObnovení verze nahradí aktuální konfiguraci na všech synchronizovaných zařízeních.",

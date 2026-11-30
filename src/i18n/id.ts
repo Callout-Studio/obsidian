@@ -1180,7 +1180,7 @@ export const id: Record<string, string> = {
 	"saveStatus.changed":
 		"File pengaturan berubah saat Anda mengedit. Draf Anda masih tersedia. Pilih Coba lagi untuk memuat pengaturan yang masuk, lalu tinjau draf Anda dan simpan lagi.",
 	"saveStatus.missing":
-		"Penyimpanan dijeda karena file pengaturan hilang. Ini bisa terjadi setelah pemasangan ulang atau saat sinkronisasi masih berjalan. Selesaikan sinkronisasi dan coba lagi. Untuk mengganti file yang hilang secara sengaja, gunakan Buat file pengaturan baru di pengaturan Callout Studio.",
+		"Penyimpanan dijeda karena file pengaturan hilang. Menghapus plugin di perangkat lain dapat membuat penghapusan ini tersinkron ke sini; mungkin juga file masih menunggu diunduh. Pengaturan yang sudah dimuat di perangkat ini tetap tersedia. Biarkan layanan sinkronisasi Anda selesai dan buat vault tersedia secara offline. Jika file tidak kembali, Anda dapat memulihkan di perangkat ini pengaturan yang ditampilkan di pengaturan Callout Studio.",
 	"saveStatus.restoreSettings": "Pulihkan pengaturan ini",
 	"saveStatus.createSettingsFile": "Buat file pengaturan",
 	"saveStatus.checkAgain": "Periksa lagi",
@@ -1300,13 +1300,8 @@ export const id: Record<string, string> = {
 	"saveStatus.calm.opening": "Pertama-tama, tarik napas dalam-dalam — semuanya akan baik-baik saja.",
 	"saveStatus.calm.kept": "Catatan Anda aman, dan callout Anda masih ada di perangkat ini.",
 	"saveStatus.calm.safe": "Catatan Anda aman.",
-	"saveStatus.calm.pausedPage":
-		"Callout Studio hanya menjeda penyimpanan untuk melindungi pengaturan Anda, jadi halaman ini hanya bisa dibaca untuk sementara.",
-	"saveStatus.calm.paused": "Callout Studio hanya menjeda penyimpanan untuk melindungi pengaturan Anda.",
-	"saveStatus.explain.missing":
-		"Callout Studio tidak dapat menemukan file pengaturannya. Ini biasanya terjadi saat aplikasi sinkronisasi Anda masih mengunduhnya, atau setelah Callout Studio dihapus di perangkat lain.",
-	"saveStatus.explain.stillMissing":
-		"File pengaturan masih belum kembali. Pemeriksaan hanya mencarinya dan tidak pernah membuat yang baru. Jika vault Anda ada di iCloud, OneDrive, Google Drive, atau Dropbox, pastikan vault diatur agar tetap terunduh di perangkat ini.",
+	"saveStatus.explain.missing": "Callout Studio tidak dapat menemukan file pengaturannya.",
+	"saveStatus.explain.stillMissing": "File pengaturan masih belum kembali.",
 	"saveStatus.explain.unreadable":
 		"Callout Studio tidak dapat membaca file pengaturannya saat ini, jadi file dibiarkan persis seperti adanya.",
 	"saveStatus.explain.recoveryRead":
@@ -1317,12 +1312,10 @@ export const id: Record<string, string> = {
 		"File pengaturan berubah saat Callout Studio sedang mengerjakannya, jadi prosesnya berhenti tanpa mengganti apa pun.",
 	"saveStatus.guide.rechecks":
 		"Callout Studio memeriksa ulang setiap menit selama Obsidian terbuka, jadi masalah ini sering teratasi sendiri.",
-	"saveStatus.guide.rechecksCheckNow":
-		"Callout Studio memeriksa ulang setiap menit selama Obsidian terbuka, jadi masalah ini sering teratasi sendiri — atau pilih Periksa lagi untuk memeriksa sekarang.",
 	"saveStatus.guide.restore":
-		"Jika pengaturan Anda tidak kembali, pilih Pulihkan pengaturan ini untuk mempertahankan callout yang Anda lihat di sini.",
+		"Jika file masih disinkronkan, penyimpanan akan berlanjut secara otomatis saat file tersebut tiba. Jika tidak, pilih Pulihkan pengaturan ini untuk mempertahankan callout yang Anda lihat di sini.",
 	"saveStatus.guide.create":
-		"Jika pengaturan Anda tidak kembali, pilih Buat file pengaturan untuk mulai menyimpan lagi.",
+		"Jika file masih disinkronkan, penyimpanan akan berlanjut secara otomatis saat file tersebut tiba. Jika tidak, pilih Buat file pengaturan untuk mulai menyimpan lagi.",
 	"saveStatus.guide.recoveryRetry":
 		"Pastikan perangkat ini memiliki sedikit ruang penyimpanan kosong, lalu pilih Coba lagi.",
 	"saveStatus.guide.recoveryDiscard":
@@ -1565,9 +1558,6 @@ export const id: Record<string, string> = {
 	"recovery.delete": "Hapus",
 
 	// Version history
-	"saveStatus.guide.versions":
-		"Setelah penyimpanan berfungsi lagi, Anda juga dapat kembali ke versi tersimpan dengan Pulihkan versi sebelumnya.",
-	"saveStatus.goToVersions": "Buka riwayat versi",
 	"versions.title": "Riwayat versi",
 	"versions.intro":
 		"Callout Studio otomatis menyimpan versi konfigurasi Anda.\nVersi lama dihapus secara bertahap.\nMemulihkan versi mengganti konfigurasi saat ini di semua perangkat yang disinkronkan.",

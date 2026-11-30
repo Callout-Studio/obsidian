@@ -1237,7 +1237,7 @@ export const sv: Record<string, string> = {
 	"saveStatus.changed":
 		"Inställningsfilen ändrades medan du redigerade. Ditt utkast finns kvar. Välj Försök igen för att läsa in de inkomna inställningarna, granska sedan utkastet och spara igen.",
 	"saveStatus.missing":
-		"Sparandet är pausat eftersom inställningsfilen saknas. Detta kan hända efter en ominstallation eller medan en synkronisering fortfarande pågår. Slutför synkroniseringen och försök igen. För att medvetet ersätta den saknade filen, använd Skapa en ny inställningsfil i Callout Studios inställningar.",
+		"Sparandet är pausat eftersom inställningsfilen saknas. Om tillägget tas bort på en annan enhet kan borttagningen synkroniseras hit; det kan också vara så att filen väntar på att laddas ner. Inställningar som redan har lästs in på den här enheten är fortfarande tillgängliga. Låt din synkroniseringstjänst bli klar och gör valvet tillgängligt offline. Om filen inte kommer tillbaka kan du på den här enheten återställa inställningarna som visas i Callout Studios inställningar.",
 	"saveStatus.restoreSettings": "Återställ dessa inställningar",
 	"saveStatus.createSettingsFile": "Skapa inställningsfil",
 	"saveStatus.checkAgain": "Kontrollera igen",
@@ -1291,13 +1291,8 @@ export const sv: Record<string, string> = {
 	"saveStatus.calm.opening": "Först och främst: ta ett djupt andetag — allt kommer att ordna sig.",
 	"saveStatus.calm.kept": "Dina anteckningar är säkra, och dina callouts finns kvar här på den här enheten.",
 	"saveStatus.calm.safe": "Dina anteckningar är säkra.",
-	"saveStatus.calm.pausedPage":
-		"Callout Studio har bara pausat sparandet för att skydda din konfiguration, så den här sidan är skrivskyddad tills vidare.",
-	"saveStatus.calm.paused": "Callout Studio har bara pausat sparandet för att skydda din konfiguration.",
-	"saveStatus.explain.missing":
-		"Callout Studio hittar inte sin inställningsfil. Det händer oftast medan din synkroniseringsapp fortfarande laddar ner den, eller efter att Callout Studio tagits bort på en annan enhet.",
-	"saveStatus.explain.stillMissing":
-		"Inställningsfilen är fortfarande inte tillbaka. Kontrollen letar bara efter den och skapar aldrig en ny. Om ditt valv ligger i iCloud, OneDrive, Google Drive eller Dropbox, se till att det är inställt på att stanna nedladdat på den här enheten.",
+	"saveStatus.explain.missing": "Callout Studio hittar inte sin inställningsfil.",
+	"saveStatus.explain.stillMissing": "Inställningsfilen är fortfarande inte tillbaka.",
 	"saveStatus.explain.unreadable":
 		"Callout Studio kan inte läsa sin inställningsfil just nu, så filen har lämnats precis som den är.",
 	"saveStatus.explain.recoveryRead":
@@ -1308,12 +1303,10 @@ export const sv: Record<string, string> = {
 		"Inställningsfilen ändrades medan Callout Studio arbetade med den, så den stoppade utan att ersätta något.",
 	"saveStatus.guide.rechecks":
 		"Callout Studio kontrollerar igen varje minut så länge Obsidian är öppet, så det här löser sig ofta av sig självt.",
-	"saveStatus.guide.rechecksCheckNow":
-		"Callout Studio kontrollerar igen varje minut så länge Obsidian är öppet, så det här löser sig ofta av sig självt — eller välj Kontrollera igen för att titta direkt.",
 	"saveStatus.guide.restore":
-		"Om dina inställningar inte kommer tillbaka, välj Återställ dessa inställningar för att behålla de callouts du ser här.",
+		"Om filen fortfarande synkroniseras återupptas sparandet automatiskt när den kommer fram. Välj annars Återställ dessa inställningar för att behålla de callouts du ser här.",
 	"saveStatus.guide.create":
-		"Om dina inställningar inte kommer tillbaka, välj Skapa inställningsfil för att börja spara igen.",
+		"Om filen fortfarande synkroniseras återupptas sparandet automatiskt när den kommer fram. Välj annars Skapa inställningsfil för att börja spara igen.",
 	"saveStatus.guide.recoveryRetry":
 		"Se till att den här enheten har lite ledigt lagringsutrymme och välj sedan Försök igen.",
 	"saveStatus.guide.recoveryDiscard":
@@ -1556,9 +1549,6 @@ export const sv: Record<string, string> = {
 	"recovery.delete": "Ta bort",
 
 	// Version history
-	"saveStatus.guide.versions":
-		"När det går att spara igen kan du även gå tillbaka till en sparad version med Återställ en tidigare version.",
-	"saveStatus.goToVersions": "Gå till versionshistoriken",
 	"versions.title": "Versionshistorik",
 	"versions.intro":
 		"Callout Studio sparar automatiskt versioner av din konfiguration.\nÄldre versioner rensas bort med tiden.\nAtt återställa en version ersätter din nuvarande konfiguration på alla synkroniserade enheter.",

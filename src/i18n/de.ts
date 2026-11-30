@@ -1273,7 +1273,7 @@ export const de: Record<string, string> = {
 	"saveStatus.changed":
 		"Die Einstellungsdatei hat sich geändert, während du sie bearbeitet hast. Dein Entwurf ist weiterhin verfügbar. Wähle Erneut versuchen, um die eingegangenen Einstellungen zu laden, prüfe dann deinen Entwurf und speichere erneut.",
 	"saveStatus.missing":
-		"Das Speichern ist pausiert, weil die Einstellungsdatei fehlt. Das kann nach einer Neuinstallation oder während eine Synchronisierung noch läuft passieren. Schließe die Synchronisierung ab und versuche es erneut. Um die fehlende Datei absichtlich zu ersetzen, verwende Neue Einstellungsdatei erstellen in den Callout-Studio-Einstellungen.",
+		"Das Speichern ist pausiert, weil die Einstellungsdatei fehlt. Wird das Plugin auf einem anderen Gerät gelöscht, kann diese Löschung hierher synchronisiert werden; möglicherweise wartet die Datei auch noch auf den Download. Bereits auf diesem Gerät geladene Einstellungen bleiben verfügbar. Lass deinen Synchronisierungsdienst fertig werden und mache den Vault offline verfügbar. Kehrt die Datei nicht zurück, kannst du auf diesem Gerät die Einstellungen wiederherstellen, die in den Callout-Studio-Einstellungen angezeigt werden.",
 	"saveStatus.restoreSettings": "Diese Einstellungen wiederherstellen",
 	"saveStatus.createSettingsFile": "Einstellungsdatei erstellen",
 	"saveStatus.checkAgain": "Erneut prüfen",
@@ -1329,13 +1329,8 @@ export const de: Record<string, string> = {
 	"saveStatus.calm.opening": "Atme zuerst tief durch — es wird alles gut.",
 	"saveStatus.calm.kept": "Deine Notizen sind sicher, und deine Callouts sind weiterhin auf diesem Gerät vorhanden.",
 	"saveStatus.calm.safe": "Deine Notizen sind sicher.",
-	"saveStatus.calm.pausedPage":
-		"Callout Studio hat das Speichern nur pausiert, um deine Konfiguration zu schützen; deshalb ist diese Seite vorerst schreibgeschützt.",
-	"saveStatus.calm.paused": "Callout Studio hat das Speichern nur pausiert, um deine Konfiguration zu schützen.",
-	"saveStatus.explain.missing":
-		"Callout Studio findet seine Einstellungsdatei nicht. Das passiert meist, solange deine Synchronisierungs-App sie noch herunterlädt, oder nachdem Callout Studio auf einem anderen Gerät entfernt wurde.",
-	"saveStatus.explain.stillMissing":
-		"Die Einstellungsdatei ist noch nicht zurück. Die Prüfung sucht nur nach ihr und erstellt nie eine neue. Liegt dein Vault in iCloud, OneDrive, Google Drive oder Dropbox, stelle sicher, dass er auf diesem Gerät heruntergeladen bleibt.",
+	"saveStatus.explain.missing": "Callout Studio findet seine Einstellungsdatei nicht.",
+	"saveStatus.explain.stillMissing": "Die Einstellungsdatei ist noch nicht zurück.",
 	"saveStatus.explain.unreadable":
 		"Callout Studio kann seine Einstellungsdatei gerade nicht lesen und hat sie deshalb genau so gelassen, wie sie ist.",
 	"saveStatus.explain.recoveryRead":
@@ -1346,12 +1341,10 @@ export const de: Record<string, string> = {
 		"Die Einstellungsdatei hat sich geändert, während Callout Studio mit ihr gearbeitet hat; deshalb wurde abgebrochen, ohne etwas zu ersetzen.",
 	"saveStatus.guide.rechecks":
 		"Callout Studio prüft jede Minute erneut, solange Obsidian geöffnet ist; oft erledigt sich das also von selbst.",
-	"saveStatus.guide.rechecksCheckNow":
-		"Callout Studio prüft jede Minute erneut, solange Obsidian geöffnet ist; oft erledigt sich das also von selbst — oder wähle Erneut prüfen, um sofort nachzusehen.",
 	"saveStatus.guide.restore":
-		"Wenn deine Einstellungen nicht zurückkehren, wähle Diese Einstellungen wiederherstellen, um die hier sichtbaren Callouts zu behalten.",
+		"Wenn die Datei noch synchronisiert wird, wird das Speichern automatisch fortgesetzt, sobald sie ankommt. Andernfalls wähle Diese Einstellungen wiederherstellen, um die hier sichtbaren Callouts zu behalten.",
 	"saveStatus.guide.create":
-		"Wenn deine Einstellungen nicht zurückkehren, wähle Einstellungsdatei erstellen, um wieder mit dem Speichern zu beginnen.",
+		"Wenn die Datei noch synchronisiert wird, wird das Speichern automatisch fortgesetzt, sobald sie ankommt. Andernfalls wähle Einstellungsdatei erstellen, um wieder mit dem Speichern zu beginnen.",
 	"saveStatus.guide.recoveryRetry":
 		"Stelle sicher, dass auf diesem Gerät etwas freier Speicherplatz vorhanden ist, und wähle dann Erneut versuchen.",
 	"saveStatus.guide.recoveryDiscard":
@@ -1594,9 +1587,6 @@ export const de: Record<string, string> = {
 	"recovery.delete": "Löschen",
 
 	// Version history
-	"saveStatus.guide.versions":
-		"Sobald das Speichern wieder funktioniert, kannst du mit Frühere Version wiederherstellen auch zu einer gespeicherten Version zurückgehen.",
-	"saveStatus.goToVersions": "Zum Versionsverlauf",
 	"versions.title": "Versionsverlauf",
 	"versions.intro":
 		"Callout Studio speichert automatisch Versionen deiner Konfiguration.\nÄltere werden nach und nach gelöscht.\nDas Wiederherstellen einer Version ersetzt deine aktuelle Konfiguration auf jedem synchronisierten Gerät.",

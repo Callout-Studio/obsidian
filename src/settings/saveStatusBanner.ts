@@ -39,25 +39,14 @@ export interface SaveStatusActions {
 	diagnose?: () => Promise<SettingsDiagnosis>;
 	replaceUnreadable?: () => Promise<boolean>;
 	discardRecoveryCopy?: () => Promise<boolean>;
-	/**
-	 * **Go to version history**: takes the reader to Version history › Earlier
-	 * versions on the same page. It opens and restores nothing itself — restoring an earlier
-	 * setup waits until saving works again, and the words above say so.
-	 * `fromKeyboard` says the button was pressed with a key, which decides
-	 * whether the row it lands on shows a focus ring.
-	 */
-	showBackup?: (fromKeyboard: boolean) => void;
-	/** The settings page is read-only while paused; say so there. */
-	pausedNote?: boolean;
+	/** The settings page; the callout editor sends the reader there to restore a missing file. */
+	onSettingsPage?: boolean;
 }
 
 /** What the plugin offers for getting saving back; a minimal host may offer none of it. */
 export type RecoveryActionHost = Pick<SettingsTabPlugin, "retrySettingsRecovery" | "startFreshSettings" | "recovery">;
 
-/**
- * The banner's actions, from what the plugin offers. The settings add their
- * own way to Go to version history.
- */
+/** The settings page's banner actions, from what the plugin offers. */
 export function recoveryActionsOf(plugin: RecoveryActionHost): SaveStatusActions {
 	const recovery = plugin.recovery;
 	return {
@@ -66,7 +55,7 @@ export function recoveryActionsOf(plugin: RecoveryActionHost): SaveStatusActions
 		diagnose: recovery ? () => recovery.diagnose() : undefined,
 		replaceUnreadable: recovery ? () => recovery.replaceUnreadable() : undefined,
 		discardRecoveryCopy: recovery ? () => recovery.discardRecoveryCopy() : undefined,
-		pausedNote: true,
+		onSettingsPage: true,
 	};
 }
 
@@ -98,6 +87,13 @@ async function confirmed(
 	return (await question.confirm()) ? action() : false;
 }
 
+/**
+ * What is running. Restoring (or creating) the missing file only locks the
+ * buttons: its words stay in place behind its question and while it saves.
+ * Every other action says that it is working.
+ */
+type RunningAction = "restore" | "check" | "repair";
+
 /** Updates just the banner, preserving the settings page's scroll and form. */
 export function renderSaveStatusBanner(
 	host: SaveStatusHost,
@@ -106,15 +102,8 @@ export function renderSaveStatusBanner(
 ): () => void {
 	const slot = container.createDiv();
 	let active = true,
-		busy = false,
+		running: RunningAction | null = null,
 		stillMissing = false;
-	/**
-	 * A manual check has found the file missing during this missing episode.
-	 * Unlike `stillMissing`, which only colours the message right after a check,
-	 * this stays set, so the next step it promotes — restoring — does not fall
-	 * back to "check again" while an action runs or after a cancelled dialog.
-	 */
-	let checkedMissing = false;
 	let diagnosis: SettingsDiagnosis | null = null,
 		diagnosing = false,
 		diagnosed = false;
@@ -129,10 +118,9 @@ export function renderSaveStatusBanner(
 		slot.empty();
 		const status = host.settingsWriter.status;
 		const missing = status?.frozenReason === "missing";
-		if (!missing) {
-			stillMissing = false;
-			checkedMissing = false;
-		}
+		if (!missing) stillMissing = false;
+		const busy = running !== null,
+			working = busy && running !== "restore";
 		const unreadable = status?.reason === "unreadable";
 		if (!unreadable) {
 			diagnosis = null;
@@ -155,7 +143,8 @@ export function renderSaveStatusBanner(
 					render();
 				});
 		}
-		if (!status?.reason && !host.settingsWriter.isFrozen && !busy) return;
+		// A restore that has turned saving back on needs no banner, even while it finishes.
+		if (!status?.reason && !host.settingsWriter.isFrozen && !working) return;
 		const banner = createBanner(slot, "warning", "cs-readonly-banner");
 		// A heading before the prose: the title is the one line everybody reads.
 		// Paused and failed are different states — a frozen session is not saving
@@ -177,46 +166,47 @@ export function renderSaveStatusBanner(
 		// words above are drawn from the same answers, so the words cannot name a
 		// button that is not there. @see saveStatusCopy.ts
 		const replaceable = status?.frozenReason === "unreadable" && diagnosis !== null && REPLACEABLE.has(diagnosis);
-		const restorable = missing && !!actions.startFresh;
+		// Not while a file that turned up cannot be read: restoring would only
+		// stop again. Check again moves the banner on to that file.
+		const restorable = missing && status?.reason !== "unreadable" && !!actions.startFresh;
 		const buttons: PausedButtons = {
 			restore: restorable ? (host.settingsWriter.hasRecoveryState ? "restore" : "create") : null,
-			retry: !!actions.retry,
-			// Guided: for a missing file the first step is to look again, and
-			// only once a look has come back empty is restoring the main button.
-			checkFirst: restorable && !!actions.retry && !checkedMissing,
+			// Restoring looks for the file itself before it writes, and the plugin
+			// keeps looking on its own (manager/pausedRecheck.ts), so a separate
+			// check first would be a step for nothing.
+			retry: !!actions.retry && !restorable,
 			replace: replaceable && !!actions.replaceUnreadable,
 			discard: status?.frozenReason === "recovery-read" && !!actions.discardRecoveryCopy,
-			backup: !!actions.showBackup,
 		};
 
 		if (frozen && status?.reason) {
 			for (const text of pausedCopy({
 				reason: status.reason,
 				frozenReason: status.frozenReason,
-				onSettingsPage: !!actions.pausedNote,
+				onSettingsPage: !!actions.onSettingsPage,
 				kept: !!host.settingsWriter.hasRecoveryState,
 				stillMissing: stillMissing && status.reason === "missing",
 				diagnosis: unreadable ? diagnosis : null,
-				busy,
+				busy: working,
 				buttons,
 			}))
 				banner.createEl("p", { text });
 		} else {
 			banner.createEl("p", {
-				text: busy
+				text: working
 					? t("saveStatus.working")
 					: status?.reason
 						? settingsSaveMessage(status.reason)
 						: t("settings.readOnly"),
 			});
-			const detail = !busy && unreadable ? diagnosisKey(diagnosis) : undefined;
+			const detail = !working && unreadable ? diagnosisKey(diagnosis) : undefined;
 			if (detail) banner.createEl("p", { text: t(detail), cls: "cs-readonly-banner-detail" });
 		}
 
 		const actionsEl = banner.createDiv({ cls: "cs-readonly-banner-actions" });
-		const run = async (action: () => Promise<boolean>, checking = false) => {
-			if (busy || host.settingsWriter.isDestroyed) return;
-			busy = true;
+		const run = async (kind: RunningAction, action: () => Promise<boolean>) => {
+			if (running !== null || host.settingsWriter.isDestroyed) return;
+			running = kind;
 			stillMissing = false;
 			render();
 			try {
@@ -226,28 +216,26 @@ export function renderSaveStatusBanner(
 				console.error("[callout-studio] saving recovery action failed", error);
 				reportSettingsSaveFailure(host.settingsWriter, error);
 			} finally {
-				busy = false;
-				stillMissing = checking && host.settingsWriter.status?.reason === "missing";
-				checkedMissing ||= stillMissing;
+				running = null;
+				stillMissing = kind === "check" && host.settingsWriter.status?.reason === "missing";
 				// The file may be a different kind of broken now; look again.
 				diagnosed = false;
 				render();
 			}
 		};
-		const addRestore = () => {
+		if (buttons.restore) {
 			const recovered = buttons.restore === "restore";
 			const restore = actionsEl.createEl("button", {
 				text: t(recovered ? "saveStatus.restoreSettings" : "saveStatus.createSettingsFile"),
-				// Main once checking is no longer the first step. Creating a file
-				// from what is shown never is: that may be only the built-ins.
-				cls: recovered && !buttons.checkFirst ? "mod-cta" : "",
+				// Creating a file from what is shown is never the main button:
+				// that may be only the built-ins.
+				cls: recovered ? "mod-cta" : "",
 			});
 			restore.disabled = busy;
 			restore.addEventListener("click", () => {
-				void run(() => confirmFreshStart(host.app, null, actions.startFresh!, recovered));
+				void run("restore", () => confirmFreshStart(host.app, null, actions.startFresh!, recovered));
 			});
-		};
-		if (buttons.restore && !buttons.checkFirst) addRestore();
+		}
 		if (buttons.replace) {
 			// A file a sync service combined still holds every setting, and
 			// replacing it keeps them all: the step to take, not a warning. Every
@@ -268,7 +256,7 @@ export function renderSaveStatusBanner(
 							["combined", "readable"].includes(await actions.diagnose!()) && actions.replaceUnreadable!()
 					: actions.replaceUnreadable!;
 			replace.addEventListener("click", () => {
-				void run(() =>
+				void run("repair", () =>
 					confirmed(
 						host.app,
 						"confirm.titleReplaceUnreadable",
@@ -288,7 +276,7 @@ export function renderSaveStatusBanner(
 			});
 			discard.disabled = busy;
 			discard.addEventListener("click", () => {
-				void run(() =>
+				void run("repair", () =>
 					confirmed(
 						host.app,
 						"confirm.titleDiscardRecoveryCopy",
@@ -300,23 +288,14 @@ export function renderSaveStatusBanner(
 				);
 			});
 		}
-		if (actions.retry) {
+		if (buttons.retry) {
 			const retry = actionsEl.createEl("button", {
 				text: t(missing ? "saveStatus.checkAgain" : "saveStatus.tryAgain"),
-				cls: buttons.checkFirst || !(missing || replaceable) ? "mod-cta" : "",
+				cls: missing || replaceable ? "" : "mod-cta",
 			});
 			retry.disabled = busy;
 			retry.addEventListener("click", () => {
-				void run(actions.retry!, true);
-			});
-		}
-		if (buttons.restore && buttons.checkFirst) addRestore();
-		if (actions.showBackup) {
-			const backup = actionsEl.createEl("button", { text: t("saveStatus.goToVersions") });
-			backup.disabled = busy;
-			// A click from Enter or Space carries no pointer detail.
-			backup.addEventListener("click", (event) => {
-				actions.showBackup!(event.detail === 0);
+				void run("check", actions.retry!);
 			});
 		}
 	};

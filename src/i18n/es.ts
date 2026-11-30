@@ -1257,7 +1257,7 @@ export const es: Record<string, string> = {
 	"saveStatus.changed":
 		"El archivo de ajustes cambió mientras lo editabas. Tu borrador sigue disponible. Elige Intentar de nuevo para cargar los ajustes recibidos, revisa después tu borrador y vuelve a guardar.",
 	"saveStatus.missing":
-		"El guardado está en pausa porque falta el archivo de configuración. Esto puede pasar tras reinstalar o mientras la sincronización todavía se está ejecutando. Termina la sincronización y vuelve a intentarlo. Para reemplazar el archivo que falta intencionadamente, usa Crear un nuevo archivo de configuración en los ajustes de Callout Studio.",
+		"El guardado está en pausa porque falta el archivo de ajustes. Si el plugin se elimina en otro dispositivo, esa eliminación puede sincronizarse aquí; también puede que el archivo esté pendiente de descarga. Los ajustes ya cargados en este dispositivo siguen disponibles. Deja que tu servicio de sincronización termine y haz que la bóveda esté disponible sin conexión. Si el archivo no vuelve, puedes restaurar en este dispositivo los ajustes que se muestran en los ajustes de Callout Studio.",
 	"saveStatus.restoreSettings": "Restaurar estos ajustes",
 	"saveStatus.createSettingsFile": "Crear archivo de ajustes",
 	"saveStatus.checkAgain": "Comprobar de nuevo",
@@ -1311,13 +1311,8 @@ export const es: Record<string, string> = {
 	"saveStatus.calm.opening": "Antes que nada, respira hondo: todo va a salir bien.",
 	"saveStatus.calm.kept": "Tus notas están a salvo y tus callouts siguen aquí, en este dispositivo.",
 	"saveStatus.calm.safe": "Tus notas están a salvo.",
-	"saveStatus.calm.pausedPage":
-		"Callout Studio solo ha pausado el guardado para proteger tu configuración, así que esta página es de solo lectura por ahora.",
-	"saveStatus.calm.paused": "Callout Studio solo ha pausado el guardado para proteger tu configuración.",
-	"saveStatus.explain.missing":
-		"Callout Studio no encuentra su archivo de ajustes. Suele pasar mientras tu aplicación de sincronización aún lo está descargando, o después de que Callout Studio se haya eliminado en otro dispositivo.",
-	"saveStatus.explain.stillMissing":
-		"El archivo de ajustes todavía no ha vuelto. La comprobación solo lo busca y nunca crea uno nuevo. Si tu bóveda está en iCloud, OneDrive, Google Drive o Dropbox, asegúrate de que esté configurada para mantenerse descargada en este dispositivo.",
+	"saveStatus.explain.missing": "Callout Studio no encuentra su archivo de ajustes.",
+	"saveStatus.explain.stillMissing": "El archivo de ajustes todavía no ha vuelto.",
 	"saveStatus.explain.unreadable":
 		"Callout Studio no puede leer ahora su archivo de ajustes, así que lo ha dejado exactamente como está.",
 	"saveStatus.explain.recoveryRead":
@@ -1328,12 +1323,10 @@ export const es: Record<string, string> = {
 		"El archivo de ajustes cambió mientras Callout Studio trabajaba con él, así que se detuvo sin reemplazar nada.",
 	"saveStatus.guide.rechecks":
 		"Callout Studio vuelve a comprobarlo cada minuto mientras Obsidian esté abierto, así que a menudo se soluciona solo.",
-	"saveStatus.guide.rechecksCheckNow":
-		"Callout Studio vuelve a comprobarlo cada minuto mientras Obsidian esté abierto, así que a menudo se soluciona solo; o elige Comprobar de nuevo para mirar ahora mismo.",
 	"saveStatus.guide.restore":
-		"Si tus ajustes no vuelven, elige Restaurar estos ajustes para conservar los callouts que ves aquí.",
+		"Si el archivo todavía se está sincronizando, el guardado se reanudará automáticamente cuando llegue. Si no, elige Restaurar estos ajustes para conservar los callouts que ves aquí.",
 	"saveStatus.guide.create":
-		"Si tus ajustes no vuelven, elige Crear archivo de ajustes para empezar a guardar de nuevo.",
+		"Si el archivo todavía se está sincronizando, el guardado se reanudará automáticamente cuando llegue. Si no, elige Crear archivo de ajustes para empezar a guardar de nuevo.",
 	"saveStatus.guide.recoveryRetry":
 		"Asegúrate de que este dispositivo tenga algo de almacenamiento libre y luego elige Intentar de nuevo.",
 	"saveStatus.guide.recoveryDiscard":
@@ -1578,9 +1571,6 @@ export const es: Record<string, string> = {
 	"recovery.delete": "Eliminar",
 
 	// Version history
-	"saveStatus.guide.versions":
-		"Cuando vuelva a funcionar el guardado, también podrás volver a una versión guardada con Restaurar una versión anterior.",
-	"saveStatus.goToVersions": "Ir al historial de versiones",
 	"versions.title": "Historial de versiones",
 	"versions.intro":
 		"Callout Studio guarda versiones de tu configuración automáticamente.\nLas antiguas se eliminan con el tiempo.\nRestaurar una versión reemplaza tu configuración actual en todos los dispositivos sincronizados.",

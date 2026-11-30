@@ -1250,7 +1250,7 @@ export const pt: Record<string, string> = {
 	"saveStatus.changed":
 		"O arquivo de configurações mudou enquanto você editava. Seu rascunho continua disponível. Escolha Tentar novamente para carregar as configurações recebidas, depois revise o rascunho e salve novamente.",
 	"saveStatus.missing":
-		"O salvamento está pausado porque o arquivo de configurações está faltando. Isso pode acontecer após uma reinstalação ou enquanto a sincronização ainda está em execução. Termine a sincronização e tente novamente. Para substituir intencionalmente o arquivo ausente, use Criar um novo arquivo de configurações nas configurações do Callout Studio.",
+		"O salvamento está pausado porque o arquivo de configurações está faltando. Excluir o plugin em outro dispositivo pode fazer essa exclusão ser sincronizada aqui; também é possível que o arquivo ainda esteja aguardando o download. As configurações já carregadas neste dispositivo continuam disponíveis. Deixe seu serviço de sincronização terminar e disponibilize o cofre offline. Se o arquivo não voltar, você pode restaurar neste dispositivo as configurações mostradas nas configurações do Callout Studio.",
 	"saveStatus.restoreSettings": "Restaurar estas configurações",
 	"saveStatus.createSettingsFile": "Criar arquivo de configurações",
 	"saveStatus.checkAgain": "Verificar novamente",
@@ -1305,13 +1305,8 @@ export const pt: Record<string, string> = {
 	"saveStatus.calm.opening": "Antes de tudo, respire fundo — vai ficar tudo bem.",
 	"saveStatus.calm.kept": "Suas notas estão seguras, e seus callouts continuam aqui, neste dispositivo.",
 	"saveStatus.calm.safe": "Suas notas estão seguras.",
-	"saveStatus.calm.pausedPage":
-		"O Callout Studio apenas pausou o salvamento para proteger sua configuração, então esta página fica somente para leitura por enquanto.",
-	"saveStatus.calm.paused": "O Callout Studio apenas pausou o salvamento para proteger sua configuração.",
-	"saveStatus.explain.missing":
-		"O Callout Studio não encontra o próprio arquivo de configurações. Isso costuma acontecer enquanto seu app de sincronização ainda o baixa, ou depois que o Callout Studio foi removido em outro dispositivo.",
-	"saveStatus.explain.stillMissing":
-		"O arquivo de configurações ainda não voltou. A verificação apenas o procura e nunca cria um novo. Se o seu cofre está no iCloud, OneDrive, Google Drive ou Dropbox, confirme que ele está configurado para permanecer baixado neste dispositivo.",
+	"saveStatus.explain.missing": "O Callout Studio não encontra o próprio arquivo de configurações.",
+	"saveStatus.explain.stillMissing": "O arquivo de configurações ainda não voltou.",
 	"saveStatus.explain.unreadable":
 		"O Callout Studio não consegue ler o arquivo de configurações agora, então deixou o arquivo exatamente como está.",
 	"saveStatus.explain.recoveryRead":
@@ -1322,12 +1317,10 @@ export const pt: Record<string, string> = {
 		"O arquivo de configurações mudou enquanto o Callout Studio trabalhava com ele, então ele parou sem substituir nada.",
 	"saveStatus.guide.rechecks":
 		"O Callout Studio verifica de novo a cada minuto enquanto o Obsidian estiver aberto, então isso muitas vezes se resolve sozinho.",
-	"saveStatus.guide.rechecksCheckNow":
-		"O Callout Studio verifica de novo a cada minuto enquanto o Obsidian estiver aberto, então isso muitas vezes se resolve sozinho — ou escolha Verificar novamente para olhar agora mesmo.",
 	"saveStatus.guide.restore":
-		"Se suas configurações não voltarem, escolha Restaurar estas configurações para manter os callouts que você vê aqui.",
+		"Se o arquivo ainda estiver sincronizando, o salvamento será retomado automaticamente quando ele chegar. Caso contrário, escolha Restaurar estas configurações para manter os callouts que você vê aqui.",
 	"saveStatus.guide.create":
-		"Se suas configurações não voltarem, escolha Criar arquivo de configurações para voltar a salvar.",
+		"Se o arquivo ainda estiver sincronizando, o salvamento será retomado automaticamente quando ele chegar. Caso contrário, escolha Criar arquivo de configurações para voltar a salvar.",
 	"saveStatus.guide.recoveryRetry":
 		"Confirme que este dispositivo tem algum espaço livre de armazenamento e depois escolha Tentar novamente.",
 	"saveStatus.guide.recoveryDiscard":
@@ -1572,9 +1565,6 @@ export const pt: Record<string, string> = {
 	"recovery.delete": "Excluir",
 
 	// Version history
-	"saveStatus.guide.versions":
-		"Quando o salvamento voltar a funcionar, você também poderá voltar a uma versão salva com Restaurar uma versão anterior.",
-	"saveStatus.goToVersions": "Ir para o histórico de versões",
 	"versions.title": "Histórico de versões",
 	"versions.intro":
 		"O Callout Studio salva versões da sua configuração automaticamente.\nAs antigas são removidas com o tempo.\nRestaurar uma versão substitui sua configuração atual em todos os dispositivos sincronizados.",

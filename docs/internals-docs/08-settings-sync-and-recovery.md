@@ -44,7 +44,7 @@ cloud synchronization are three different facts.
 | Missing at startup | A prior-use marker or checkpoint froze the writer with reason `missing`. The settings banner offered **Create a new settings file**. | The same protection remains, with wording that distinguishes restoring the displayed setup from creating a file without a known previous setup. |
 | Missing while running | The stale-write guard and external reader only set `status.failure = "missing"`. The writer remained unfrozen, so the banner omitted its missing-file creation action. | `protectMissingFile()` establishes the protected missing state on a previously used device. That device can recover without restarting or using a different device. |
 | Recreating a previously loaded file | The old action thawed the writer and called its ordinary save. Its old disk baseline survived. Unchanged content could skip the physical write; changed content could be refused because the previously seen file was absent. | `restoreMissing()` uses a temporary absence-only baseline for one explicit attempt. It forces a physical write and retains the normal baseline until that write succeeds. |
-| Meaning of Retry | It checked for returned settings; it did not create a lost file. The unchanged warning made successful checking look like an unresponsive button. | **Check again** states that the file is still missing when appropriate. Restoring is a separate confirmed action. |
+| Meaning of Retry | It checked for returned settings; it did not create a lost file. The unchanged warning made successful checking look like an unresponsive button. | Restoring is a separate confirmed action, and for a missing file it is the settings page's only button. In the callout editor, which cannot restore, **Check again** states that the file is still missing when appropriate. |
 | Reinstalled recovery snapshot | Displaying the checkpoint did not seed the writer's causal merge history for recreation. | A separate `seedRecovery()` preserves clocks and deletion tombstones without pretending that the checkpoint is a file currently on disk. |
 | A resolved `saveData()` | Resolution was normally trusted; the generic writer checked read-back only after rejection. | The production host verifies the intended file after every call. Inspected Obsidian builds could swallow an adapter write error, so resolution alone was insufficient evidence of persistence. |
 | Other failure transitions | A recovery-store failure followed by primary-file deletion, or a failed first-ever save, could leave Retry without a useful continuation. | The explicit paths re-evaluate these states while retaining the newer-format and unreadable-checkpoint protections described below. |
@@ -942,12 +942,12 @@ otherwise it offers **Create settings file**. Both require a plain-language
 confirmation (`confirm.saveDisplayedSettings`) describing the displayed
 settings, the backup of the recovery copy, possible propagation to other
 devices, and the last check for a file that has come back. The restore action
-is not styled as a destructive reset. The missing-file checking action is
-**Check again**, with a persistent still-missing result after an unsuccessful
-check. The order is guided: **Check again** is the main button until a manual
-check comes back empty, then **Restore these settings** is; **Create settings
-file** never is (see
-[Guided order for a missing file](16-settings-ui-and-modals.md#guided-order-for-a-missing-file)).
+is not styled as a destructive reset. It is the banner's only button, with no
+check to make first: step 2 below looks for a returned file anyway. **Restore
+these settings** is a main button; **Create settings file** never is. The
+callout editor, which cannot restore, offers **Check again** instead, with a
+persistent still-missing result after an unsuccessful check (see
+[One button for a missing file](16-settings-ui-and-modals.md#one-button-for-a-missing-file)).
 
 The restoration sequence is intentionally separate from `save()`:
 
@@ -1031,8 +1031,9 @@ On a phone that folder is out of reach, and a file-level rollback does not even
 stick, because running devices merge their newer stamps straight back over it.
 `SettingsRecoveryService` (`settingsRecoveryService.ts`, the plugin's `recovery`)
 offers diagnosis, replacement and discarding from the banner, and earlier
-versions from **Settings → Callout Studio → Danger zone → Restore an earlier version** (a page), which the banner's
-**Go to version history** opens.
+versions from **Settings → Callout Studio → Danger zone → Restore an earlier version** (a page).
+The banner does not link to that page, because a version can be restored only
+once saving works again.
 
 **Diagnosis.** `inspectSettingsFile()` (`settingsDiagnosis.ts`) reads the raw
 bytes through the adapter, with the same timeout, and names the cause:

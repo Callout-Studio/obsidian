@@ -3,8 +3,8 @@
  * row, so the plugin can scroll to a row and flash it.
  *
  * Who calls it. Render rows register themselves while they draw; the jumps to a
- * row (from the import prompt, from "Go to version history", after Duplicate)
- * look rows up here.
+ * row (from the import prompt, from the website offer, after Duplicate) look
+ * rows up here.
  *
  * The main idea. Obsidian finds a row's element only through a private method.
  * Instead, each row the plugin may jump to registers its element under a stable

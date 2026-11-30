@@ -1177,7 +1177,7 @@ export const pl: Record<string, string> = {
 	"saveStatus.changed":
 		"Plik ustawień zmienił się podczas edycji. Twój szkic jest nadal dostępny. Wybierz Spróbuj ponownie, aby wczytać nadesłane ustawienia, a następnie sprawdź szkic i zapisz ponownie.",
 	"saveStatus.missing":
-		"Zapisywanie jest wstrzymane, ponieważ brakuje pliku ustawień. Może się to zdarzyć po ponownej instalacji lub gdy synchronizacja wciąż trwa. Zakończ synchronizację i spróbuj ponownie. Aby celowo zastąpić brakujący plik, użyj opcji Utwórz nowy plik ustawień w ustawieniach Callout Studio.",
+		"Zapisywanie jest wstrzymane, ponieważ brakuje pliku ustawień. Usunięcie wtyczki na innym urządzeniu może spowodować, że to usunięcie zsynchronizuje się także tutaj; możliwe też, że plik wciąż czeka na pobranie. Ustawienia już wczytane na tym urządzeniu pozostają dostępne. Pozwól usłudze synchronizacji dokończyć pracę i udostępnij sejf w trybie offline. Jeśli plik nie wróci, możesz przywrócić na tym urządzeniu ustawienia widoczne w ustawieniach Callout Studio.",
 	"saveStatus.restoreSettings": "Przywróć te ustawienia",
 	"saveStatus.createSettingsFile": "Utwórz plik ustawień",
 	"saveStatus.checkAgain": "Sprawdź ponownie",
@@ -1299,13 +1299,8 @@ export const pl: Record<string, string> = {
 	"saveStatus.calm.opening": "Przede wszystkim zaczerpnij głęboko powietrza — wszystko będzie dobrze.",
 	"saveStatus.calm.kept": "Twoje notatki są bezpieczne, a Twoje callouty wciąż są tutaj, na tym urządzeniu.",
 	"saveStatus.calm.safe": "Twoje notatki są bezpieczne.",
-	"saveStatus.calm.pausedPage":
-		"Callout Studio jedynie wstrzymał zapisywanie, aby chronić Twoją konfigurację, dlatego ta strona jest na razie tylko do odczytu.",
-	"saveStatus.calm.paused": "Callout Studio jedynie wstrzymał zapisywanie, aby chronić Twoją konfigurację.",
-	"saveStatus.explain.missing":
-		"Callout Studio nie może znaleźć swojego pliku ustawień. Zwykle dzieje się tak, gdy aplikacja synchronizująca jeszcze go pobiera albo po usunięciu Callout Studio na innym urządzeniu.",
-	"saveStatus.explain.stillMissing":
-		"Plik ustawień wciąż nie wrócił. Sprawdzanie tylko go wyszukuje i nigdy nie tworzy nowego. Jeśli Twój sejf jest w iCloud, OneDrive, Google Drive lub Dropbox, upewnij się, że jest ustawiony tak, aby pozostawał pobrany na tym urządzeniu.",
+	"saveStatus.explain.missing": "Callout Studio nie może znaleźć swojego pliku ustawień.",
+	"saveStatus.explain.stillMissing": "Plik ustawień wciąż nie wrócił.",
 	"saveStatus.explain.unreadable":
 		"Callout Studio nie może teraz odczytać swojego pliku ustawień, więc zostawił go dokładnie takim, jaki jest.",
 	"saveStatus.explain.recoveryRead":
@@ -1316,12 +1311,10 @@ export const pl: Record<string, string> = {
 		"Plik ustawień zmienił się, gdy Callout Studio z nim pracował, dlatego zatrzymał się, niczego nie zastępując.",
 	"saveStatus.guide.rechecks":
 		"Callout Studio sprawdza ponownie co minutę, dopóki Obsidian jest otwarty, więc często problem znika sam.",
-	"saveStatus.guide.rechecksCheckNow":
-		"Callout Studio sprawdza ponownie co minutę, dopóki Obsidian jest otwarty, więc często problem znika sam — albo wybierz Sprawdź ponownie, aby sprawdzić od razu.",
 	"saveStatus.guide.restore":
-		"Jeśli Twoje ustawienia nie wrócą, wybierz Przywróć te ustawienia, aby zachować widoczne tu callouty.",
+		"Jeśli plik nadal się synchronizuje, zapisywanie wznowi się automatycznie, gdy dotrze. W przeciwnym razie wybierz Przywróć te ustawienia, aby zachować widoczne tu callouty.",
 	"saveStatus.guide.create":
-		"Jeśli Twoje ustawienia nie wrócą, wybierz Utwórz plik ustawień, aby znów zacząć zapisywać.",
+		"Jeśli plik nadal się synchronizuje, zapisywanie wznowi się automatycznie, gdy dotrze. W przeciwnym razie wybierz Utwórz plik ustawień, aby znów zacząć zapisywać.",
 	"saveStatus.guide.recoveryRetry":
 		"Upewnij się, że na tym urządzeniu jest trochę wolnego miejsca, a następnie wybierz Spróbuj ponownie.",
 	"saveStatus.guide.recoveryDiscard":
@@ -1564,9 +1557,6 @@ export const pl: Record<string, string> = {
 	"recovery.delete": "Usuń",
 
 	// Version history
-	"saveStatus.guide.versions":
-		"Gdy zapisywanie znów zacznie działać, możesz też wrócić do zapisanej wersji za pomocą opcji Przywróć wcześniejszą wersję.",
-	"saveStatus.goToVersions": "Przejdź do historii wersji",
 	"versions.title": "Historia wersji",
 	"versions.intro":
 		"Callout Studio automatycznie zapisuje wersje Twojej konfiguracji.\nStarsze są z czasem usuwane.\nPrzywrócenie wersji zastępuje bieżącą konfigurację na każdym synchronizowanym urządzeniu.",

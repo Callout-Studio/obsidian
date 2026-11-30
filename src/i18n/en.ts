@@ -53,7 +53,7 @@ export const en: Record<string, string> = {
 	"manualDiscovery.failed":
 		"Discovery was not saved. Check that settings are writable and sync has finished, then try Settings → My callout types → Scan for callouts again. Existing callouts have not been replaced.",
 	"saveStatus.missing":
-		"Saving is paused because the settings file is missing. Deleting the plugin on another device can sync this deletion here; the file may also be waiting to download. Any settings already loaded on this device remain available. Let your sync service finish and make the vault available offline, then choose Check again. If the file does not return, you can restore the settings shown in Callout Studio settings on this device.",
+		"Saving is paused because the settings file is missing. Deleting the plugin on another device can sync this deletion here; the file may also be waiting to download. Any settings already loaded on this device remain available. Let your sync service finish and make the vault available offline. If the file does not return, you can restore the settings shown in Callout Studio settings on this device.",
 	"saveStatus.unreadable":
 		"Saving is paused because the settings file cannot be read safely. Finish synchronization or restore a valid copy, then retry. The existing file has been kept.",
 	"saveStatus.recoveryRead":
@@ -111,13 +111,9 @@ export const en: Record<string, string> = {
 	"saveStatus.calm.opening": "First of all, take a deep breath — everything is going to be okay.",
 	"saveStatus.calm.kept": "Your notes are safe, and your callouts are still here on this device.",
 	"saveStatus.calm.safe": "Your notes are safe.",
-	"saveStatus.calm.pausedPage":
-		"Callout Studio has only paused saving to protect your setup, so this page is read-only for now.",
-	"saveStatus.calm.paused": "Callout Studio has only paused saving to protect your setup.",
-	"saveStatus.explain.missing":
-		"Callout Studio can't find its settings file. This usually happens while your sync app is still downloading it, or after Callout Studio was removed on another device.",
-	"saveStatus.explain.stillMissing":
-		"The settings file still isn't back. Checking only looks for it; it never creates a new one. If your vault is in iCloud, OneDrive, Google Drive or Dropbox, make sure it's set to stay downloaded on this device.",
+	"saveStatus.explain.missing": "Callout Studio can't find its settings file.",
+	// The result of Check again in the callout editor, in place of the line above.
+	"saveStatus.explain.stillMissing": "The settings file still isn't back.",
 	"saveStatus.explain.unreadable":
 		"Callout Studio can't read its settings file right now, so it has left the file exactly as it is.",
 	"saveStatus.explain.recoveryRead":
@@ -128,18 +124,14 @@ export const en: Record<string, string> = {
 		"The settings file changed while Callout Studio was working with it, so it stopped without replacing anything.",
 	"saveStatus.guide.rechecks":
 		"Callout Studio checks again every minute while Obsidian is open, so this often fixes itself.",
-	"saveStatus.guide.rechecksCheckNow":
-		"Callout Studio checks again every minute while Obsidian is open, so this often fixes itself — or choose Check again to look right now.",
 	"saveStatus.guide.restore":
-		"If your settings don't come back, choose Restore these settings to keep the callouts you see here.",
-	"saveStatus.guide.create": "If your settings don't come back, choose Create settings file to start saving again.",
-	"saveStatus.guide.versions":
-		"Once saving works again, you can also go back to a saved version with Restore an earlier version.",
+		"If the file is still syncing, saving resumes automatically when it arrives. Otherwise, choose Restore these settings to keep the callouts you see here.",
+	"saveStatus.guide.create":
+		"If the file is still syncing, saving resumes automatically when it arrives. Otherwise, choose Create settings file to start saving again.",
 	"saveStatus.guide.recoveryRetry": "Make sure this device has some free storage, then choose Try again.",
 	"saveStatus.guide.recoveryDiscard":
 		"If that doesn't help, choose Discard recovery copy. An exact copy is saved first, and your settings file isn't touched.",
 	"saveStatus.guide.newerVersion": "Update Callout Studio in Settings → Community plugins, then reload Obsidian.",
-	"saveStatus.goToVersions": "Go to version history",
 	"saveStatus.missingNotice":
 		"Your notes are safe. Callout Studio has paused saving because it can't find its settings file right now.",
 	"statusBar.paused": "Saving paused",

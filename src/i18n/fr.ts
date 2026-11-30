@@ -1275,7 +1275,7 @@ export const fr: Record<string, string> = {
 	"saveStatus.changed":
 		"Le fichier de paramètres a changé pendant votre modification. Votre brouillon est toujours disponible. Choisissez Réessayer pour charger les paramètres reçus, puis relisez votre brouillon et enregistrez à nouveau.",
 	"saveStatus.missing":
-		"L'enregistrement est en pause car le fichier de paramètres est manquant. Cela peut arriver après une réinstallation ou pendant qu'une synchronisation est encore en cours. Terminez la synchronisation et réessayez. Pour remplacer intentionnellement le fichier manquant, utilisez Créer un nouveau fichier de paramètres dans les paramètres de Callout Studio.",
+		"L'enregistrement est en pause car le fichier de paramètres est manquant. La suppression du plugin sur un autre appareil peut être synchronisée jusqu'ici ; il se peut aussi que le fichier attende encore d'être téléchargé. Les paramètres déjà chargés sur cet appareil restent disponibles. Laissez votre service de synchronisation terminer et rendez le coffre disponible hors ligne. Si le fichier ne revient pas, vous pouvez restaurer sur cet appareil les paramètres affichés dans les paramètres de Callout Studio.",
 	"saveStatus.restoreSettings": "Restaurer ces paramètres",
 	"saveStatus.createSettingsFile": "Créer le fichier de paramètres",
 	"saveStatus.checkAgain": "Vérifier à nouveau",
@@ -1331,14 +1331,8 @@ export const fr: Record<string, string> = {
 	"saveStatus.calm.opening": "Avant tout, respirez profondément — tout va bien se passer.",
 	"saveStatus.calm.kept": "Vos notes sont en sécurité, et vos callouts sont toujours là, sur cet appareil.",
 	"saveStatus.calm.safe": "Vos notes sont en sécurité.",
-	"saveStatus.calm.pausedPage":
-		"Callout Studio a seulement mis l'enregistrement en pause pour protéger votre configuration, donc cette page est en lecture seule pour l'instant.",
-	"saveStatus.calm.paused":
-		"Callout Studio a seulement mis l'enregistrement en pause pour protéger votre configuration.",
-	"saveStatus.explain.missing":
-		"Callout Studio ne trouve pas son fichier de paramètres. Cela arrive généralement pendant que votre application de synchronisation le télécharge encore, ou après la suppression de Callout Studio sur un autre appareil.",
-	"saveStatus.explain.stillMissing":
-		"Le fichier de paramètres n'est toujours pas revenu. La vérification ne fait que le chercher ; elle n'en crée jamais un nouveau. Si votre coffre est dans iCloud, OneDrive, Google Drive ou Dropbox, assurez-vous qu'il reste téléchargé sur cet appareil.",
+	"saveStatus.explain.missing": "Callout Studio ne trouve pas son fichier de paramètres.",
+	"saveStatus.explain.stillMissing": "Le fichier de paramètres n'est toujours pas revenu.",
 	"saveStatus.explain.unreadable":
 		"Callout Studio ne peut pas lire son fichier de paramètres pour le moment ; il l'a donc laissé exactement tel quel.",
 	"saveStatus.explain.recoveryRead":
@@ -1349,12 +1343,10 @@ export const fr: Record<string, string> = {
 		"Le fichier de paramètres a changé pendant que Callout Studio travaillait dessus ; il s'est donc arrêté sans rien remplacer.",
 	"saveStatus.guide.rechecks":
 		"Callout Studio revérifie chaque minute tant qu'Obsidian est ouvert, donc cela se règle souvent tout seul.",
-	"saveStatus.guide.rechecksCheckNow":
-		"Callout Studio revérifie chaque minute tant qu'Obsidian est ouvert, donc cela se règle souvent tout seul — ou choisissez Vérifier à nouveau pour vérifier tout de suite.",
 	"saveStatus.guide.restore":
-		"Si vos paramètres ne reviennent pas, choisissez Restaurer ces paramètres pour conserver les callouts que vous voyez ici.",
+		"Si le fichier est encore en cours de synchronisation, l'enregistrement reprendra automatiquement à son arrivée. Sinon, choisissez Restaurer ces paramètres pour conserver les callouts que vous voyez ici.",
 	"saveStatus.guide.create":
-		"Si vos paramètres ne reviennent pas, choisissez Créer le fichier de paramètres pour recommencer à enregistrer.",
+		"Si le fichier est encore en cours de synchronisation, l'enregistrement reprendra automatiquement à son arrivée. Sinon, choisissez Créer le fichier de paramètres pour recommencer à enregistrer.",
 	"saveStatus.guide.recoveryRetry":
 		"Vérifiez que cet appareil dispose d'un peu d'espace de stockage libre, puis choisissez Réessayer.",
 	"saveStatus.guide.recoveryDiscard":
@@ -1599,9 +1591,6 @@ export const fr: Record<string, string> = {
 	"recovery.delete": "Supprimer",
 
 	// Version history
-	"saveStatus.guide.versions":
-		"Une fois l’enregistrement rétabli, vous pouvez aussi revenir à une version enregistrée avec Restaurer une version antérieure.",
-	"saveStatus.goToVersions": "Ouvrir l’historique des versions",
 	"versions.title": "Historique des versions",
 	"versions.intro":
 		"Callout Studio enregistre automatiquement des versions de votre configuration.\nLes anciennes sont supprimées progressivement.\nRestaurer une version remplace votre configuration actuelle sur chaque appareil synchronisé.",

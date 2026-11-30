@@ -1193,7 +1193,7 @@ export const hu: Record<string, string> = {
 	"saveStatus.changed":
 		"A beállításfájl megváltozott, miközben szerkesztetted. A vázlatod továbbra is elérhető. Válaszd az Újrapróbálkozás lehetőséget a beérkezett beállítások betöltéséhez, majd nézd át a vázlatot, és mentsd újra.",
 	"saveStatus.missing":
-		"A mentés szüneteltetve van, mert a beállításfájl hiányzik. Ez előfordulhat újratelepítés után, vagy amíg a szinkronizálás még fut. Fejezd be a szinkronizálást, és próbáld újra. A hiányzó fájl szándékos cseréjéhez használd az Új beállításfájl létrehozása lehetőséget a Callout Studio beállításaiban.",
+		"A mentés szüneteltetve van, mert a beállításfájl hiányzik. Ha a bővítményt egy másik eszközön törlik, ez a törlés ide is átszinkronizálódhat; az is lehet, hogy a fájl még letöltésre vár. Az ezen az eszközön már betöltött beállítások továbbra is elérhetők. Hagyd, hogy a szinkronizáló szolgáltatás befejezze a munkát, és tedd a tárolót offline is elérhetővé. Ha a fájl nem tér vissza, ezen az eszközön visszaállíthatod a Callout Studio beállításaiban látható beállításokat.",
 	"saveStatus.restoreSettings": "Ezeknek a beállításoknak a visszaállítása",
 	"saveStatus.createSettingsFile": "Beállításfájl létrehozása",
 	"saveStatus.checkAgain": "Újraellenőrzés",
@@ -1314,13 +1314,8 @@ export const hu: Record<string, string> = {
 	"saveStatus.calm.kept":
 		"A jegyzeteid biztonságban vannak, és a calloutjaid továbbra is itt vannak ezen az eszközön.",
 	"saveStatus.calm.safe": "A jegyzeteid biztonságban vannak.",
-	"saveStatus.calm.pausedPage":
-		"A Callout Studio csak szüneteltette a mentést, hogy megvédje a beállításaidat, ezért ez az oldal egyelőre csak olvasható.",
-	"saveStatus.calm.paused": "A Callout Studio csak szüneteltette a mentést, hogy megvédje a beállításaidat.",
-	"saveStatus.explain.missing":
-		"A Callout Studio nem találja a beállításfájlját. Ez általában akkor történik, amikor a szinkronizáló alkalmazásod még tölti le, vagy miután a Callout Studiót eltávolították egy másik eszközön.",
-	"saveStatus.explain.stillMissing":
-		"A beállításfájl még mindig nem tért vissza. Az ellenőrzés csak keresi, és sosem hoz létre újat. Ha a tárolód iCloudban, OneDrive-on, Google Drive-on vagy Dropboxban van, ügyelj rá, hogy ezen az eszközön letöltve maradjon.",
+	"saveStatus.explain.missing": "A Callout Studio nem találja a beállításfájlját.",
+	"saveStatus.explain.stillMissing": "A beállításfájl még mindig nem tért vissza.",
 	"saveStatus.explain.unreadable":
 		"A Callout Studio most nem tudja beolvasni a beállításfájlját, ezért pontosan úgy hagyta, ahogy van.",
 	"saveStatus.explain.recoveryRead":
@@ -1331,12 +1326,10 @@ export const hu: Record<string, string> = {
 		"A beállításfájl megváltozott, miközben a Callout Studio dolgozott vele, ezért leállt anélkül, hogy bármit lecserélt volna.",
 	"saveStatus.guide.rechecks":
 		"A Callout Studio percenként újra ellenőrzi, amíg az Obsidian nyitva van, ezért ez gyakran magától megoldódik.",
-	"saveStatus.guide.rechecksCheckNow":
-		"A Callout Studio percenként újra ellenőrzi, amíg az Obsidian nyitva van, ezért ez gyakran magától megoldódik — vagy válaszd az Újraellenőrzés lehetőséget, hogy azonnal megnézd.",
 	"saveStatus.guide.restore":
-		"Ha a beállításaid nem térnek vissza, válaszd az Ezeknek a beállításoknak a visszaállítása lehetőséget, hogy megtartsd az itt látható calloutokat.",
+		"Ha a fájl szinkronizálása még tart, a mentés automatikusan folytatódik, amint a fájl megérkezik. Ellenkező esetben válaszd az Ezeknek a beállításoknak a visszaállítása lehetőséget, hogy megtartsd az itt látható calloutokat.",
 	"saveStatus.guide.create":
-		"Ha a beállításaid nem térnek vissza, válaszd a Beállításfájl létrehozása lehetőséget, hogy újra elkezdődjön a mentés.",
+		"Ha a fájl szinkronizálása még tart, a mentés automatikusan folytatódik, amint a fájl megérkezik. Ellenkező esetben válaszd a Beállításfájl létrehozása lehetőséget, hogy újra elkezdődjön a mentés.",
 	"saveStatus.guide.recoveryRetry":
 		"Győződj meg róla, hogy van némi szabad tárhely ezen az eszközön, majd válaszd az Újrapróbálkozás lehetőséget.",
 	"saveStatus.guide.recoveryDiscard":
@@ -1580,9 +1573,6 @@ export const hu: Record<string, string> = {
 	"recovery.delete": "Törlés",
 
 	// Version history
-	"saveStatus.guide.versions":
-		"Amint a mentés újra működik, a Korábbi verzió visszaállítása lehetőséggel egy mentett verzióhoz is visszatérhetsz.",
-	"saveStatus.goToVersions": "Ugrás a verzióelőzményekhez",
 	"versions.title": "Verzióelőzmények",
 	"versions.intro":
 		"A Callout Studio automatikusan menti a konfigurációd verzióit.\nA régebbiek idővel törlődnek.\nEgy verzió visszaállítása minden szinkronizált eszközön lecseréli a jelenlegi konfigurációdat.",

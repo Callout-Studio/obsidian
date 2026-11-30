@@ -1194,7 +1194,7 @@ export const nl: Record<string, string> = {
 	"saveStatus.changed":
 		"Het instellingenbestand is gewijzigd terwijl je aan het bewerken was. Je concept is nog beschikbaar. Kies Opnieuw proberen om de binnengekomen instellingen te laden, controleer daarna je concept en sla opnieuw op.",
 	"saveStatus.missing":
-		"Opslaan is gepauzeerd omdat het instellingenbestand ontbreekt. Dit kan gebeuren na een herinstallatie of terwijl er nog wordt gesynchroniseerd. Rond de synchronisatie af en probeer het opnieuw. Gebruik Nieuw instellingenbestand maken in de instellingen van Callout Studio om het ontbrekende bestand bewust te vervangen.",
+		"Opslaan is gepauzeerd omdat het instellingenbestand ontbreekt. Als de plug-in op een ander apparaat wordt verwijderd, kan die verwijdering hierheen worden gesynchroniseerd; het kan ook zijn dat het bestand nog wacht om te worden gedownload. Instellingen die al op dit apparaat zijn geladen, blijven beschikbaar. Laat je synchronisatiedienst zijn werk afmaken en maak de vault offline beschikbaar. Komt het bestand niet terug, dan kun je op dit apparaat de instellingen herstellen die in de instellingen van Callout Studio worden getoond.",
 	"saveStatus.restoreSettings": "Deze instellingen herstellen",
 	"saveStatus.createSettingsFile": "Instellingenbestand maken",
 	"saveStatus.checkAgain": "Opnieuw controleren",
@@ -1316,13 +1316,8 @@ export const nl: Record<string, string> = {
 	"saveStatus.calm.opening": "Adem eerst even diep in — alles komt goed.",
 	"saveStatus.calm.kept": "Je notities zijn veilig en je callouts staan nog steeds op dit apparaat.",
 	"saveStatus.calm.safe": "Je notities zijn veilig.",
-	"saveStatus.calm.pausedPage":
-		"Callout Studio heeft het opslaan alleen gepauzeerd om je opzet te beschermen, dus deze pagina is voorlopig alleen-lezen.",
-	"saveStatus.calm.paused": "Callout Studio heeft het opslaan alleen gepauzeerd om je opzet te beschermen.",
-	"saveStatus.explain.missing":
-		"Callout Studio kan zijn instellingenbestand niet vinden. Dat gebeurt meestal terwijl je synchronisatie-app het nog aan het downloaden is, of nadat Callout Studio op een ander apparaat is verwijderd.",
-	"saveStatus.explain.stillMissing":
-		"Het instellingenbestand is nog steeds niet terug. De controle zoekt er alleen naar en maakt nooit een nieuw bestand aan. Staat je vault in iCloud, OneDrive, Google Drive of Dropbox, zorg dan dat hij op dit apparaat gedownload blijft.",
+	"saveStatus.explain.missing": "Callout Studio kan zijn instellingenbestand niet vinden.",
+	"saveStatus.explain.stillMissing": "Het instellingenbestand is nog steeds niet terug.",
 	"saveStatus.explain.unreadable":
 		"Callout Studio kan zijn instellingenbestand nu niet lezen en heeft het bestand daarom precies gelaten zoals het is.",
 	"saveStatus.explain.recoveryRead":
@@ -1333,12 +1328,10 @@ export const nl: Record<string, string> = {
 		"Het instellingenbestand is gewijzigd terwijl Callout Studio ermee bezig was, dus is gestopt zonder iets te vervangen.",
 	"saveStatus.guide.rechecks":
 		"Callout Studio controleert elke minuut opnieuw zolang Obsidian openstaat, dus vaak lost dit zichzelf op.",
-	"saveStatus.guide.rechecksCheckNow":
-		"Callout Studio controleert elke minuut opnieuw zolang Obsidian openstaat, dus vaak lost dit zichzelf op — of kies Opnieuw controleren om nu te kijken.",
 	"saveStatus.guide.restore":
-		"Komen je instellingen niet terug, kies dan Deze instellingen herstellen om de callouts te behouden die je hier ziet.",
+		"Wordt het bestand nog gesynchroniseerd, dan wordt het opslaan automatisch hervat zodra het binnenkomt. Is dat niet zo, kies dan Deze instellingen herstellen om de callouts te behouden die je hier ziet.",
 	"saveStatus.guide.create":
-		"Komen je instellingen niet terug, kies dan Instellingenbestand maken om weer te beginnen met opslaan.",
+		"Wordt het bestand nog gesynchroniseerd, dan wordt het opslaan automatisch hervat zodra het binnenkomt. Is dat niet zo, kies dan Instellingenbestand maken om weer te beginnen met opslaan.",
 	"saveStatus.guide.recoveryRetry":
 		"Zorg dat dit apparaat wat vrije opslagruimte heeft en kies dan Opnieuw proberen.",
 	"saveStatus.guide.recoveryDiscard":
@@ -1581,9 +1574,6 @@ export const nl: Record<string, string> = {
 	"recovery.delete": "Verwijderen",
 
 	// Version history
-	"saveStatus.guide.versions":
-		"Zodra opslaan weer werkt, kun je ook teruggaan naar een opgeslagen versie met Een eerdere versie herstellen.",
-	"saveStatus.goToVersions": "Naar versiegeschiedenis",
 	"versions.title": "Versiegeschiedenis",
 	"versions.intro":
 		"Callout Studio slaat automatisch versies van je configuratie op.\nOudere worden na verloop van tijd verwijderd.\nEen versie terugzetten vervangt je huidige configuratie op elk gesynchroniseerd apparaat.",

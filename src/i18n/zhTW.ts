@@ -1148,7 +1148,7 @@ export const zhTW: Record<string, string> = {
 	"saveStatus.changed":
 		"你編輯時，設定檔發生了變化。你的草稿仍然保留。請選擇「重試」載入傳入的設定，然後檢查草稿並再次儲存。",
 	"saveStatus.missing":
-		"儲存已暫停，因為設定檔遺失。這可能發生在重新安裝之後，或同步仍在進行時。請完成同步後重試。若要刻意取代遺失的檔案，請在 Callout Studio 設定中使用建立新的設定檔。",
+		"儲存已暫停，因為設定檔遺失。在另一台裝置上刪除該外掛，可能會讓這項刪除操作同步到這裡；該檔案也可能仍在等待下載。這台裝置上已載入的設定仍可使用。請等待同步服務完成，並讓儲存庫可離線使用。如果該檔案沒有恢復，你可以在這台裝置上復原 Callout Studio 設定中顯示的設定。",
 	"saveStatus.restoreSettings": "復原這些設定",
 	"saveStatus.createSettingsFile": "建立設定檔",
 	"saveStatus.checkAgain": "再次檢查",
@@ -1197,12 +1197,8 @@ export const zhTW: Record<string, string> = {
 	"saveStatus.calm.opening": "首先，請深呼吸——一切都會沒事的。",
 	"saveStatus.calm.kept": "你的筆記是安全的，你的 callout 也仍然在這台裝置上。",
 	"saveStatus.calm.safe": "你的筆記是安全的。",
-	"saveStatus.calm.pausedPage": "Callout Studio 只是暫停了儲存，以保護你的設定，所以這個頁面目前是唯讀的。",
-	"saveStatus.calm.paused": "Callout Studio 只是暫停了儲存，以保護你的設定。",
-	"saveStatus.explain.missing":
-		"Callout Studio 找不到自己的設定檔。這通常發生在同步應用程式仍在下載該檔案時，或是在另一台裝置上移除了 Callout Studio 之後。",
-	"saveStatus.explain.stillMissing":
-		"設定檔仍未恢復。檢查只會尋找它，絕不會建立新檔案。如果你的儲存庫位於 iCloud、OneDrive、Google Drive 或 Dropbox，請確認它已設定為在這台裝置上保持下載狀態。",
+	"saveStatus.explain.missing": "Callout Studio 找不到自己的設定檔。",
+	"saveStatus.explain.stillMissing": "設定檔仍未恢復。",
 	"saveStatus.explain.unreadable": "Callout Studio 目前無法讀取自己的設定檔，因此保持了檔案原樣。",
 	"saveStatus.explain.recoveryRead":
 		"Callout Studio 在這台裝置上保存了一份設定的備用副本，而目前無法讀取該副本。設定檔本身可能沒有問題。",
@@ -1210,10 +1206,9 @@ export const zhTW: Record<string, string> = {
 	"saveStatus.explain.changed": "Callout Studio 處理設定檔時，該檔案發生了變化，因此它停止了操作，沒有取代任何內容。",
 	"saveStatus.guide.rechecks":
 		"只要 Obsidian 保持開啟，Callout Studio 每分鐘都會重新檢查，所以這種情況通常會自行解決。",
-	"saveStatus.guide.rechecksCheckNow":
-		"只要 Obsidian 保持開啟，Callout Studio 每分鐘都會重新檢查，所以這種情況通常會自行解決——或者選擇「再次檢查」立即查看。",
-	"saveStatus.guide.restore": "如果你的設定沒有恢復，請選擇「復原這些設定」，以保留你在這裡看到的 callout。",
-	"saveStatus.guide.create": "如果你的設定沒有恢復，請選擇「建立設定檔」，重新開始儲存。",
+	"saveStatus.guide.restore":
+		"如果該檔案仍在同步，它送達後會自動恢復儲存。否則，請選擇復原這些設定按鈕，以保留你在這裡看到的 callout。",
+	"saveStatus.guide.create": "如果該檔案仍在同步，它送達後會自動恢復儲存。否則，請選擇建立設定檔按鈕，重新開始儲存。",
 	"saveStatus.guide.recoveryRetry": "請確認這台裝置還有一些可用儲存空間，然後選擇「重試」。",
 	"saveStatus.guide.recoveryDiscard":
 		"如果這樣沒有幫助，請選擇「捨棄復原副本」。系統會先儲存一份完全相同的副本，你的設定檔不會被更動。",
@@ -1446,8 +1441,6 @@ export const zhTW: Record<string, string> = {
 	"recovery.delete": "刪除",
 
 	// Version history
-	"saveStatus.guide.versions": "恢復儲存後，你也可以透過「還原較早的版本」回到已儲存的版本。",
-	"saveStatus.goToVersions": "前往版本歷史",
 	"versions.title": "版本歷史",
 	"versions.intro":
 		"Callout Studio 會自動儲存設定的版本。\n舊版本會逐漸清理。\n還原版本會取代所有已同步裝置上的目前設定。",

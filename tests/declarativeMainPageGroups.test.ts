@@ -26,6 +26,7 @@ import {
 import { PersistentParts } from "../src/settings/declarative/persistentParts";
 import { RowRegistry } from "../src/settings/declarative/rowRegistry";
 import { toObsidianItems, type TreeContext } from "../src/settings/declarative/types";
+import { VERSION_HISTORY_PAGE } from "../src/settings/declarative/versionHistoryPage";
 
 installFakeDom();
 
@@ -322,11 +323,13 @@ describe("rows the plugin jumps to", () => {
 		(el as unknown as { isConnected: boolean }).isConnected = true;
 		assert.equal(ctx.rows.get(MAIN_PAGE_ROWS.importCallouts), el);
 	});
+});
 
-	it("opens Version history as a page, whose id is where the saving notice's button goes", () => {
+describe("the Version history row", () => {
+	it("opens as a page of the settings", () => {
 		const { harness } = drawMainPage(treeContext());
-		const page = harness.openPage([MAIN_PAGE_ROWS.earlierVersions]);
+		const page = harness.openPage([VERSION_HISTORY_PAGE]);
 		assert.equal(page.customPage?.constructor.name, "VersionHistoryPage");
-		assert.equal(page.pagePath.join("/"), MAIN_PAGE_ROWS.earlierVersions);
+		assert.equal(page.pagePath.join("/"), VERSION_HISTORY_PAGE);
 	});
 });

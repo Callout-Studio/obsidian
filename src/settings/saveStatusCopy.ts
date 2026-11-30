@@ -4,8 +4,9 @@
  *
  * Whoever reads this banner has usually just seen the word "missing" next to
  * their settings and assumed the worst. So every paused state reads the same
- * way, in three short paragraphs rather than one long one: calm first (what is
- * safe, and why the page is read-only), then what happened, then what to do.
+ * way, in short paragraphs rather than one long one: calm first (what is
+ * safe), then what happened, then what to do. For a missing file the last two
+ * are short enough to be one paragraph.
  *
  * Two rules keep the words honest:
  *
@@ -47,16 +48,12 @@ export function diagnosisKey(diagnosis: SettingsDiagnosis | null): string | unde
 export interface PausedButtons {
 	/** Missing-file restoration, by its label, or `null` when it isn't offered. */
 	restore: "restore" | "create" | null;
-	/** Retry, which reads Check again for a missing file. */
+	/** Retry, which reads Check again for a missing file. Never beside `restore`. */
 	retry: boolean;
-	/** Check again leads, as the main button: a missing file nobody has checked for yet. */
-	checkFirst: boolean;
 	/** Replace settings file. */
 	replace: boolean;
 	/** Discard recovery copy. */
 	discard: boolean;
-	/** Go to backups. */
-	backup: boolean;
 }
 
 export interface PausedCopyInput {
@@ -64,7 +61,7 @@ export interface PausedCopyInput {
 	reason: SettingsSaveReason;
 	/** `status.frozenReason`, the state that decides the buttons. Decides what to do. */
 	frozenReason: SettingsSaveReason | null;
-	/** The settings page, which is read-only while paused, rather than the callout editor. */
+	/** The settings page, where a missing file can be restored, rather than the callout editor. */
 	onSettingsPage: boolean;
 	/** The setup on screen is the user's own rather than the built-ins (`hasRecoveryState`). */
 	kept: boolean;
@@ -72,7 +69,7 @@ export interface PausedCopyInput {
 	stillMissing: boolean;
 	/** Why an unreadable file cannot be used, once known. */
 	diagnosis: SettingsDiagnosis | null;
-	/** An action is running; its progress replaces what happened and what to do. */
+	/** An action that says it is working is running; its progress replaces what happened and what to do. */
 	busy: boolean;
 	buttons: PausedButtons;
 }
@@ -82,7 +79,8 @@ export function pausedCopy(input: PausedCopyInput): string[] {
 	// The calm paragraph stays while an action runs, so the card does not
 	// collapse to one line and grow back when the action finishes.
 	if (input.busy) return [calm(input), t("saveStatus.working")];
-	return [calm(input), whatHappened(input), whatToDo(input)].filter((text) => text.length > 0);
+	const explanation = [whatHappened(input), whatToDo(input)].filter((text) => text.length > 0);
+	return [calm(input), ...(input.frozenReason === "missing" ? [explanation.join(" ")] : explanation)];
 }
 
 /** Sentences are whole keys, joined into one paragraph. */
@@ -93,19 +91,14 @@ function sentences(...keys: (string | false | undefined)[]): string {
 		.join(" ");
 }
 
-function calm({ kept, onSettingsPage }: PausedCopyInput): string {
-	return sentences(
-		"saveStatus.calm.opening",
-		kept ? "saveStatus.calm.kept" : "saveStatus.calm.safe",
-		onSettingsPage ? "saveStatus.calm.pausedPage" : "saveStatus.calm.paused",
-	);
+function calm({ kept }: PausedCopyInput): string {
+	return sentences("saveStatus.calm.opening", kept ? "saveStatus.calm.kept" : "saveStatus.calm.safe");
 }
 
 function whatHappened({ reason, stillMissing }: PausedCopyInput): string {
 	switch (reason) {
-		// After a check came back empty, the more specific follow-up: the one
-		// setting that most often keeps a synced file away, which the first
-		// message leaves out so as not to open with homework.
+		// After a check came back empty, say so: unchanged words would make the
+		// button look as if it had done nothing.
 		case "missing":
 			return t(stillMissing ? "saveStatus.explain.stillMissing" : "saveStatus.explain.missing");
 		case "unreadable":
@@ -126,34 +119,20 @@ function whatHappened({ reason, stillMissing }: PausedCopyInput): string {
 }
 
 function whatToDo(input: PausedCopyInput): string {
-	const { reason, frozenReason, onSettingsPage, stillMissing, buttons } = input;
+	const { frozenReason, onSettingsPage, buttons } = input;
 	const rechecks = rechecksWhilePaused(frozenReason);
-	// Back up only where an earlier version is a real way out: a file that is
-	// gone or unreadable. A spare copy or a newer version is not fixed by one.
-	const backup = buttons.backup && (frozenReason === "missing" || frozenReason === "unreadable");
 	switch (frozenReason) {
 		case "missing":
-			return sentences(
-				// Once a check has come back empty the follow-up has said so; lead
-				// with the next step rather than the promise to keep looking.
-				rechecks &&
-					!stillMissing &&
-					(buttons.checkFirst ? "saveStatus.guide.rechecksCheckNow" : "saveStatus.guide.rechecks"),
-				// Not while the file that turned up is unreadable: restoring would
-				// only stop again. Checking moves the banner on to that file.
-				reason !== "unreadable" && buttons.restore === "restore" && "saveStatus.guide.restore",
-				reason !== "unreadable" && buttons.restore === "create" && "saveStatus.guide.create",
-				// The editor cannot restore; the settings page can.
-				!onSettingsPage && "saveStatus.recoverInSettings",
-				backup && "saveStatus.guide.versions",
-			);
+			// The editor cannot restore; the settings page can. Nor is a returning
+			// file loaded while the editor is open, so nothing is promised there.
+			if (!onSettingsPage) return t("saveStatus.recoverInSettings");
+			if (buttons.restore === "restore") return t("saveStatus.guide.restore");
+			if (buttons.restore === "create") return t("saveStatus.guide.create");
+			return sentences(rechecks && "saveStatus.guide.rechecks");
 		case "unreadable":
-			return sentences(
-				// A known cause says what to do about it, and Replace settings file
-				// is offered for exactly the causes it tells the reader to replace.
-				diagnosisKey(input.diagnosis) ?? (rechecks && "saveStatus.guide.rechecks"),
-				backup && "saveStatus.guide.versions",
-			);
+			// A known cause says what to do about it, and Replace settings file
+			// is offered for exactly the causes it tells the reader to replace.
+			return sentences(diagnosisKey(input.diagnosis) ?? (rechecks && "saveStatus.guide.rechecks"));
 		case "recovery-read":
 			return sentences(
 				buttons.retry && "saveStatus.guide.recoveryRetry",

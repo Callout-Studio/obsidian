@@ -19,8 +19,6 @@ const simplifiedKeys = [
 const translatedKeys = [
 	...simplifiedKeys,
 	"recovery.details.changesTitle",
-	"saveStatus.guide.versions",
-	"saveStatus.goToVersions",
 	"versions.title",
 	"versions.intro",
 	"versions.pausedHint",
@@ -96,7 +94,9 @@ const retiredKeys = [
 	"settings.recoveryDesc",
 	"settings.recoveryButton",
 	"saveStatus.goToBackups",
+	"saveStatus.goToVersions",
 	"saveStatus.guide.backup",
+	"saveStatus.guide.versions",
 	"notice.unsavedChangesReplaced",
 ] as const;
 

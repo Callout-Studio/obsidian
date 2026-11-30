@@ -65,7 +65,7 @@ describe("missing settings recovery banner", () => {
 			assert.equal(container.querySelector(".cs-readonly-banner-title")?.textContent, "Saving is paused");
 			assert.deepEqual(
 				container.querySelectorAll("button").map((button) => button.textContent),
-				["Check again", "Restore these settings"],
+				["Restore these settings"],
 			);
 			assert.equal(container.querySelector(".mod-destructive"), null);
 		} finally {
@@ -74,13 +74,14 @@ describe("missing settings recovery banner", () => {
 		}
 	});
 	for (const recovered of [true, false]) {
-		it(`asks to check first, then offers ${recovered ? "restore" : "create"} wording for ${recovered ? "a saved recovery" : "an unavailable recovery"} state`, () => {
+		it(`offers only ${recovered ? "restore" : "create"}, from the start, for ${recovered ? "a saved recovery" : "an unavailable recovery"} state`, () => {
 			const h = bannerHarness(recovered);
 			try {
 				const restore = recovered ? "Restore these settings" : "Create settings file";
-				assert.deepEqual(h.labels(), ["Check again", restore]);
-				assert.equal(h.button("Check again").hasClass("mod-cta"), true, "checking is the first step");
-				assert.equal(h.button(restore).hasClass("mod-cta"), false);
+				assert.deepEqual(h.labels(), [restore]);
+				// Restoring the setup shown is the main step; creating a file from
+				// what may be only the built-ins never is.
+				assert.equal(h.button(restore).hasClass("mod-cta"), recovered);
 				assert.equal(h.container.querySelector(".mod-destructive"), null);
 			} finally {
 				h.dispose();
@@ -88,40 +89,76 @@ describe("missing settings recovery banner", () => {
 		});
 	}
 	for (const recovered of [true, false]) {
-		it(`leads with ${recovered ? "restore" : "create"} once a check has come back empty, and keeps it there`, async () => {
-			let cancelled = false;
-			const h = bannerHarness(recovered, true, async () => false);
+		it(`keeps every word and button in place behind the ${recovered ? "restore" : "create"} question, and while saving`, async () => {
+			let save!: (saved: boolean) => void;
+			const h = bannerHarness(
+				recovered,
+				true,
+				undefined,
+				() =>
+					new Promise((resolve) => {
+						save = resolve;
+					}),
+			);
 			const confirm = Object.getOwnPropertyDescriptor(ConfirmModal.prototype, "confirm")!;
-			ConfirmModal.prototype.confirm = function () {
-				cancelled = true;
-				return Promise.resolve(false);
-			};
+			const answers: ((yes: boolean) => void)[] = [];
+			ConfirmModal.prototype.confirm = () => new Promise((resolve) => answers.push(resolve));
+			const settle = () => new Promise((resolve) => setImmediate(resolve));
 			try {
 				const restore = recovered ? "Restore these settings" : "Create settings file";
-				h.button("Check again").fire("click");
-				await new Promise((resolve) => setImmediate(resolve));
-				assert.deepEqual(h.labels(), [restore, "Check again"]);
-				// Restoring the setup shown is the main step now; creating a file from
-				// what may be only the built-ins never is.
-				assert.equal(h.button(restore).hasClass("mod-cta"), recovered);
-				assert.equal(h.button("Check again").hasClass("mod-cta"), false);
-				// A cancelled confirmation does not send the reader back to step one.
+				const words = h.container.textContent;
+				const unchanged = (when: string, locked: boolean) => {
+					assert.equal(h.container.textContent, words, when);
+					assert.deepEqual(h.labels(), [restore], when);
+					assert.equal(h.button(restore).disabled, locked, when);
+				};
 				h.button(restore).fire("click");
-				await new Promise((resolve) => setImmediate(resolve));
-				assert.equal(cancelled, true);
-				assert.deepEqual(h.labels(), [restore, "Check again"]);
-				assert.equal(h.button(restore).hasClass("mod-cta"), recovered);
+				await settle();
+				unchanged("behind the question", true);
+				answers[0]!(false);
+				await settle();
+				unchanged("after a no", false);
+				h.button(restore).fire("click");
+				await settle();
+				answers[1]!(true);
+				await settle();
+				unchanged("while saving", true);
+				// Saving is back before the action has finished: no banner, rather
+				// than one that says a save failed.
+				h.status.thaw();
+				assert.equal(h.container.querySelector(".cs-readonly-banner"), null);
+				save(true);
+				await settle();
+				assert.equal(h.container.querySelector(".cs-readonly-banner"), null);
 			} finally {
 				h.dispose();
 				Object.defineProperty(ConfirmModal.prototype, "confirm", confirm);
 			}
 		});
 	}
-	it("keeps the result of a completed check visible and leaves further checks available", async () => {
+	it("says why when restoring fails, and leaves it there to try again", async () => {
+		const h: ReturnType<typeof bannerHarness> = bannerHarness(true, true, undefined, async () => {
+			h.status.fail("write-space");
+			return false;
+		});
+		const confirm = Object.getOwnPropertyDescriptor(ConfirmModal.prototype, "confirm")!;
+		ConfirmModal.prototype.confirm = () => Promise.resolve(true);
+		try {
+			h.button("Restore these settings").fire("click");
+			await new Promise((resolve) => setImmediate(resolve));
+			assert.ok(h.container.textContent.includes(en["saveStatus.writeSpace"]!));
+			assert.deepEqual(h.labels(), ["Restore these settings"]);
+			assert.equal(h.button("Restore these settings").disabled, false);
+		} finally {
+			h.dispose();
+			Object.defineProperty(ConfirmModal.prototype, "confirm", confirm);
+		}
+	});
+	it("keeps the result of an editor's completed check visible and leaves further checks available", async () => {
 		let finish!: (value: boolean) => void;
 		const h = bannerHarness(
 			true,
-			true,
+			false,
 			() =>
 				new Promise((resolve) => {
 					finish = resolve;
@@ -131,14 +168,12 @@ describe("missing settings recovery banner", () => {
 			h.button("Check again").fire("click");
 			assert.match(h.container.textContent, /Working on it…/);
 			assert.match(h.container.textContent, /take a deep breath/, "the calm opening stays while checking");
-			assert.deepEqual(h.labels(), ["Check again", "Restore these settings"], "the order holds while checking");
+			assert.deepEqual(h.labels(), ["Check again"]);
 			assert.ok(h.buttons().every((button) => button.disabled));
 			finish(false);
 			await Promise.resolve();
 			await Promise.resolve();
 			assert.match(h.container.textContent, /The settings file still isn't back/);
-			assert.match(h.container.textContent, /it never creates a new one/);
-			assert.match(h.container.textContent, /iCloud, OneDrive, Google Drive or Dropbox/);
 			assert.ok(h.buttons().every((button) => !button.disabled));
 			h.status.clear();
 			assert.match(h.container.textContent, /The settings file still isn't back/);
@@ -248,9 +283,6 @@ describe("the way out of an unreadable file", () => {
 			discardRecoveryCopy: async () => {
 				calls.push("discard");
 				return true;
-			},
-			showBackup: () => {
-				calls.push("backup");
 			},
 		});
 		status.freeze(reason);
@@ -393,17 +425,14 @@ describe("the way out of an unreadable file", () => {
 		}
 	});
 
-	it("offers to discard an unreadable recovery copy, and the way to backups in every paused state", async () => {
+	it("offers to discard an unreadable recovery copy, or to try again", async () => {
 		const h = unreadable("readable", "recovery-read");
 		try {
 			await settle();
-			const labels = h.buttons().map((button) => button.textContent);
-			assert.ok(labels.includes(en["saveStatus.discardRecoveryCopy"]!));
-			assert.ok(labels.includes(en["saveStatus.goToVersions"]!));
-			h.buttons()
-				.find((button) => button.textContent === en["saveStatus.goToVersions"])!
-				.fire("click");
-			assert.deepEqual(h.calls, ["backup"], "Go to version history navigates; it runs no recovery action");
+			assert.deepEqual(
+				h.buttons().map((button) => button.textContent),
+				[en["saveStatus.discardRecoveryCopy"], en["saveStatus.tryAgain"]],
+			);
 		} finally {
 			h.dispose();
 		}

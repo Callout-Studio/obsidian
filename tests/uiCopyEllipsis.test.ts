@@ -120,7 +120,6 @@ const STAYS_PLAIN: Readonly<Record<string, string>> = {
 	"license.title": "opens a read-only window",
 	"contextMenu.openSettings": "opens settings",
 	"usage.menu": "opens the Find callouts view",
-	"saveStatus.goToVersions": "navigates, asks nothing",
 
 	// Does it at once.
 	"settings.resetAction": "acts at once",

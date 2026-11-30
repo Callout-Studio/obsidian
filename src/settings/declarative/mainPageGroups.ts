@@ -24,14 +24,12 @@ import { openPortableConversionFromSettings } from "../../portable/registerPorta
 import { openWebPanel } from "../../webPanel/registerWebPanel";
 import { buttonRow, pausedReason } from "./rowParts";
 import type { CsGroup, TreeContext } from "./types";
-import { VERSION_HISTORY_PAGE, versionHistoryRow } from "./versionHistoryPage";
+import { versionHistoryRow } from "./versionHistoryPage";
 
 /** The rows other parts of the settings jump to, by name. */
 export const MAIN_PAGE_ROWS = {
 	/** The import prompt's Import scrolls here. */
 	importCallouts: "import-callouts",
-	/** The paused banner's Go to version history opens this page. */
-	earlierVersions: VERSION_HISTORY_PAGE,
 	/** The website offer's Show me scrolls to the Publish to the web row. */
 	website: "publish-to-web",
 } as const;

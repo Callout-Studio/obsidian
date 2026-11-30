@@ -1246,7 +1246,7 @@ export const vi: Record<string, string> = {
 	"saveStatus.changed":
 		"Tệp cài đặt đã thay đổi trong lúc bạn chỉnh sửa. Bản nháp của bạn vẫn còn. Hãy chọn Thử lại để tải các cài đặt mới đến, rồi xem lại bản nháp và lưu lại.",
 	"saveStatus.missing":
-		"Việc lưu đang tạm dừng vì tệp cài đặt bị thiếu. Điều này có thể xảy ra sau khi cài đặt lại hoặc trong khi đồng bộ hóa vẫn đang chạy. Hoàn tất đồng bộ hóa và thử lại. Để cố ý thay thế tệp bị thiếu, hãy dùng Tạo tệp cài đặt mới trong cài đặt của Callout Studio.",
+		"Việc lưu đang tạm dừng vì tệp cài đặt bị thiếu. Việc xóa plugin trên một thiết bị khác có thể khiến thao tác xóa này được đồng bộ sang đây; cũng có thể tệp đang chờ được tải xuống. Mọi cài đặt đã được tải trên thiết bị này vẫn dùng được. Hãy để dịch vụ đồng bộ của bạn hoàn tất và đảm bảo vault dùng được khi ngoại tuyến. Nếu tệp không quay lại, bạn có thể khôi phục trên thiết bị này các cài đặt đang hiển thị trong cài đặt của Callout Studio.",
 	"saveStatus.restoreSettings": "Khôi phục các cài đặt này",
 	"saveStatus.createSettingsFile": "Tạo tệp cài đặt",
 	"saveStatus.checkAgain": "Kiểm tra lại",
@@ -1300,13 +1300,8 @@ export const vi: Record<string, string> = {
 	"saveStatus.calm.opening": "Trước hết, hãy hít một hơi thật sâu — mọi thứ sẽ ổn thôi.",
 	"saveStatus.calm.kept": "Ghi chú của bạn vẫn an toàn, và các callout của bạn vẫn còn ở đây trên thiết bị này.",
 	"saveStatus.calm.safe": "Ghi chú của bạn vẫn an toàn.",
-	"saveStatus.calm.pausedPage":
-		"Callout Studio chỉ tạm dừng việc lưu để bảo vệ thiết lập của bạn, nên trang này tạm thời chỉ để đọc.",
-	"saveStatus.calm.paused": "Callout Studio chỉ tạm dừng việc lưu để bảo vệ thiết lập của bạn.",
-	"saveStatus.explain.missing":
-		"Callout Studio không tìm thấy tệp cài đặt của mình. Điều này thường xảy ra khi ứng dụng đồng bộ của bạn vẫn đang tải tệp xuống, hoặc sau khi Callout Studio bị gỡ trên một thiết bị khác.",
-	"saveStatus.explain.stillMissing":
-		"Tệp cài đặt vẫn chưa quay lại. Việc kiểm tra chỉ tìm tệp chứ không bao giờ tạo tệp mới. Nếu vault của bạn nằm trong iCloud, OneDrive, Google Drive hoặc Dropbox, hãy đảm bảo nó được đặt để luôn tải sẵn trên thiết bị này.",
+	"saveStatus.explain.missing": "Callout Studio không tìm thấy tệp cài đặt của mình.",
+	"saveStatus.explain.stillMissing": "Tệp cài đặt vẫn chưa quay lại.",
 	"saveStatus.explain.unreadable":
 		"Hiện Callout Studio không đọc được tệp cài đặt của mình, nên đã để nguyên tệp như hiện có.",
 	"saveStatus.explain.recoveryRead":
@@ -1317,11 +1312,10 @@ export const vi: Record<string, string> = {
 		"Tệp cài đặt đã thay đổi trong lúc Callout Studio đang làm việc với nó, nên Callout Studio đã dừng lại mà không thay thế gì cả.",
 	"saveStatus.guide.rechecks":
 		"Callout Studio kiểm tra lại mỗi phút khi Obsidian còn đang mở, nên vấn đề này thường tự khắc phục.",
-	"saveStatus.guide.rechecksCheckNow":
-		"Callout Studio kiểm tra lại mỗi phút khi Obsidian còn đang mở, nên vấn đề này thường tự khắc phục — hoặc chọn Kiểm tra lại để xem ngay bây giờ.",
 	"saveStatus.guide.restore":
-		"Nếu cài đặt của bạn không quay lại, hãy chọn Khôi phục các cài đặt này để giữ các callout bạn đang thấy ở đây.",
-	"saveStatus.guide.create": "Nếu cài đặt của bạn không quay lại, hãy chọn Tạo tệp cài đặt để bắt đầu lưu lại.",
+		"Nếu tệp vẫn đang được đồng bộ, việc lưu sẽ tự động tiếp tục khi tệp đến nơi. Nếu không, hãy chọn Khôi phục các cài đặt này để giữ các callout bạn đang thấy ở đây.",
+	"saveStatus.guide.create":
+		"Nếu tệp vẫn đang được đồng bộ, việc lưu sẽ tự động tiếp tục khi tệp đến nơi. Nếu không, hãy chọn Tạo tệp cài đặt để bắt đầu lưu lại.",
 	"saveStatus.guide.recoveryRetry": "Hãy đảm bảo thiết bị này còn chút dung lượng trống, rồi chọn Thử lại.",
 	"saveStatus.guide.recoveryDiscard":
 		"Nếu vậy vẫn chưa được, hãy chọn Bỏ bản sao khôi phục. Một bản sao y hệt sẽ được lưu trước, và tệp cài đặt của bạn không bị đụng đến.",
@@ -1563,9 +1557,6 @@ export const vi: Record<string, string> = {
 	"recovery.delete": "Xóa",
 
 	// Version history
-	"saveStatus.guide.versions":
-		"Khi việc lưu hoạt động trở lại, bạn cũng có thể quay về một phiên bản đã lưu bằng Khôi phục phiên bản trước.",
-	"saveStatus.goToVersions": "Đi đến lịch sử phiên bản",
 	"versions.title": "Lịch sử phiên bản",
 	"versions.intro":
 		"Callout Studio tự động lưu các phiên bản cấu hình của bạn.\nCác phiên bản cũ được dọn dẹp dần.\nKhôi phục một phiên bản sẽ thay thế cấu hình hiện tại trên mọi thiết bị được đồng bộ.",

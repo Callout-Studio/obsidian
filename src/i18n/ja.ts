@@ -1183,7 +1183,7 @@ export const ja: Record<string, string> = {
 	"saveStatus.changed":
 		"編集中に設定ファイルが変更されました。下書きはそのまま残っています。「再試行」を選んで届いた設定を読み込み、下書きを確認してからもう一度保存してください。",
 	"saveStatus.missing":
-		"設定ファイルが見つからないため、保存は一時停止しています。これは再インストール後や、同期がまだ実行中のときに発生することがあります。同期を完了させてから再試行してください。見つからないファイルを意図的に置き換えるには、Callout Studio の設定にある新しい設定ファイルを作成を使用してください。",
+		"設定ファイルが見つからないため、保存は一時停止しています。別のデバイスでプラグインを削除すると、その削除がこのデバイスにも同期されることがあります。また、ファイルがダウンロード待ちになっている可能性もあります。このデバイスにすでに読み込まれた設定は、引き続き利用できます。同期サービスの処理が終わるのを待ち、Vaultをオフラインで利用できるようにしてください。ファイルが戻らない場合は、Callout Studio の設定に表示されている設定を、このデバイスで復元できます。",
 	"saveStatus.restoreSettings": "これらの設定を復元",
 	"saveStatus.createSettingsFile": "設定ファイルを作成",
 	"saveStatus.checkAgain": "もう一度確認",
@@ -1300,13 +1300,8 @@ export const ja: Record<string, string> = {
 	"saveStatus.calm.opening": "まず、深呼吸してください。すべて大丈夫です。",
 	"saveStatus.calm.kept": "ノートは安全です。calloutもこのデバイスにそのまま残っています。",
 	"saveStatus.calm.safe": "ノートは安全です。",
-	"saveStatus.calm.pausedPage":
-		"Callout Studioは、あなたの設定を守るために保存を一時停止しただけです。そのため、このページは今のところ読み取り専用です。",
-	"saveStatus.calm.paused": "Callout Studioは、あなたの設定を守るために保存を一時停止しただけです。",
-	"saveStatus.explain.missing":
-		"Callout Studioが自分の設定ファイルを見つけられません。同期アプリがまだダウンロード中のときや、別のデバイスでCallout Studioが削除された後によく起こります。",
-	"saveStatus.explain.stillMissing":
-		"設定ファイルはまだ戻っていません。確認は探すだけで、新しいファイルを作ることはありません。VaultがiCloud、OneDrive、Google Drive、Dropboxにある場合は、このデバイスにダウンロードしたままになる設定になっているか確認してください。",
+	"saveStatus.explain.missing": "Callout Studioが自分の設定ファイルを見つけられません。",
+	"saveStatus.explain.stillMissing": "設定ファイルはまだ戻っていません。",
 	"saveStatus.explain.unreadable":
 		"Callout Studioは現在、設定ファイルを読み取れないため、ファイルをそのままにしてあります。",
 	"saveStatus.explain.recoveryRead":
@@ -1317,11 +1312,10 @@ export const ja: Record<string, string> = {
 		"Callout Studioが作業している間に設定ファイルが変更されたため、何も置き換えずに停止しました。",
 	"saveStatus.guide.rechecks":
 		"Obsidianが開いている間、Callout Studioは1分ごとに再確認するので、自然に解決することがよくあります。",
-	"saveStatus.guide.rechecksCheckNow":
-		"Obsidianが開いている間、Callout Studioは1分ごとに再確認するので、自然に解決することがよくあります。今すぐ確認するには「もう一度確認」を選んでください。",
 	"saveStatus.guide.restore":
-		"設定が戻らない場合は、「これらの設定を復元」を選ぶと、ここに表示されているcalloutを保持できます。",
-	"saveStatus.guide.create": "設定が戻らない場合は、「設定ファイルを作成」を選ぶと、保存を再開できます。",
+		"ファイルがまだ同期中の場合は、ファイルが届くと保存が自動的に再開されます。そうでない場合は、これらの設定を復元ボタンを選ぶと、ここに表示されているcalloutを保持できます。",
+	"saveStatus.guide.create":
+		"ファイルがまだ同期中の場合は、ファイルが届くと保存が自動的に再開されます。そうでない場合は、設定ファイルを作成ボタンを選ぶと、保存を再開できます。",
 	"saveStatus.guide.recoveryRetry": "このデバイスに空き容量があることを確認してから、「再試行」を選んでください。",
 	"saveStatus.guide.recoveryDiscard":
 		"それでも解決しない場合は、「復元用コピーを破棄」を選んでください。先に正確なコピーが保存され、設定ファイルには触れません。",
@@ -1563,9 +1557,6 @@ export const ja: Record<string, string> = {
 	"recovery.delete": "削除",
 
 	// Version history
-	"saveStatus.guide.versions":
-		"保存が再び機能するようになったら、「以前のバージョンを復元」から保存済みのバージョンに戻すこともできます。",
-	"saveStatus.goToVersions": "バージョン履歴へ移動",
 	"versions.title": "バージョン履歴",
 	"versions.intro":
 		"Callout Studio は構成のバージョンを自動で保存します。\n古いバージョンは徐々に削除されます。\nバージョンを復元すると、同期しているすべてのデバイスの現在の構成が置き換わります。",

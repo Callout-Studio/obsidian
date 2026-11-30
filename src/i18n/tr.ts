@@ -1238,7 +1238,7 @@ export const tr: Record<string, string> = {
 	"saveStatus.changed":
 		"Ayarlar dosyası siz düzenlerken değişti. Taslağınız hâlâ duruyor. Gelen ayarları yüklemek için Yeniden dene seçeneğini seçin, sonra taslağınızı gözden geçirip yeniden kaydedin.",
 	"saveStatus.missing":
-		"Ayarlar dosyası eksik olduğu için kaydetme duraklatıldı. Bu, yeniden yüklemeden sonra veya senkronizasyon hâlâ çalışırken olabilir. Senkronizasyonu tamamlayın ve yeniden deneyin. Eksik dosyayı kasıtlı olarak değiştirmek için Callout Studio ayarlarında Yeni bir ayarlar dosyası oluştur seçeneğini kullanın.",
+		"Ayarlar dosyası eksik olduğu için kaydetme duraklatıldı. Eklentiyi başka bir cihazda silmek, bu silme işleminin buraya da eşitlenmesine yol açabilir; dosya henüz indirilmeyi bekliyor da olabilir. Bu cihaza daha önce yüklenmiş ayarlar kullanılabilir durumda kalır. Eşitleme hizmetinizin işini bitirmesini bekleyin ve kasayı çevrimdışı kullanılabilir hale getirin. Dosya geri gelmezse Callout Studio ayarlarında gösterilen ayarları bu cihazda geri yükleyebilirsiniz.",
 	"saveStatus.restoreSettings": "Bu ayarları geri yükle",
 	"saveStatus.createSettingsFile": "Ayarlar dosyası oluştur",
 	"saveStatus.checkAgain": "Tekrar kontrol et",
@@ -1292,13 +1292,8 @@ export const tr: Record<string, string> = {
 	"saveStatus.calm.opening": "Önce derin bir nefes alın — her şey yoluna girecek.",
 	"saveStatus.calm.kept": "Notlarınız güvende ve callout'larınız hâlâ bu cihazda duruyor.",
 	"saveStatus.calm.safe": "Notlarınız güvende.",
-	"saveStatus.calm.pausedPage":
-		"Callout Studio, kurulumunuzu korumak için yalnızca kaydetmeyi duraklattı; bu yüzden bu sayfa şimdilik salt okunur.",
-	"saveStatus.calm.paused": "Callout Studio, kurulumunuzu korumak için yalnızca kaydetmeyi duraklattı.",
-	"saveStatus.explain.missing":
-		"Callout Studio kendi ayarlar dosyasını bulamıyor. Bu genellikle eşitleme uygulamanız dosyayı hâlâ indirirken ya da Callout Studio başka bir cihazda kaldırıldıktan sonra olur.",
-	"saveStatus.explain.stillMissing":
-		"Ayarlar dosyası hâlâ geri gelmedi. Denetim yalnızca dosyayı arar, asla yeni bir dosya oluşturmaz. Kasanız iCloud, OneDrive, Google Drive veya Dropbox içindeyse bu cihazda indirilmiş kalacak şekilde ayarlandığından emin olun.",
+	"saveStatus.explain.missing": "Callout Studio kendi ayarlar dosyasını bulamıyor.",
+	"saveStatus.explain.stillMissing": "Ayarlar dosyası hâlâ geri gelmedi.",
 	"saveStatus.explain.unreadable":
 		"Callout Studio şu anda ayarlar dosyasını okuyamıyor, bu yüzden dosyayı olduğu gibi bıraktı.",
 	"saveStatus.explain.recoveryRead":
@@ -1309,12 +1304,10 @@ export const tr: Record<string, string> = {
 		"Callout Studio dosyayla çalışırken ayarlar dosyası değişti; bu yüzden hiçbir şeyi değiştirmeden durdu.",
 	"saveStatus.guide.rechecks":
 		"Obsidian açık olduğu sürece Callout Studio her dakika yeniden denetler, bu yüzden sorun çoğu zaman kendiliğinden düzelir.",
-	"saveStatus.guide.rechecksCheckNow":
-		"Obsidian açık olduğu sürece Callout Studio her dakika yeniden denetler, bu yüzden sorun çoğu zaman kendiliğinden düzelir — ya da hemen bakmak için Tekrar kontrol et seçeneğini seçin.",
 	"saveStatus.guide.restore":
-		"Ayarlarınız geri gelmezse burada gördüğünüz callout'ları korumak için Bu ayarları geri yükle seçeneğini seçin.",
+		"Dosya hâlâ eşitleniyorsa, dosya ulaştığında kaydetme otomatik olarak devam eder. Aksi takdirde burada gördüğünüz callout'ları korumak için Bu ayarları geri yükle seçeneğini seçin.",
 	"saveStatus.guide.create":
-		"Ayarlarınız geri gelmezse yeniden kaydetmeye başlamak için Ayarlar dosyası oluştur seçeneğini seçin.",
+		"Dosya hâlâ eşitleniyorsa, dosya ulaştığında kaydetme otomatik olarak devam eder. Aksi takdirde yeniden kaydetmeye başlamak için Ayarlar dosyası oluştur seçeneğini seçin.",
 	"saveStatus.guide.recoveryRetry":
 		"Bu cihazda biraz boş depolama alanı olduğundan emin olun, sonra Yeniden dene seçeneğini seçin.",
 	"saveStatus.guide.recoveryDiscard":
@@ -1557,9 +1550,6 @@ export const tr: Record<string, string> = {
 	"recovery.delete": "Sil",
 
 	// Version history
-	"saveStatus.guide.versions":
-		"Kaydetme yeniden çalıştığında, Önceki bir sürümü geri yükle seçeneğiyle kayıtlı bir sürüme de dönebilirsiniz.",
-	"saveStatus.goToVersions": "Sürüm geçmişine git",
 	"versions.title": "Sürüm geçmişi",
 	"versions.intro":
 		"Callout Studio yapılandırmanızın sürümlerini otomatik olarak kaydeder.\nEski sürümler zamanla temizlenir.\nBir sürümü geri yüklemek, eşitlenen tüm cihazlarda mevcut yapılandırmanızı değiştirir.",

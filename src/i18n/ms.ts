@@ -1158,7 +1158,7 @@ export const ms: Record<string, string> = {
 	"saveStatus.changed":
 		"Fail tetapan berubah semasa anda menyunting. Draf anda masih ada. Pilih Cuba lagi untuk memuatkan tetapan yang masuk, kemudian semak draf anda dan simpan sekali lagi.",
 	"saveStatus.missing":
-		"Penyimpanan dijeda kerana fail tetapan hilang. Ini boleh berlaku selepas pemasangan semula atau semasa penyegerakan masih berjalan. Selesaikan penyegerakan dan cuba lagi. Untuk menggantikan fail yang hilang dengan sengaja, gunakan Cipta fail tetapan baharu dalam tetapan Callout Studio.",
+		"Penyimpanan dijeda kerana fail tetapan hilang. Memadamkan pemalam pada peranti lain boleh menyebabkan pemadaman ini disegerakkan ke sini; fail itu juga mungkin masih menunggu untuk dimuat turun. Sebarang tetapan yang sudah dimuatkan pada peranti ini kekal tersedia. Biarkan perkhidmatan penyegerakan anda selesai dan jadikan vault tersedia di luar talian. Jika fail itu tidak kembali, anda boleh memulihkan pada peranti ini tetapan yang dipaparkan dalam tetapan Callout Studio.",
 	"saveStatus.restoreSettings": "Pulihkan tetapan ini",
 	"saveStatus.createSettingsFile": "Cipta fail tetapan",
 	"saveStatus.checkAgain": "Semak sekali lagi",
@@ -1278,13 +1278,8 @@ export const ms: Record<string, string> = {
 	"saveStatus.calm.opening": "Pertama sekali, tarik nafas dalam-dalam — semuanya akan baik-baik saja.",
 	"saveStatus.calm.kept": "Nota anda selamat, dan callout anda masih ada di peranti ini.",
 	"saveStatus.calm.safe": "Nota anda selamat.",
-	"saveStatus.calm.pausedPage":
-		"Callout Studio hanya menjeda penyimpanan untuk melindungi persediaan anda, jadi halaman ini hanya boleh dibaca buat masa ini.",
-	"saveStatus.calm.paused": "Callout Studio hanya menjeda penyimpanan untuk melindungi persediaan anda.",
-	"saveStatus.explain.missing":
-		"Callout Studio tidak dapat menemui fail tetapannya. Ini biasanya berlaku semasa aplikasi penyegerakan anda masih memuat turunnya, atau selepas Callout Studio dibuang pada peranti lain.",
-	"saveStatus.explain.stillMissing":
-		"Fail tetapan masih belum kembali. Semakan hanya mencarinya dan tidak pernah mencipta yang baharu. Jika vault anda berada dalam iCloud, OneDrive, Google Drive atau Dropbox, pastikan ia ditetapkan untuk kekal dimuat turun pada peranti ini.",
+	"saveStatus.explain.missing": "Callout Studio tidak dapat menemui fail tetapannya.",
+	"saveStatus.explain.stillMissing": "Fail tetapan masih belum kembali.",
 	"saveStatus.explain.unreadable":
 		"Callout Studio tidak dapat membaca fail tetapannya sekarang, jadi ia membiarkan fail itu tepat seperti sedia ada.",
 	"saveStatus.explain.recoveryRead":
@@ -1295,11 +1290,10 @@ export const ms: Record<string, string> = {
 		"Fail tetapan berubah semasa Callout Studio sedang mengendalikannya, jadi ia berhenti tanpa menggantikan apa-apa.",
 	"saveStatus.guide.rechecks":
 		"Callout Studio menyemak semula setiap minit selagi Obsidian dibuka, jadi masalah ini sering selesai dengan sendirinya.",
-	"saveStatus.guide.rechecksCheckNow":
-		"Callout Studio menyemak semula setiap minit selagi Obsidian dibuka, jadi masalah ini sering selesai dengan sendirinya — atau pilih Semak sekali lagi untuk menyemak sekarang.",
 	"saveStatus.guide.restore":
-		"Jika tetapan anda tidak kembali, pilih Pulihkan tetapan ini untuk mengekalkan callout yang anda lihat di sini.",
-	"saveStatus.guide.create": "Jika tetapan anda tidak kembali, pilih Cipta fail tetapan untuk mula menyimpan semula.",
+		"Jika fail masih disegerakkan, penyimpanan akan disambung semula secara automatik apabila fail itu tiba. Jika tidak, pilih Pulihkan tetapan ini untuk mengekalkan callout yang anda lihat di sini.",
+	"saveStatus.guide.create":
+		"Jika fail masih disegerakkan, penyimpanan akan disambung semula secara automatik apabila fail itu tiba. Jika tidak, pilih Cipta fail tetapan untuk mula menyimpan semula.",
 	"saveStatus.guide.recoveryRetry":
 		"Pastikan peranti ini mempunyai sedikit ruang storan kosong, kemudian pilih Cuba lagi.",
 	"saveStatus.guide.recoveryDiscard":
@@ -1542,9 +1536,6 @@ export const ms: Record<string, string> = {
 	"recovery.delete": "Padam",
 
 	// Version history
-	"saveStatus.guide.versions":
-		"Apabila penyimpanan berfungsi semula, anda juga boleh kembali ke versi tersimpan dengan Pulihkan versi terdahulu.",
-	"saveStatus.goToVersions": "Pergi ke sejarah versi",
 	"versions.title": "Sejarah versi",
 	"versions.intro":
 		"Callout Studio menyimpan versi konfigurasi anda secara automatik.\nVersi lama dibersihkan secara beransur-ansur.\nMemulihkan versi menggantikan konfigurasi semasa pada semua peranti yang disegerakkan.",

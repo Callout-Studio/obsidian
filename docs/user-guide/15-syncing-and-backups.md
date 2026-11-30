@@ -133,9 +133,9 @@ The folder can sync if your provider includes it, and deleting the plugin folder
 
 ## Recover paused saving
 
-![The settings page while saving is paused, showing only the Saving is paused notice with its recovery actions and the Restore an earlier version row](../../assets/user-guide/saving-paused.svg)
+![The settings page while saving is paused, showing only the Saving is paused notice and its Restore these settings button](../../assets/user-guide/saving-paused.svg)
 
-*When the settings file is missing, the banner starts with **Check again** and keeps the recovery and version-history actions available.*
+*When the settings file is missing, the banner offers one step: **Restore these settings**.*
 
 Callout Studio pauses saving when it cannot safely use its settings file. Your displayed setup may still be available from memory or a recovery copy kept on this device. Uninstalling the plugin on a synced device can remove the shared settings file on other devices too. A temporarily unavailable cloud file can look similar, so the plugin does not assume that missing settings should be reset.
 
@@ -146,13 +146,13 @@ While saving is paused, the settings page can't be changed, so nothing you chang
 The startup notice uses Callout Studio's selected language when its translation is available. If that translation loads later, the notice text and settings link update automatically without reopening a notice you dismissed.
 
 1. If your setup is still displayed, use **Export → Callout Studio backup** to keep a separate JSON copy.
-2. Check that the vault is downloaded, the sync service is running, and the device has storage space and permission to write. Let pending synchronization finish, then select **Check again**. This checks for returned settings; it does not create a missing file. When the file is missing, **Check again** is the highlighted button until a check comes back empty; the banner then gives more specific advice and highlights **Restore these settings** instead.
+2. Check that the vault is downloaded, the sync service is running, and the device has storage space and permission to write. Let pending synchronization finish. If the file returns and can be read, Callout Studio loads it and saving resumes on its own: it looks every minute while Obsidian is on screen, and when you come back to Obsidian.
 3. Then choose the action the banner offers:
-   - **The settings file is missing:** if the displayed setup is the one you want, select **Restore these settings** and review the confirmation, which says in plain words what is saved, what is backed up first, and what your sync service may send to your other devices. This creates a settings file from that setup and resumes saving after a successful local write. If no previous setup is available, the action says **Create settings file**.
+   - **The settings file is missing:** if the displayed setup is the one you want, select **Restore these settings** and review the confirmation, which says in plain words what is saved, what is backed up first, and what your sync service may send to your other devices. Callout Studio looks for the file once more before saving; if a readable file has come back, it loads that file instead of replacing it. Otherwise, this creates a settings file from that setup and resumes saving after a successful local write. If no previous setup is available, the action says **Create settings file**.
    - **The settings file can't be read:** the banner says why. If the file is still downloading, or this device can't open it, wait for sync and select **Try again**. If the file is empty, damaged, has Git merge conflict markers, or was combined from two versions by a sync service, select **Replace settings file**. Callout Studio saves an exact copy of the current file in the backups folder, then writes a readable settings file. If the settings inside the file were intact - a sync service combined two versions of it - they are kept, and the button is shown as the recommended step instead of in red.
    - **This device's recovery copy can't be read:** select **Discard recovery copy**. An exact copy is saved in the backups folder first, and your settings file isn't changed.
    - **The settings file or recovery copy is from a newer version of Callout Studio:** update the plugin on this device. Neither is replaced, even if the settings file is missing or damaged.
-4. To go back to an earlier version, select **Go to version history** in the banner. It opens the **Restore an earlier version** page. You can browse and compare versions there right away; once saving resumes, restore one from the same page. (Obsidian 1.13 cannot open a page for a button, so there the banner has no such button: choose **Restore an earlier version** under **Danger zone** on the settings' main page yourself.)
+4. To go back to an earlier version, wait until saving resumes, then choose **Restore an earlier version** under **Danger zone** on the settings' main page. While saving is paused you can browse and compare versions there, but not restore one.
 
 These actions work the same on desktop and mobile, including when the problem starts while Obsidian is open, and you don't need to recover from a particular device. Each one checks the file again before writing, and stops if it changed in the meantime. A failed write leaves saving paused so you can retry. A successful local save does not mean cloud synchronization has finished; let it finish before editing the setup on another device.
 

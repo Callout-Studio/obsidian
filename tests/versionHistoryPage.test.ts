@@ -20,7 +20,6 @@ import {
 	versionHistoryRow,
 } from "../src/settings/declarative/versionHistoryPage";
 import type { TreeContext } from "../src/settings/declarative/types";
-import { canOpenSettingsPage } from "../src/settings/declarative/jumpToRow";
 import type { RecoverySource, SettingsRecoveryService } from "../src/manager/settingsRecoveryService";
 import { mergeVersions, type SetupVersion } from "../src/manager/setupVersions";
 import { en } from "../src/i18n/en";
@@ -151,12 +150,6 @@ describe("Version history, the row that opens the page", () => {
 			false,
 		);
 		assert.ok(row.page?.() instanceof VersionHistoryPage, "the page is the plugin's own, drawn by itself");
-	});
-
-	it("can be opened by code only where Obsidian can open a page", () => {
-		assert.equal(canOpenSettingsPage({ setting: { openPagePath() {} } } as unknown as App), true);
-		assert.equal(canOpenSettingsPage({ setting: {} } as unknown as App), false, "Obsidian 1.13.x");
-		assert.equal(canOpenSettingsPage({} as unknown as App), false);
 	});
 });
 

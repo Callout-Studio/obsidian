@@ -1194,7 +1194,7 @@ export const it: Record<string, string> = {
 	"saveStatus.changed":
 		"Il file delle impostazioni è cambiato mentre lo modificavi. La tua bozza è ancora disponibile. Scegli Riprova per caricare le impostazioni in arrivo, poi rivedi la bozza e salva di nuovo.",
 	"saveStatus.missing":
-		"Il salvataggio è in pausa perché il file delle impostazioni è mancante. Questo può succedere dopo una reinstallazione o mentre una sincronizzazione è ancora in corso. Completa la sincronizzazione e riprova. Per sostituire intenzionalmente il file mancante, usa Crea un nuovo file delle impostazioni nelle impostazioni di Callout Studio.",
+		"Il salvataggio è in pausa perché il file delle impostazioni è mancante. Se il plugin viene eliminato su un altro dispositivo, l'eliminazione può essere sincronizzata anche qui; è anche possibile che il file sia ancora in attesa di essere scaricato. Le impostazioni già caricate su questo dispositivo restano disponibili. Lascia che il servizio di sincronizzazione finisca e rendi il vault disponibile offline. Se il file non torna, puoi ripristinare su questo dispositivo le impostazioni mostrate nelle impostazioni di Callout Studio.",
 	"saveStatus.restoreSettings": "Ripristina queste impostazioni",
 	"saveStatus.createSettingsFile": "Crea file delle impostazioni",
 	"saveStatus.checkAgain": "Controlla di nuovo",
@@ -1319,14 +1319,8 @@ export const it: Record<string, string> = {
 	"saveStatus.calm.opening": "Prima di tutto, fai un respiro profondo: andrà tutto bene.",
 	"saveStatus.calm.kept": "Le tue note sono al sicuro e i tuoi callout sono ancora qui, su questo dispositivo.",
 	"saveStatus.calm.safe": "Le tue note sono al sicuro.",
-	"saveStatus.calm.pausedPage":
-		"Callout Studio ha solo messo in pausa il salvataggio per proteggere la tua configurazione, quindi per ora questa pagina è in sola lettura.",
-	"saveStatus.calm.paused":
-		"Callout Studio ha solo messo in pausa il salvataggio per proteggere la tua configurazione.",
-	"saveStatus.explain.missing":
-		"Callout Studio non trova il proprio file delle impostazioni. Di solito succede mentre la tua app di sincronizzazione lo sta ancora scaricando, oppure dopo che Callout Studio è stato rimosso su un altro dispositivo.",
-	"saveStatus.explain.stillMissing":
-		"Il file delle impostazioni non è ancora tornato. Il controllo si limita a cercarlo e non ne crea mai uno nuovo. Se il tuo vault è su iCloud, OneDrive, Google Drive o Dropbox, assicurati che sia impostato per restare scaricato su questo dispositivo.",
+	"saveStatus.explain.missing": "Callout Studio non trova il proprio file delle impostazioni.",
+	"saveStatus.explain.stillMissing": "Il file delle impostazioni non è ancora tornato.",
 	"saveStatus.explain.unreadable":
 		"Callout Studio non riesce a leggere il proprio file delle impostazioni in questo momento, perciò lo ha lasciato esattamente com'è.",
 	"saveStatus.explain.recoveryRead":
@@ -1337,12 +1331,10 @@ export const it: Record<string, string> = {
 		"Il file delle impostazioni è cambiato mentre Callout Studio ci stava lavorando, quindi si è fermato senza sostituire nulla.",
 	"saveStatus.guide.rechecks":
 		"Callout Studio ricontrolla ogni minuto finché Obsidian è aperto, quindi spesso si risolve da solo.",
-	"saveStatus.guide.rechecksCheckNow":
-		"Callout Studio ricontrolla ogni minuto finché Obsidian è aperto, quindi spesso si risolve da solo — oppure scegli Controlla di nuovo per controllare subito.",
 	"saveStatus.guide.restore":
-		"Se le tue impostazioni non tornano, scegli Ripristina queste impostazioni per mantenere i callout che vedi qui.",
+		"Se il file è ancora in fase di sincronizzazione, il salvataggio riprenderà automaticamente al suo arrivo. Altrimenti, scegli Ripristina queste impostazioni per mantenere i callout che vedi qui.",
 	"saveStatus.guide.create":
-		"Se le tue impostazioni non tornano, scegli Crea file delle impostazioni per ricominciare a salvare.",
+		"Se il file è ancora in fase di sincronizzazione, il salvataggio riprenderà automaticamente al suo arrivo. Altrimenti, scegli Crea file delle impostazioni per ricominciare a salvare.",
 	"saveStatus.guide.recoveryRetry":
 		"Assicurati che questo dispositivo abbia un po' di spazio libero, poi scegli Riprova.",
 	"saveStatus.guide.recoveryDiscard":
@@ -1587,9 +1579,6 @@ export const it: Record<string, string> = {
 	"recovery.delete": "Elimina",
 
 	// Version history
-	"saveStatus.guide.versions":
-		"Quando il salvataggio torna a funzionare, puoi anche tornare a una versione salvata con Ripristina una versione precedente.",
-	"saveStatus.goToVersions": "Vai alla cronologia delle versioni",
 	"versions.title": "Cronologia delle versioni",
 	"versions.intro":
 		"Callout Studio salva automaticamente le versioni della tua configurazione.\nQuelle più vecchie vengono eliminate nel tempo.\nRipristinare una versione sostituisce la configurazione attuale su ogni dispositivo sincronizzato.",

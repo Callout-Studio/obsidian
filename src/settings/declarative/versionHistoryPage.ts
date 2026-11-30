@@ -4,8 +4,7 @@
  * a timeline, and a way back to each.
  *
  * Who calls it. The settings tab, for the row that opens it
- * ({@link versionHistoryRow}); the saving notice's Go to version history opens
- * the same page.
+ * ({@link versionHistoryRow}).
  *
  * Versions come from three places: this device's history (IndexedDB, survives
  * uninstall), the backups folder beside the settings file (synced), and stray

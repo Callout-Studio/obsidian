@@ -1170,7 +1170,7 @@ export const ko: Record<string, string> = {
 	"saveStatus.changed":
 		"편집하는 동안 설정 파일이 변경되었습니다. 초안은 그대로 남아 있습니다. 다시 시도을(를) 선택해 들어온 설정을 불러온 다음, 초안을 검토하고 다시 저장하세요.",
 	"saveStatus.missing":
-		"설정 파일이 없어 저장이 일시 중지되었습니다. 재설치 후나 동기화가 아직 실행 중일 때 발생할 수 있습니다. 동기화를 완료한 후 다시 시도하세요. 누락된 파일을 의도적으로 교체하려면 Callout Studio 설정에서 새 설정 파일 만들기를 사용하세요.",
+		"설정 파일이 없어 저장이 일시 중지되었습니다. 다른 기기에서 플러그인을 삭제하면 이 삭제가 이 기기에도 동기화될 수 있으며, 파일이 다운로드를 기다리는 중일 수도 있습니다. 이 기기에 이미 불러온 설정은 계속 사용할 수 있습니다. 동기화 서비스가 작업을 마치도록 두고, 보관함을 오프라인에서도 사용할 수 있게 하세요. 파일이 돌아오지 않으면 Callout Studio 설정에 표시된 설정을 이 기기에서 복원할 수 있습니다.",
 	"saveStatus.restoreSettings": "이 설정 복원",
 	"saveStatus.createSettingsFile": "설정 파일 만들기",
 	"saveStatus.checkAgain": "다시 확인",
@@ -1285,13 +1285,8 @@ export const ko: Record<string, string> = {
 	"saveStatus.calm.opening": "우선 심호흡을 하세요. 모두 잘 해결될 거예요.",
 	"saveStatus.calm.kept": "노트는 안전하고, callout도 이 기기에 그대로 있습니다.",
 	"saveStatus.calm.safe": "노트는 안전합니다.",
-	"saveStatus.calm.pausedPage":
-		"Callout Studio는 설정을 보호하기 위해 저장만 일시 중지했습니다. 그래서 이 페이지는 지금은 읽기 전용입니다.",
-	"saveStatus.calm.paused": "Callout Studio는 설정을 보호하기 위해 저장만 일시 중지했습니다.",
-	"saveStatus.explain.missing":
-		"Callout Studio가 자신의 설정 파일을 찾을 수 없습니다. 동기화 앱이 아직 파일을 내려받는 중이거나, 다른 기기에서 Callout Studio가 제거된 뒤에 주로 발생합니다.",
-	"saveStatus.explain.stillMissing":
-		"설정 파일이 아직 돌아오지 않았습니다. 확인은 파일을 찾기만 하며 새 파일을 만들지 않습니다. 보관함이 iCloud, OneDrive, Google Drive 또는 Dropbox에 있다면 이 기기에 계속 내려받은 상태로 유지되도록 설정되어 있는지 확인하세요.",
+	"saveStatus.explain.missing": "Callout Studio가 자신의 설정 파일을 찾을 수 없습니다.",
+	"saveStatus.explain.stillMissing": "설정 파일이 아직 돌아오지 않았습니다.",
 	"saveStatus.explain.unreadable": "Callout Studio가 지금은 설정 파일을 읽을 수 없어서, 파일을 그대로 두었습니다.",
 	"saveStatus.explain.recoveryRead":
 		"Callout Studio는 이 기기에 설정의 예비 사본을 보관하는데, 지금은 그 사본을 읽을 수 없습니다. 설정 파일 자체는 괜찮을 수 있습니다.",
@@ -1301,10 +1296,10 @@ export const ko: Record<string, string> = {
 		"Callout Studio가 작업하는 동안 설정 파일이 변경되어, 아무것도 바꾸지 않고 중단했습니다.",
 	"saveStatus.guide.rechecks":
 		"Obsidian이 열려 있는 동안 Callout Studio가 1분마다 다시 확인하므로, 저절로 해결되는 경우가 많습니다.",
-	"saveStatus.guide.rechecksCheckNow":
-		"Obsidian이 열려 있는 동안 Callout Studio가 1분마다 다시 확인하므로, 저절로 해결되는 경우가 많습니다. 지금 바로 확인하려면 다시 확인을(를) 선택하세요.",
-	"saveStatus.guide.restore": "설정이 돌아오지 않으면 이 설정 복원을(를) 선택해 여기에 보이는 callout을 유지하세요.",
-	"saveStatus.guide.create": "설정이 돌아오지 않으면 설정 파일 만들기을(를) 선택해 다시 저장을 시작하세요.",
+	"saveStatus.guide.restore":
+		"파일이 아직 동기화 중이라면, 파일이 도착하는 즉시 저장이 자동으로 다시 시작됩니다. 그렇지 않으면 이 설정 복원을 선택해 여기에 보이는 callout을 유지하세요.",
+	"saveStatus.guide.create":
+		"파일이 아직 동기화 중이라면, 파일이 도착하는 즉시 저장이 자동으로 다시 시작됩니다. 그렇지 않으면 설정 파일 만들기를 선택해 다시 저장을 시작하세요.",
 	"saveStatus.guide.recoveryRetry": "이 기기에 여유 저장 공간이 있는지 확인한 다음 다시 시도을(를) 선택하세요.",
 	"saveStatus.guide.recoveryDiscard":
 		"그래도 해결되지 않으면 복구 사본 삭제을(를) 선택하세요. 먼저 정확한 사본이 저장되며 설정 파일은 건드리지 않습니다.",
@@ -1547,8 +1542,6 @@ export const ko: Record<string, string> = {
 	"recovery.delete": "삭제",
 
 	// Version history
-	"saveStatus.guide.versions": "저장이 다시 작동하면 이전 버전 복원에서 저장된 버전으로 되돌릴 수도 있습니다.",
-	"saveStatus.goToVersions": "버전 기록으로 이동",
 	"versions.title": "버전 기록",
 	"versions.intro":
 		"Callout Studio는 구성의 버전을 자동으로 저장합니다.\n오래된 버전은 시간이 지나면 정리됩니다.\n버전을 복원하면 동기화된 모든 기기의 현재 구성이 바뀝니다.",

@@ -22,7 +22,7 @@
  * - "Saving is paused" is a part that survives redraws (persistentParts.ts):
  *   while one of its actions runs, its buttons stay disabled, and a redraw in
  *   the middle must not enable them again and let a second restore start.
- * - A button that leads to a row (Import, Show me, Go to version history)
+ * - A button that leads to a row (Import, Show me)
  *   jumps there with `ctx.jumpTo`. Neither offer opens anything itself: the
  *   row it scrolls to and flashes is where that thing lives, and the next
  *   time the reader will know where to look.
@@ -33,7 +33,6 @@ import { recoveryActionsOf, renderSaveStatusBanner } from "../saveStatusBanner";
 import { competitorImportMessage, competitorsToOffer } from "../competitorImportBanner";
 import { markCompetitorImportBannerHandled } from "../competitorImportState";
 import { buildOfferBanner, nameList } from "../offerBanner";
-import { canOpenSettingsPage } from "./jumpToRow";
 import { MAIN_PAGE_ROWS } from "./mainPageGroups";
 import type { PersistentPart } from "./persistentParts";
 import { guardRender } from "./safeTree";
@@ -77,23 +76,10 @@ function savingNoticeRow(ctx: TreeContext): CsRender {
 	};
 }
 
-/**
- * Build the notice once (renderSaveStatusBanner redraws itself whenever the
- * saving status changes), with Go to version history opening its page. Where
- * Obsidian cannot open a page from code (1.13.x) the button is left out: the
- * page is one row away on this very page.
- */
+/** Build the notice once: renderSaveStatusBanner redraws itself whenever the saving status changes. */
 function buildSavingNotice(ctx: TreeContext): PersistentPart {
 	const el = createDiv();
-	const hasHistory = ctx.plugin.recovery !== undefined;
-	const dispose = renderSaveStatusBanner(ctx.plugin, el, {
-		...recoveryActionsOf(ctx.plugin),
-		showBackup:
-			hasHistory && canOpenSettingsPage(ctx.app)
-				? (fromKeyboard) =>
-						ctx.jumpTo(MAIN_PAGE_ROWS.earlierVersions, fromKeyboard, [MAIN_PAGE_ROWS.earlierVersions])
-				: undefined,
-	});
+	const dispose = renderSaveStatusBanner(ctx.plugin, el, recoveryActionsOf(ctx.plugin));
 	return { el, dispose };
 }
 

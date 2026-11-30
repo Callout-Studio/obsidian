@@ -252,7 +252,7 @@ the settings calls `disposeAll()`.
 ## Jumping to a row
 
 Obsidian finds a definition's element only through a private method. Rows the
-plugin jumps to (the import prompt's **Import**, **Go to version history**, a
+plugin jumps to (the import prompt's **Import**, the website offer's **Show me**, a
 callout just duplicated) register their element under a stable name while they
 are drawn, [`declarative/rowRegistry.ts`](../../src/settings/declarative/rowRegistry.ts),
 and their cleanup removes it. `get(id)` answers only while the element is on
@@ -306,7 +306,7 @@ has **Beta**), which the row's cleanup takes away before the next draw.
 |---|---|---|
 | Website (`website`) | Publish to the web (`publish-to-web`, a jump target): opens the Publish to the web panel in the sidebar ([below](#the-website-row)) | works |
 | Import and export (`import-export`) | Import callouts (`import-callouts`, a jump target), Export callouts | Import dimmed; Export works |
-| Danger zone (`danger-zone`) | Restore an earlier version (`earlier-versions`): a page, `versionHistoryPage.ts`, drawn by the plugin; the saving notice's **Go to version history** opens it (`openPagePath`, so not on 1.13.x, where the button is left out); the row shows only on a host with a recovery service. Convert to standard Markdown, Reset everything (Obsidian's Log out look: `setDestructive()`, the red every red button wears) | The version page works (browsing); Reset dimmed; the conversion review works (it changes notes, not settings) |
+| Danger zone (`danger-zone`) | Restore an earlier version (`earlier-versions`): a page, `versionHistoryPage.ts`, drawn by the plugin; the row shows only on a host with a recovery service. Convert to standard Markdown, Reset everything (Obsidian's Log out look: `setDestructive()`, the red every red button wears) | The version page works (browsing); Reset dimmed; the conversion review works (it changes notes, not settings) |
 | Footer (`footer`, no heading) | one render row, not searchable (`footerGroup.ts`): a line of tiles (`footer-tiles`, `cs-footer-row`), each an icon with its name beside it and no tooltip: the language (a globe and the language in use, which opens the menu), Open an issue, Source code, License (opens `LicenseModal`), and the version | the globe is disabled; the rest works |
 
 The icon libraries are one list
@@ -344,8 +344,7 @@ a heading and three nameless render rows, which the settings search skips
   failed (`savingNeedsAttention`). It is the notice the callout editor shows too
   (`renderSaveStatusBanner`, with the actions `recoveryActionsOf` builds), kept
   in the parts store: while one of its actions runs its buttons are disabled,
-  and a redraw must not enable them again. **Go to version history** jumps to
-  `earlier-versions`.
+  and a redraw must not enable them again.
 - **The import offer** (`import-offer`) shows while `competitorsToOffer` names
   a plugin. **Import** jumps to `import-callouts`; ✕ stops offering and redraws.
   It holds no state, so it is built again on every draw, and the row's cleanup

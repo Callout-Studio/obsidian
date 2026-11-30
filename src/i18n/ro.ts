@@ -1252,7 +1252,7 @@ export const ro: Record<string, string> = {
 	"saveStatus.changed":
 		"Fișierul de setări s-a schimbat cât timp l-ai editat. Ciorna ta este încă disponibilă. Alege Încearcă din nou pentru a încărca setările sosite, apoi verifică ciorna și salvează din nou.",
 	"saveStatus.missing":
-		"Salvarea este în pauză deoarece fișierul de setări lipsește. Acest lucru se poate întâmpla după o reinstalare sau în timp ce sincronizarea încă rulează. Termină sincronizarea și încearcă din nou. Pentru a înlocui intenționat fișierul lipsă, folosește Creează un fișier de setări nou din setările Callout Studio.",
+		"Salvarea este în pauză deoarece fișierul de setări lipsește. Ștergerea pluginului pe alt dispozitiv poate face ca această ștergere să se sincronizeze și aici; se poate, de asemenea, ca fișierul să aștepte încă descărcarea. Setările deja încărcate pe acest dispozitiv rămân disponibile. Lasă serviciul de sincronizare să termine și fă seiful disponibil offline. Dacă fișierul nu revine, poți restaura pe acest dispozitiv setările afișate în setările Callout Studio.",
 	"saveStatus.restoreSettings": "Restaurează aceste setări",
 	"saveStatus.createSettingsFile": "Creează fișierul de setări",
 	"saveStatus.checkAgain": "Verifică din nou",
@@ -1307,13 +1307,8 @@ export const ro: Record<string, string> = {
 	"saveStatus.calm.kept":
 		"Notele tale sunt în siguranță, iar callout-urile tale sunt încă aici, pe acest dispozitiv.",
 	"saveStatus.calm.safe": "Notele tale sunt în siguranță.",
-	"saveStatus.calm.pausedPage":
-		"Callout Studio a oprit doar temporar salvarea, ca să-ți protejeze configurația, de aceea pagina aceasta este momentan doar pentru citire.",
-	"saveStatus.calm.paused": "Callout Studio a oprit doar temporar salvarea, ca să-ți protejeze configurația.",
-	"saveStatus.explain.missing":
-		"Callout Studio nu își găsește fișierul de setări. Asta se întâmplă de obicei cât timp aplicația ta de sincronizare încă îl descarcă sau după ce Callout Studio a fost eliminat de pe alt dispozitiv.",
-	"saveStatus.explain.stillMissing":
-		"Fișierul de setări încă nu a revenit. Verificarea doar îl caută și nu creează niciodată unul nou. Dacă seiful tău este în iCloud, OneDrive, Google Drive sau Dropbox, asigură-te că este setat să rămână descărcat pe acest dispozitiv.",
+	"saveStatus.explain.missing": "Callout Studio nu își găsește fișierul de setări.",
+	"saveStatus.explain.stillMissing": "Fișierul de setări încă nu a revenit.",
 	"saveStatus.explain.unreadable":
 		"Callout Studio nu poate citi acum fișierul său de setări, așa că l-a lăsat exact așa cum este.",
 	"saveStatus.explain.recoveryRead":
@@ -1324,12 +1319,10 @@ export const ro: Record<string, string> = {
 		"Fișierul de setări s-a schimbat cât timp Callout Studio lucra cu el, așa că s-a oprit fără să înlocuiască nimic.",
 	"saveStatus.guide.rechecks":
 		"Callout Studio verifică din nou în fiecare minut cât timp Obsidian este deschis, așa că adesea problema se rezolvă singură.",
-	"saveStatus.guide.rechecksCheckNow":
-		"Callout Studio verifică din nou în fiecare minut cât timp Obsidian este deschis, așa că adesea problema se rezolvă singură — sau alege Verifică din nou ca să verifici chiar acum.",
 	"saveStatus.guide.restore":
-		"Dacă setările tale nu revin, alege Restaurează aceste setări pentru a păstra callout-urile pe care le vezi aici.",
+		"Dacă fișierul încă se sincronizează, salvarea se va relua automat când ajunge. Altfel, alege Restaurează aceste setări pentru a păstra callout-urile pe care le vezi aici.",
 	"saveStatus.guide.create":
-		"Dacă setările tale nu revin, alege Creează fișierul de setări pentru a începe din nou să salvezi.",
+		"Dacă fișierul încă se sincronizează, salvarea se va relua automat când ajunge. Altfel, alege Creează fișierul de setări pentru a începe din nou să salvezi.",
 	"saveStatus.guide.recoveryRetry":
 		"Asigură-te că acest dispozitiv are puțin spațiu de stocare liber, apoi alege Încearcă din nou.",
 	"saveStatus.guide.recoveryDiscard":
@@ -1573,9 +1566,6 @@ export const ro: Record<string, string> = {
 	"recovery.delete": "Șterge",
 
 	// Version history
-	"saveStatus.guide.versions":
-		"După ce salvarea funcționează din nou, poți reveni și la o versiune salvată cu Restaurează o versiune anterioară.",
-	"saveStatus.goToVersions": "Mergi la istoricul versiunilor",
 	"versions.title": "Istoricul versiunilor",
 	"versions.intro":
 		"Callout Studio salvează automat versiuni ale configurației tale.\nCele vechi sunt șterse treptat.\nRestaurarea unei versiuni înlocuiește configurația actuală pe toate dispozitivele sincronizate.",

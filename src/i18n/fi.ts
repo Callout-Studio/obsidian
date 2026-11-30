@@ -1234,7 +1234,7 @@ export const fi: Record<string, string> = {
 	"saveStatus.changed":
 		"Asetustiedosto muuttui, kun muokkasit sitä. Luonnoksesi on yhä saatavilla. Valitse Yritä uudelleen ladataksesi saapuneet asetukset, tarkista sitten luonnos ja tallenna uudelleen.",
 	"saveStatus.missing":
-		"Tallennus on keskeytetty, koska asetustiedosto puuttuu. Näin voi käydä uudelleenasennuksen jälkeen tai kun synkronointi on vielä käynnissä. Viimeistele synkronointi ja yritä uudelleen. Korvataksesi puuttuvan tiedoston tarkoituksella, käytä Luo uusi asetustiedosto -toimintoa Callout Studion asetuksissa.",
+		"Tallennus on keskeytetty, koska asetustiedosto puuttuu. Jos lisäosa poistetaan toisella laitteella, poisto voi synkronoitua tänne. Tiedosto voi myös vielä odottaa lataamista. Tälle laitteelle jo ladatut asetukset ovat edelleen käytettävissä. Anna synkronointipalvelun tehdä työnsä loppuun ja aseta holvi käytettäväksi offline-tilassa. Jos tiedosto ei palaa, voit palauttaa tällä laitteella Callout Studion asetuksissa näkyvät asetukset.",
 	"saveStatus.restoreSettings": "Palauta nämä asetukset",
 	"saveStatus.createSettingsFile": "Luo asetustiedosto",
 	"saveStatus.checkAgain": "Tarkista uudelleen",
@@ -1288,13 +1288,8 @@ export const fi: Record<string, string> = {
 	"saveStatus.calm.opening": "Ensin hengitä syvään — kaikki järjestyy.",
 	"saveStatus.calm.kept": "Muistiinpanosi ovat turvassa, ja calloutit ovat yhä täällä tällä laitteella.",
 	"saveStatus.calm.safe": "Muistiinpanosi ovat turvassa.",
-	"saveStatus.calm.pausedPage":
-		"Callout Studio on vain keskeyttänyt tallennuksen suojatakseen asetuksesi, joten tämä sivu on toistaiseksi vain luku -tilassa.",
-	"saveStatus.calm.paused": "Callout Studio on vain keskeyttänyt tallennuksen suojatakseen asetuksesi.",
-	"saveStatus.explain.missing":
-		"Callout Studio ei löydä asetustiedostoaan. Tämä tapahtuu yleensä, kun synkronointisovellus vielä lataa sitä, tai kun Callout Studio on poistettu toiselta laitteelta.",
-	"saveStatus.explain.stillMissing":
-		"Asetustiedosto ei ole vielä palannut. Tarkistus vain etsii sitä eikä koskaan luo uutta. Jos holvisi on iCloudissa, OneDrivessa, Google Drivessa tai Dropboxissa, varmista, että se pysyy ladattuna tällä laitteella.",
+	"saveStatus.explain.missing": "Callout Studio ei löydä asetustiedostoaan.",
+	"saveStatus.explain.stillMissing": "Asetustiedosto ei ole vielä palannut.",
 	"saveStatus.explain.unreadable":
 		"Callout Studio ei voi juuri nyt lukea asetustiedostoaan, joten se on jättänyt tiedoston täsmälleen ennalleen.",
 	"saveStatus.explain.recoveryRead":
@@ -1305,12 +1300,10 @@ export const fi: Record<string, string> = {
 		"Asetustiedosto muuttui, kun Callout Studio työskenteli sen kanssa, joten se pysähtyi korvaamatta mitään.",
 	"saveStatus.guide.rechecks":
 		"Callout Studio tarkistaa uudelleen joka minuutti, kun Obsidian on auki, joten tämä korjaantuu usein itsestään.",
-	"saveStatus.guide.rechecksCheckNow":
-		"Callout Studio tarkistaa uudelleen joka minuutti, kun Obsidian on auki, joten tämä korjaantuu usein itsestään — tai valitse Tarkista uudelleen katsoaksesi heti.",
 	"saveStatus.guide.restore":
-		"Jos asetuksesi eivät palaa, valitse Palauta nämä asetukset säilyttääksesi täällä näkyvät calloutit.",
+		"Jos tiedoston synkronointi on vielä kesken, tallennus jatkuu automaattisesti, kun tiedosto saapuu. Muussa tapauksessa valitse Palauta nämä asetukset säilyttääksesi täällä näkyvät calloutit.",
 	"saveStatus.guide.create":
-		"Jos asetuksesi eivät palaa, valitse Luo asetustiedosto aloittaaksesi tallennuksen uudelleen.",
+		"Jos tiedoston synkronointi on vielä kesken, tallennus jatkuu automaattisesti, kun tiedosto saapuu. Muussa tapauksessa valitse Luo asetustiedosto aloittaaksesi tallennuksen uudelleen.",
 	"saveStatus.guide.recoveryRetry":
 		"Varmista, että tällä laitteella on vapaata tallennustilaa, ja valitse sitten Yritä uudelleen.",
 	"saveStatus.guide.recoveryDiscard":
@@ -1553,9 +1546,6 @@ export const fi: Record<string, string> = {
 	"recovery.delete": "Poista",
 
 	// Version history
-	"saveStatus.guide.versions":
-		"Kun tallennus toimii taas, voit myös palata tallennettuun versioon kohdassa Palauta aiempi versio.",
-	"saveStatus.goToVersions": "Siirry versiohistoriaan",
 	"versions.title": "Versiohistoria",
 	"versions.intro":
 		"Callout Studio tallentaa kokoonpanosi versiot automaattisesti.\nVanhoja versioita poistetaan ajan myötä.\nVersion palauttaminen korvaa nykyisen kokoonpanosi kaikilla synkronoiduilla laitteilla.",

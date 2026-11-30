@@ -4,8 +4,8 @@
  * way Obsidian shows a settings search result.
  *
  * Who calls it. The settings tab, as the tree's `jumpTo` (types.ts): the
- * import offer's Import, the saving notice's Go to version history, and a
- * callout just duplicated.
+ * import offer's Import, the website offer's Show me, and a callout just
+ * duplicated.
  *
  * The main idea.
  * - The page is opened by Obsidian's own navigation,
@@ -51,15 +51,6 @@ const FLASH_MS = 750;
 export function jumpToRow(host: JumpHost, rowId: string, pagePath: readonly string[], fromKeyboard: boolean): void {
 	openSettingsPage(host.app, host.tabId, pagePath);
 	revealWhenDrawn(host, rowId, fromKeyboard, MAX_WAITS);
-}
-
-/**
- * Whether this Obsidian can open a page of the settings from code
- * (`openPagePath`, which arrived in 1.14). Where it cannot, a button that only
- * takes the reader to a page has nothing to do, and is better not shown.
- */
-export function canOpenSettingsPage(app: App): boolean {
-	return typeof (app.setting as App["setting"] | undefined)?.openPagePath === "function";
 }
 
 /** Open the tab on the page at `pagePath`, if this Obsidian can. */

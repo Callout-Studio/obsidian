@@ -1148,7 +1148,7 @@ export const nb: Record<string, string> = {
 	"saveStatus.changed":
 		"Innstillingsfilen endret seg mens du redigerte. Utkastet ditt er fortsatt tilgjengelig. Velg Prøv igjen for å laste inn de innkomne innstillingene, gå deretter gjennom utkastet og lagre på nytt.",
 	"saveStatus.missing":
-		"Lagring er satt på pause fordi innstillingsfilen mangler. Dette kan skje etter ominstallering eller mens en synkronisering fortsatt kjører. Fullfør synkroniseringen og prøv igjen. For bevisst å erstatte den manglende filen, bruk Opprett en ny innstillingsfil i Callout Studios innstillinger.",
+		"Lagring er satt på pause fordi innstillingsfilen mangler. Hvis utvidelsen slettes på en annen enhet, kan slettingen bli synkronisert hit; det kan også hende at filen venter på å bli lastet ned. Innstillinger som allerede er lastet inn på denne enheten, er fortsatt tilgjengelige. La synkroniseringstjenesten din bli ferdig, og gjør hvelvet tilgjengelig uten nett. Hvis filen ikke kommer tilbake, kan du gjenopprette innstillingene som vises i Callout Studios innstillinger, på denne enheten.",
 	"saveStatus.restoreSettings": "Gjenopprett disse innstillingene",
 	"saveStatus.createSettingsFile": "Opprett innstillingsfil",
 	"saveStatus.checkAgain": "Kontroller på nytt",
@@ -1270,13 +1270,8 @@ export const nb: Record<string, string> = {
 	"saveStatus.calm.opening": "Først av alt: ta et dypt pust — alt kommer til å gå bra.",
 	"saveStatus.calm.kept": "Notatene dine er trygge, og calloutene dine er fortsatt her på denne enheten.",
 	"saveStatus.calm.safe": "Notatene dine er trygge.",
-	"saveStatus.calm.pausedPage":
-		"Callout Studio har bare satt lagringen på pause for å beskytte oppsettet ditt, så denne siden er skrivebeskyttet inntil videre.",
-	"saveStatus.calm.paused": "Callout Studio har bare satt lagringen på pause for å beskytte oppsettet ditt.",
-	"saveStatus.explain.missing":
-		"Callout Studio finner ikke innstillingsfilen sin. Det skjer som regel mens synkroniseringsappen din fortsatt laster den ned, eller etter at Callout Studio ble fjernet på en annen enhet.",
-	"saveStatus.explain.stillMissing":
-		"Innstillingsfilen er fortsatt ikke tilbake. Kontrollen leter bare etter den og oppretter aldri en ny. Hvis hvelvet ditt ligger i iCloud, OneDrive, Google Drive eller Dropbox, må du sørge for at det er satt til å forbli nedlastet på denne enheten.",
+	"saveStatus.explain.missing": "Callout Studio finner ikke innstillingsfilen sin.",
+	"saveStatus.explain.stillMissing": "Innstillingsfilen er fortsatt ikke tilbake.",
 	"saveStatus.explain.unreadable":
 		"Callout Studio kan ikke lese innstillingsfilen sin akkurat nå, så den har latt filen stå nøyaktig som den er.",
 	"saveStatus.explain.recoveryRead":
@@ -1287,12 +1282,10 @@ export const nb: Record<string, string> = {
 		"Innstillingsfilen endret seg mens Callout Studio jobbet med den, så den stoppet uten å erstatte noe.",
 	"saveStatus.guide.rechecks":
 		"Callout Studio sjekker på nytt hvert minutt så lenge Obsidian er åpen, så dette løser seg ofte av seg selv.",
-	"saveStatus.guide.rechecksCheckNow":
-		"Callout Studio sjekker på nytt hvert minutt så lenge Obsidian er åpen, så dette løser seg ofte av seg selv — eller velg Kontroller på nytt for å sjekke med en gang.",
 	"saveStatus.guide.restore":
-		"Hvis innstillingene dine ikke kommer tilbake, velg Gjenopprett disse innstillingene for å beholde calloutene du ser her.",
+		"Hvis filen fortsatt synkroniseres, gjenopptas lagringen automatisk når filen kommer frem. Hvis ikke, velg Gjenopprett disse innstillingene for å beholde calloutene du ser her.",
 	"saveStatus.guide.create":
-		"Hvis innstillingene dine ikke kommer tilbake, velg Opprett innstillingsfil for å begynne å lagre igjen.",
+		"Hvis filen fortsatt synkroniseres, gjenopptas lagringen automatisk når filen kommer frem. Hvis ikke, velg Opprett innstillingsfil for å begynne å lagre igjen.",
 	"saveStatus.guide.recoveryRetry":
 		"Sørg for at denne enheten har litt ledig lagringsplass, og velg deretter Prøv igjen.",
 	"saveStatus.guide.recoveryDiscard":
@@ -1535,9 +1528,6 @@ export const nb: Record<string, string> = {
 	"recovery.delete": "Slett",
 
 	// Version history
-	"saveStatus.guide.versions":
-		"Når lagring fungerer igjen, kan du også gå tilbake til en lagret versjon med Gjenopprett en tidligere versjon.",
-	"saveStatus.goToVersions": "Gå til versjonshistorikken",
 	"versions.title": "Versjonshistorikk",
 	"versions.intro":
 		"Callout Studio lagrer automatisk versjoner av oppsettet ditt.\nEldre versjoner ryddes bort over tid.\nGjenoppretting av en versjon erstatter ditt nåværende oppsett på alle synkroniserte enheter.",

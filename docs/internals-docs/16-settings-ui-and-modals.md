@@ -3500,8 +3500,8 @@ and editor restrictions are owned by
 Keep this UI as a subscriber to that state rather than inferring write authority
 from a label or from whether callouts happen to be visible.
 
-Buttons are disabled while their action is running. A completed missing-file
-check leaves explicit feedback in the same slot. The settings' notice is
+Buttons are disabled while their action is running. In the editor, a completed
+missing-file check leaves explicit feedback in the same slot. The settings' notice is
 disposed of when the visit ends, the editor's when it closes. Action text uses `t()`, and so does the paused
 copy below; a one-off failure's message uses the shared saving-message contract
 described in the canonical chapter.
@@ -3515,10 +3515,15 @@ it keeps every setting, so **Replace settings file** is the main button
 (`mod-cta`), its confirmation's button is too, and after the yes the banner
 diagnoses the file once more and replaces nothing if it is no longer `combined`
 (or readable), because keeping everything was the promise. The retry button
-reads **Try again** (**Check again** for a missing file). **Go to version history**
-is offered in every state in the settings (below). The settings pass
-`recoveryActionsOf(plugin)` and their own **Go to version history** in
-`declarative/bannerRows.ts`; the callout editor passes only its retry.
+reads **Try again** (**Check again** for a missing file). The settings pass
+`recoveryActionsOf(plugin)` in `declarative/bannerRows.ts`; the callout editor
+passes only its retry.
+
+The banner does not lead to Version history. Restoring a version needs saving to
+work, so while saving is paused that page can only be browsed (and versions
+deleted), and by the time it can restore one the banner is gone. The **Go to
+version history** button was removed on 2026-11-30; the page's row in the Danger
+zone stays available throughout.
 
 ### What a paused banner says
 
@@ -3529,20 +3534,23 @@ or three short paragraphs chosen by `pausedCopy()` in
 [`saveStatusCopy.ts`](../../src/settings/saveStatusCopy.ts):
 
 1. **Calm.** "First of all, take a deep breath - everything is going to be
-   okay", then what is safe, then why the page is read-only (`pausedNote`:
-   while saving is paused the pages' rows are disabled and every change
-   refuses with its reason, 26 § Read-only while saving is paused). The editor
-   gets the same paragraph without the page sentence.
+   okay", then what is safe. It does not say that the page is read-only: the
+   rows are dimmed, and a change that is tried refuses with its reason (26 §
+   Read-only while saving is paused).
 2. **What happened**, from `status.reason` (latest failure, else the frozen
-   reason). After a manual **Check again** finds the file still missing, it
-   gets more specific and names the cloud-storage "keep it downloaded" setting
-   that most often keeps a synced file away.
+   reason). In the editor, after **Check again** finds the file still missing,
+   it says so.
 3. **What to do**, from `status.frozenReason` - the field that decides the
    buttons. A known cause of an unreadable file goes here, as the existing
    `saveStatus.diagnosis.*` text.
 
+For a missing file the last two are short enough to share one paragraph.
+
 While an action runs, the calm paragraph stays and "Working on it…" replaces
-the other two, so the card does not collapse. A one-off
+the rest, so the card does not collapse. **Restore these settings** and
+**Create settings file** are the exception: they only lock the button, so the
+words stay put behind their confirmation and while the file is saved, and change
+only if the state does (a failure says why). A one-off
 *Settings were not saved* failure (not frozen) keeps its single message and,
 for an unreadable file, the diagnosis as a muted `.cs-readonly-banner-detail`.
 
@@ -3558,38 +3566,29 @@ across every paused state, failure, surface and diagnosis:
 - **A comforting claim needs a fact.** "Your callouts are still here on this
   device" only when `writer.hasRecoveryState`, never over a page of built-ins.
   "Checks again every minute" only where `rechecksWhilePaused()` - the same
-  function `pausedRecheck.ts` runs on - says the timer covers the state.
+  function `pausedRecheck.ts` runs on - says the timer covers the state. "Saving
+  resumes automatically" only on the settings page: a returning file is not
+  loaded while the editor is open (`registryIsOwned`).
 
-### Guided order for a missing file
+### One button for a missing file
 
-With a missing file on the settings page, the next step is the main button:
+With a missing file there is one button, the same from start to end:
 
-| When | Buttons |
+| Where | Button |
 | --- | --- |
-| Nobody has checked yet | **Check again** (`mod-cta`) · **Restore these settings** / **Create settings file** · **Go to version history** |
-| A manual check came back empty | **Restore these settings** (`mod-cta`) or **Create settings file** · **Check again** · **Go to version history** |
+| Settings page, with a setup to restore (`hasRecoveryState`) | **Restore these settings** (`mod-cta`) |
+| Settings page, without one | **Create settings file**, never the main button: what is shown may be only the built-ins |
+| Settings page, while a file that turned up cannot be read (`status.reason` is `unreadable`) | **Check again**: restoring would only stop again, and a check moves the banner on to that file |
+| Callout editor, which cannot restore | **Check again**, the only way to load a returning file while the editor is open |
 
-`checkedMissing` holds the second state for the rest of the missing episode, so
-the order does not flip back while an action runs or after a cancelled
-confirmation; `stillMissing`, which only colours the message after a check, is
-separate. **Create settings file** is never the main button: what is shown may
-be only the built-ins. Every other state, and the editor, keep one order.
-
-### Go to version history
-
-**Go to version history** (`showBackup`) opens the Version history **page**
-(`ctx.jumpTo("earlier-versions", fromKeyboard, ["earlier-versions"])`), the way
-the first-install import prompt takes the reader to the **Import callouts** row.
-Both use the settings' jump (`declarative/jumpToRow.ts`, 26 § Jumping to a row),
-which does what a settings search result does: Obsidian's own page path, and
-(for a row) the row scrolled to the centre and flashed with Obsidian's
-`is-flashing`, and focus on it only after a key press (the buttons report a click
-with `event.detail === 0`, Enter or Space, as from the keyboard). A page is
-opened by `app.setting.openPagePath`, which arrived in 1.14: on 1.13.x the
-button is **left out** (`canOpenSettingsPage`, `bannerRows.ts`), since a button
-that cannot go anywhere is worse than none, and the page stays one row away on
-the main page. Until 2026-10-25 the old page scrolled there itself and pulsed
-the row in the accent colour.
+Until 2026-11-30 the settings page led with **Check again**, and moved to
+**Restore these settings**, with other words, only once a check had come back
+empty. That first step added nothing: restoring looks for the file before it
+writes (`startFreshSettings`) and loads a valid one that has come back, and
+`pausedRecheck.ts` and the return to the app look for it anyway. What keeps a
+reader from restoring over a file that is still syncing is the confirmation
+(`confirm.saveDisplayedSettings`), which asks them to let other devices finish
+syncing first.
 
 ## `VersionHistoryPage` - Version history
 
@@ -3611,7 +3610,6 @@ once (`differencesFrom`, `setupDifference.ts`), rather than once per row as
 service keeps what it has read, so a second open and the list after a delete
 or a restore come back faster ([Settings sync and
 recovery](08-settings-sync-and-recovery.md)).
-The saving banner's **Go to version history** opens this page (see above).
 
 **A timeline.** The look it had before the 1.13 rewrite, from the 2.x releases,
 restored on 2026-10-27 after a short life as one Obsidian group per day

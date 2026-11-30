@@ -1,7 +1,8 @@
 /**
  * The paused saving banner, read the way a worried reader reads it: calm
  * first, then what happened, then what to do — in two or three short
- * paragraphs, where it used to be one long one. And the promise that keeps it
+ * paragraphs, where it used to be one long one (two for a missing file, whose
+ * words stay put while it is restored). And the promise that keeps it
  * honest, checked in every paused state: the words name only buttons the
  * reader can see, and claim only what is true of this state.
  */
@@ -24,8 +25,8 @@ const LABELS = [
 	"saveStatus.tryAgain",
 	"saveStatus.replaceUnreadable",
 	"saveStatus.discardRecoveryCopy",
-	"saveStatus.goToVersions",
 ].map((key) => en[key]!);
+const RESTORE_LABELS = [en["saveStatus.restoreSettings"]!, en["saveStatus.createSettingsFile"]!];
 
 const FROZEN: readonly SettingsSaveReason[] = ["missing", "unreadable", "recovery-read", "newer-version"];
 /** What can go wrong on top of a pause, including nothing. */
@@ -60,7 +61,7 @@ interface State {
 	/** The settings page, with every action; otherwise the editor, with Retry only. */
 	onSettingsPage: boolean;
 	diagnosis: SettingsDiagnosis;
-	/** The reader has pressed Check again once, and the file was still missing. */
+	/** In the editor: Check again was pressed once, and the file was still missing. */
 	checked: boolean;
 }
 
@@ -84,8 +85,7 @@ async function paused(state: State) {
 				diagnose: async () => state.diagnosis,
 				replaceUnreadable: async () => true,
 				discardRecoveryCopy: async () => true,
-				showBackup: () => {},
-				pausedNote: true,
+				onSettingsPage: true,
 			}
 		: { retry: async () => false };
 	const container = fakeDom.document.createElement("div");
@@ -115,7 +115,7 @@ function* states(frozen: SettingsSaveReason): Generator<State> {
 		for (const kept of [true, false]) {
 			for (const onSettingsPage of [true, false]) {
 				for (const diagnosis of frozen === "unreadable" ? DIAGNOSES : DIAGNOSES.slice(0, 1)) {
-					for (const checked of frozen === "missing" ? [false, true] : [false]) {
+					for (const checked of frozen === "missing" && !onSettingsPage ? [false, true] : [false]) {
 						yield { frozen, failure, kept, onSettingsPage, diagnosis, checked };
 					}
 				}
@@ -139,24 +139,28 @@ describe("the paused saving banner's words", () => {
 					if (prose.includes(label) && !buttons.includes(label))
 						broken.push(`${at}: names "${label}" but shows ${JSON.stringify(buttons)}`);
 				}
-				if (
-					prose.includes(en["saveStatus.guide.versions"]!) &&
-					!buttons.includes(en["saveStatus.goToVersions"]!)
-				) {
-					broken.push(`${at}: points to backups without a way there`);
-				}
+				const restore = buttons.filter((label) => RESTORE_LABELS.includes(label));
+				if (restore.length && buttons.length !== 1)
+					broken.push(`${at}: restoring is not the only step: ${JSON.stringify(buttons)}`);
+				if (restore.length && !prose.includes(restore[0]!))
+					broken.push(`${at}: offers "${restore[0]}" without saying when`);
+				if (frozen === "missing" && buttons.length !== 1)
+					broken.push(`${at}: a missing file needs one button, not ${JSON.stringify(buttons)}`);
 				if (prose.includes(en["saveStatus.calm.kept"]!) !== state.kept)
 					broken.push(`${at}: "still here" without a setup to show`);
 				if (prose.includes("every minute") && !rechecksWhilePaused(frozen))
 					broken.push(`${at}: promises a recheck that never runs`);
-				const page = prose.includes(en["saveStatus.calm.pausedPage"]!);
-				if (page !== state.onSettingsPage) broken.push(`${at}: read-only page sentence on the wrong surface`);
+				const sentAway = prose.includes(en["saveStatus.recoverInSettings"]!);
+				if (sentAway !== (frozen === "missing" && !state.onSettingsPage))
+					broken.push(`${at}: sends the reader to the settings from the wrong surface`);
+				if (!state.onSettingsPage && frozen === "missing" && prose.includes("automatically"))
+					broken.push(`${at}: promises the editor an automatic return that waits for it to close`);
 			}
 			assert.deepEqual(broken, []);
 		});
 	}
 
-	it("reads, for the common case, as calm, what happened, and what to do", async () => {
+	it("reads, for the common case, as calm, then what happened and what to do, with one button", async () => {
 		const { paragraphs, buttons } = await paused({
 			frozen: "missing",
 			failure: null,
@@ -166,29 +170,43 @@ describe("the paused saving banner's words", () => {
 			checked: false,
 		});
 		assert.deepEqual(paragraphs, [
-			"First of all, take a deep breath — everything is going to be okay. Your notes are safe, and your callouts are still here on this device. Callout Studio has only paused saving to protect your setup, so this page is read-only for now.",
-			"Callout Studio can't find its settings file. This usually happens while your sync app is still downloading it, or after Callout Studio was removed on another device.",
-			"Callout Studio checks again every minute while Obsidian is open, so this often fixes itself — or choose Check again to look right now. If your settings don't come back, choose Restore these settings to keep the callouts you see here. Once saving works again, you can also go back to a saved version with Restore an earlier version.",
+			"First of all, take a deep breath — everything is going to be okay. Your notes are safe, and your callouts are still here on this device.",
+			"Callout Studio can't find its settings file. If the file is still syncing, saving resumes automatically when it arrives. Otherwise, choose Restore these settings to keep the callouts you see here.",
 		]);
-		assert.deepEqual(buttons, ["Check again", "Restore these settings", "Go to version history"]);
+		assert.deepEqual(buttons, ["Restore these settings"]);
 	});
 
-	it("gets more specific once a check has come back empty, and leads with restoring", async () => {
+	it("offers to create the file, and claims no callouts, where there is no setup to restore", async () => {
+		const { paragraphs, buttons } = await paused({
+			frozen: "missing",
+			failure: null,
+			kept: false,
+			onSettingsPage: true,
+			diagnosis: "readable",
+			checked: false,
+		});
+		assert.deepEqual(paragraphs, [
+			"First of all, take a deep breath — everything is going to be okay. Your notes are safe.",
+			"Callout Studio can't find its settings file. If the file is still syncing, saving resumes automatically when it arrives. Otherwise, choose Create settings file to start saving again.",
+		]);
+		assert.deepEqual(buttons, ["Create settings file"]);
+	});
+
+	it("says in the editor that a check came back empty", async () => {
 		const { paragraphs, buttons } = await paused({
 			frozen: "missing",
 			failure: null,
 			kept: true,
-			onSettingsPage: true,
+			onSettingsPage: false,
 			diagnosis: "readable",
 			checked: true,
 		});
-		assert.equal(paragraphs[1], en["saveStatus.explain.stillMissing"]);
-		assert.ok(paragraphs[2]!.startsWith(en["saveStatus.guide.restore"]!), "the next step comes first");
-		assert.deepEqual(buttons, ["Restore these settings", "Check again", "Go to version history"]);
+		assert.equal(paragraphs[1], `The settings file still isn't back. ${en["saveStatus.recoverInSettings"]!}`);
+		assert.deepEqual(buttons, ["Check again"]);
 	});
 
-	it("does not tell the reader to restore while the file that turned up cannot be read", async () => {
-		const { prose } = await paused({
+	it("offers a check, not a restore that would only stop, while the file that turned up cannot be read", async () => {
+		const { prose, buttons } = await paused({
 			frozen: "missing",
 			failure: "unreadable",
 			kept: true,
@@ -198,6 +216,7 @@ describe("the paused saving banner's words", () => {
 		});
 		assert.ok(prose.includes(en["saveStatus.explain.unreadable"]!));
 		assert.ok(!prose.includes(en["saveStatus.guide.restore"]!));
+		assert.deepEqual(buttons, ["Check again"]);
 	});
 
 	it("names the cause of an unreadable file where it says what to do", async () => {
@@ -214,7 +233,7 @@ describe("the paused saving banner's words", () => {
 		assert.ok(buttons.includes(en["saveStatus.replaceUnreadable"]!));
 	});
 
-	it("sends the editor to the settings page for a missing file, and says nothing about a read-only page", async () => {
+	it("sends the editor to the settings page for a missing file", async () => {
 		const { prose, buttons } = await paused({
 			frozen: "missing",
 			failure: null,
@@ -224,7 +243,6 @@ describe("the paused saving banner's words", () => {
 			checked: false,
 		});
 		assert.ok(prose.includes(en["saveStatus.recoverInSettings"]!));
-		assert.ok(prose.includes(en["saveStatus.calm.paused"]!));
 		assert.deepEqual(buttons, ["Check again"]);
 	});
 
@@ -243,7 +261,7 @@ describe("the paused saving banner's words", () => {
 				},
 			},
 			container as unknown as HTMLElement,
-			{ retry: async () => false, pausedNote: true },
+			{ retry: async () => false, onSettingsPage: true },
 		);
 		try {
 			status.fail("write");

@@ -1170,7 +1170,7 @@ export const zh: Record<string, string> = {
 	"saveStatus.changed":
 		"你编辑时，设置文件发生了变化。你的草稿仍然保留。请选择“重试”加载传入的设置，然后检查草稿并再次保存。",
 	"saveStatus.missing":
-		"保存已暂停，因为设置文件缺失。这可能发生在重新安装之后，或同步仍在进行时。请完成同步后重试。若要有意替换缺失的文件，请在 Callout Studio 设置中使用创建新的设置文件。",
+		"保存已暂停，因为设置文件缺失。在另一台设备上删除该插件，可能会使这一删除操作同步到这里；该文件也可能仍在等待下载。这台设备上已加载的设置仍然可用。请等待同步服务完成，并让仓库可离线使用。如果该文件没有恢复，你可以在这台设备上恢复 Callout Studio 设置中显示的设置。",
 	"saveStatus.restoreSettings": "恢复这些设置",
 	"saveStatus.createSettingsFile": "创建设置文件",
 	"saveStatus.checkAgain": "再次检查",
@@ -1219,12 +1219,8 @@ export const zh: Record<string, string> = {
 	"saveStatus.calm.opening": "首先，请深呼吸——一切都会没事的。",
 	"saveStatus.calm.kept": "你的笔记是安全的，你的 callout 也仍然在这台设备上。",
 	"saveStatus.calm.safe": "你的笔记是安全的。",
-	"saveStatus.calm.pausedPage": "Callout Studio 只是暂停了保存，以保护你的配置，所以这个页面目前是只读的。",
-	"saveStatus.calm.paused": "Callout Studio 只是暂停了保存，以保护你的配置。",
-	"saveStatus.explain.missing":
-		"Callout Studio 找不到自己的设置文件。这通常发生在同步应用仍在下载该文件时，或者在另一台设备上移除了 Callout Studio 之后。",
-	"saveStatus.explain.stillMissing":
-		"设置文件仍未恢复。检查只会查找它，绝不会创建新文件。如果你的仓库位于 iCloud、OneDrive、Google Drive 或 Dropbox，请确保它已设置为在这台设备上保持下载状态。",
+	"saveStatus.explain.missing": "Callout Studio 找不到自己的设置文件。",
+	"saveStatus.explain.stillMissing": "设置文件仍未恢复。",
 	"saveStatus.explain.unreadable": "Callout Studio 目前无法读取自己的设置文件，因此保持了文件原样。",
 	"saveStatus.explain.recoveryRead":
 		"Callout Studio 在这台设备上保存了一份设置的备用副本，而目前无法读取该副本。设置文件本身可能没有问题。",
@@ -1233,10 +1229,10 @@ export const zh: Record<string, string> = {
 		"Callout Studio 处理设置文件时，该文件发生了变化，因此它停止了操作，没有替换任何内容。",
 	"saveStatus.guide.rechecks":
 		"只要 Obsidian 保持打开，Callout Studio 每分钟都会重新检查，所以这种情况通常会自行解决。",
-	"saveStatus.guide.rechecksCheckNow":
-		"只要 Obsidian 保持打开，Callout Studio 每分钟都会重新检查，所以这种情况通常会自行解决——或者选择“再次检查”立即查看。",
-	"saveStatus.guide.restore": "如果你的设置没有恢复，请选择“恢复这些设置”，以保留你在这里看到的 callout。",
-	"saveStatus.guide.create": "如果你的设置没有恢复，请选择“创建设置文件”，重新开始保存。",
+	"saveStatus.guide.restore":
+		"如果该文件仍在同步，它到达后会自动恢复保存。否则，请选择恢复这些设置按钮，以保留你在这里看到的 callout。",
+	"saveStatus.guide.create":
+		"如果该文件仍在同步，它到达后会自动恢复保存。否则，请选择创建设置文件按钮，重新开始保存。",
 	"saveStatus.guide.recoveryRetry": "请确保这台设备还有一些可用存储空间，然后选择“重试”。",
 	"saveStatus.guide.recoveryDiscard":
 		"如果这样没有帮助，请选择“丢弃恢复副本”。系统会先保存一份完全相同的副本，你的设置文件不会被改动。",
@@ -1468,8 +1464,6 @@ export const zh: Record<string, string> = {
 	"recovery.delete": "删除",
 
 	// Version history
-	"saveStatus.guide.versions": "恢复保存后，你也可以通过“恢复较早的版本”回到已保存的版本。",
-	"saveStatus.goToVersions": "前往版本历史",
 	"versions.title": "版本历史",
 	"versions.intro":
 		"Callout Studio 会自动保存配置的版本。\n旧版本会逐渐清理。\n恢复版本会替换所有已同步设备上的当前配置。",
