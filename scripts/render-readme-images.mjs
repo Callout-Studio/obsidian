@@ -35,13 +35,12 @@ body { margin:0; background:transparent; }
 .readme-syntax-table tbody th { color:#dad4e5; font-size:20px; font-weight:600; }
 .readme-syntax-table tbody tr + tr > * { border-top:1px solid #343039; }
 .readme-syntax-table .readme-source-line { font:20px/32px Menlo,Consolas,monospace; }
-.readme-card-header { height:62px; padding:0 26px; display:flex; align-items:center; gap:11px; border-bottom:1px solid #343039; color:#dad4e5; font:600 19px/1.4 Arial,Helvetica,sans-serif; }
-.readme-header-icon { display:flex; color:#a57bff; }
+.readme-card-header { height:62px; padding:0 26px; display:flex; align-items:center; border-bottom:1px solid #343039; color:#dad4e5; font:600 19px/1.4 Arial,Helvetica,sans-serif; }
 .readme-note { display:flex; flex-direction:column; gap:28px; padding:30px 26px 26px; font-size:20px; line-height:1.6; }
 .readme-note > * { margin:0!important; }
 .readme-note h2 { font-size:28px; }
 .readme-note .callout { margin:0; }
-.readme-note .callout-content p { margin:12px 0 0; line-height:1.6; }
+.readme-note .callout-content p { margin:12px 0 0; line-height:1.6; white-space:pre-line; }
 .readme-source-group { position:absolute; left:26px; right:26px; color:#d8d4df; font:18px/32px Menlo,Consolas,monospace; }
 .readme-source-line { white-space:pre; }
 .source-token { color:#b795ff; }

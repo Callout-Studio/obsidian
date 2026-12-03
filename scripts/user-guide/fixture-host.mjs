@@ -69,6 +69,8 @@ export function makeHost() {
 		processReading(element, { getSectionInfo: () => null });
 		cssInjector.paintIcons(element);
 	};
+	// The generated CSS lives in adopted sheets, which a window gets only when met.
+	cssInjector.adoptInto(document);
 	cssInjector.inject(false);
 	return plugin;
 }

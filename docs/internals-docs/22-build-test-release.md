@@ -780,8 +780,9 @@ processors, icon painting, and generated CSS render the preview. The panel
 headers, source highlighting, and spacing are illustration framing.
 Source groups retain at least one blank line between them, including after
 **inside a sentence.**, even when the preview fits that paragraph on one line.
-The inline source's first line ends with **right**, and the block body's first
-line ends with **Keep**, filling the available panel width before continuing.
+The inline source's first line ends with **right**, filling the available panel
+width before continuing. The block body breaks after **grow.**, in both the
+source and the preview.
 
 Both backgrounds are transparent outside the windows. The runner checks all
 three production render formats, exact reference snippets and Markdown

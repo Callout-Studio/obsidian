@@ -17,20 +17,13 @@ export const markdown = [
 	"inside a sentence.",
 	"",
 	"> [!idea] Block callout",
-	"> Give your ideas room to grow. Keep",
-	"> the same icon and colors.",
+	"> Give your ideas room to grow.",
+	"> Keep the same icon and colors.",
 ].join("\n");
-
-const icon = {
-	preview: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>',
-	markdown: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m8 5-6 7 6 7m8-14 6 7-6 7m-2-16-4 20"/></svg>',
-};
 
 function panel(parent, label, kind) {
 	const card = parent.createDiv({ cls: `readme-card readme-${kind}` });
 	const header = card.createDiv({ cls: "readme-card-header" });
-	const glyph = header.createSpan({ cls: "readme-header-icon" });
-	glyph.innerHTML = icon[kind];
 	header.createSpan({ text: label });
 	return card;
 }
