@@ -6,7 +6,7 @@
  * (`quartzNote.ts`). Each names its own property and says its own words; the
  * shape is this one, so both read and write alike:
  *
- * - **The body** is a heading that asks to be read, three callouts that say
+ * - **The body** is a heading that asks to be read, a few callouts that say
  *   what the note is, then a code block holding the data, base64-encoded, its
  *   fingerprint on the first line. Publishing tools rewrite a note on its way
  *   to a site (links, embeds, comments, block ids, properties), and every one

@@ -56,6 +56,14 @@ export const QUARTZ_NOTE_NAME = `${QUARTZ_NOTE_KEY}.md`;
  * (`gardenNote.ts`): a heading that asks to be read, then what it is, what not
  * to do with it, and what one may do. Fixed, and English in every language,
  * for the same reason: the same callouts must always write the same note.
+ *
+ * One callout more than the garden's, second so that it is not missed: a
+ * Quartz site may be built from one folder of the vault (its `content` a link
+ * to it), and a new note goes to the top of the vault, where such a build
+ * never sees it (issue #94). It is said here rather than on the panel, beside
+ * the file that has to move. As a question, since for most sites the answer is
+ * no. No site's plugin reads these words, so a change to them needs no release
+ * of it.
  */
 export const QUARTZ_NOTE_INTRO: readonly string[] = [
 	"# READ THIS",
@@ -64,6 +72,9 @@ export const QUARTZ_NOTE_INTRO: readonly string[] = [
 	"> This file holds all the settings and styles for your callouts so the Callout Studio Quartz plugin can display them properly on your site.",
 	">",
 	"> It updates automatically whenever you add, edit, or delete a callout. Your next build picks it up. If a plugin such as Quartz Syncer publishes your notes, publish this note again after a change. You might need to do a hard refresh in your browser.",
+	"",
+	"> [!warning] Is your site built from only one folder of your vault?",
+	"> Then move this file into that folder, or your site won't get your callout styles. You only need to do this once.",
 	"",
 	"> [!failure] What not to do",
 	"> - **Don't remove `draft: true` from Properties.** It keeps this page off your site. Don't worry - visitors won't see it.",

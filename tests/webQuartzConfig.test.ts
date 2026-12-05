@@ -74,6 +74,16 @@ describe("Quartz 4: quartz.config.ts", () => {
 		assert.equal(checkQuartzConfig(config4("", [LINKS, "CalloutStudio(),", DESCRIPTION]), 4), "noImport");
 	});
 
+	it("is still done with the line in filters too, before a filter of the site's own", () => {
+		// What the user guide says to add where a site's own filter stops the build.
+		const config = config4(IMPORT, [LINKS, "CalloutStudio(),", DESCRIPTION]).replace(
+			"filters: [Plugin.RemoveDrafts()],",
+			"filters: [CalloutStudio(), MyFilter(), Plugin.RemoveDrafts()],",
+		);
+		assert.ok(config.includes("filters: [CalloutStudio(), MyFilter()"));
+		assert.equal(checkQuartzConfig(config, 4), "ok");
+	});
+
 	it("says the call is in the wrong place after Plugin.Description()", () => {
 		assert.equal(checkQuartzConfig(config4(IMPORT, [LINKS, DESCRIPTION, "CalloutStudio(),"]), 4), "misplaced");
 	});

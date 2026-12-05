@@ -91,6 +91,8 @@ The steps can be done in either order. A site with the plugin and no note yet bu
 
 The note is created at the top of your vault. If your vault is the whole Quartz repository, it goes in `content/`.
 
+**If your site is built from only one folder of your vault,** for example when your site's `content` folder is a link to that folder, move the note into it. You only need to do this once: Callout Studio finds the note where you put it and keeps it up to date. Until then, your build log says no note was found, and your site doesn't get your callout styles.
+
 If your vault is the whole Quartz repository, the configuration file is in your vault. The panel then knows your version, checks whether the file loads the plugin, and says what is missing.
 
 On a computer, the panel helps you find your site's folder:
@@ -148,13 +150,17 @@ Some sites get their notes from a plugin that sends only the notes you choose. T
 
 ### The Quartz note
 
-The note starts with the heading **READ THIS** and three callouts that say the same as this list.
+The note starts with the heading **READ THIS** and four callouts that say what it holds, when to move it, what not to do with it, and what you can do.
 
-- **It is not a page on your site.** Its properties say `draft: true`, and the Quartz plugin also keeps it out of your pages, search, RSS and sitemap, even when a publishing plugin dropped its properties on the way. Leave `draft: true` as it is. If your Quartz 4 site publishes its drafts on purpose, add `CalloutStudio(),` to `filters` in `quartz.config.ts` too.
+- **It is not a page on your site.** Its properties say `draft: true`, and the Quartz plugin also keeps it out of your pages, search, RSS and sitemap, even when a publishing plugin dropped its properties on the way. Leave `draft: true` as it is. If your Quartz 4 site publishes its drafts on purpose, add `CalloutStudio(),` to `filters` in `quartz.config.ts` too. Do the same if a publishing filter of your own stops the build because of the note, and put `CalloutStudio(),` before that filter.
 - **Don't edit it.** Callout Studio writes the note from your callouts, and replaces its content the next time Obsidian starts or a callout changes. If it was changed, the panel says **Changed by hand**. Select **Update now** to replace it right away.
 - **Its properties are yours.** Callout Studio keeps any property you add, such as tags. Keep the `callout-studio-quartz` property, and don't add it to another note.
 - **You can move or rename it.** Keep it in a folder that is published. Callout Studio finds the note by its property, and the Quartz plugin by what is in it.
 - **One note only.** If more than one note carries your callouts, the Quartz plugin reads the one named `callout-studio-quartz`, at the top of your content folder first, and the build log names the others. Delete them.
+
+### Keep Quartz's callout styles
+
+Callout Studio draws your callouts on top of the callout styles Quartz comes with, so leave those in your site. If you remove or comment out Quartz's own callout definitions (in Quartz 4, they are in `quartz/styles/callouts.scss`), some callouts lose their color, icon or border.
 
 ### After you change a callout
 

@@ -610,9 +610,22 @@ split as Digital Garden is:
   garden's ([`web/static/webNote.ts`](../../src/web/static/webNote.ts), with
   Quartz's name, property and words in
   [`quartzNote.ts`](../../src/web/static/quartzNote.ts)): a `# READ THIS`
-  heading over three callouts, then the snapshot (`WebBundleData`, its
+  heading over four callouts, then the snapshot (`WebBundleData`, its
   `version` the format, stylesheet included) base64 in a
   `` ```callout-studio-quartz `` block under its fingerprint.
+- **One callout more than the garden's**, second in the note: *Is your site
+  built from only one folder of your vault?* A new note goes to the top of the
+  vault, and a site whose `content` is a link to one folder never sees it
+  there ([issue #94](https://github.com/Callout-Studio/obsidian/issues/94)).
+  Moving it is enough: Callout Studio and the plugin both find it wherever it
+  is. It is in the note rather than on the panel, beside the file that has to
+  move. The Quartz plugin reads only the code block, so these words changed
+  with no release of the plugin, and a note an earlier build wrote is read the
+  same. After an update, a device that answers for the note (it wrote it, or
+  found it identical to its own) puts the new words in at its next refresh,
+  with the data unchanged. A device that never did leaves the note as it is
+  ([Keeping files up to date](#keeping-files-up-to-date),
+  `tests/webQuartzNote.test.ts`).
 
 **Why a note.** For one day it was a file, `.callout-studio/quartz.json`, in a
 folder whose name starts with a period, which Quartz neither publishes nor
@@ -659,7 +672,9 @@ from disk, so `ignorePatterns` on it changes nothing.
   which drops a page carrying the property even where drafts are published on
   purpose. Quartz 4 has no plugin manifest: a Quartz 4 site that publishes its
   drafts adds `CalloutStudio()` to `filters` (the README and the user guide
-  say so).
+  say so). The same line helps a site whose own filter stops the build over a
+  note's properties: listed before that filter, ours drops the note first
+  (the guide says so too; issue #94).
 
 **Where a new note goes.** At the top of the vault; under `content/` where
 the vault is the Quartz repository (`quartzInVault`); in the folder Quartz
