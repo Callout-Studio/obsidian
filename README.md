@@ -22,7 +22,7 @@ The same callout type can be written in three ways:
 
 ![Default and custom syntax for heading, inline, and block callouts, with a rendered Idea example beside its Markdown](assets/readme/02-syntax.svg)
 
-Callout Studio has much more to offer, including color palettes, icons, global styles, context menus, vault discovery, and theme compatibility. You are welcome to read more about it in the [User guide](docs/user-guide/README.md).
+Callout Studio has much more to offer, including color palettes, icons, global styles, context menus, vault discovery, and theme compatibility. You are welcome to read more about it in the [User guide](https://callout-studio.github.io/docs/).
 
 ![Callout Studio features: find callouts, color palettes, quick insert, shortcuts, version history, context menus, and autocomplete](assets/readme/03-more-features.svg)
 
@@ -44,11 +44,11 @@ Callout Studio needs Obsidian 1.13.4 or later.
 
 [Obsidian community directory](https://community.obsidian.md/plugins/callout-studio): Find Callout Studio's listing and add it to Obsidian. You can also open **Settings → Community plugins → Browse**, search for **Callout Studio**, and select **Install**, then **Enable**.
 
-[Manual installation](docs/internals-docs/22-build-test-release.md#manual-installation-from-a-release): Instructions for downloading a release and installing its files in your vault.
+[Manual installation](https://callout-studio.github.io/internal-docs/22-build-test-release#manual-installation-from-a-release): Instructions for downloading a release and installing its files in your vault.
 
 ## Developers
 
-[Internals guide](docs/internals-docs/README.md): Architecture, source, build, and release details.
+[Internals guide](https://callout-studio.github.io/internal-docs/): Architecture, source, build, and release details.
 
 [Contributing](docs/CONTRIBUTING.md): The contribution process, from setting up the project to submitting a pull request.
 
@@ -56,11 +56,11 @@ Callout Studio needs Obsidian 1.13.4 or later.
 
 ## Privacy
 
-[Settings sync and recovery](docs/internals-docs/08-settings-sync-and-recovery.md): How Callout Studio keeps a local recovery copy of its settings in case sync replaces `data.json` while the plugin is closed, merges valid concurrent edits and recognized conflict copies, and preserves damaged or unsupported data for recovery. For the safest sync setup, install the same up-to-date build on every device.
+[Settings sync and recovery](https://callout-studio.github.io/internal-docs/08-settings-sync-and-recovery): How Callout Studio keeps a local recovery copy of its settings in case sync replaces `data.json` while the plugin is closed, merges valid concurrent edits and recognized conflict copies, and preserves damaged or unsupported data for recovery. For the safest sync setup, install the same up-to-date build on every device.
 
-[Privacy & permissions](docs/internals-docs/27-privacy-and-permissions.md): A full explanation of every download and where data is stored. Callout Studio never sends your vault content anywhere and collects no telemetry or analytics. It only downloads icon artwork you choose and, when needed, a translation for the plugin interface.
+[Privacy & permissions](https://callout-studio.github.io/internal-docs/27-privacy-and-permissions): A full explanation of every download and where data is stored. Callout Studio never sends your vault content anywhere and collects no telemetry or analytics. It only downloads icon artwork you choose and, when needed, a translation for the plugin interface.
 
-[Convert to standard Markdown](docs/user-guide/18-danger-zone.md): A guide to converting heading and inline callouts. The action reads Markdown notes locally for a selectable preview and, after a separate irreversible-action confirmation, rewrites the callout syntax and updates links to changed headings. Back up your vault first.
+[Convert to standard Markdown](https://callout-studio.github.io/docs/18-danger-zone): A guide to converting heading and inline callouts. The action reads Markdown notes locally for a selectable preview and, after a separate irreversible-action confirmation, rewrites the callout syntax and updates links to changed headings. Back up your vault first.
 
 ## License & Third-Party Assets
 
