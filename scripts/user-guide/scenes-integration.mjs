@@ -19,10 +19,10 @@ async function outline(plugin) {
 		description: "The production reading processor renders Tip and Warning as real headings. OutlineDecorator reads synthetic heading metadata and cleans the native Outline shell, preserving each callout's actual icon and accent. No user note is opened.",
 	});
 	const panel = document.querySelector(metadata.selector);
-	panel.style.width = "1050px"; panel.style.display = "flex"; panel.style.gap = "28px";
+	panel.style.display = "flex"; panel.style.gap = "20px";
 	panel.firstElementChild.style.flex = "1";
 	const sidebar = panel.createDiv({ cls: "guide-outline outline" });
-	sidebar.style.flex = "0 0 280px";
+	sidebar.style.flex = "0 0 220px";
 	sidebar.style.alignSelf = "center";
 	sidebar.createDiv({ cls: "view-header-title", text: "Outline" });
 	const tree = sidebar.createDiv({ cls: "tree-item-children" });

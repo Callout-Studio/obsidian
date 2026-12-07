@@ -1,60 +1,60 @@
 # The right-click menu
 
-Right-click a callout in a note to open actions for that callout. The available items depend on whether it is a Heading, Inline, or Block callout.
+Right-click a callout in a note to see what you can do with it. The items depend on its format.
 
-The callout-type action adapts to the token under the pointer. A saved type
-shows **Edit callout settings**. An unknown type shows **Create new callout** and
-opens a new editor with that token's ID already filled in.
+Every menu offers one action for the callout type:
 
-![The right-click actions for a block callout, including copying Markdown and changing its fold state](../../assets/user-guide/context-menu.svg)
+- **Edit callout settings** for a saved type.
+- **Create new callout** for an unknown one, with its ID already filled in.
 
-The menu works in Live Preview, Source mode and Reading view, in pop-out windows, and in a canvas card while you edit it. In a nested callout, the actions apply to the callout you right-clicked, not to the one around it.
+## Where the menu works
 
-Reading view doesn't edit the note, so its menu leaves out the actions that would: changing the folding state, and cutting or deleting a section. Copying and the callout-type actions are still there. For the rest, switch to Live Preview or Source mode.
+It works in Live Preview, Source mode and Reading view, in pop-out windows, and in a canvas card while you edit it.
 
-A callout inside an embedded note has no menu, because its actions would change the note you are reading rather than the embedded one. On a touch screen, a long press in Reading view selects text as usual and opens no menu.
+In a nested callout, the actions apply to the one you right-clicked.
+
+- **Reading view** doesn't edit notes, so it leaves out folding changes, cut and delete. Switch to Live Preview or Source mode for those.
+- **Embedded notes** have no menu, because the actions would change the note you are reading instead.
+- **Touch screens:** a long press in Reading view selects text as usual.
 
 ## Heading callouts
 
-A heading callout's actions can work on the entire section below that heading:
+The actions work on the whole section under the heading:
 
-- Cut the section. Not in Reading view.
-- Copy the section.
-- Delete the section. Like every Delete in Obsidian's menus, it is red. Not in Reading view.
+![The menu of a heading callout: cut, copy and delete the section](../../assets/user-guide/context-menu-heading.svg)
+
+- Cut, copy or delete the section. **Cut** and **Delete** are not in Reading view.
 - Create or edit the callout type.
-- Open the main Callout Studio settings.
+- Open the Callout Studio settings.
 
 The section ends at the next heading of the same or a higher level.
 
 ## Inline callouts
 
-An inline callout keeps the menu simple:
+The menu is short:
 
-- Create or edit the callout type.
-- Open the main Callout Studio settings.
+![The menu of an inline callout: edit the callout and open the settings](../../assets/user-guide/context-menu-inline.svg)
 
 ## Block callouts
 
-A block callout offers:
+![The menu of a block callout: copy its Markdown and change its folding](../../assets/user-guide/context-menu.svg)
 
-- Copy the callout's Markdown. A nested callout copies only its own lines, not the text of the callout around it.
-- Change its folding state between open, closed, and non-collapsible. The menu lists only the two states the callout is not in. Not in Reading view.
+- **Copy the Markdown.** A nested callout copies only its own lines.
+- **Change the folding:** open, closed or not collapsible. The menu lists the two states it is not in. Not in Reading view.
 - Create or edit the callout type.
-- Open the main Callout Studio settings.
+- Open the Callout Studio settings.
 
 ## Customize the menu
 
-Open **Settings → Callout Studio**, then **Customize right-click menu** under **Editor**. The page is laid out like Obsidian's own ribbon settings: for each callout format, a list of the actions its menu shows, in their order, each with its icon. Every change is saved immediately.
+Open **Settings → Callout Studio**, then **Customize right-click menu** under **Editor**. Each format has its own list of actions. Changes are saved at once.
 
-![The menu customization page, with each format's actions, their remove buttons and drag handles](../../assets/user-guide/context-customization.svg)
+![The menu customization page, with each format's actions in a list](../../assets/user-guide/context-customization.svg)
 
-- **Reorder** an action by dragging its handle (≡). It works like Obsidian's own lists: the row lifts, and a slot in your accent colour shows where it will land. On a touch screen, press and hold the row first. With the keyboard, focus a row and press **Alt+↑** or **Alt+↓**.
-- **Hide** an action with its **✕**. It moves to the list below, **Hidden from the … menu**, which shows only while a format hides something.
-- **Bring an action back** by clicking it in that list. It returns at the end of the menu.
-- **Reset** with the arrow (↺) in a format's heading. It shows every action of that format again, in the original order. The other formats keep their settings. The arrow is there only while that format's menu differs from the original, and invisible until then.
+- **Reorder:** drag the handle (≡). On a touch screen, press and hold first. With the keyboard, use **Alt+↑** or **Alt+↓**.
+- **Hide:** click **✕**. The action moves to **Hidden from the … menu**.
+- **Bring back:** click it in the hidden list. It returns at the end.
+- **Reset:** click ↺ in the format's heading. Other formats stay as they are.
 
-**Create or edit callout** is a single action here. At most one of its two
-runtime labels appears in a note: **Edit callout settings** for a saved type or
-**Create new callout** for an unknown one.
+**Create or edit callout** is one action in this list. In a note it shows whichever of its two labels fits.
 
-Obsidian's **Search settings…** finds this page by its name, as it finds the ribbon page.
+Obsidian's **Search settings…** finds this page by its name.

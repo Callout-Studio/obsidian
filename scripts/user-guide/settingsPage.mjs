@@ -75,6 +75,9 @@ export function mountSettingsPage(plugin, { path = [], boxes, height, after, ...
 		for (const box of harness.rendered) {
 			if (!boxes.includes(box.def.id)) box.groupEl.hide();
 		}
+		// The picture starts at its first box: the room Obsidian leaves above
+		// it, under the boxes that are hidden here, would be empty paint.
+		harness.rendered.find((box) => boxes.includes(box.def.id))?.groupEl.addClass("guide-first-box");
 	}
 	after?.(harness, frame);
 	return { selector: "#guide-scene", ...metadata };

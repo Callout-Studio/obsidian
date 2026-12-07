@@ -1,131 +1,179 @@
 # Theme integration
 
-Callout Studio is designed to work with the active Obsidian theme without fighting its styles.
+Callout Studio works with your Obsidian theme without fighting its styles.
 
 ## Callouts from your theme
 
-Some themes define their own callout types or restyle Obsidian's built-in types. Callout Studio detects them automatically and lists them under **Callouts from your theme**.
+Some themes add callout types of their own, or restyle Obsidian's built-in ones. Callout Studio detects them and lists them under **Callouts from your theme**.
 
-A built-in callout, or one you made, moves here only while the theme actually changes how it looks.
+![Theme callouts detected from the AnuPpuccin theme](../../assets/user-guide/theme-callouts.svg)
+
+**Your theme stays in charge of these.** Callout Studio doesn't override its color, icon, border or layout. To change that, see [Turning your theme's callout styles off](#turning-your-themes-callout-styles-off).
+
+- A built-in callout, or one you made, is listed here only while the theme really changes how it looks.
+- A type the theme adds is listed while the theme provides it.
+- [Quick Insert](11-quick-insert.md) can filter to these callouts, under your theme's name.
 
 <details>
 <summary>When does a theme rule count?</summary>
 
-A theme rule that changes nothing you can see - one behind a theme option that is off, or one that repeats Obsidian's own look - does not count, and Callout Studio keeps drawing that callout with your design. Turn such an option on in **Style Settings** and the callout moves here straight away; turn it off and it comes back. When Callout Studio can't check a theme rule from where it measures - one that applies only in notes with a certain `cssclasses` value, in embeds, on hover or on narrow windows - the callout stays with your theme, as it did before this check existed.
+A rule that changes nothing you can see doesn't count: one behind a theme option that is off, or one that repeats Obsidian's own look. Callout Studio keeps drawing that callout with your design.
+
+Turn the option on in **Style Settings** and the callout moves here at once. Turn it off and it comes back. Some themes keep a whole group of types behind one option, such as Retroma's retro callouts. They are listed only while it is on.
+
+Some rules can't be checked: ones that apply only in notes with a certain `cssclasses` value, in embeds, on hover or on narrow windows. Those callouts stay with your theme.
+
+The Quick Insert filter is named **Theme callouts** when the theme has no name. It is hidden when your theme owns no callouts.
 
 </details>
-
-Callout types the theme adds are listed while the theme provides them. When the theme keeps a whole family of them behind one of its own options (Retroma's retro callouts, for example), they are listed only while that option is on.
-
-Quick Insert gives the same rows their own source filter, labelled with the active theme's name (or **Theme callouts** when no name is available). This includes built-in and saved callouts that the theme restyles, not only new types invented by the theme. The filter is omitted when the active theme owns no available callouts.
-
-If the theme styles a callout, the theme stays in complete control. Callout Studio does not override the theme's intended color, icon, border, or layout. If you'd rather your theme left callouts alone altogether, see [Turning your theme's callout styles off](#turning-your-themes-callout-styles-off).
-
-![Read-only callout rows detected from AnuPpuccin in dark Mocha mode.](../../assets/user-guide/theme-callouts.svg)
-
-*The theme's callout rows are detected from its stylesheet. This example uses AnuPpuccin in dark Mocha mode.*
 
 <details>
 <summary>What happened to the setting that let one callout yield to your theme?</summary>
 
-Older versions included a setting that let an individual callout yield to external CSS. That option has been removed: theme and snippet CSS already participate in Obsidian's normal cascade, and keeping a separate Callout Studio setting for the same job proved redundant and not useful in practice.
+Older versions had a setting that let a single callout yield to external CSS. It was removed: your theme and snippets already take part in Obsidian's normal styling, so the setting added nothing.
 
 </details>
 
 ## Read-only theme callouts
 
-Because the theme draws these callouts, their rows are read-only in Callout Studio. Click the eye icon to preview one; vault actions - **Replace in vault** and **Convert uses to plain text** - remain available from its three-dot menu, but you will not see Callout Studio's normal color picker or customization controls.
+You can't edit a callout your theme draws. Its row has no color picker or other controls.
 
-If the theme restyles a custom callout you saved in Callout Studio, its menu also offers **Duplicate**. This copies your saved style under a new ID; its appearance may differ from the theme's styling of the original ID. On Obsidian 1.14 and later, **My callout types** then opens and the copy's row flashes; on Obsidian 1.13 the settings stay on this page, and the copy is waiting in **My callout types**. Callouts supplied only by the theme cannot be duplicated.
+- Click the **eye** to preview it.
+- Its three-dot menu still has **Replace in vault** and **Convert uses to plain text**.
 
-To change a theme-owned callout, use the community **Style Settings** plugin if the theme author provides a setting for it. Otherwise, the theme's CSS must be changed.
+To change its look, use the community **Style Settings** plugin if the theme offers a setting for it. Otherwise the theme's CSS must change.
+
+<details>
+<summary>Duplicate a callout of yours that the theme restyles</summary>
+
+If you saved the callout in Callout Studio, its menu also offers **Duplicate**. It copies your saved style under a new ID, so the copy may look different from the theme's version.
+
+On Obsidian 1.14 and later, **My callout types** opens and the new row flashes. On 1.13, you stay on this page and find the copy in **My callout types**.
+
+Callouts that only the theme provides can't be duplicated.
+
+</details>
 
 ## Turning your theme's callout styles off
 
-If you'd rather your theme left callouts alone, open **Callouts from your theme** on the first page of **Settings → Callout Studio** and turn off **Use your theme's callout styles**, the row at the top of that page. It is on by default.
+Open **Callouts from your theme** in **Settings → Callout Studio**. At the top, turn off **Use your theme's callout styles**. It is on by default.
+
+While it is off, **Callout Studio draws every callout**:
+
+- Callouts your theme restyled are yours to edit again, in all three formats, with their commands.
+- Built-in callouts you didn't change get Obsidian's original colors, icons and shape.
+- Your own **Block callout style** settings (under **Global styling**) still apply.
+- Types that only your theme defines are gone from the lists. In notes, they take the [fallback appearance](05-fallback-styles-and-discovery.md#choose-the-fallback-appearance).
+- Your theme still styles everything else, such as fonts, text colors and the page. Your CSS snippets still apply.
+
+Turn the switch back on and your theme returns at once. Nothing in your notes or theme files changes.
 
 <details>
-<summary>How the settings row looks while it is off</summary>
+<summary>Exactly what is switched off</summary>
 
-The row that opens the page shows how many callouts your theme styles. Once the switch is off, the page has nothing to list, and the row says **Off** where the count was; it stays, so you can open the page and turn the switch back on. With the switch off, the page tells you that your theme's callouts are listed there again once it is on. (Obsidian's **Search settings…** finds the page by its name, **Callouts from your theme**, but not the switch inside it.)
+Everything your theme did to callouts: colors, icons, stripes, borders, backgrounds, shadows, decorations and layouts, its **Style Settings** options for callouts, and its metadata variants such as `[!note|wide]`. Its words also leave the list after `|`.
+
+Shape means corners, padding, title weight, icon size and how the background tint blends with the page, even when your theme changes these for the whole app.
+
+This covers every window, including pop-outs, the settings window and PDF export. Callout Studio switches the rules off only in the copy Obsidian loaded.
+
+On a phone, the first moment after Obsidian starts can still show your theme's callouts, because the first note is drawn before plugins load.
 
 </details>
 
-While it is off:
+<details>
+<summary>Theme types that were saved by a scan</summary>
 
-- Callout Studio draws every callout. A callout your theme restyled, built-in or your own, looks the way Callout Studio draws it, and you can edit it again, write it as a Heading or Inline callout, and run its commands.
-- Built-in callouts you haven't changed use Obsidian's original colors and icons, whatever your theme's palette.
-- Callouts keep Obsidian's original shape: its corners, padding, title weight and icon size, and the way the background tint blends with the page, even when your theme changes those for the whole app. Your own **Block callout style** settings (under **Global styling**) still apply on top.
-- Callout types only your theme defines leave **Callouts from your theme** and Quick Insert. Notes that use one show it like any other type Callout Studio doesn't know, in the fallback appearance (see [Choose the fallback appearance](05-fallback-styles-and-discovery.md#choose-the-fallback-appearance)). One that **Scan for callouts** saved, because a note uses it, is yours: it moves to **My callout types**.
-- Earlier versions of **Scan for callouts** saved every type your theme defines, even ones no note used, so they all move to **My callout types** here. Delete the ones you don't want from there; a later scan doesn't add them back unless a note uses them.
-- Everything your theme did to callouts is switched off: its colors, icons, stripes and borders, backgrounds, shadows, decorations and layouts, its **Style Settings** options for callouts, and its metadata variants such as `[!note|wide]`. Its metadata words leave the list after `|`.
-- Your theme still styles everything else: fonts, text colors and the page. Text inside a callout follows it like any other text, and your CSS snippets still apply.
+A type that **Scan for callouts** saved because a note uses it is yours. It moves to **My callout types**.
 
-It covers every window: pop-out windows, the settings window and PDF export. Turning the switch back on restores your theme exactly as it was, at once. Nothing is reloaded, and nothing in your notes or your theme's files changes: Callout Studio switches the theme's callout rules off only in the copy Obsidian has loaded.
+Earlier versions of the scan saved every type your theme defines, even unused ones. Those move there too. Delete the ones you don't want. A later scan doesn't add them back unless a note uses them.
 
-On a phone, the very first moment after Obsidian starts can still show your theme's callouts, because Obsidian draws the opening note before any plugin has loaded.
+</details>
+
+<details>
+<summary>The settings row while it is off</summary>
+
+The row that opens the page says **Off** instead of a count, so you can still get there and turn the switch back on.
+
+Obsidian's **Search settings…** finds the page by its name, but not the switch inside it.
+
+</details>
 
 ## Your callouts in your theme's layout
 
-Callouts you create in Callout Studio follow the layout your theme gives callouts in general. When a theme or one of its **Style Settings** options draws callouts with a neutral body and the color on a title bar (for example AnuPpuccin's **Sleek** callout style), your callout's background - solid or gradient - moves to that title bar too, and a transparent callout shows no background anywhere. Switching the option in Style Settings updates open notes immediately; nothing needs to be reloaded. See [Background styles](03-custom-color-palettes.md#background-styles).
+Callouts you create follow your theme's general callout layout.
 
-![A custom Project callout and a theme-owned Tip in AnuPpuccin's Sleek layout.](../../assets/user-guide/theme-layout.svg)
+For example, some layouts color only the title bar and keep the body neutral, such as AnuPpuccin's **Sleek** style. Your callout's background, solid or gradient, moves to the title bar too. A transparent callout has no background at all.
 
-*Sleek places the custom callout's background on its title bar and keeps a neutral body.*
+![A custom callout and a theme callout in AnuPpuccin's Sleek layout](../../assets/user-guide/theme-layout.svg)
+
+Changing the option in **Style Settings** updates open notes at once. See [Background styles](03-custom-color-palettes.md#background-styles).
 
 ## Callout Studio's own windows
 
-Callout Studio's settings are drawn by Obsidian itself, as one of its own settings pages: the same boxes, rows, sub-pages and search. Its windows - the callout editor, the pickers and the other dialogs - use Obsidian's own colors for their text boxes, dropdowns, buttons and lists, in light and dark mode. On macOS in light mode that is the same light grey as Obsidian's own buttons and dropdowns.
+Callout Studio's settings and windows look like the rest of Obsidian, in light and dark mode. With a community theme, they follow its button, text box and border colors.
 
-If you choose a community theme under **Settings → Appearance → Themes**, the windows follow its button, text-box and border colors. Switching theme or color scheme updates open windows immediately; nothing needs to be reloaded.
+![The callout editor with AnuPpuccin's dark controls](../../assets/user-guide/theme-editor.svg)
+
+Switching themes or color schemes updates open windows at once.
 
 <details>
-<summary>How the dialogs, confirmations and dropdowns behave</summary>
+<summary>How the dialogs and dropdowns behave</summary>
 
-The windows themselves are built like Obsidian's own longer dialogs: the title with no line under it, the content scrolling, and the buttons in a bar along the bottom with no line above it. On a phone or tablet those buttons stack full-width, with the main action on top and Cancel under it, as in Obsidian's own dialogs.
-
-A question that asks before Callout Studio deletes or replaces something is Obsidian's own confirmation dialog, the one it uses for **Delete file?**. With a keyboard, Enter answers yes and Escape cancels; on a phone it rises from the bottom of the screen.
-
-Every dropdown is Obsidian's own: the same box, arrows, hover and focus ring, as wide as its current choice. In Callout Studio's windows on a Mac, a dropdown in a setting row looks as it does in Obsidian's settings, with no box until you hover over it. A dropdown with a few fixed choices, such as a command's format, opens Obsidian's own menu, with a check mark beside the current choice; on a phone it rises from the bottom like Obsidian's other menus. A picker you search, such as the callout and color pickers, opens the same list Obsidian's own pickers open, with a search box at the top and a check mark beside the current choice.
+- The settings are a real Obsidian settings page, with the same boxes, sub-pages and search.
+- Windows have a scrolling body with the buttons at the bottom. On a phone or tablet, the buttons stack, with the main action on top.
+- Questions before deleting or replacing use Obsidian's own confirmation dialog. **Enter** says yes and **Escape** cancels.
+- Dropdowns and searchable pickers are Obsidian's own, with a check mark beside the current choice. On a phone, menus rise from the bottom.
 
 </details>
 
-![The Callout Studio editor with AnuPpuccin's dark controls and live previews.](../../assets/user-guide/theme-editor.svg)
-
-*The editor follows AnuPpuccin's dark controls inside a window with a scrolling body.*
-
 ## Block format only
 
-Theme-controlled callouts support the standard Block format:
+A type that exists only in your theme works as a block callout:
 
 ```md
 > [!theme-callout]
 > Content
 ```
 
-Heading and Inline callouts are Callout Studio features, so they are unavailable for a type that exists only in the theme. Create a callout with a different ID if you want your own design in all three formats.
+It can't be a heading or inline callout. To have your design in all three formats, create a callout with a different ID.
 
-Switching themes updates the **Callouts from your theme** list and makes Quick Insert's theme filter appear, disappear, or change its label as needed, without changing note content.
+Switching themes updates the list and the Quick Insert filter. Your notes don't change.
 
 ## Default fallback
 
-A callout type that exists only in the active theme cannot be selected as the **Default fallback callout**. Use a built-in type or create a Callout Studio callout with an ID the theme does not define if you need a fallback that remains available after switching themes.
+A type that only your theme provides can't be the **Default fallback callout**. For a fallback that stays when you switch themes, use a built-in type, or a callout of yours with an ID the theme doesn't define.
 
 ## When your theme uses some of the IDs
 
-A callout can have several IDs, for example `[!описание]`, `[!вид]` and `[!description]`. If your theme defines only some of them, the callout stays yours. It stays in your own list and you can still edit it. Block callouts written with a name your theme defines look the way the theme draws them; every other name keeps your design. Heading and Inline callouts keep your design under every name, because themes don't style those formats. When you open such a callout in the editor, a note under **Callout IDs** lists the names your theme draws, and for a built-in callout also the extra names Obsidian keeps drawing itself. Blocks written with those names follow the theme whatever you set here; if you want your design there too, write those blocks with one of your other IDs.
+A callout can have several IDs, such as `[!описание]`, `[!вид]` and `[!description]`. If your theme defines only some of them, **the callout stays yours**. You can still edit it.
 
-Built-in callouts work the same way, with one difference: Obsidian's own extra names for a built-in, such as `[!cite]` for Quote or `[!tldr]` for Abstract, don't count. A theme that restyles `[!quote]` takes the whole Quote callout even if it never mentions `[!cite]`, and Obsidian keeps drawing `[!cite]` as it always has. That stays true if you add an ID of your own to Quote: your ID uses your design, and `[!quote]` and `[!cite]` look as they did.
+- A **block** callout written with an ID your theme defines looks the way the theme draws it.
+- Every other ID keeps your design.
+- **Heading and inline** callouts keep your design under every ID.
+
+The editor tells you which IDs your theme draws, in a note under **Callout IDs**. To get your design there too, write those blocks with another of your IDs.
+
+<details>
+<summary>Built-in callouts and their extra names</summary>
+
+Obsidian's own extra names, such as `[!cite]` for Quote or `[!tldr]` for Abstract, don't count here.
+
+A theme that restyles `[!quote]` takes the whole Quote callout, even if it never mentions `[!cite]`. Obsidian keeps drawing `[!cite]` as always. This stays true if you add an ID of your own to Quote: your ID uses your design.
+
+The note in the editor also lists these extra names.
+
+</details>
 
 ## Known theme conflicts
 
-- **Brainhack:** in the editor, an Inline callout with text (`[!type]{text}`) appears without its background tint; its icon and text keep their color. Reading view shows it as usual. Brainhack paints a background on rendered Markdown, which these callouts use to format code and highlights in their text.
+- **Brainhack:** in the editor, an inline callout with text (`[!type]{text}`) has no background tint. Its icon and text keep their color, and Reading view looks normal. The theme paints a background that covers the tint.
 
 ## If a callout moved after an update
 
-Callout Studio checks whether your theme really draws each built-in callout, and each callout you made, that its stylesheet mentions. After updating to a version with this check you may notice:
+Callout Studio now checks whether your theme really draws each callout it mentions. After updating, you may notice:
 
-- **A callout left Callouts from your theme for your own list.** Your theme mentions it without changing how it looks, or only behind an option that is off. Callout Studio now draws it with your design, including changes you saved for it earlier that had no effect while the theme held it. To hand it back, turn the option on in **Style Settings**.
-- **A callout with several IDs stayed in your list although your theme styles one of them.** See [When your theme uses some of the IDs](#when-your-theme-uses-some-of-the-ids).
-- **A theme type written in capital letters disappeared from Callouts from your theme.** Obsidian writes callout types in lower case, so a theme rule such as `[data-callout="I"]` never matched a note. Notes using that type are now treated like any other type Callout Studio doesn't know (see [When your theme uses some of the IDs](#default-fallback)).
-- **One change of look at the first start.** The check runs once after Obsidian starts and then remembers its answer on this device for the themes you use, so a callout may change look once, at the first start after the update or after switching to a theme for the first time.
+- **A callout moved to your own list.** Your theme names it but doesn't change it, or only with an option that is off. It now has your design, including changes you saved earlier. To hand it back, turn the option on in **Style Settings**.
+- **A callout with several IDs stayed in your list.** See [When your theme uses some of the IDs](#when-your-theme-uses-some-of-the-ids).
+- **A theme type written in capitals is gone.** Obsidian writes types in lower case, so a theme rule such as `[data-callout="I"]` never matched a note. Such notes now use the [fallback appearance](05-fallback-styles-and-discovery.md#choose-the-fallback-appearance).
+- **A callout changed its look once.** The check runs at the first start after the update, or the first time you use a theme. Its answer is remembered on this device.

@@ -1,179 +1,318 @@
 # Syncing & backups
 
-Callout Studio stores its setup in Obsidian's plugin settings. A synced vault can move those settings between devices, but only if the sync service includes the vault's configuration folder and keeps the files available to Obsidian.
+Your setup is stored in Obsidian's plugin settings.
+
+A synced vault can carry it between devices, but only if your sync service includes the vault's configuration folder. See [Use a synced vault](#use-a-synced-vault).
 
 ## Export a complete backup
 
-Choose the Callout Studio backup format to save your full setup as JSON, including callout definitions, saved color palettes, and plugin settings. This is the recommended portable backup for restoring a setup through **Import** or transferring it to another vault where the plugin is installed.
+Click **Export…** in the settings and choose the **Callout Studio backup**.
 
-The export captures the setup currently displayed, even when settings saving is paused. Keep it somewhere separate from the plugin folder. Its format differs from the plugin's internal `data.json`: do not rename an export to `data.json`.
+![The Export as window: a Callout Studio backup or a CSS snapshot](../../assets/user-guide/export-format.svg)
 
-Exporting does not add an entry to **Restore an earlier version** or create an automatic backup in the vault. The exported file is a separate backup you keep yourself.
+It saves your whole setup as one JSON file: callouts, color palettes and settings. Use it with **Import** to restore your setup, or to move it to another vault.
 
-When importing a Callout Studio backup, matching entries are updated and valid saved palettes are merged into the destination setup without overwriting unrelated palettes. A palette with the same name as one you already have updates it. [Import a Callout Studio backup](14-import-export-and-sharing.md#import-a-callout-studio-backup) explains what the confirmation shows.
+- Keep the file outside the plugin folder.
+- Don't rename it to `data.json`. The formats differ.
+- It exports what you see now, even while saving is paused.
+- It does not appear in Version history. It is a copy you keep yourself.
 
-**Import**, **Reset everything** and deleting a custom callout are unavailable while saving is paused; resolve the saving problem first.
+Importing a backup updates matching entries and keeps your other palettes. See [Import a Callout Studio backup](14-import-export-and-sharing.md#import-a-callout-studio-backup).
+
+**Import**, **Reset everything** and deleting a callout are unavailable while saving is paused.
 
 ## Version history
 
-![Version history listing saved setups, including versions kept before an import and a reset](../../assets/user-guide/version-history.svg)
+Callout Studio saves earlier versions of your setup by itself.
 
-*The **Restore an earlier version** page is a timeline of earlier setups, newest first. Each card compares that setup with the one currently displayed.*
+Open **Settings → Callout Studio**, scroll to **Danger zone** and choose **Restore an earlier version**.
 
-Open **Settings → Callout Studio** and scroll to **Danger zone** and choose **Restore an earlier version**, its first row. It opens as a page of its own, with a back arrow at the top. The page lists every earlier version of your setup that Callout Studio can find, newest first, down a line with a dot for each version. Versions are grouped by your local calendar day. Each heading on the line starts with the full date, followed by **today**, **yesterday** or **N days ago** in parentheses, including for older versions: for example, **October 1, 2026 (3 days ago)**. Dates and relative wording follow the interface language. A future date appears without a relative label. Versions whose dates are unknown appear under a heading of their own at the end. Each card shows:
+![A timeline of earlier versions, each with a time, a name and a Restore button](../../assets/user-guide/version-history.svg)
 
-- **The time it was saved,** in muted text beside its dot on the line. The date heading supplies the date, so each card only shows the time.
-- **Its name,** based on why it was saved, such as *Changes saved*, *Before an import* or *Before changes from another device*. These names are automatic and cannot be edited.
-- **How far it is from your current setup:** the number of callout types it holds and the number of callout types and setting groups that differ from now, on separate lines. A version identical to your setup or one that cannot be read shows that status instead.
+Versions are listed newest first, grouped by day. Each one shows:
 
-The buttons stay beside the text on every device. **Restore** is red, because it replaces your whole setup on every synced device; it asks first, and it is dimmed for a version that is already your current setup. Pointing at a card makes its time and dot a little darker.
+- **The time** it was saved.
+- **A name** that says why it was saved.
+- **How it differs** from your current setup.
+
+Each version has three buttons: **View details**, **Delete** and **Restore**.
 
 ### One list of versions
 
-The **Restore an earlier version** page brings the available copies together. You choose the setup you want to restore, without choosing a storage location.
+You pick the setup you want, without caring where it is stored.
 
-When several copies would restore exactly the same settings, the list shows one version. Copies saved a moment apart but holding different settings stay separate rows: the copy **Restore** takes of the setup it replaces, and the setup it restores a moment later, are separate versions. The list and details focus on the saved setup and its differences, without source icons, storage badges or filenames.
+Identical copies show as one version. The list can hold more than ten, because it combines copies from this device, from the [backups folder](#automatic-backups) and from extra files a sync service left behind.
 
-Callout Studio keeps some automatic copies in this device's app storage and some in the vault's backups folder. It can also find extra settings files left by a sync service. Their independent limits still apply, so the window can show more than ten versions. Appearing in the list does not confirm that a file has uploaded or is available on another device. See [device history retention](#how-much-device-history-is-kept) and [backups in the vault](#automatic-backups).
+A version in the list is not proof that it has reached your other devices.
 
-Callout Studio does not automatically delete sync-copy files or impose a count, size, or age limit on them. Their availability on other devices depends on the sync service, and deleting the plugin folder can remove them. The separate device recovery copy, raw preservation files and upgrade archives are not listed on the **Restore an earlier version** page. A [manually exported backup](#export-a-complete-backup) is a separate file you keep yourself.
+<details>
+<summary>Sync copies, and what is not listed</summary>
 
-Each version supports **View details** and **Delete**. **Restore** requires readable, supported settings and active saving. Deletion removes the copies available to this device, with a warning when file deletion may sync; another device's private history can still retain the version.
+Callout Studio never deletes a sync service's copies by itself, and puts no limit on them. Deleting the plugin folder can remove them.
+
+Not listed here: the device recovery copy, preserved unreadable files, upgrade archives, and backups you [exported yourself](#export-a-complete-backup).
+
+</details>
 
 ### What the automatic names mean
 
-| Name | What happened |
-| --- | --- |
-| Changes saved | A change made on this device was saved. |
-| Loaded from the settings file | This device read settings it didn't have from the settings file, for example after they arrived through sync. Reading a setup this device already had, as happens each time Obsidian starts, keeps that version's name. |
-| Restored from version history | You restored this version. |
-| Settings file repaired | A missing or unreadable settings file was replaced. |
-| Before changes from another device | Settings arriving from another device were about to replace or remove some of this device's. |
-| Before restoring a version | You restored a different version; this was your setup until then. |
-| Before Reset everything | You used **Reset everything**. |
-| Before an import | You imported a Callout Studio file or another plugin's callouts. |
-| Before the settings file was repaired | This device's recovery copy, kept before a missing settings file was created again. |
-| Automatic backup | Callout Studio saved it without a recognized reason. |
-| Sync copy | A sync service's copy with no automatic backup of the same setup and no recognized reason. |
+- **Changes saved:** a change you made on this device.
+- **Loaded from the settings file:** settings this device didn't have yet, usually from sync.
+- **Restored from version history:** a version you restored.
+- **Settings file repaired:** a missing or unreadable file was replaced.
+- **Before changes from another device:** your setup before incoming changes replaced or removed some of it.
+- **Before restoring a version**, **Before Reset everything**, **Before an import:** your setup just before that action.
+- **Before the settings file was repaired:** this device's recovery copy.
+- **Automatic backup:** saved by Callout Studio, reason unknown.
+- **Sync copy:** found only in a sync service's extra files.
 
-The reason supplies the title when it is known. Otherwise, a version with any copy saved by Callout Studio is named **Automatic backup**; one found only in extra settings files is named **Sync copy**. These are fallback names, not separate views or visual categories.
+The names can't be edited.
 
 ### Restore a version
 
-**Restore** asks first, saves your current setup as a version, then makes the chosen version your setup on every synced device. Changes made on another device that this device hadn't received yet are kept. Restoring is unavailable while saving is paused. **Restore** stays dimmed then, and for a version identical to your current setup; press it and a message says which. To export the setup currently displayed, use **Export → Callout Studio backup** in settings.
+Click **Restore**. You are asked first.
+
+![The question before restoring a version](../../assets/user-guide/restore-confirm.svg)
+
+Your current setup is saved as a version, then the chosen one becomes your setup on every synced device. Changes from another device that hadn't arrived yet are kept.
+
+**Restore** is dimmed while saving is paused, and for a version identical to your setup.
 
 ### Delete a version
 
-Select the trash button, **Delete**, to permanently remove the available copies of a version after a warning confirmation. This includes this device's history entry and any listed backup or sync-copy files. When files are involved, the confirmation warns that their deletion may sync to other devices. Copies in another device's private history can remain. This cannot be undone, and it never changes your current setup or any other version. If a copy cannot be deleted, the list refreshes to show what remains. Unlike **Restore**, deleting works on a version that can't be read as settings and while saving is paused, because it never touches your settings file.
+Click the trash button. You are asked first.
+
+This removes the copies this device can reach, and can't be undone. It never changes your current setup.
+
+<details>
+<summary>More about deleting</summary>
+
+If files are involved, the question warns that deleting them may sync to other devices. Another device's own history can still hold the version.
+
+If a copy can't be deleted, the list shows what remains. Deleting works on unreadable versions and while saving is paused, because it never touches your settings file.
+
+</details>
 
 ### View a version before restoring it
 
-![Version details comparing current callout colors and icons with an earlier setup](../../assets/user-guide/version-details.svg)
+Click the eye button to see what restoring would change. This only reads: nothing is restored or saved.
 
-***View details** shows the changes restoring a version would make, including side-by-side callout previews. The comparison scrolls within the window.*
+![The version details window comparing current and earlier callouts side by side](../../assets/user-guide/version-details.svg)
 
-Select the eye button, **View details**, beside any version to open **Version details**. The saved date and time appear in parentheses beside the window title, in smaller, muted text; an unknown date is shown there as **Save time not recorded**. The report starts directly with **What changed**.
+The changes are grouped like the settings page. Each table shows **Current setup** beside **After restoring this version**.
 
-**What changed** is a quiet line or two above the tables, with a smaller, muted heading. The total (such as **24 differences from your current setup**) and the removed, changed and added pill labels share the row below the heading where space allows; they wrap on narrow screens. Changed items are marked in yellow, added in green and removed in red. A version identical to your setup shows **Same as your current setup** without counts. An unreadable version shows **Comparison unavailable**, with an explanation beneath. This is a read-only window: opening it does not restore the version, change your settings, create a backup, or contact a server. It remains available while saving is paused.
+- **Yellow** is changed, **green** is added and **red** is removed.
+- Colors, icons and borders are drawn, not written as codes.
+- Previews of affected callouts use the current light or dark mode.
 
-The window shows only what would change if you restored the selected version, compared with the setup currently displayed when you open it. It is split into the sections of the settings page, in the same order: **My callout types**, **Built-in callouts**, **Default fallback callout**, **Saved color palettes**, **Custom Icons** and **Icon picker defaults**, the global style options, **Context menu**, **Commands & Hotkeys** and **Language**. Anything saved by a newer version of Callout Studio appears last, under **Other settings**. Only sections with a difference appear.
+<details>
+<summary>How to read the comparison</summary>
 
-Each section is a table with four columns: **No.**, **Item**, **Current setup** and **After restoring this version**. Select a section's title to fold the section or open it again; the small triangle beside it turns, as it does in Obsidian's file list. The tables use Obsidian's own table lines, so a theme that restyles tables restyles these too. While you scroll through a section, its title and column headings stay pinned at the top of the window.
+Sections follow the settings page: **My callout types**, **Built-in callouts**, **Default fallback callout**, **Saved color palettes**, **Custom Icons** and **Icon picker defaults**, the global style, **Context menu**, **Commands & Hotkeys** and **Language**. Settings from a newer version appear under **Other settings**. Only sections with a difference appear.
 
-Every change has its own number, counted on across all sections. A change is one thing you would name, such as a callout type, palette, custom icon or command. It is matched between the two versions by its identifier, so everything that differs about it stays together in one numbered row: its name, a picture of it on each side where one can be drawn, then one line per changed setting with the setting's name in the **Item** column. A callout that would be added shows *Not present in the current setup* on the current side; one that would be removed shows *Removed when this version is restored* on the restored side. Resetting a customized built-in callout to its default is shown as a change, not a deletion.
+Click a section title to fold it. Titles and column headings stay on top while you scroll.
 
-Values are drawn rather than printed: colors as swatches with their hex codes, icons as the icon with its library and style, gradients as gradients, border choices as a small frame, orders as numbered lists, and switches as **On** or **Off**. Long text shows its beginning and its total length. The window never shows raw saved data.
+Each numbered row is one thing, such as a callout or a palette, with one line per changed setting. An added one says *Not present in the current setup*, and a removed one says *Removed when this version is restored*. Resetting a built-in callout counts as a change, not a removal.
 
-A change to the global style options appears once, in its own section, with a sample callout drawn in each version's style. It is not repeated on every callout type it affects. A callout type is listed only when its own settings or its stored icon artwork differ. The comparison captures your displayed setup when the window opens; reopen the window to compare with later changes. A loading message appears if building the comparison takes a moment.
+A global style change appears once, with a sample in each style.
 
-Callout previews show a regular block with sample content in the current light or dark mode, using that side's saved colors, styling, and artwork; the global style section also draws a heading callout and an inline callout. Previews do not recreate an older Obsidian theme or the contents of a note. Artwork missing from a version shows a placeholder; opening a preview does not download it or substitute an image from your current setup.
+The window may show more changes than the list's count, because one settings group can hold several. Internal bookkeeping is not compared. The comparison is made when you open the window.
 
-The comparison uses the setup as the current plugin understands it, including defaults and migrations. The list's difference count tracks callout types and setting groups, while the window numbers each changed item, so the window can show more changes than the list: one setting group, such as the global style, can hold several items. Picker memory, onboarding flags and other internal bookkeeping are not part of the comparison. An unreadable or unsupported version still has **View details**, but shows that a comparison is unavailable and cannot be restored.
+Previews don't recreate an older theme or your notes. Missing artwork shows a placeholder and is not downloaded.
 
-Changed values can include your callout names, command settings, and uploaded artwork, so review the comparison before sharing it.
+An unreadable version shows **Comparison unavailable** and can't be restored. A version equal to your setup says **Same as your current setup**.
+
+The comparison can include your callout names, commands and pictures, so check it before sharing.
+
+</details>
 
 ### How much device history is kept?
 
-Device history keeps up to ten most recent distinct setups in Obsidian's app storage, outside the vault. A setup is recorded after a successful settings save or when this device accepts settings from the vault, including settings originally edited on another device. There are no additional daily or weekly copies. Returning to the same setup refreshes its date instead of adding a duplicate; the list uses the newest available copy's date.
+This device keeps up to **ten** recent, different setups in Obsidian's app storage, outside the vault. It is **not synced**.
 
-Every change you make in **Settings → Callout Studio** is saved at once, but one visit to the settings adds one version, however many changes it takes. That version is updated with each change and dated by the last one. The version from before you opened the settings is kept. If you undo everything before leaving, no new version is added. The version ends when you close the settings or switch to another tab, when 15 minutes pass without a change, when you restore a version, or when settings arrive from another device. A change made outside the settings, such as from a note's right-click menu or a command, is a version of its own.
+One visit to the settings adds one version, however many changes you make. A change made elsewhere, such as from a command, adds its own.
 
-History also has an estimated 24 MiB storage budget per vault, configuration folder, and plugin on this device. Older versions can be removed sooner to stay within that budget; the newest version is kept even if it alone exceeds the budget. Large uploaded images or stored icon artwork can reduce the number of older versions retained.
+<details>
+<summary>Exactly when a version is added or removed</summary>
 
-Cleanup happens when the plugin starts and whenever a setup is recorded. After an upgrade, older versions beyond the new limit are deleted automatically, even if you make no changes or saving is paused. Versions within the limit remain regardless of age unless the size budget removes older ones. Storage failures can delay cleanup or leave fewer versions available; cleanup is retried on the next startup or recording.
+A setup is recorded after a save, or when this device accepts settings from the vault. Going back to an earlier setup refreshes its date instead of adding a copy.
 
-This app storage is not synced. The plugin does not delete it on uninstall, but clearing Obsidian's app data or the operating system removing app storage can erase it.
+A settings visit's version is updated with each change. It ends when you close the settings or switch tabs, after 15 quiet minutes, when you restore a version, or when settings arrive from another device. If you undo everything before leaving, nothing is added.
+
+History has a budget of about 24 MiB. Large pictures or icon artwork can mean fewer old versions. The newest is always kept.
+
+Old versions are cleaned up at startup and whenever a setup is recorded. If storage fails, it tries again later.
+
+Uninstalling the plugin doesn't delete this storage. Clearing Obsidian's app data, or the system freeing app storage, can.
+
+</details>
 
 ## Automatic backups
 
-Callout Studio saves a copy of your setup to its `backups` folder before a change that could lose it:
+A copy of your setup is saved to the `backups` folder before anything that could lose it:
 
-- before settings arriving from another device remove or replace callouts or preferences on this one
-- before **Restore these settings** replaces this device's recovery copy
-- before restoring a version with **Restore an earlier version**
-- before **Reset everything**
-- before any import
+- Incoming changes from another device that remove or replace something.
+- Restoring a version, or **Restore these settings**.
+- **Reset everything**.
+- Any import.
 
-The folder is inside the plugin's folder, usually `.obsidian/plugins/callout-studio/backups/`. Each new copy is checked after it is saved. When a verified copy with identical content already exists, that copy is reused. Why each copy was taken is recorded beside it, in that device's `labels-….json` file, and is how the **Restore an earlier version** page names it; the copies themselves are left exactly as older versions of Callout Studio expect them.
+The folder is usually `.obsidian/plugins/callout-studio/backups/`. Each device keeps its **ten newest** copies.
 
-Each device keeps its ten newest backup copies, shared across all reasons, with no additional daily or weekly copies. Cleanup runs at startup, after writing and verifying a new backup, and when reusing an existing copy. Upgrading therefore removes existing excess backups without waiting for a new backup. Copies needed together for a recovery operation take priority within the ten slots; an operation needing more than ten temporarily exceeds the limit until the next cleanup.
+> [!IMPORTANT]
+> This folder syncs only if your service includes it, and deleting the plugin folder deletes it. Keep an exported backup somewhere else too.
 
-Copies from other devices are left alone while those devices are still producing backups. When another device's newest backup is more than ninety days older than this device's newest backup, cleanup keeps only that other device's newest copy. An installation with no backups of its own does not thin other devices' copies. A device can still be in use without producing backups, so this is based on backup dates rather than device activity.
+To bring one back, use [Version history](#version-history).
 
-Backups written by Callout Studio 2.14 or earlier do not identify their device. They share a separate limit of ten newest copies, and excess copies are also deleted during startup cleanup. Each one is also deleted ninety days after it was saved, including the newest, because no current version replaces them with newer copies. The age is measured by this device's clock, at startup and whenever a new backup is saved.
+<details>
+<summary>How copies are saved and cleaned up</summary>
 
-These are limits per storage source and device, not a limit of ten rows on the **Restore an earlier version** page. The list combines those sources and merges identical setups. There is no single file-count or size limit for the whole folder, and some files are never removed automatically:
+Each copy is checked after saving, and an identical copy is reused. The reason for each copy is kept in a small `labels-….json` file beside it.
 
-- Exact copies of settings files or device recovery copies replaced because they could not be read are named `unreadable-….txt` and `recovery-copy-….txt`. These are preservation files, not versions listed on the **Restore an earlier version** page.
-- Files whose names are not recognized as current or legacy automatic backups are left alone, and so are the small `labels-….json` files that hold the reasons backups were saved.
+Cleanup runs at startup and when a backup is saved or reused. Copies needed together for a recovery come first, and may briefly pass ten.
 
-To bring back a readable backup, use [Restore an earlier version](#version-history). Routine backup copies are thinned automatically, but those exceptions mean the folder is not guaranteed to remain a fixed size.
+Copies from other devices are left alone while those devices still make backups. If a device's newest backup is more than ninety days older than yours, only that newest one is kept.
 
-The folder can sync if your provider includes it, and deleting the plugin folder removes it. A saved backup does not confirm that synchronization has completed. Keep an exported backup somewhere else as well.
+Backups from version 2.14 or earlier don't name their device. At most ten are kept, and each is deleted ninety days after it was saved.
+
+Never removed automatically:
+
+- `unreadable-….txt` and `recovery-copy-….txt`, exact copies of files that couldn't be read.
+- The `labels-….json` files, and files with names Callout Studio doesn't recognize.
+
+So the folder has no fixed maximum size.
+
+</details>
 
 ## Recover paused saving
 
-![The settings page while saving is paused, showing only the Saving is paused notice and its Restore these settings button](../../assets/user-guide/saving-paused.svg)
+Callout Studio pauses saving when it can't safely use its settings file. This protects your setup from being overwritten.
 
-*When the settings file is missing, the banner offers one step: **Restore these settings**.*
+![The Saving is paused notice for a missing settings file](../../assets/user-guide/saving-paused.svg)
 
-Callout Studio pauses saving when it cannot safely use its settings file. Your displayed setup may still be available from memory or a recovery copy kept on this device. Uninstalling the plugin on a synced device can remove the shared settings file on other devices too. A temporarily unavailable cloud file can look similar, so the plugin does not assume that missing settings should be reset.
+You are told in the status bar (a notice on mobile). Select it to open the settings, where a banner explains what happened and what to do.
 
-While saving is paused, desktop shows **Saving paused** in the status bar, and mobile shows a notice that stays until you dismiss it. When the settings file is missing at startup, a short notice says your notes are safe and that saving is paused; it stays until you dismiss it, and closes by itself once saving resumes. Select any of these to open Callout Studio settings, where a banner explains what is safe, what happened and what to do, in that order. While the app is open, Callout Studio also checks for the file again every minute, so a file that was still syncing is picked up without you doing anything. When saving resumes after a pause that lasted more than a few seconds, a short notice says saving is back on.
+Meanwhile the settings can't be changed. You can still view your callouts, export your setup, and browse and delete versions.
 
-While saving is paused, the settings page can't be changed, so nothing you change there is lost when Obsidian closes. You can still look through your callouts, export your current setup, and browse, inspect and delete versions. Resume saving before restoring a version.
+### What to do
 
-The startup notice uses Callout Studio's selected language when its translation is available. If that translation loads later, the notice text and settings link update automatically without reopening a notice you dismissed.
+1. If your setup is still shown, export a **Callout Studio backup** first.
+2. Check that the vault is downloaded, sync is running, and the device has space to write. If the file comes back, saving resumes by itself.
+3. If it doesn't, follow the banner. Open the case that matches below.
 
-1. If your setup is still displayed, use **Export → Callout Studio backup** to keep a separate JSON copy.
-2. Check that the vault is downloaded, the sync service is running, and the device has storage space and permission to write. Let pending synchronization finish. If the file returns and can be read, Callout Studio loads it and saving resumes on its own: it looks every minute while Obsidian is on screen, and when you come back to Obsidian.
-3. Then choose the action the banner offers:
-   - **The settings file is missing:** if the displayed setup is the one you want, select **Restore these settings** and review the confirmation, which says in plain words what is saved, what is backed up first, and what your sync service may send to your other devices. Callout Studio looks for the file once more before saving; if a readable file has come back, it loads that file instead of replacing it. Otherwise, this creates a settings file from that setup and resumes saving after a successful local write. If no previous setup is available, the action says **Create settings file**.
-   - **The settings file can't be read:** the banner says why. If the file is still downloading, or this device can't open it, wait for sync and select **Try again**. If the file is empty, damaged, has Git merge conflict markers, or was combined from two versions by a sync service, select **Replace settings file**. Callout Studio saves an exact copy of the current file in the backups folder, then writes a readable settings file. If the settings inside the file were intact - a sync service combined two versions of it - they are kept, and the button is shown as the recommended step instead of in red.
-   - **This device's recovery copy can't be read:** select **Discard recovery copy**. An exact copy is saved in the backups folder first, and your settings file isn't changed.
-   - **The settings file or recovery copy is from a newer version of Callout Studio:** update the plugin on this device. Neither is replaced, even if the settings file is missing or damaged.
-4. To go back to an earlier version, wait until saving resumes, then choose **Restore an earlier version** under **Danger zone** on the settings' main page. While saving is paused you can browse and compare versions there, but not restore one.
+The banner says what is wrong. For example, when sync combined two versions of the file:
 
-These actions work the same on desktop and mobile, including when the problem starts while Obsidian is open, and you don't need to recover from a particular device. Each one checks the file again before writing, and stops if it changed in the meantime. A failed write leaves saving paused so you can retry. A successful local save does not mean cloud synchronization has finished; let it finish before editing the setup on another device.
+![The notice for a settings file that two versions were combined into](../../assets/user-guide/saving-unreadable.svg)
 
-If changes you made on this device couldn't be saved, and newer settings from another device then replace them, a notice tells you. Your version is saved in the backups folder, and the **Restore an earlier version** page lists it as *Before changes from another device*.
+<details>
+<summary>The settings file is missing</summary>
 
-Don't copy files into the plugin folder by hand to recover. Other devices merge their newer settings back over a file copied in from an old backup, so the rollback wouldn't stick. Restoring with **Restore an earlier version** makes the old version an ordinary change that every device accepts.
+If the setup shown is the one you want, click **Restore these settings** and check the confirmation. Callout Studio looks for the file once more, and loads it if it has returned. Otherwise it writes a new one.
 
-The device recovery copy can survive plugin removal, but clearing Obsidian's app data can remove it. It is not a substitute for a separate backup. If this device can't update its recovery copy, for example because its storage is full, Callout Studio still saves your settings. It tells you once, and tries again with each later change.
+With no earlier setup, the button says **Create settings file**.
+
+Uninstalling the plugin on one synced device can remove the file on others. A cloud file that is not downloaded yet looks the same.
+
+</details>
+
+<details>
+<summary>The settings file can't be read</summary>
+
+- **Still downloading, or this device can't open it:** wait for sync, then click **Try again**.
+- **Empty, damaged, with Git conflict markers, or combined by sync:** click **Replace settings file**. An exact copy of the old file is saved to the backups folder first. If the settings inside are intact, they are kept.
+
+</details>
+
+<details>
+<summary>This device's recovery copy can't be read</summary>
+
+Click **Discard recovery copy**. A copy is saved to the backups folder first, and your settings file doesn't change.
+
+</details>
+
+<details>
+<summary>The file is from a newer version of Callout Studio</summary>
+
+Update the plugin on this device. Nothing is replaced.
+
+</details>
+
+To go back to an older version, wait until saving resumes, then use [Version history](#version-history).
+
+> [!WARNING]
+> Don't copy files into the plugin folder by hand. Other devices merge their newer settings over them. Restoring from Version history reaches every device properly.
+
+<details>
+<summary>More about paused saving</summary>
+
+On a missing file at startup, a short notice says your notes are safe. It stays until dismissed or saving resumes. Callout Studio checks for the file every minute, and when you return to Obsidian.
+
+These steps work on desktop and mobile. Each one checks the file again before writing. A failed write leaves saving paused so you can retry. A local save doesn't mean the cloud has finished syncing, so let it finish before editing elsewhere.
+
+If your unsaved changes are replaced by newer ones from another device, a notice tells you, and your version is listed as *Before changes from another device*.
+
+The device recovery copy survives removing the plugin, but not clearing app data. If it can't be updated, for example when storage is full, your settings are still saved and you are told once.
+
+</details>
 
 ## Use a synced vault
 
-When you add Callout Studio to a new device, or reinstall it, let your sync service finish before you change anything. Your callouts and settings appear once they arrive. Until you change a setting yourself, the new device doesn't save a settings file, so its defaults can't replace your setup on other devices.
+On a new device, or after reinstalling, **let sync finish before you change anything**. The new device saves no settings file until you change a setting, so its defaults can't replace your setup.
 
-Use one sync service for the vault, and check that it includes your configuration folder and plugin settings. Syncing notes alone does not guarantee that settings sync. Different configuration folders can intentionally keep devices' settings separate. Follow [Obsidian's sync guidance](https://obsidian.md/help/sync-notes).
+Use one sync service, and check that it includes your configuration folder. Syncing notes alone is not enough. Devices with different configuration folders keep separate settings. See [Obsidian's sync guidance](https://obsidian.md/help/sync-notes).
 
-| Method | What to check |
-| --- | --- |
-| iCloud | On iPhone/iPad, the vault must be inside **iCloud Drive → Obsidian**. On macOS 15 and later, select **Keep Downloaded** for the Obsidian folder; on macOS 14 and earlier, Obsidian recommends disabling **Optimize Mac Storage**, which affects all iCloud storage. Deleting a file propagates to other devices; removing its download is different. [Obsidian](https://obsidian.md/help/sync-notes), [Apple](https://support.apple.com/en-ca/104953). |
-| Obsidian Sync | Check vault configuration sync on each device. Plugin settings have their own sync behavior, including JSON conflict merging. [Sync settings](https://obsidian.md/help/sync/settings), [conflicts](https://obsidian.md/help/sync/troubleshoot). |
-| OneDrive, Google Drive, Dropbox | Keep the whole vault available locally: **Always keep on this device** in OneDrive, **Available offline** or mirroring in Drive, and **Make available offline** in Dropbox. Cloud placeholders may be inaccessible while offline. [OneDrive](https://support.microsoft.com/en-US/onedrive/save-disk-space-with-onedrive-files-on-demand-for-windows), [Drive](https://support.google.com/drive/answer/13401938?hl=en), [Dropbox](https://help.dropbox.com/sync/access-files-offline). |
-| Syncthing, Git / Working Copy | Allow devices to finish exchanging changes. Syncthing can create separate conflict copies; Git conflicts can leave markers in JSON that must be resolved. [Syncthing](https://docs.syncthing.net/users/syncing.html), [Git](https://git-scm.com/docs/git-merge#_how_conflicts_are_presented). |
-| Remotely Save, LiveSync | Verify configuration-folder syncing separately. Remotely Save excludes it by default and syncs while Obsidian is open; LiveSync has customization/hidden-file options. Do not combine these with another vault sync service. [Remotely Save](https://github.com/remotely-save/remotely-save#config-folder--files-and-bookmarks), [LiveSync](https://github.com/vrtmrz/obsidian-livesync). |
+What to check for your service:
 
-These recovery safeguards work with the files visible to Obsidian; they cannot control a provider's exclusions, connectivity, delayed deletions or conflict policy. They are not a guarantee of compatibility with every service or mobile setup.
+<details>
+<summary>iCloud</summary>
+
+- On iPhone and iPad, the vault must be inside **iCloud Drive → Obsidian**.
+- On macOS 15 and later, choose **Keep Downloaded** for the Obsidian folder. On macOS 14 and earlier, Obsidian recommends turning off **Optimize Mac Storage**, which affects all of iCloud.
+- Deleting a file deletes it on every device. Removing its download is not the same.
+
+More: [Obsidian](https://obsidian.md/help/sync-notes), [Apple](https://support.apple.com/en-ca/104953).
+
+</details>
+
+<details>
+<summary>Obsidian Sync</summary>
+
+Check that vault configuration sync is on for each device. Plugin settings sync in their own way, including merging conflicting JSON.
+
+More: [Sync settings](https://obsidian.md/help/sync/settings), [conflicts](https://obsidian.md/help/sync/troubleshoot).
+
+</details>
+
+<details>
+<summary>OneDrive, Google Drive and Dropbox</summary>
+
+Keep the whole vault on the device:
+
+- **OneDrive:** **Always keep on this device**.
+- **Google Drive:** **Available offline**, or mirroring.
+- **Dropbox:** **Make available offline**.
+
+Files that are only in the cloud may be unreachable offline.
+
+More: [OneDrive](https://support.microsoft.com/en-US/onedrive/save-disk-space-with-onedrive-files-on-demand-for-windows), [Drive](https://support.google.com/drive/answer/13401938?hl=en), [Dropbox](https://help.dropbox.com/sync/access-files-offline).
+
+</details>
+
+<details>
+<summary>Syncthing, Git and Working Copy</summary>
+
+Let your devices finish exchanging changes. Syncthing can create conflict copies. Git conflicts can leave markers inside the JSON that you need to resolve.
+
+More: [Syncthing](https://docs.syncthing.net/users/syncing.html), [Git](https://git-scm.com/docs/git-merge#_how_conflicts_are_presented).
+
+</details>
+
+<details>
+<summary>Remotely Save and LiveSync</summary>
+
+Check configuration folder syncing separately. Remotely Save leaves it out by default and syncs only while Obsidian is open. LiveSync has options for customization and hidden files. Don't combine either with another sync service.
+
+More: [Remotely Save](https://github.com/remotely-save/remotely-save#config-folder--files-and-bookmarks), [LiveSync](https://github.com/vrtmrz/obsidian-livesync).
+
+</details>
+
+Callout Studio can only protect the files Obsidian sees. It can't control what your service leaves out, delays or does on conflicts.

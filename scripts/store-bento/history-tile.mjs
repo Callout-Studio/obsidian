@@ -2,7 +2,8 @@
  * The "Version history" tile body shared by the store bento (image 05) and the
  * README feature grid: today's heading on the timeline and its first two
  * versions, with their times, dots and buttons, cut from the guide's Version
- * history page picture and scaled to the tile's width. A third version follows
+ * history page, drawn wide (05-history.svg, written by render-user-guide.mjs
+ * beside the guide's own picture) and scaled to the tile's width. A third version follows
  * the second and is cut off by the tile's bottom edge, with the timeline running
  * on beside it, so the list reads as continuing. (The guide puts a "yesterday"
  * heading between the second and third versions; it would push the third one out
@@ -12,7 +13,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-/** The part of the guide picture both tiles show, in the guide's own coordinates. */
+/** The part of the wide picture both tiles show, in its own coordinates. */
 const CROP = { x: 100, y: 176, w: 700, h: 195 };
 
 /**
@@ -22,7 +23,7 @@ const CROP = { x: 100, y: 176, w: 700, h: 195 };
  * @param {{ x: number, y: number, w: number }} view Where the crop lands in the tile; its height follows from the width.
  */
 export function historyTile(root, component, rect, view) {
-    const source = readFileSync(path.join(root, "assets/user-guide/version-history.svg"), "utf8");
+    const source = readFileSync(path.join(root, "assets/store-screenshots/desktop/components/05-history.svg"), "utf8");
     // The guide's version boxes and timeline dots, in its own coordinates.
     const boxes = [...source.matchAll(/<rect x="195" y="([\d.]+)" width="604" height="([\d.]+)" rx="12"/g)]
         .map(match => ({ top: Number(match[1]), bottom: Number(match[1]) + Number(match[2]) }));
@@ -37,7 +38,7 @@ export function historyTile(root, component, rect, view) {
     // The guide ends the last version's timeline at its dot; carry it to the cut.
     const lineTop = next.tileY + (dots[2] - next.y) * scale;
     const lineX = view.x + (179 - CROP.x) * scale;
-    return component("version-history", [CROP.x, CROP.y, CROP.w, CROP.h], view.x, view.y, view.w, CROP.h * scale)
-        + component("version-history", [CROP.x, next.y, CROP.w, next.h], view.x, next.tileY, view.w, next.h * scale, 0)
+    return component("05-history", [CROP.x, CROP.y, CROP.w, CROP.h], view.x, view.y, view.w, CROP.h * scale)
+        + component("05-history", [CROP.x, next.y, CROP.w, next.h], view.x, next.tileY, view.w, next.h * scale, 0)
         + rect(lineX, lineTop, scale, next.tileY + next.h * scale - lineTop, "rgb(51, 51, 51)");
 }

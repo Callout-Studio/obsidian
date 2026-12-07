@@ -581,13 +581,32 @@ not a substitute for checking the window in Obsidian and on an iPhone.
 
 ### User-guide SVG renders
 
-`node scripts/render-user-guide.mjs` generates the local illustrations for
-the user guide, apart from the hand-made pictures below. Pass scene names to regenerate selected assets;
+`node scripts/render-user-guide.mjs` generates every illustration in
+`assets/user-guide/`; none is made by hand. Pass scene names to regenerate selected assets;
 `--all` also regenerates the approved chapter 02 examples. It bundles the production
 settings, editors, pickers, context actions, sidebar components, decorators,
 registry, CSS injector, and Reading view postprocessor into isolated Chromium
 pages. The pages use dark mode and synthetic sample data; they cannot open a
 vault or save settings. All page network requests are blocked and fail the run.
+
+**Size and frame.** Every picture is 640px wide (`PICTURE_WIDTH`), the width of
+the docs site's text column, and framed with the line and corner radius of the
+code and Result boxes there (`FRAME`), so the three line up and a picture's text
+shows at its real size. The scene's root element is the whole picture: it takes
+that width, draws no edge or shadow of its own and has no padding around it. The
+one exception is `version-history`, drawn a second time in the older wide layout
+into `assets/store-screenshots/desktop/components/05-history.svg`
+(`CUT_SOURCES`), because other artwork cuts its tile from that drawing by
+coordinates (`scripts/store-bento/history-tile.mjs`).
+
+Scenes live in `scripts/user-guide/scenes*.mjs`, grouped by what they draw:
+boxes of the settings pages (`-settings`), menus, the command palette and the
+ribbon button (`-menus`), the color, icon and metadata pickers (`-pickers`), the
+import, restore and conversion questions (`-flows`), and the older groups
+(`-design`, `-management`, `-sidebars`, `-formats`, `-integration`, `-web`). Add
+a picture only where it shows what the page's text and Result boxes cannot: a
+rendered callout is already shown by the Result box under its code. The exporter
+paints in DOM order, so a scene appends an overlay such as a tooltip last.
 
 `scripts/user-guide/obsidian-runtime.ts` supplies Obsidian's DOM helpers and
 basic modal/control shells. The embedded Obsidian editor is unavailable in this
@@ -601,7 +620,7 @@ note scans, and conversion plans come from synthetic data; destructive actions
 are never confirmed. These are source-rendered illustrations, not a complete
 Obsidian session or a check of its Live Preview internals.
 
-The sidebar views (`find-results`, `find-picker`, `conversion-review`) are not
+The sidebar views (Find callouts, Review conversion and Publish to the web) are not
 drawn as a window of their own. `scripts/user-guide/sidebarWindow.mjs` pictures
 the slice of Obsidian's window they live in: the view at a real sidebar's width
 (340px) in the right sidebar, under the tab row Obsidian draws there (Backlinks,
@@ -609,8 +628,7 @@ Outgoing links, Tags, Outline, and the plugin's own tab selected, then the colla
 button), beside the open note, drawn as placeholder lines that begin at the
 window's left edge. The sidebar's elements carry Obsidian's own class names, so
 its stylesheet draws them; `.guide-window` in `render-user-guide.mjs` lays the
-window out. The window is a bordered, rounded card in the picture's usual 24px
-frame, as a modal is in the other guide images.
+window out. The window is the whole picture, and the shared frame is its edge.
 
 The renderer reads `app.css`, the Lucide geometry table, and the table of icons
 Obsidian draws itself (the sidebar's Backlinks and Outgoing links tabs, its collapse
@@ -620,7 +638,7 @@ Obsidian. On macOS it prefers the newest installed update archive in
 `/Applications/Obsidian.app/Contents/Resources/obsidian.asar`. Set `OBSIDIAN_ASAR`
 for another location, or supply `OBSIDIAN_APP_CSS`, `OBSIDIAN_ICON_DATA`, and
 `OBSIDIAN_VERSION` together to use extracted assets (add `OBSIDIAN_GLYPH_DATA`, a
-JSON object of that icon table, for the three sidebar scenes, which fail without
+JSON object of that icon table, for the sidebar scenes, which fail without
 it). The host uses that version
 for API checks, so the callout color format matches the loaded core stylesheet.
 `PLAYWRIGHT_MODULE` selects an existing Playwright
@@ -645,9 +663,8 @@ fonts. The committed assets in
 `foreignObject`, scripts, or external resources. Markdown embeds them with
 relative image paths. Regenerate them after changing the illustrated components;
 check their vector output visually as well as checking the runner's assertions.
-New illustrations have a maximum height of 760 SVG pixels including padding.
-Their window body scrolls or clips within 704 pixels, retaining the production
-header and footer instead of expanding long forms. Text uses local font fallbacks;
+A picture is at most 704px tall: a window's body scrolls or clips there,
+retaining the production header and footer instead of expanding long forms. Text uses local font fallbacks;
 emoji remain Unicode text and follow the viewer's emoji font. The exporter keeps
 each line in logical text order for bidirectional shaping, preserves uppercase
 transforms and letter spacing, and adjusts spacing without stretching glyphs.
@@ -655,11 +672,7 @@ Modern color spaces and gradient stops are converted to portable sRGB values.
 A hard `box-shadow` ring (`0 0 0 1px colour`: no offset, no blur) is drawn as a
 stroke outside the box, which is how Obsidian outlines a note's card in the
 Find callouts and Review conversion sidebars; soft and inset shadows are left
-out. Those two scenes also give their pane Obsidian's sidebar surface
-(`--background-secondary`) and cut the picture to it (`sidebarPanel` in
-`scenes-sidebars.mjs`), since the cards are the primary colour on it: on the
-page's own colour they would not show; the view fills the pane, since Obsidian
-takes its 40px header off the view's height and the picture has none.
+out. An underlined link keeps its line.
 A gradient layer is painted where its `background-size` and position put it,
 so a checkbox's tick bar (`0% 2px` when unticked) stays empty; a `::before` or
 `::after` that is a flex container's only box is placed by the container's
@@ -698,13 +711,15 @@ tree's context as the settings tab does and hands the tree to the test renderer
 step for step), inside a frame shaped like the settings window
 (`.modal.mod-settings`). Every renderer sizes that frame through
 `scripts/user-guide/settingsPageLayout.mjs`, each with its own picture's width
-(the guide 850, the store 780, the phone 430 × 684): left to app.css it would
+(the guide 640, and 850 for the wide Version history copy; the store 780; the
+phone 430 × 684): left to app.css it would
 be a 560-pixel dialog, narrow enough that a callout row keeps fewer of its ids
 and cuts its name sooner, as it does in a narrow tab. On the phone, Obsidian names a page in the
 window's header, which the frame does not draw, so the store's phone picture
 shows the page's own title bar instead. A scene names a sub-page by its page ids, as
-`openPagePath` does; the paused-saving example keeps only the main page's
-notices box and Version history box (`boxes`), and the language selector opens
+`openPagePath` does; a scene that pictures part of the main page names the boxes
+it keeps (`boxes`; paused saving keeps the notices and Version history boxes), and
+the language selector opens
 Obsidian's own menu inside the frame. The renderer imports the test stub by its
 path, so `scripts/user-guide/guideRuntime.mjs` (used by every render script)
 points that import at the runtime as well as aliasing `obsidian`; the runtime's
@@ -734,10 +749,6 @@ proportions: one scale, from the width, because the outline's font is not the
 page's. File-group headings in the find and conversion illustrations have
 transparent backgrounds. These framing overrides are confined to the
 documentation fixtures.
-
-Three pictures in the folder are not scenes: `metadata-color-scope.svg`,
-`metadata-menu.svg` and `metadata-separators.svg` (user guide chapter 13, Callout metadata) were
-made by hand and are not regenerated.
 
 ### README illustrations
 
@@ -793,8 +804,8 @@ temporary raster previews belong outside the asset directory.
 `03-more-features.svg` is the transparent 1200 × 556 feature grid (the bento of
 desktop image 05 without its central tile). `node scripts/render-readme-features.mjs`
 composes it, with no browser, from the fragments image 05 uses: the five captures
-in `assets/store-screenshots/desktop/components/` and the guide's Version history
-picture. Refresh those first (the five `render-store-bento-*.mjs` captures, and
+in `assets/store-screenshots/desktop/components/` and the wide Version history
+drawing (`05-history.svg` there). Refresh those first (the five `render-store-bento-*.mjs` captures, and
 `node scripts/render-user-guide.mjs version-history`), because the grid embeds
 copies of them. Two tiles are cut on purpose so the list reads as continuing:
 Find callouts ends between the two lines of its second result, and Version

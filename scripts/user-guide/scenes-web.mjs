@@ -114,7 +114,17 @@ async function webSetupQuartz(plugin) {
 	);
 }
 
+async function webSetupGarden(plugin) {
+	plugin.localState.webExport = { service: "garden" };
+	await openPanel(plugin, 660);
+	return metadata(
+		"Set up Digital Garden",
+		"The production Publish to the web panel with Digital Garden chosen, its numbered steps one under another. Nothing is written.",
+	);
+}
+
 export const scenes = {
 	"web-setup": webSetup,
+	"web-setup-garden": webSetupGarden,
 	"web-setup-quartz": webSetupQuartz,
 };

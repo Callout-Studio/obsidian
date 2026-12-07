@@ -5,7 +5,7 @@ import { IconPicker } from "../../src/settings/iconpicker/IconPickerModal.ts";
 import { IconLibrariesModal } from "../../src/settings/iconpicker/IconLibrariesModal.ts";
 import { ICON_SOURCE_IDS, getSource } from "../../src/icons/registry.ts";
 import { derivePaletteFromColor } from "../../src/utils/colorUtils.ts";
-import { mountSettings, openModal } from "./fixture-host.mjs";
+import { mountSettings, openModal, trimEmptyGrid } from "./fixture-host.mjs";
 
 async function waitFor(predicate, label) {
 	for (let frame = 0; frame < 180; frame++) {
@@ -67,6 +67,7 @@ async function iconPicker(plugin, icon, query, metadata) {
 	// Searching replaces the grid after the initial selection was scrolled into
 	// view. Show the results from their start, as when the user scrolls back up.
 	modal.modalEl.querySelector(".icon-picker-content").scrollTop = 0;
+	trimEmptyGrid(modal.modalEl);
 	return result;
 }
 

@@ -1,133 +1,189 @@
 # Editing, replacing & deleting
 
-Changes to a callout's color, icon, name, or IDs take effect everywhere the callout appears. Your notes themselves change only when you say so: if saving would change something they hold, Callout Studio asks first. See [Remove, rename or move an ID](#remove-rename-or-move-an-id).
+A change to a callout's color, icon, name or IDs shows everywhere the callout appears.
 
-Your callouts are in **Settings → Callout Studio → My callout types**, Obsidian's in **Built-in callouts**, and your theme's in **Callouts from your theme**. Each page lists every callout, with a search field above that finds one by its name or any of its IDs. Obsidian's **Search settings…** finds your own callouts too, the same way.
+Your notes themselves change only when you say so. If saving would change what they hold, Callout Studio [asks first](#remove-rename-or-move-an-id).
 
-A callout's three-dot menu groups its actions, with a line between groups. It opens under the three-dot button, like **More options** on Obsidian's own plugin list, and pressing the button again closes it. Right-clicking anywhere on a callout row opens the same menu where you clicked.
+## Where your callouts are
 
-1. **Find callouts**, with the number of uses as a small faint number at the end of the line.
+Open **Settings → Callout Studio**:
+
+- **My callout types:** your callouts.
+- **Built-in callouts:** Obsidian's callouts.
+- **Callouts from your theme:** your theme's callouts.
+
+Each page has a search field that finds a callout by name or ID. Obsidian's **Search settings…** finds your callouts too.
+
+## The three-dot menu
+
+Open a callout's three-dot menu, or right-click its row.
+
+![A callout's three-dot menu, with its actions in groups](../../assets/user-guide/row-menu.svg)
+
+The actions come in groups:
+
+1. **Find callouts**, with the number of uses.
 2. **Replace in vault…** and **Convert uses to plain text**, which change your notes.
-3. **Duplicate**, **Reset to default** or **Use default fallback style**, which change the callout itself.
+3. **Duplicate**, **Reset to default** or **Use default fallback style**, which change the callout.
 4. **Delete**, in red.
 
-A row shows only the actions that apply to it, and a group with nothing in it leaves no line. When the count shows that no note uses the callout, **Find callouts** shows 0 and is greyed out. If the count arrives after the menu opened and it is 0, **Replace in vault…** and **Convert uses to plain text** are greyed out too.
+You see only the actions that apply to that row.
 
-On desktop and tablet, a callout's three-dot menu closes when you scroll the
-settings list or resize the window. On a phone, Obsidian opens the menu at the
-bottom of the screen; it opens and stays open even as the keyboard closes and
-the page adjusts. Rotating the device or leaving Settings closes the menu on
-every device. You can still scroll inside a long menu. Scrolling the settings
-list also cancels a menu that is still waiting to open, on any device. Open the
-three-dot menu again when you need it.
+<details>
+<summary>How the menu behaves</summary>
+
+When no note uses the callout, **Find callouts** shows 0 and is greyed out. If that count arrives after the menu opened, **Replace in vault…** and **Convert uses to plain text** grey out too.
+
+The menu opens under the button, and a second press closes it. On a computer or tablet, scrolling the settings or resizing the window also closes it. On a phone, it opens at the bottom of the screen and stays open while the keyboard closes. Rotating the device or leaving Settings closes it everywhere. A long menu scrolls inside itself.
+
+</details>
 
 ## Edit a callout
 
-Click the pencil beside a callout to open its editor. Save the new color, icon, name, IDs, or icon adjustments when you are finished.
+Click the pencil beside a callout. Change what you like and click **Save changes**.
 
-While you edit, only the live previews inside the editor change. Your notes and the list in settings keep showing the saved callout until you click **Save changes**, so opening and closing the editor stays quick even in a vault with hundreds of callouts. This holds for built-in callouts too. The preview still shows what your theme, your CSS snippets and Obsidian itself give the callout by its name, such as a built-in's theme colour or a border a snippet adds to `[!plan]`.
+![Editing a built-in callout, with reset arrows beside the changed icon and color](../../assets/user-guide/edit-callout.svg)
 
-![Editing a customized built-in callout, with reset arrows beside its changed icon and color](../../assets/user-guide/edit-callout.svg)
+Only the previews in the editor change while you work. Your notes keep showing the saved callout until you save.
 
-When you customize one of Obsidian's thirteen built-in callouts, small return arrows appear beside changed IDs, icons, and colors. Each icon-adjustment group also gets its own return arrow, beside its heading, when its sliders change; it resets the size and both offsets for that callout format without touching the other two formats. To undo every customization on that built-in type at once, open its three-dot menu and choose **Reset to default**.
+The preview also shows what your theme, snippets and Obsidian add to the callout by its name.
 
-Resetting **Callout IDs** restores Obsidian's original ID and aliases. Custom aliases it removes leave the callout when you save; if your notes use them, Callout Studio asks what should happen to those notes first, as for any ID you remove. If another callout already uses one of the original aliases, the draft stays unchanged and the IDs field shows the conflict.
+### Reset a built-in callout
 
-**Reset to default** in the three-dot menu removes the IDs you added, too. If your notes use one, it first opens **Update your notes?**:
+Changed IDs, icons, colors and icon adjustments each get a small return arrow. An adjustment arrow resets only its own format.
 
-- **Leave them as they are** is chosen when the window opens. Your notes don't change. Callouts written with an ID you added fall back to the default style.
-- **Change them to** rewrites them to one of the built-in callout's own IDs and offers **Undo**.
+To undo everything at once, choose **Reset to default** in the three-dot menu.
 
-The window's **Reset to default** button resets the callout with your answer. **Cancel** changes nothing.
+Reset to default also removes the IDs you added. If your notes use one, **Update your notes?** opens first:
+
+- **Leave them as they are** (chosen at first): your notes don't change, and those callouts get the default style.
+- **Change them to:** rewrites them to one of the built-in's own IDs, with **Undo**.
+
+**Cancel** changes nothing.
+
+<details>
+<summary>Resetting only the Callout IDs</summary>
+
+The return arrow on **Callout IDs** restores Obsidian's ID and aliases. Your own aliases leave the callout when you save, and if notes use them, you are asked what to do first.
+
+If another callout now holds one of the original aliases, nothing changes and the field shows the conflict.
+
+</details>
 
 ## Remove, rename or move an ID
 
-Saving never changes your notes behind your back. When a change you made in the editor touches callouts already in your notes, **Save changes** first opens **Update your notes?**. It lists what you changed, such as an ID you removed, or a new display name that changes the callout's main ID with it. It then says how many callouts in how many notes this affects, and asks one question about all of it:
+Saving never changes your notes behind your back.
 
-- **Leave them as they are** is chosen when the window opens. Your notes don't change. Callouts written with an old ID, such as `[!test]`, fall back to the default style, like any callout type Callout Studio doesn't know.
-- **Change them to** rewrites every old ID in your notes to one of this callout's own IDs, the main ID unless you pick another from the box beside it. Like **Replace in vault…**, it also changes titles Callout Studio wrote to match, such as *Idea* to *Insight*. A title you wrote yourself stays.
+When your edit affects callouts already in your notes, **Save changes** first opens **Update your notes?**. It lists what changed and how many callouts and notes are affected.
 
-When only the display name changed and the ID stayed the same, the question is about titles that still read the old name: **Leave them as they are**, or **Change them to** the new name.
+![The Update your notes? window, after renaming a callout and removing an ID](../../assets/user-guide/note-changes.svg)
 
-![The Update your notes? window after renaming Idea to Insight and removing its test ID: both changes listed above one question](../../assets/user-guide/note-changes.svg)
+You answer one question:
 
-Press **Save changes** to save with your answer, or **Cancel** to go back to the editor with nothing saved. If no note uses what you changed, nothing is asked. If some notes can't be read, the window still asks, without numbers.
+- **Leave them as they are** (chosen at first): your notes don't change. Callouts with an old ID, such as `[!test]`, get the default style.
+- **Change them to:** rewrites each old ID to one of this callout's IDs, the main one unless you pick another. Titles that Callout Studio wrote change too, such as *Idea* to *Insight*. Your own titles stay.
 
-To keep an old ID working without changing your notes, add it back in the **Callout IDs** field before you save; then it isn't leaving, and nothing is asked. To give it to another callout instead, see [Move an ID to another callout](#move-an-id-to-another-callout).
+Then click **Save changes**, or **Cancel** to go back with nothing saved.
 
-When notes were changed, the notice offers **Undo** for a few seconds. Undo puts back the notes, unless you've edited them since; it doesn't undo the edit to the callout. An ID you removed stays removed, so notes put back to it fall back to the default style until you add the ID again.
+If you changed only the display name, the question is about titles that still read the old name.
+
+Nothing is asked when no note uses what you changed.
+
+### Keep an old ID, or undo
+
+To keep an old ID working, add it back in **Callout IDs** before saving.
+
+After notes were changed, the notice offers **Undo** for a few seconds. It restores the notes, unless you have edited them since. It does not undo the change to the callout, so a removed ID stays removed.
+
+If some notes can't be read, the window still asks, without numbers.
 
 ### Move an ID to another callout
 
-An ID belongs to one callout. If you type one that another callout has, a message under the **Callout IDs** label says which callout it belongs to. When it can move, the message offers **move it here**: the ID joins this callout, and a note under **Callout IDs** says it moves when you save. On **Save changes**, the other callout gives the ID up and this one takes it. No note changes: callouts written with that ID simply take this callout's style.
+An ID belongs to one callout. If you type one that is taken, a message says whose it is. When it can move, click **move it here**.
 
-![The Idea callout's editor after typing project, an ID of Project note, with the move it here offer under the Callout IDs label](../../assets/user-guide/id-move-here.svg)
+![Typing an ID that another callout has, with the move it here link](../../assets/user-guide/id-move-here.svg)
 
-You can also do it in two steps: remove the ID from the callout that has it and choose **Leave them as they are**, then add the ID to the other callout. Your notes don't change either way.
+When you save, this callout takes the ID. No note changes: callouts written with that ID take this callout's style.
 
-- **To make an ID a callout of its own**, create a new callout with that name, then choose **move it here**.
-- **To make a callout an extra ID of another one**, delete it first (its notes are not touched), then add its ID to the other callout.
-- **Some IDs can't move**: the IDs Obsidian gives its built-in callouts, IDs your theme draws, and another callout's first ID. The message says which.
+- **Make an ID its own callout:** create a callout with that name, then **move it here**.
+- **Turn a callout into an extra ID of another:** delete it first, then add its ID to the other one.
+- **IDs that can't move:** Obsidian's built-in IDs, IDs your theme draws, and another callout's first ID.
 
 ## Duplicate a custom callout
 
-Open a saved custom callout's three-dot menu and choose **Duplicate**. The copy keeps the original's complete saved appearance and settings, including its icon adjustments and any link to a deleted color palette. A deleted palette stays marked as **Deleted color** in the copy's editor.
+Choose **Duplicate** in the three-dot menu.
 
-The copy receives a new name and ID ending in `copy`, then `copy 2`, `copy 3`, and so on when needed. Additional IDs receive their own unique copy suffixes. Long names and IDs are shortened to leave room for the suffix. Existing callouts in your notes keep using the original.
+The copy keeps the whole look and settings. Its name and ID end in `copy`, then `copy 2`, and so on. Your notes keep using the original.
 
-After the copy is saved, **My callout types** opens and the copy's row flashes, with a notification confirming success. If duplication fails, an error notification appears. No incomplete copy is added; if a later saving step fails after the complete copy has reached storage, that valid copy is kept.
+**My callout types** then opens and the new row flashes.
 
-**Duplicate** is available for saved custom callouts; Obsidian's built-in callouts and callouts supplied only by a theme do not offer it.
+Built-in callouts and theme-only callouts can't be duplicated.
+
+<details>
+<summary>More about duplicating</summary>
+
+A link to a deleted color palette is copied too, and shows as **Deleted color**.
+
+Extra IDs get their own suffixes, and long names are shortened to make room.
+
+If duplicating fails, you see an error and no half-made copy is added. If a later saving step fails after the full copy was stored, that copy is kept.
+
+</details>
 
 ## Replace a callout across the vault
 
-Use **Replace in vault** when every use of one type should become another:
+Use this when every use of one type should become another.
 
 1. Open the callout's three-dot menu.
 2. Choose **Replace in vault**.
-3. Select the replacement callout. You can type to filter the list; pressing **Enter** selects the top match.
-4. Choose **Replace**.
+3. Pick the new callout. Type to filter; **Enter** takes the top match.
+4. Click **Replace**.
 
-![Choosing Tip as the replacement callout in the Replace in vault window](../../assets/user-guide/replace-callout.svg)
+![Choosing the replacement in the Replace in vault window](../../assets/user-guide/replace-callout.svg)
 
-**Replace** stays dimmed until you have chosen the callout to replace it with. Press it and a message says what to choose.
+Block, Heading and Inline uses all change, and their content stays. This edits your notes, so only the **Replace** button starts it, never **Enter**.
 
-On desktop, the replacement search is ready for typing when the window opens. On a phone or tablet, tap it to bring up the keyboard.
-
-Callout Studio updates matching Block, Heading, and Inline callouts throughout the vault while keeping their content. The change edits your notes directly, so **Enter** never starts it; only the **Replace** button does.
-
-When it finishes, the notice offers **Undo** for a few seconds. Undo puts back every note the replacement changed, unless you've edited that note since; those are left as they are, and the message says how many. Only the most recent replacement or conversion can be undone, and only until Obsidian is closed.
+The notice offers **Undo** for a few seconds. It restores every changed note you haven't edited since. Only the latest replacement or conversion can be undone, until Obsidian closes.
 
 ## Delete a custom callout
 
-Choose **Delete** from the same three-dot menu. Delete removes the callout's definition from your list and never changes a note.
+Choose **Delete** in the three-dot menu. It removes the callout from your list. It never changes a note.
 
-- If no note uses the callout, it is deleted right away.
-- If notes use it, Callout Studio first says how many times and in how many files, and asks you to confirm. Those callouts stay in your notes exactly as you wrote them; they just fall back to the default style, the same look as any callout type Callout Studio doesn't know.
-- If the callout is your **Default fallback callout**, Callout Studio always asks first, even when no note uses it. Deleting it makes Note the fallback, so every callout without a style of its own changes look.
+- **No note uses it:** it is deleted right away.
+- **Notes use it:** you are asked first, with the number of uses and files.
+- **It is your Default fallback callout:** you are always asked, because **Note** becomes the fallback.
 
-The notice that follows offers **Undo** for a few seconds. Undo brings the callout back with its icon and colors, and makes it the fallback again if it was one. If you've made a new callout with the same ID in the meantime, Undo leaves the new one alone.
+![The question before deleting a callout that notes use](../../assets/user-guide/delete-confirm.svg)
 
-Notes that still use a deleted callout keep it, so **Scan for callouts** finds it again and adds it back to your list, without its old design. Importing it again, for example from Callout Manager, also brings it back.
+Callouts left in your notes stay as you wrote them. They just get the default style.
 
-Obsidian's built-in callout types are permanent and cannot be deleted. To undo your changes to one, choose **Reset to default**. Callout types your theme supplies cannot be deleted either. Both still offer **Replace in vault** and **Convert uses to plain text**.
+### Getting it back
 
-While saving is paused, Delete is unavailable: the deletion couldn't be saved, so the callout would come back the next time Obsidian starts.
+- **Undo** in the notice brings it back with its icon and colors, and as the fallback if it was one. A new callout with the same ID is left alone.
+- **Scan for callouts** finds it in your notes and adds it again, without its old design.
+- Importing it again also brings it back.
+
+Built-in and theme callouts can't be deleted. Both still offer **Replace in vault** and **Convert uses to plain text**.
+
+While saving is paused, **Delete** is unavailable, because the deletion couldn't be saved.
 
 ## Convert a callout's uses to plain text
 
-To remove a callout from your notes but keep its text, choose **Convert uses to plain text** from the three-dot menu. Every kind of callout offers it, as long as a note uses it.
+To remove a callout from your notes but keep the text, choose **Convert uses to plain text**. You confirm first.
 
-Callout Studio says how many times the callout appears and in how many files, and asks you to confirm. Each use then becomes ordinary text:
+| Format | Before | After |
+| --- | --- | --- |
+| Heading | `## [!type] Title` | `## Title` |
+| Heading, no title | `## [!type]` | `## type` |
+| Inline | `[!type]{text}` | `text` |
+| Inline, no text | `[!type]` | `type` |
 
-- **Block callout:** the `[!type]` marker goes, and the callout's title stays as a line of its own above its content. If text sat right above a callout with no blank line between them, a blank line is added so the two stay separate paragraphs.
-- **Heading callout:** `## [!type] Title` becomes `## Title`. A heading with no title of its own keeps the type as the note writes it: `## type`.
-- **Inline callout:** `[!type]{text}` keeps only its text. Without `{text}`, the type stays as the note writes it: `[!type]` becomes `type`.
+A **block** callout loses its `[!type]` marker. Its title stays as a line above the content. A blank line is added if text sat right above it.
 
-Heading and inline callouts follow the same rules as **Convert to standard Markdown** in the [Danger zone](18-danger-zone.md). An inline callout that can't be read safely, such as one with another inline callout inside its `{…}`, is left unchanged.
+Heading and inline callouts follow the same rules as **Convert to standard Markdown** in the [Danger zone](18-danger-zone.md). An inline callout that can't be read safely, such as one with another inside its `{…}`, is left as it is.
 
-The callout type itself stays in your list. To remove it as well, choose **Delete** afterwards: with no uses left, it's deleted right away.
+The callout type stays in your list. You can delete it afterwards.
 
-If some notes cannot be updated, Callout Studio reports the incomplete work; the notes it already converted stay converted. Resolve the file or sync problem and run the action again to finish.
+The notice offers **Undo**, which restores every changed note you haven't edited since.
 
-When it finishes, the notice offers **Undo**. It puts back every note the conversion changed, unless you've edited that note since.
+If some notes can't be updated, you are told, and the converted ones stay converted. Fix the file or sync problem and run it again.

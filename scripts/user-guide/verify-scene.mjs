@@ -16,14 +16,15 @@ export async function verifyScene(page, name, selector) {
 			require(root.querySelectorAll('input[type="range"]').length === 9, "expected independent adjustment controls for all three roles");
 			const preview = root.querySelector(".cs-live-preview-render");
 			require(preview && !preview.textContent.includes("[!"), "sample Markdown was not processed");
-			for (const selector of ['.cs-heading-callout[data-callout="project note"]', '.cs-inline-callout[data-callout="project note"]', '.callout[data-callout="project-note"]']) {
+			// The editor draws its draft under a stand-in ID, never the typed one.
+			for (const selector of ['.cs-heading-callout[data-callout="new-callout-preview"]', '.cs-inline-callout[data-callout="new-callout-preview"]', '.callout[data-callout="new-callout-preview"]']) {
 				const role = preview.querySelector(selector);
 				require(role && role.querySelector("svg path"), `missing rendered role or icon: ${selector}`);
 			}
 			const block = preview.querySelector(".callout");
 			require(getComputedStyle(block).backgroundColor !== "rgba(0, 0, 0, 0)", "block callout lost its background");
 			require(getComputedStyle(block.querySelector(".callout-title")).color !== getComputedStyle(root).color, "block title lost its accent color");
-			require(document.querySelector("#callout-studio-dynamic-css").textContent.includes("project-note"), "missing actual generated callout CSS");
+			require(document.adoptedStyleSheets.some(sheet => [...sheet.cssRules].some(rule => rule.cssText.includes("new-callout-preview"))), "missing actual generated callout CSS");
 			require(root.innerText.includes("Create callout"), "missing create action");
 		} else if (name === "create-autocomplete") {
 			require(root.querySelector(".cm-content").textContent === "> [!project", "wrong CodeMirror source");
@@ -36,7 +37,7 @@ export async function verifyScene(page, name, selector) {
 			require(root.innerText.trim().length > 20, "missing source-rendered UI text");
 			require(root.getBoundingClientRect().height <= 704.5, "window exceeds documentation height limit");
 			for (const preview of root.querySelectorAll(".cs-live-preview-render")) require(!preview.textContent.includes("[!"), "unprocessed callout preview");
-			if (name.startsWith("palette-")) {
+			if (name === "palette-editor" || name === "palette-gradient") {
 				const preview = root.querySelector(".cs-live-preview-render");
 				for (const selector of [".cs-heading-callout", ".cs-inline-callout", ".callout"]) {
 					const role = preview?.querySelector(selector);
@@ -44,9 +45,20 @@ export async function verifyScene(page, name, selector) {
 					if (name === "palette-gradient") require(getComputedStyle(role).backgroundImage.startsWith("linear-gradient("), "missing source gradient");
 				}
 			}
-			if (name.startsWith("icon-") && name !== "icon-libraries") require(root.querySelector(".icon-picker-grid .icon-picker-cell.is-selected"), "missing selected production icon");
+			if (name === "icon-picker" || name === "icon-emoji") require(root.querySelector(".icon-picker-grid .icon-picker-cell.is-selected"), "missing selected production icon");
 			if (name === "theme-callouts") require(root.querySelectorAll("svg").length > 8 && root.innerText.includes("Callouts from your theme"), "missing measured theme rows");
-			if (name === "context-menu") require(root.querySelectorAll(".menu-item").length >= 4, "missing production context actions");
+			if (name === "context-menu") {
+				require(root.querySelectorAll(".menu-item").length >= 4, "missing production context actions");
+				const callout = root.querySelector(".callout")?.getBoundingClientRect();
+				const menu = root.querySelector(".menu")?.getBoundingClientRect();
+				require(callout && menu && menu.left > callout.left && menu.left < callout.right && menu.top > callout.top && menu.top < callout.bottom, "the menu is not open on the callout");
+			}
+			if (name === "row-menu") {
+				// Where Obsidian opens a menu under a button: 2px below it, their right edges level.
+				const button = root.querySelector(".has-active-menu")?.getBoundingClientRect();
+				const menu = root.querySelector(".menu")?.getBoundingClientRect();
+				require(button && menu && Math.abs(menu.top - button.bottom - 2) <= 1 && Math.abs(menu.right - button.right) <= 1, "the menu is not at its button");
+			}
 		}
 	}, { name, selector });
 }

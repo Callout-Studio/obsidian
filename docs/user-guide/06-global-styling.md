@@ -1,52 +1,72 @@
 # Global styling
 
-Global styling gives every Callout Studio callout a consistent shape and layout. Open the plugin settings and, under **Global styling**, open **Heading callout style**, **Inline callout style** or **Block callout style**. Changes apply immediately across the vault.
+Global styling sets the shape and layout of all your callouts at once.
 
-Each callout format has its own page, so changing one format does not force the others to use the same geometry. A short live preview sits at the top of the page and stays exactly in place while you scroll through the controls, with the rows fading out as they slide under it (on a phone it scrolls with the page). While you hold the **Spacing between headers** slider, a stack of headers replaces the preview inside the same box, so the page does not shift under your hand.
+In the plugin settings, find **Global styling**. Each format has its own page.
 
-Each slider has its own **Reset to default** arrow (↺) before its value. A box with several controls, such as **Borders**, also has one in its heading, which restores the whole box. An arrow shows only once something differs from the default, and is invisible until then. Other boxes and callout formats keep their values.
+![The three Global styling rows: heading, inline and block](../../assets/user-guide/global-rows.svg)
 
-Borders are four switches, **Top**, **Right**, **Bottom** and **Left**. **Border thickness** appears once at least one side is on.
+Changes apply right away, across your whole vault. Changing one format never changes the others.
 
-You can also reach every control from Obsidian's **Search settings…** field: try "corner", "border" or "title size".
+## How the pages work
+
+A live preview sits at the top of each page.
+
+- **Reset one control:** click the arrow (↺) beside its value.
+- **Reset a whole box:** click the arrow in the box's heading, such as **Borders**.
+
+An arrow appears only when something differs from the default.
+
+**Borders** are four switches: **Top**, **Right**, **Bottom** and **Left**. **Border thickness** appears once a side is on.
+
+You can also find every control with Obsidian's **Search settings…**. Try "corner", "border" or "title size".
+
+<details>
+<summary>How the preview behaves</summary>
+
+The preview stays in place while the controls scroll under it. On a phone, it scrolls with the page.
+
+While you hold the **Spacing between headers** slider, a stack of headers takes the preview's place.
+
+</details>
 
 ## Heading callouts
 
-For heading callouts, you can:
+You can change:
 
-- Show borders on selected sides.
-- Set the exact border thickness.
-- Adjust vertical padding and the spacing between headings (**Title spacing**).
-- Control corner rounding, and whether the fold arrow shows (**Show fold arrow**).
+- Which sides have a border, and how thick it is.
+- The vertical padding and the space between headings (**Title spacing**).
+- How round the corners are.
+- Whether the fold arrow shows (**Show fold arrow**).
 
-![The Heading callout settings page in dark mode: the live preview, corner rounding, the fold arrow switch and the border switches](../../assets/user-guide/global-heading.svg)
+![The Heading callout style page, with a live preview and its controls](../../assets/user-guide/global-heading.svg)
 
 ## Inline callouts
 
-For inline callouts, you can:
+You can change:
 
-- Scale the pill text independently of the rest of the note.
-- Adjust corner rounding up to 25px to keep the pill rounded at larger text sizes.
-- Choose border sides and thickness.
+- The text size inside the pill, apart from the rest of the note.
+- How round the corners are, up to 25px.
+- Which sides have a border, and how thick it is.
 
-The icon and spacing scale with the pill text. At every inline text scale, the
-entire pill stays centered vertically in the surrounding line instead of
-shrinking toward the text baseline.
+![The Inline callout style page, with a pill preview and its controls](../../assets/user-guide/global-inline.svg)
 
-The Inline preview shows a localized example pill between two sample
-sentences. Click it to reveal its Markdown syntax in the preview editor, using
-the translated label.
+The icon and spacing scale with the text, and the pill stays centered in its line.
 
-![The Inline callout settings page in dark mode: a live pill preview, corner rounding, the border switches and text size](../../assets/user-guide/global-inline.svg)
+Click the pill in the preview to see its Markdown.
 
 ## Block callouts
 
-Block callouts include the broadest set of controls:
+Block callouts have the most controls:
 
-- Border sides, thickness, and corner rounding.
-- Separate title and content scale.
-- **Align content with title**, which starts the content text at the same inline edge as the title text, in both left-to-right and right-to-left layouts. The spacing follows the icon's width, including wider images.
+- Border sides, thickness and corner rounding.
+- The size of the title and of the content, separately.
+- **Align content with title**: the content starts where the title text starts. It works in left-to-right and right-to-left layouts.
 
-![The Block callout settings page in dark mode: the live preview, corner rounding and alignment, the border switches and font scale](../../assets/user-guide/global-block.svg)
+![The Block callout style page, with a live preview and its controls](../../assets/user-guide/global-block.svg)
 
-These settings shape callouts drawn by Callout Studio. If your active theme owns a callout, the theme keeps control of its appearance; see [Theme integration](19-theme-integration.md). Turn off **Use your theme's callout styles** and Callout Studio draws every callout, with these global settings included; see [Turning your theme's callout styles off](19-theme-integration.md#turning-your-themes-callout-styles-off).
+## Callouts your theme draws
+
+These settings apply to callouts that Callout Studio draws. A callout your theme owns keeps the theme's look. See [Theme integration](19-theme-integration.md).
+
+To have Callout Studio draw every callout, turn off **Use your theme's callout styles**. See [Turning your theme's callout styles off](19-theme-integration.md#turning-your-themes-callout-styles-off).

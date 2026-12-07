@@ -19,10 +19,7 @@ let serial = 0;
 
 /** Preserve actual exported component paths, text and styling; only crop/scale. */
 function component(name, box, x, y, width, height, radius = 5) {
-    const filename = name.startsWith("05-")
-        ? path.join(components, `${name}.svg`)
-        : path.join(root, "assets/user-guide", `${name}.svg`);
-    const source = readFileSync(filename, "utf8");
+    const source = readFileSync(path.join(components, `${name}.svg`), "utf8");
     const prefix = `ui-${++serial}`;
     const body = source.replace(/^<svg\b[^>]*>/, "").replace(/<\/svg>\s*$/, "")
         .replace(/<(title|desc)\b[^>]*>[\s\S]*?<\/\1>/g, "")

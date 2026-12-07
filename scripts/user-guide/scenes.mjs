@@ -2,57 +2,26 @@
 import { installDomHelpers } from "obsidian";
 import { EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
-import { CalloutRegistry } from "../../src/manager/CalloutRegistry.ts";
-import { CSSInjector } from "../../src/manager/CSSInjector.ts";
 import { CalloutEditor } from "../../src/settings/CalloutEditor.ts";
 import { CalloutAutoComplete } from "../../src/editor/AutoComplete.ts";
-import { createCalloutReadingPostProcessor } from "../../src/reading/calloutPostProcessor.ts";
 import { setLocale } from "../../src/i18n/index.ts";
+import { UI_ICON_CONTENT } from "../../src/icons/uiIcons.ts";
 import { scenes as designScenes } from "./scenes-design.mjs";
 import { scenes as managementScenes } from "./scenes-management.mjs";
 import { scenes as sidebarScenes } from "./scenes-sidebars.mjs";
 import { scenes as webScenes } from "./scenes-web.mjs";
 import { scenes as formatScenes } from "./scenes-formats.mjs";
 import { scenes as integrationScenes } from "./scenes-integration.mjs";
-import { makeHost as sharedHost } from "./fixture-host.mjs";
+import { scenes as settingsScenes } from "./scenes-settings.mjs";
+import { scenes as menuScenes } from "./scenes-menus.mjs";
+import { scenes as pickerScenes } from "./scenes-pickers.mjs";
+import { scenes as flowScenes } from "./scenes-flows.mjs";
+import { makeHost } from "./fixture-host.mjs";
 import { mountSettingsPage } from "./settingsPage.mjs";
 import "./mascotStill.mjs";
 
-const mounts = { "create-settings": mountSettings, "create-editor": mountEditor, "create-autocomplete": mountAutocomplete, ...designScenes, ...managementScenes, ...sidebarScenes, ...webScenes, ...formatScenes, ...integrationScenes };
+const mounts = { "create-settings": mountSettings, "create-editor": mountEditor, "create-autocomplete": mountAutocomplete, ...designScenes, ...managementScenes, ...sidebarScenes, ...webScenes, ...formatScenes, ...integrationScenes, ...settingsScenes, ...menuScenes, ...pickerScenes, ...flowScenes };
 export const sceneNames = Object.keys(mounts);
-
-function makeHost() {
-	const app = {
-		appId: "user-guide-fixture",
-		customCss: { theme: "", snippets: [], enabledSnippets: new Set() },
-		vault: { getName: () => "Documentation", getMarkdownFiles: () => [], getConfig: () => true },
-		workspace: {
-			containerEl: document.body,
-			trigger() {}, getLeavesOfType: () => [], iterateAllLeaves() {},
-			getActiveViewOfType: () => null, on: () => ({}), offref() {},
-		},
-		keymap: { pushScope() {}, popScope() {} }, scope: { register() {}, unregister() {} },
-	};
-	const registry = new CalloutRegistry();
-	registry.load(null);
-	const cssInjector = new CSSInjector(app, registry);
-	const plugin = {
-		app, registry, cssInjector, settings: registry.settings, settingsEditOpen: false,
-		settingsWriter: { isFrozen: false, isDestroyed: false, matchesLastWrite: () => true },
-		icons: { packs: {}, deleteLibrary: async () => {} },
-		customCommands: { migrateCalloutId() {} },
-		saveSettings: async () => {}, ensureIconArtwork: async () => {},
-		refreshCallouts() {}, refreshRenderModes() {}, hasIconFetchFailed: () => false,
-		runVaultScan: async () => 0,
-	};
-	const processReading = createCalloutReadingPostProcessor(plugin);
-	globalThis.__CS_GUIDE_POSTPROCESS__ = (element) => {
-		processReading(element, { getSectionInfo: () => null });
-		cssInjector.paintIcons(element);
-	};
-	cssInjector.inject(false);
-	return plugin;
-}
 
 /** The settings' main page, whose first box holds My callout types (its + adds a callout). */
 function mountSettings(plugin) {
@@ -97,12 +66,12 @@ function mountAutocomplete(plugin) {
 
 /** `options` is for a scene another picture reuses with a change (the website's Version history); the guide passes none. */
 export async function mountScene(name, options) {
+	// The plugin's own icons, which it registers with Obsidian, beside Obsidian's.
+	globalThis.__CS_GUIDE_GLYPHS__ = { ...globalThis.__CS_GUIDE_GLYPHS__, ...UI_ICON_CONTENT };
 	installDomHelpers();
 	setLocale("en");
 	document.body.className = "theme-dark is-desktop";
-	// The settings need the full shared host; the other first-steps scenes keep
-	// the minimal one they were approved with.
-	const plugin = name.startsWith("create-") && name !== "create-settings" ? makeHost() : sharedHost();
+	const plugin = makeHost();
 	const mount = mounts[name];
 	if (!mount) throw new Error(`Unknown user-guide scene: ${name}`);
 	const metadata = await mount(plugin, options);

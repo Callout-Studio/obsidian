@@ -1,49 +1,81 @@
 # Fallback styles & discovery
 
-Callout Studio saves only the callout types you explicitly create, import, or discover. Typing an unknown callout in a note, or pasting text that contains one, does not add a permanent definition to your settings.
+Your settings hold only the callouts you create, import or discover.
+
+Typing or pasting an unknown callout into a note saves nothing. It simply gets the **Default fallback** look.
 
 ## Discover callouts already in your vault
 
-Open **Settings → Callout Studio → My callout types** and click **Scan for callouts**, below the list. Callout Studio scans your saved notes and adds types that are not already in the list. A type your theme defines is added only when a note uses it, like any other type; the rest of your theme's types stay with your theme. It does not alter notes, overwrite existing types, or change your custom styles. While a scan runs, the row says **Scanning…**. The new types appear in the list together with the message that says how many were added.
+Open **Settings → Callout Studio → My callout types**. Click **Scan for callouts**, below the list.
 
-![Research and Meeting types saved through discovery, both marked Auto as following the default fallback](../../assets/user-guide/fallback-discovery.svg)
+![Two types found by a scan, both marked Auto](../../assets/user-guide/fallback-discovery.svg)
 
-To create just one unknown type directly, right-click it in the note and choose
-**Create new callout**. The editor keeps the ID from that token, ready for you to
-review and style it.
+The scan reads your saved notes and adds the types that are missing from the list. The row says **Scanning…** while it runs, and a message then says how many were added.
+
+A scan never changes your notes, your existing types or your styles. From your theme, it adds only the types your notes use.
+
+### Create just one
+
+Right-click an unknown callout in a note and choose **Create new callout**.
+
+![The right-click menu of an unknown callout, with Create new callout](../../assets/user-guide/unknown-menu.svg)
+
+The editor opens with that ID, ready to style.
 
 ## Choose the fallback appearance
 
-An unknown callout still receives the **Default fallback** appearance. By
-default, that is Obsidian's **Note** appearance, marked with the **Default**
-label. A saved callout that follows that style instead of having its own is
-marked **Auto**.
+By default, an unknown callout looks like Obsidian's **Note**.
 
-For a standard Block callout, this is a gentle baseline for its color,
-background, icon, and optional content color. An exact callout rule in your
-theme or an enabled CSS snippet takes precedence, including its native icon;
-Callout Studio does not register or import that snippet as a callout definition.
-Strong global
-geometry such as Callout Studio's border, radius, scaling, and alignment is
-applied only after the type is saved in Callout Studio. Unknown Heading and
-Inline tokens remain Callout Studio surfaces and use the full fallback design.
+Find **Default fallback callout** in the settings to choose another look. It can be one of your own callouts.
 
-To change it, find **Default fallback callout** in the settings and choose the style that unknown callouts should inherit. The fallback can be one of your own custom callouts.
+![The open list of the Default fallback callout setting](../../assets/user-guide/fallback-picker.svg)
 
-A callout that only your theme defines can't be the fallback, so it isn't in the picker. The fallback is saved in your settings and synced to your other devices, but the theme's callout exists only on a device where that theme is active. On any other device the setting would point at nothing. To use one, save it first: **Scan for callouts** saves it once a note uses it, or import it. It then belongs to Callout Studio and appears in the picker.
+Two labels help you in the callout lists:
 
-After choosing a different fallback, click **Reset to default** beside the picker to select **Note** again.
+- **Default** marks the fallback callout itself.
+- **Auto** marks a saved callout that follows the fallback instead of having its own look.
 
-Deleting the callout you chose as the fallback also selects **Note** again. Callout Studio asks before that delete, and its **Undo** makes the callout the fallback once more.
+To go back to **Note**, click **Reset to default** beside the picker.
 
-A callout you delete while notes still use it becomes an unknown callout like any other: it takes the fallback appearance, and **Scan for callouts** can find it again. See [Delete a custom callout](07-editing-replacing-and-deleting.md#delete-a-custom-callout). The same goes for an ID you remove from a callout and choose to leave in your notes. See [Remove, rename or move an ID](07-editing-replacing-and-deleting.md#remove-rename-or-move-an-id).
+### What the fallback applies
 
-![The default fallback picker open with the custom Project note type selected and its reset arrow visible](../../assets/user-guide/fallback-picker.svg)
+The fallback looks a little different on each format:
+
+- **Block:** color, background, icon and content color. A rule for that exact callout in your theme or a CSS snippet wins, icon included.
+- **Heading and Inline:** the full fallback design.
+
+Your [global styling](06-global-styling.md), such as borders and corners, reaches an unknown block callout only once you save it.
+
+A CSS snippet that styles a callout does not add it to Callout Studio.
+
+<details>
+<summary>Why a theme's callout can't be the fallback</summary>
+
+The fallback syncs to your other devices. A theme's callout exists only where that theme is active, so elsewhere the setting would point at nothing.
+
+To use one as the fallback, save it first: let **Scan for callouts** find it in a note, or import it. It then appears in the picker.
+
+</details>
+
+<details>
+<summary>After you delete a callout</summary>
+
+If you delete the callout you chose as the fallback, **Note** is selected again. Callout Studio asks first, and **Undo** restores your choice.
+
+A deleted callout that notes still use becomes unknown again. It takes the fallback look, and a scan can find it. The same goes for an ID you remove and leave in your notes.
+
+See [Delete a custom callout](07-editing-replacing-and-deleting.md#delete-a-custom-callout) and [Remove, rename or move an ID](07-editing-replacing-and-deleting.md#remove-rename-or-move-an-id).
+
+</details>
 
 ## Apply or leave the fallback style
 
-To make an existing saved callout follow the fallback, open its three-dot menu and choose **Use default fallback style**, marked with a circular arrow. Its icon and color immediately match the fallback. To get its own design back, choose **Undo** in the notice that appears. Undo does nothing if you have edited the callout since.
+To make a saved callout follow the fallback, open its three-dot menu. Choose **Use default fallback style**.
 
-To make it independent again, edit any part of its design. The **Auto** label disappears, and later fallback changes no longer change that callout.
+![A callout's three-dot menu, including Use default fallback style](../../assets/user-guide/row-menu.svg)
 
-Theme-provided callouts are handled separately because the active theme controls their appearance. See [Theme integration](19-theme-integration.md).
+Its icon and color change right away. **Undo** in the notice brings its own design back, as long as you haven't edited it since.
+
+To make it independent again, edit any part of its design. The **Auto** label goes away.
+
+Callouts from your theme work differently: the theme controls how they look. See [Theme integration](19-theme-integration.md).

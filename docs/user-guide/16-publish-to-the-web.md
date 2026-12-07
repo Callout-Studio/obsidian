@@ -1,109 +1,134 @@
 # Publish to the web
 
-Obsidian Publish, Quartz and Digital Garden turn a vault into a website, but none of them runs plugins. Two things go wrong there:
+Obsidian Publish, Quartz and Digital Garden turn your vault into a website. None of them runs plugins, so two things go wrong:
 
-- A heading callout or an inline callout is Callout Studio's own format, so on the site it shows as the text you typed, such as `[!example]`.
-- A block callout is drawn by the site itself, but the site knows only Obsidian's built-in callouts. A callout you made yourself is drawn as a plain note, and a built-in you changed keeps the site's color and icon.
+- **Heading and inline callouts** show as the text you typed, such as `[!example]`.
+- **Block callouts** are drawn by the site, which knows only Obsidian's own types. Your callouts look like plain notes, and your changes to built-in ones are lost.
 
-Callout Studio fixes both, in a different way for each service, because each service gives a different place to do it. Your notes stay exactly as they are.
+Callout Studio fixes both. Your notes stay exactly as they are.
 
-To share a single note rather than a whole site with the Share Note plugin, see [Share Note](#share-note): at the moment, your callouts don't go with the note.
+Sharing a single note with Share Note is different. See [Share Note](#share-note).
 
 ## Which way for which service
 
-| Your site | Where the callouts are drawn | Readers without JavaScript, search, RSS | After you change a callout |
-| --- | --- | --- | --- |
-| **Quartz** 4 or 5 | While the site is built | See the callouts | Nothing to do. The next build reads the new note. If a plugin such as Quartz Syncer publishes your notes, publish one note again. |
-| **Digital Garden** | While the garden is built | See the callouts | Publish one note again. |
-| **Obsidian Publish** | In the reader's browser | See the text you typed | Publish two files again. |
+Each service needs its own setup:
 
-The table is about heading and inline callouts. Quartz and Digital Garden build your site on a computer before anyone visits it. Callout Studio joins that build, so the callouts are ordinary parts of every page. Obsidian Publish has no such step, so there the callouts are drawn when a reader opens the page.
+- **Quartz** 4 or 5: callouts are drawn while the site is built.
+- **Digital Garden:** callouts are drawn while the garden is built.
+- **Obsidian Publish:** heading and inline callouts are drawn in the reader's browser.
 
-Block callouts are the same on every service: the site draws them, and the files Callout Studio writes hold the styles that give them your colors and icons. See [Block callouts](#block-callouts).
+This matters for readers without JavaScript, for search and for RSS. On Quartz and Digital Garden they see your callouts. On Obsidian Publish they see the text you typed.
+
+Block callouts work the same on all three: the files Callout Studio writes give them your colors and icons.
 
 ## Open the panel
 
-Open **Settings → Callout Studio**, scroll to **Website**, and select **Set up** beside **Publish to the web**. The row carries a **Beta** tag: this feature is new, so how it works and what the panel says may still change. The settings close, and the panel opens in the right sidebar, so you can follow its steps while you work elsewhere in Obsidian. You can also run **Callout Studio: Publish to the web** from the command palette.
+Open **Settings → Callout Studio**, scroll to **Website** and click **Set up**.
 
-The panel is for setting up, so it doesn't stay: close its tab when you're done. It doesn't open again by itself when Obsidian starts.
+![The Publish to the web row in the settings, with its Set up button](../../assets/user-guide/website-row.svg)
 
-At the top of the panel, under the caption **Website hosting service**, choose your service: **Obsidian Publish**, **Quartz** or **Digital Garden**, each with its icon. Until you choose one, the panel shows the mascot in the middle and a line asking for a service. A service that needs your attention has a warning sign after its name. Callout Studio looks at your vault and lists the service it finds first. The first time you open the panel, it shows that service. This is only a suggestion, and it writes nothing. Callout Studio reads only your vault for this, and sends nothing anywhere.
+A panel opens in the right sidebar. You can also run **Callout Studio: Publish to the web** from the Command Palette. This feature is in **Beta**, so it may still change.
 
-![The Publish to the web panel in the right sidebar: under the caption Website hosting service, the list of services shows Obsidian Publish, and under a line across the panel come the numbered steps, each a heading over its own box: 1. Create the files, with its Create files button, 2. Custom domain, with a button to Obsidian's help, then 3. Publish the two files and 4. All done](../../assets/user-guide/web-setup.svg)
+At the top, choose your service. Callout Studio looks at your vault and suggests the one it finds. It only reads, and sends nothing anywhere.
+
+![The panel with Obsidian Publish chosen and its numbered steps](../../assets/user-guide/web-setup.svg)
+
+Close the tab when you are done. It doesn't reopen by itself.
 
 ### The steps
 
-All the steps are on one page, numbered in the order you do them. Each step is a heading with its number and name, and a box under it with what to do, one thing per line. The panel doesn't mark steps as done: most of them happen on your site, which Callout Studio can't see. The last step, **All done**, says what happens from then on.
+The panel numbers the steps in order. Where a step can be done with a button, there is one.
 
-A step says the same before and after you do it; only its button changes, for example from **Create note** to **Open note**.
+**Nothing is written until you click Create files** (**Create note** for Quartz and Digital Garden).
 
-If something is wrong, for example when you edit the note by hand, the step says so in its box.
+The panel doesn't tick steps off, because most of them happen on your site. If something is wrong, the step says so.
 
-**Nothing is written until you select Create files** (**Create note** for Quartz and Digital Garden). After that, Callout Studio keeps the files up to date by itself (see [The files stay up to date](#the-files-stay-up-to-date)). If the files ever need it, the button comes back as **Update now**, with a line that says why.
+<details>
+<summary>More about the steps and buttons</summary>
 
-Where a step can be done with a button, the panel has one:
+A step's words stay the same after you do it; only its button changes, such as **Create note** to **Open note**. If the files need updating, **Update now** appears with a reason.
 
-- **Open garden plugins** and **Open Publication Center** open Digital Garden's own windows. For Quartz, **Open Publication Center** opens Quartz Syncer's.
-- **Open Publish changes** opens Obsidian Publish's window for publishing.
-- **Reveal in Finder** (**Show in system explorer** on Windows and Linux) shows `publish.js` and `publish.css`, which Obsidian's file list doesn't show. For Quartz it shows your site's folder, where Obsidian can (see [Quartz](#quartz)).
-- A line of configuration is in a box, with a **Copy** button at the end of the line.
+The buttons:
 
-If the plugin a button needs is turned off, or you are on a phone or tablet, the step says the same in words. Every step is available at any time, and you can select and copy its words.
+- **Open garden plugins** and **Open Publication Center** open Digital Garden's windows. For Quartz, **Open Publication Center** opens Quartz Syncer's.
+- **Open Publish changes** opens Obsidian Publish's window.
+- **Reveal in Finder** (**Show in system explorer** on Windows and Linux) shows files that Obsidian's file list hides.
+- **Copy** copies a line of configuration.
 
-You can set up more than one service: choose another one in the list. The panel remembers the service you chose last.
+If a needed plugin is off, or you are on a phone or tablet, the step explains in words. You can set up more than one service, and the panel remembers the last one you chose.
+
+</details>
 
 ### The notice at the top of the settings
 
-When your vault looks published, Callout Studio says so at the top of its settings: a notice names the service it found, for example *It looks like this vault is published with Quartz*. If it found more than one service, one notice names them all.
+When your vault looks published, a notice at the top of the settings says so.
 
-- Select **Show me** to scroll to the **Publish to the web** row, which flashes so you can see where it is.
-- Select **✕** to dismiss the notice. It does not come back for those services.
+![The notice saying the vault looks published with Quartz](../../assets/user-guide/web-notice.svg)
 
-The notice also goes away once you open the **Publish to the web** panel, and it does not show for a service whose files are already in your vault. If you start publishing the vault later, or add a second service, the notice shows once for the new one. It waits while another notice is showing at the top of the settings.
+**Show me** takes you to the **Publish to the web** row. **✕** dismisses the notice for that service.
 
-When heading callouts and inline callouts are both turned off, the files are still worth writing: they carry the styles for your block callouts.
+It also goes away once you open the panel, and doesn't show when the files already exist.
 
 ## The files stay up to date
 
-The files are a copy of your callouts. After you change a callout's name, icon or color, or a setting under **Global callout style**, Callout Studio writes them again by itself, a moment after the change. There is no switch for this: writing the files once is what turns it on.
+The files are a copy of your callouts. After you change a callout or the global style, Callout Studio writes them again by itself.
 
-- It checks when Obsidian starts, after a callout changes, and when changes arrive from another device, and writes only when the files would be different.
-- It never creates a file. If you delete a file, it stays deleted. **To stop the updates for a service, delete its files.**
-- It never replaces a file you edited. The panel then says **Out of date.**, and **Update now** asks before it replaces your edits. The notes for Quartz and Digital Garden are the exception: they hold nothing but your callouts (see [The Quartz note](#the-quartz-note) and [The note](#the-note) for Digital Garden).
-- It works on every device that has Callout Studio and these files, for example through Obsidian Sync. Devices with the same callouts write the same files, so a second device finds nothing to write.
-- A device that would write the files differently never replaces them by itself. That happens when Callout Studio's settings don't sync to that device (Obsidian Sync syncs community plugins only if you turn that on), when its settings haven't arrived yet, or when it runs another version of Callout Studio or Obsidian. Its panel then says **Written on another device**. Select **Update now** there only if that device's callouts are the ones you want on your site: from then on, that device keeps the files up to date, and the other one leaves them alone.
-- While Callout Studio can't read its settings and has paused saving, it doesn't write the files either.
-- While an icon is still downloading, it waits for the icon instead of writing a placeholder.
+- It only updates files that exist. **To stop updates for a service, delete its files.**
+- It never replaces a file you edited. The panel says **Out of date.**, and **Update now** asks first. The Quartz and Digital Garden notes are the exception.
+- You still publish the change to your site. Each service below says how.
 
-Every file starts with a short text that says what the file contains, what not to do with it, and what you can do. A note says it under the heading **READ THIS**.
+Every file starts with a short explanation of what it is. In a note it is under **READ THIS**.
 
-What is left for you to do after a change depends on the service. See the last column of the table above.
+<details>
+<summary>Updates on several devices, and other details</summary>
+
+Callout Studio checks at startup, after a change, and when changes arrive from another device. It writes only when the files would differ.
+
+Devices with the same callouts write the same files. A device that would write them differently never replaces them by itself. This happens when Callout Studio's settings don't sync to it (Obsidian Sync syncs community plugins only if you turn that on), haven't arrived yet, or when it runs another version.
+
+Its panel then says **Written on another device**. Click **Update now** there only if that device's callouts are the ones you want. From then on, it keeps the files up to date.
+
+While saving is paused, nothing is written. While an icon is downloading, it waits for the icon.
+
+The files are worth writing even with heading and inline callouts turned off: they style your block callouts.
+
+</details>
 
 ## Quartz
 
-Quartz draws your callouts with the **Callout Studio Quartz plugin**, which you install in your site once, from its own repository: [Callout-Studio/quartz](https://github.com/Callout-Studio/quartz). The plugin holds nobody's callouts. Yours are in a note Callout Studio writes in your vault, `callout-studio-quartz`, and the plugin reads it every time your site is built.
+Quartz needs two things:
 
-1. In the **Publish to the web** panel, choose **Quartz**. Under **Create the note**, select **Create note**. The note opens in a tab beside the panel.
-2. Under **Install the Quartz plugin**, set **Quartz version**, then install the plugin in your site, as below, once. Point at the **?** beside it to see how to tell: if your site has a `quartz.config.yaml` file, it is Quartz 5. Otherwise it is Quartz 4. The panel shows the same lines, each with a **Copy** button.
-3. Publish your site as usual. The note goes with your other notes.
+- A **note** in your vault, `callout-studio-quartz`, which holds your callouts.
+- The **Callout Studio Quartz plugin**, installed in your site once: [Callout-Studio/quartz](https://github.com/Callout-Studio/quartz).
 
-The steps can be done in either order. A site with the plugin and no note yet builds as it did before, and its build log says the note is missing.
+Set it up:
 
-The note is created at the top of your vault. If your vault is the whole Quartz repository, it goes in `content/`.
+1. In the panel, choose **Quartz** and click **Create note**.
+2. Set your **Quartz version**, and install the plugin as below. A site with a `quartz.config.yaml` file is Quartz 5. Otherwise it is Quartz 4.
+3. Publish your site as usual.
 
-**If your site is built from only one folder of your vault,** for example when your site's `content` folder is a link to that folder, move the note into it. You only need to do this once: Callout Studio finds the note where you put it and keeps it up to date. Until then, your build log says no note was found, and your site doesn't get your callout styles.
+![The Quartz steps in the panel, after the note was created](../../assets/user-guide/web-setup-quartz.svg)
 
-If your vault is the whole Quartz repository, the configuration file is in your vault. The panel then knows your version, checks whether the file loads the plugin, and says what is missing.
+The order of steps 1 and 2 doesn't matter.
 
-On a computer, the panel helps you find your site's folder:
+### Where the note goes
 
-- If your vault's folder is named `content`, a **Reveal in Finder** button (**Show in system explorer** on Windows and Linux) comes just above the step that opens a terminal. It shows your vault's folder, inside your site's folder.
-- If your vault is the whole Quartz repository, the button shows the configuration file.
-- Otherwise, for example when your site reaches the vault through a link, there is no button: nothing in the vault says where the site is.
+The note is created at the top of your vault, or in `content/` if your vault is the whole Quartz repository.
 
-On a phone or tablet there is no such button. The plugin is installed on the computer that builds your site, or in its repository.
+> [!IMPORTANT]
+> If your site is built from **only one folder** of your vault, move the note into it. Callout Studio finds it there and keeps it up to date.
 
-![The Publish to the web panel with Quartz chosen, on a Mac, after the note was written: step 1, Create the note, with an Open note button, a line asking to read the note and a line about plugins that publish only chosen notes, then step 2, Install the Quartz plugin, whose box asks for the Quartz version, set to Quartz 5, then a Reveal in Finder button, then says to open a terminal in the site's folder, to run npx quartz plugin add with a Copy button, and to commit two files](../../assets/user-guide/web-setup-quartz.svg)
+<details>
+<summary>How the panel helps you find your site's folder</summary>
+
+On a computer, **Reveal in Finder** appears:
+
+- When your vault's folder is named `content`. It shows that folder, inside your site's.
+- When your vault is the whole repository. It shows the configuration file, and the panel also checks your version and whether the plugin is loaded.
+
+Otherwise, for example through a linked folder, there is no button. On a phone or tablet there is none either: the plugin is installed where your site is built.
+
+</details>
 
 ### Quartz 5
 
@@ -113,7 +138,7 @@ In a terminal, in your site's folder, run:
 npx quartz plugin add github:Callout-Studio/quartz
 ```
 
-This adds the plugin to `quartz.config.yaml`, in its place among the plugins, and to `quartz.lock.json`, which pins its version. Commit and push both files. Your site is built from what you push, not from your computer, and its build installs the plugins `quartz.config.yaml` lists, so you don't need to change how your site is built.
+Then **commit and push** `quartz.config.yaml` and `quartz.lock.json`. Your site is built from what you push.
 
 ### Quartz 4
 
@@ -123,13 +148,13 @@ In a terminal, in your site's folder, run:
 npm install github:Callout-Studio/quartz
 ```
 
-Then open `quartz.config.ts` and add this line after the other `import` lines:
+Open `quartz.config.ts` and add this after the other `import` lines:
 
 ```ts
 import { CalloutStudio } from "quartz-plugin-callout-studio"
 ```
 
-In the same file, add `CalloutStudio(),` to the `transformers` list, on the line just before `Plugin.Description()`:
+In the same file, add `CalloutStudio(),` to `transformers`, **just before** `Plugin.Description()`:
 
 ```ts
       Plugin.CrawlLinks({ markdownLinkResolution: "shortest" }),
@@ -137,139 +162,217 @@ In the same file, add `CalloutStudio(),` to the `transformers` list, on the line
       Plugin.Description(),
 ```
 
-The place matters. After `Plugin.Description()`, the callouts are still drawn on the page, but search and RSS show `[!example]`. Quartz prints a warning when this happens.
+The place matters. After `Plugin.Description()`, search and RSS show `[!example]`, and Quartz prints a warning.
 
-Commit and push `package.json`, `package-lock.json` and `quartz.config.ts`, all three together. Your site is built from what you push, not from your computer, and its build installs the plugin from `package-lock.json` along with Quartz's own packages, so you don't need to change how your site is built. If `quartz.config.ts` is pushed without the other two, or `package.json` without `package-lock.json`, the build stops with an error that names `quartz-plugin-callout-studio`.
+**Commit and push** `package.json`, `package-lock.json` and `quartz.config.ts`, all three together. Otherwise the build stops with an error naming `quartz-plugin-callout-studio`.
 
 ### If a plugin publishes your notes
 
-Some sites get their notes from a plugin that sends only the notes you choose. The note has to be sent too.
+Some sites get only the notes you choose to send. Send this note too.
 
-- **Quartz Syncer** and **Enveloppe**: Callout Studio recognizes them. It creates the note with the property they publish by turned on (`publish` or `share`, or the name you set), and, for Quartz Syncer, in the folder it publishes from. The panel has a step more, **Publish the note**. For Quartz Syncer, select **Open Publication Center**, then select `callout-studio-quartz` and publish it. For Enveloppe, open the note and run **Enveloppe: Upload single current active note**. If the property is off, or the note is in a folder the plugin doesn't publish, the step says so.
-- **Any other plugin**: under **Create the note**, the panel reminds you to publish the note with it too.
+<details>
+<summary>Quartz Syncer</summary>
+
+Callout Studio recognizes it. It creates the note in the folder Quartz Syncer publishes, with its publish property on.
+
+The panel adds a step: **Open Publication Center**, select `callout-studio-quartz` and publish it. If the property is off or the folder is wrong, the step says so.
+
+</details>
+
+<details>
+<summary>Enveloppe</summary>
+
+Callout Studio recognizes it and creates the note with its share property on.
+
+The panel adds a step: open the note and run **Enveloppe: Upload single current active note**.
+
+</details>
+
+<details>
+<summary>Any other plugin</summary>
+
+Publish the note with it, like any other note. The panel reminds you.
+
+</details>
 
 ### The Quartz note
 
-The note starts with the heading **READ THIS** and four callouts that say what it holds, when to move it, what not to do with it, and what you can do.
+The note starts with **READ THIS**, which explains it. In short:
 
-- **It is not a page on your site.** Its properties say `draft: true`, and the Quartz plugin also keeps it out of your pages, search, RSS and sitemap, even when a publishing plugin dropped its properties on the way. Leave `draft: true` as it is. If your Quartz 4 site publishes its drafts on purpose, add `CalloutStudio(),` to `filters` in `quartz.config.ts` too. Do the same if a publishing filter of your own stops the build because of the note, and put `CalloutStudio(),` before that filter.
-- **Don't edit it.** Callout Studio writes the note from your callouts, and replaces its content the next time Obsidian starts or a callout changes. If it was changed, the panel says **Changed by hand**. Select **Update now** to replace it right away.
-- **Its properties are yours.** Callout Studio keeps any property you add, such as tags. Keep the `callout-studio-quartz` property, and don't add it to another note.
-- **You can move or rename it.** Keep it in a folder that is published. Callout Studio finds the note by its property, and the Quartz plugin by what is in it.
-- **One note only.** If more than one note carries your callouts, the Quartz plugin reads the one named `callout-studio-quartz`, at the top of your content folder first, and the build log names the others. Delete them.
+- **Don't edit it.** It is rewritten from your callouts.
+- **You can move or rename it,** as long as it stays in a published folder.
+- **Keep one only.** Delete any others the build log names.
+- **It is not a page on your site.**
+
+<details>
+<summary>Its properties, drafts and copies</summary>
+
+The note says `draft: true`. Leave it. The Quartz plugin also keeps the note out of pages, search, RSS and the sitemap.
+
+You can add properties such as tags. Keep the `callout-studio-quartz` property, and don't add it to another note.
+
+If your Quartz 4 site publishes drafts on purpose, add `CalloutStudio(),` to `filters` too. Do the same if a filter of your own stops the build because of this note, and put it before that filter.
+
+If it was edited, the panel says **Changed by hand**; **Update now** replaces it. With several notes, the plugin reads the one named `callout-studio-quartz`.
+
+</details>
 
 ### Keep Quartz's callout styles
 
-Callout Studio draws your callouts on top of the callout styles Quartz comes with, so leave those in your site. If you remove or comment out Quartz's own callout definitions (in Quartz 4, they are in `quartz/styles/callouts.scss`), some callouts lose their color, icon or border.
+Callout Studio builds on Quartz's own callout styles, so don't remove them (in Quartz 4, `quartz/styles/callouts.scss`). Without them, some callouts lose color, icon or border.
 
 ### After you change a callout
 
-Callout Studio rewrites the note by itself, and it reaches your site with your next build, the same way your notes do. If a plugin publishes your notes, publish the note again: it is listed with the notes that changed.
+The note is rewritten for you. It reaches your site with your next build. If a plugin publishes your notes, publish the note again.
 
 ### Updating the Quartz plugin
 
-The plugin is updated on its own, not with Callout Studio. A note written by a newer Callout Studio than the plugin knows is not read, and the build log says to update the plugin.
+The plugin updates separately from Callout Studio.
 
-- Quartz 5: run `npx quartz plugin install --latest quartz`, then commit `quartz.lock.json`. Quartz names the plugin after its repository, `quartz`.
-- Quartz 4: run `npm install github:Callout-Studio/quartz` again, then commit `package-lock.json`.
+- **Quartz 5:** run `npx quartz plugin install --latest quartz`, then commit `quartz.lock.json`.
+- **Quartz 4:** run `npm install github:Callout-Studio/quartz` again, then commit `package-lock.json`.
 
 ### When the callouts don't show
 
-Look in your site's build log for a line that starts with `[Callout Studio]`. The Quartz plugin writes it while your site is built, says why, and lets the build go on with the callouts as text:
+Look in your build log for a line starting with `[Callout Studio]`. The build goes on, with callouts as text.
 
-- **No note was found.** Create it in the panel, and check that it reaches the folder your site is built from. If a plugin publishes your notes, publish the note with it.
-- **The note was changed by hand.** Select **Update now** in the panel, then publish the note again if a plugin publishes your notes.
-- **The note was written by a newer Callout Studio.** Update the Quartz plugin, as above.
-- **More than one note carries your callouts.** Delete the ones the build log names.
+- **No note was found:** create it, and check that it reaches the folder your site is built from.
+- **The note was changed by hand:** click **Update now**, then publish it again if needed.
+- **The note is from a newer Callout Studio:** update the Quartz plugin.
+- **More than one note:** delete the ones the log names.
 
-**No such line** means the plugin wasn't part of the build. That is the usual reason the callouts look right on your computer, at `localhost` with `npx quartz build --serve`, but not on your live site. The plugin you installed in a terminal is on your computer only, and your site gets it from the files you push. A build that never got them goes on without a word, with the callouts as text. Check that your site's repository has them, as [Quartz 5](#quartz-5) or [Quartz 4](#quartz-4) says: `quartz.config.yaml` that lists `github:Callout-Studio/quartz`, or `quartz.config.ts` with `CalloutStudio(),`.
+**No such line at all?** The plugin was not part of the build. This is the usual reason callouts work at `localhost` but not on the live site: the files from [Quartz 5](#quartz-5) or [Quartz 4](#quartz-4) were not pushed.
 
-To build your site the way its host does, clone its repository into a new, empty folder. There, run `npm ci`, then `npx quartz build --serve`, and open the address it prints. If your callouts show as text there, and not in your own folder, something wasn't pushed. `git status` in your own folder shows what.
+<details>
+<summary>Build your site the way its host does</summary>
 
-Tested with Quartz 4.5.2 and Quartz 5.1.0, with and without a theme from Quartz Themes, and with Quartz Syncer 2.2.0.
+Clone your site's repository into a new, empty folder. Run `npm ci`, then `npx quartz build --serve`, and open the address it prints.
+
+If callouts show as text there but not in your own folder, something wasn't pushed. `git status` in your own folder shows what.
+
+</details>
+
+Tested with Quartz 4.5.2 and 5.1.0, with and without a Quartz Themes theme, and with Quartz Syncer 2.2.0.
 
 ## Digital Garden
 
-Digital Garden publishes notes, so Callout Studio sends your callouts to your garden as a note: `callout-studio-web`, at the top of your vault. A small garden plugin, also called **Callout Studio**, reads that note while your garden is built and draws your callouts with it. You install the garden plugin once, from inside Obsidian, and never copy a file by hand.
+Digital Garden needs two things:
 
-You need a version of the Digital Garden plugin that installs garden plugins. Its **Publication Center** has a **Site** tab with a **Plugins** section.
+- A **note** in your vault, `callout-studio-web`, which holds your callouts.
+- A small **garden plugin**, also called Callout Studio, installed once from inside Obsidian.
 
-If the Digital Garden plugin isn't installed and turned on yet, the panel shows a box called **Before you start** above the steps, with no number. Select **Install Digital Garden** to open its page in Obsidian's community plugins, then install and turn it on. The box goes away once it's on, and the steps keep their numbers.
+You need a Digital Garden version whose **Publication Center** has **Site → Plugins**. If Digital Garden isn't on yet, the panel shows **Install Digital Garden** first.
 
-1. In the **Publish to the web** panel, choose **Digital Garden**. Under **Create the note**, select **Create note**. The note opens in a tab beside the panel. Under the button, the panel says the note is required for your callouts to work, and asks you to read it.
-2. Under **Install the garden plugin**, select **Open garden plugins**. Digital Garden's **Publication Center** opens at **Site → Plugins → Browse & install**.
-3. Search for **Callout Studio** and select **Install**.
+![The Digital Garden steps in the panel](../../assets/user-guide/web-setup-garden.svg)
 
-If Callout Studio isn't in the list yet, the panel shows a line under the steps with the plugin's GitHub address. Scroll down to **Install from GitHub URL** in the same tab, paste the address, and install from there.
-4. Under **Publish the note**, select **Open Publication Center**. Under **Notes**, select `callout-studio-web` and publish it.
+1. In the panel, choose **Digital Garden** and click **Create note**.
+2. Click **Open garden plugins**. Search for **Callout Studio** and click **Install**.
+3. Click **Open Publication Center**. Under **Notes**, select `callout-studio-web` and publish it.
 
-Your site rebuilds by itself, as it does when you publish a note. When it finishes, open a note that has a heading callout and check it.
+Your site rebuilds by itself. Then check a note that has a heading callout.
 
-Install the garden plugin before you publish the note. Without the plugin, the note is published as a page of its own. The panel doesn't stop you, so do the steps in their order.
+> [!IMPORTANT]
+> Install the garden plugin **before** you publish the note. Without it, the note becomes an ordinary page.
+
+If the plugin isn't in the list, paste the GitHub address the panel shows into **Install from GitHub URL**.
 
 ### The note
 
-The note starts with the heading **READ THIS** and three callouts that say the same as this list: what the note contains, what not to do, and what you can do. Writing the note with **Create note** or **Update now** opens it in Reading view.
+The note starts with **READ THIS**, which explains it. In short:
 
-- **Don't edit it.** Callout Studio writes the note from your callouts, and replaces its content the next time Obsidian starts or a callout changes.
-- **Its properties are yours.** Callout Studio keeps any property you add, such as tags. Leave `dg-publish` on `true`, keep the `callout-studio-web` property, and don't add that property to another note.
-- **You can move or rename it.** Callout Studio finds the note by its `callout-studio-web` property, not by its name. So does the garden plugin.
-- **One note only.** If more than one note has the property, the garden plugin reads the one at the top of your vault, or else the first by path, and the panel lists the others. A copy of the note that a sync service made is kept up to date along with it, so your garden is right whichever one it reads. Delete the others.
-- **It is not a page on your site.** The garden plugin leaves it out of your garden, its search and its feed.
+- **Don't edit it.** It is rewritten from your callouts, even if you changed it, since it holds nothing else.
+- **You can move or rename it.**
+- **Keep one only.**
+- **It is not a page on your site,** and not in its search or feed.
 
-Unlike the other services' files, the note is rewritten even if it was changed by hand: it holds nothing but your callouts, so nothing of yours is lost. If it was changed, the panel says **Changed by hand**. Select **Update now** to replace it right away.
+<details>
+<summary>Its properties and copies</summary>
+
+Keep `dg-publish: true` and the `callout-studio-web` property, and don't add that property to another note. Other properties, such as tags, are yours.
+
+If it was edited, the panel says **Changed by hand**; **Update now** replaces it.
+
+With several such notes, the plugin reads the one at the top of the vault, or else the first by path, and the panel lists the others. A sync service's copy is kept up to date too.
+
+</details>
 
 ### After you change a callout
 
-Callout Studio rewrites the note by itself, but your site shows the change only after you publish the note again. Select **Open Publication Center**, where the note is listed with the other notes that changed, and publish it. If your site looks the same afterwards, do a hard refresh in your browser. The last step of the panel, **All done**, says the same.
+The note is rewritten for you, but your site changes only after you **publish it again**. Click **Open Publication Center**; the note is listed with other changed notes. If the site looks the same, do a hard refresh.
 
 ### If the callouts don't show
 
-The garden plugin never stops your garden from building. When it can't draw your callouts, they stay as text, and your site's build log says why in a line that starts with `[Callout Studio]`:
+Your garden always builds. Look in the build log for a line starting with `[Callout Studio]`:
 
-- **No note was found.** Publish the note `callout-studio-web`.
-- **The note was changed by hand.** Select **Update now** in the **Publish to the web** panel, then publish the note again.
-- **The note was written by a newer Callout Studio.** Update the Callout Studio garden plugin from Digital Garden's list of garden plugins.
+- **No note was found:** publish `callout-studio-web`.
+- **The note was changed by hand:** click **Update now**, then publish again.
+- **The note is from a newer Callout Studio:** update the garden plugin in Digital Garden.
 
 ## Obsidian Publish
 
-Obsidian Publish loads two files from your vault: `publish.js` and `publish.css`. Callout Studio writes a marked section into each. If you already have these files, everything else in them is left as it is.
+Publish loads two files from your vault: `publish.js` and `publish.css`. Callout Studio adds a marked section to each and leaves the rest alone.
 
-Obsidian Publish loads `publish.js` only on a site with a **custom domain**. On an address that starts with `publish.obsidian.md`, heading and inline callouts stay as text. This is Obsidian's rule, and there is no way around it. Block callouts don't need `publish.js`: their colors and icons are in `publish.css`, which Publish loads on any address.
+> [!IMPORTANT]
+> Publish loads `publish.js` only on a **custom domain**. On a `publish.obsidian.md` address, heading and inline callouts stay as text. Block callouts work on any address.
 
-To give your site a custom domain, see [Custom domains](https://obsidian.md/help/publish/domains) in Obsidian's help. The panel's **Custom domain** step opens that page too, with **How to set up a custom domain**.
+1. In the panel, choose **Obsidian Publish** and click **Create files**.
+2. Connect a [custom domain](https://obsidian.md/help/publish/domains), if you don't have one. Once is enough.
+3. Click **Open Publish changes**, select `publish.js` and `publish.css`, and publish them.
+4. Reload your site. If nothing changed, clear the browser cache.
 
-1. In the **Publish to the web** panel, choose **Obsidian Publish** and select **Create files**.
-2. If your site's address starts with `publish.obsidian.md`, connect a custom domain. You need to do this only once.
-3. Select **Open Publish changes**, select `publish.js` and `publish.css`, and publish them. They are listed there even though the file list doesn't show them.
-4. Reload your site. If nothing changed, clear the browser's cache and reload.
-
-You can publish the files before you have a custom domain: block callouts work on any address.
-
-Don't edit the text between `callout-studio:start` and `callout-studio:end`. If you do, Callout Studio asks before it replaces that section.
+Don't edit the text between `callout-studio:start` and `callout-studio:end`. If you do, you are asked before it is replaced.
 
 ### After you change a callout
 
-Callout Studio rewrites its section of `publish.js` and `publish.css` by itself. The files show as changed in **Publish changes**: select **Open Publish changes** and publish them again.
+The files are rewritten for you. Publish them again with **Open Publish changes**.
 
 ## Share Note
 
-[Share Note](https://github.com/alangrainger/share-note) is a community plugin that shares one note at a time as a web page. It copies the note the way Obsidian shows it in Reading view, with your theme and styles.
+[Share Note](https://github.com/alangrainger/share-note) shares one note as a web page.
 
-**At the moment, your callouts don't go with it.** Share Note 1.6.2 copies only the styles written into the page itself, and Callout Studio keeps its styles somewhere Share Note doesn't look. A shared note shows its callouts the way Obsidian draws them without Callout Studio: block callouts in Obsidian's own colors and icons, and heading and inline callouts as plain text.
+**At the moment, your callouts don't go with it.** Share Note 1.6.2 copies only styles written into the page, and Callout Studio keeps its styles elsewhere. A shared note shows block callouts in Obsidian's own look, and heading and inline callouts as plain text.
 
-This works again in a version of Share Note that copies those styles too. Then run **Share Note: Force re-upload of all data for this note** on any note, because Share Note uploads your styles only with the first note you share.
+This will work in a Share Note version that copies those styles too. Then run **Share Note: Force re-upload of all data for this note** on any note, because styles are uploaded only with your first share.
 
 ## Limitations
 
-- **An escaped callout is drawn as a callout.** In a note, `\[!example]` stays as text. A finished web page no longer has the backslash, so the site cannot tell the two apart. To show the text itself, put it in inline code: `` `[!example]` ``. This is true for every service.
-- **Digital Garden: text in braces at the very end of a paragraph.** The garden reads `{…}` at the end of a paragraph, a heading or a list item as its own syntax, and removes it. An inline callout such as `[!example]{my text}` then shows the callout's name instead of your text. Put any character after the closing brace, such as a period, and it works.
-- **Quartz: the note has to reach the folder your site is built from.** It does when your vault is that folder, or the whole Quartz repository, and through Obsidian Sync or Git. A plugin that copies only the notes you choose sends it only if you publish it (see [If a plugin publishes your notes](#if-a-plugin-publishes-your-notes)).
-- **Quartz: a theme can restyle block callouts.** A Quartz theme draws block callouts its own way, for example their titles in its text color. Your colors, backgrounds and icons stay. Heading and inline callouts look as you set them up.
-- **Only these services.** Callout Studio writes files for Obsidian Publish, Quartz and Digital Garden only. On a site made some other way, heading and inline callouts show as the text you typed.
-- **Obsidian Publish needs a custom domain**, as described above. On Obsidian Publish, a reader with JavaScript off sees `[!example]` as text. So do search results and link previews.
-- **The text of a link to a heading callout is not changed.** A link such as `[[Note#[!example] Title]]` shows the heading as you typed it. Give the link its own text: `[[Note#[!example] Title|Title]]`. Quartz 4 does not turn such a link into a link at all.
-- **A block callout whose name isn't plain letters.** Quartz and Digital Garden recognize a block callout only when its name is made of English letters, digits, hyphens and underscores. A name in another script, such as `[!הערה]`, stays a quotation there, and styles cannot change that. Obsidian Publish has no such limit.
-- **Digital Garden: the icon appears a moment late.** A garden adds the icon to a block callout after the page has loaded. Your icon appears at that moment.
-- **Printing a page.** Obsidian Publish and Digital Garden print a block callout with the site's own icon instead of yours. The colors print.
-- **Pictures make the files larger.** A callout whose icon is a picture you uploaded carries that picture in the styles. A few large pictures can double the size of the files.
+Open your service to see what to expect.
+
+<details>
+<summary>All services</summary>
+
+- **An escaped callout is drawn.** `\[!example]` stays as text in Obsidian, but not on the web. To show the text, use inline code: `` `[!example]` ``.
+- **Links to heading callouts** show the heading as typed. Give the link its own text: `[[Note#[!example] Title|Title]]`.
+- **Pictures make the files larger.** A few large uploaded icons can double their size.
+- **Only these three services** are supported. Elsewhere, heading and inline callouts show as text.
+
+</details>
+
+<details>
+<summary>Quartz</summary>
+
+- The note must reach the folder your site is built from. See [If a plugin publishes your notes](#if-a-plugin-publishes-your-notes).
+- A Quartz theme may restyle block callouts, such as their title color. Your colors, backgrounds and icons stay.
+- Quartz 4 doesn't turn a link to a heading callout into a link at all.
+- A block callout name must use only English letters, digits, hyphens and underscores. A name such as `[!הערה]` stays a quotation.
+
+</details>
+
+<details>
+<summary>Digital Garden</summary>
+
+- Text in braces at the very end of a paragraph is removed by the garden. Put a character after the brace, such as a period: `[!example]{my text}.`
+- A block callout name must use only English letters, digits, hyphens and underscores.
+- A block callout's icon appears a moment after the page loads.
+- Printing uses the site's icon, not yours. Colors print.
+
+</details>
+
+<details>
+<summary>Obsidian Publish</summary>
+
+- Needs a custom domain for heading and inline callouts.
+- Readers with JavaScript off, search results and link previews show `[!example]` as text.
+- Printing uses the site's icon, not yours. Colors print.
+
+</details>

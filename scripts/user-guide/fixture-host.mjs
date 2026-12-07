@@ -77,6 +77,51 @@ export function makeHost() {
 
 export function sceneMeta(title, description, selector = "#guide-scene") { return { selector, title, description }; }
 
+/** A scene's components finish drawing on their own time; wait for what the picture shows. */
+export async function waitFor(predicate, what) {
+	for (let turn = 0; turn < 300; turn++) {
+		if (predicate()) return;
+		await new Promise(resolve => setTimeout(resolve, 10));
+	}
+	throw new Error(`The guide scene never showed ${what}`);
+}
+
+/**
+ * Obsidian adds a menu to <body>. Keep the real one inside the picture, at
+ * `left`, `top` of `host`, with a line between its sections as Obsidian draws
+ * them, and make the picture tall enough to hold it.
+ */
+export function placeMenu(host, left, top, { fit = true } = {}) {
+	const menuEl = document.querySelector("body > .menu");
+	if (!menuEl) throw new Error("The scene did not open Obsidian's menu");
+	let section;
+	for (const item of [...menuEl.querySelectorAll(".menu-item")]) {
+		if (section !== undefined && item.dataset.section !== section) item.before(createDiv({ cls: "menu-separator" }));
+		section = item.dataset.section;
+	}
+	host.style.position = "relative";
+	host.appendChild(menuEl);
+	Object.assign(menuEl.style, { position: "absolute", left: `${left}px`, top: `${top}px` });
+	if (fit) {
+		const bottom = menuEl.getBoundingClientRect().bottom - host.getBoundingClientRect().top + 20;
+		if (bottom > host.getBoundingClientRect().height) {
+			host.style.boxSizing = "border-box";
+			host.style.height = `${bottom}px`;
+		}
+	}
+	return menuEl;
+}
+
+/** A short search leaves the icon picker mostly empty; close it up under the last row. */
+export function trimEmptyGrid(modalEl) {
+	const content = modalEl.querySelector(".icon-picker-content");
+	const cells = [...modalEl.querySelectorAll(".icon-picker-cell")];
+	if (!content || cells.length === 0) return;
+	const bottom = Math.max(...cells.map(cell => cell.getBoundingClientRect().bottom));
+	const spare = content.getBoundingClientRect().bottom - bottom - 24;
+	if (spare > 0) modalEl.style.height = `${modalEl.getBoundingClientRect().height - spare}px`;
+}
+
 export function openModal(modal, metadata = {}) {
 	modal.open(); modal.modalEl.setAttribute("id", "guide-scene");
 	return { selector: "#guide-scene", ...metadata };

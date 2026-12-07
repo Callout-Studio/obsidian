@@ -1,10 +1,10 @@
-/** Introductory formats and fallback controls rendered by production code. */
+/** The autocomplete and fallback controls of the first chapters, rendered by production code. */
 import { EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { CalloutAutoComplete } from "../../src/editor/AutoComplete.ts";
 import { CALLOUT_PAGES } from "../../src/settings/declarative/calloutPages.ts";
 import { GENERAL_ROWS } from "../../src/settings/declarative/generalRows.ts";
-import { mountNote, mountSettings, seedExample } from "./fixture-host.mjs";
+import { mountSettings, seedExample } from "./fixture-host.mjs";
 import { rowById } from "./settingsPage.mjs";
 
 function autocomplete(plugin) {
@@ -74,21 +74,6 @@ async function fallbackPicker(plugin) {
 }
 
 export const scenes = {
-	"formats-block": plugin => mountNote(plugin, [
-		"> [!note] My custom title", "> First paragraph.", ">", "> Second paragraph.", "",
-		"> [!tip] A useful next step", "> Keep a standalone idea in a block callout.",
-	].join("\n"), {
-		title: "Block callouts with titles and paragraphs",
-		description: "Obsidian's reading-view Markdown shell supplies the documented block-callout structure; the plugin's production postprocessor, generated CSS, and icon painter render Note and Tip in the default dark theme. Titles and content come from the example Markdown.",
-	}),
-	"formats-heading-inline": plugin => mountNote(plugin, [
-		"## [!tip] My heading title", "", "A heading callout introduces a section while keeping its heading level.", "",
-		"Remember to check the settings [!warning] before you continue.", "",
-		"Want an [!note]{inline callout}? Add it inside a sentence.",
-	].join("\n"), {
-		title: "Heading and inline callouts in a note",
-		description: "The plugin's actual reading-view processors transform the Markdown heading token and both inline tokens. The colored Tip heading remains an h2 element, Warning uses its registered name, and Note displays the custom inline text, all styled through the production CSS in dark mode.",
-	}),
 	"formats-autocomplete": autocomplete,
 	"fallback-discovery": discovery,
 	"fallback-picker": fallbackPicker,

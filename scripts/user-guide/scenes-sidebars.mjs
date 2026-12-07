@@ -2,7 +2,7 @@
 import { MarkdownView } from "obsidian";
 import { t } from "../../src/i18n/index.ts";
 import { CalloutCombobox } from "../../src/settings/calloutCombobox.ts";
-import { createOccurrencesFrame } from "../../src/usage/occurrencesViewFrame.ts";
+import { createOccurrencesFrame, openFormatMenu } from "../../src/usage/occurrencesViewFrame.ts";
 import { OccurrenceResults } from "../../src/usage/occurrenceResults.ts";
 import { OccurrenceTypeChoices, occurrencePickerChoices, ALL_TYPES_ID } from "../../src/usage/occurrenceTypeChoices.ts";
 import { scanCalloutOccurrences } from "../../src/usage/scanCalloutOccurrences.ts";
@@ -17,7 +17,7 @@ import { portableConversionRows, renderPortableConversionRows } from "../../src/
 import { preparePortableCalloutConversion } from "../../src/utils/portableCalloutVault.ts";
 import { PortableConversionHelpModal } from "../../src/portable/PortableConversionHelpModal.ts";
 import { QuickInsertModal } from "../../src/settings/QuickInsertModal.ts";
-import { mountSettings, openModal, settingsContext } from "./fixture-host.mjs";
+import { mountSettings, openModal, placeMenu, settingsContext } from "./fixture-host.mjs";
 import { settleMascots } from "./mascotStill.mjs";
 import { sidebarWindow } from "./sidebarWindow.mjs";
 import { STATISTICS_ICON_ID, PORTABLE_CONVERSION_ICON_ID } from "../../src/icons/uiIcons.ts";
@@ -32,7 +32,7 @@ const waitFor = async predicate => {
 };
 const metadata = (title, description) => ({ selector: "#guide-scene", title, description });
 
-function seedCallouts(plugin) {
+export function seedCallouts(plugin) {
 	const base = plugin.registry.getReal("note");
 	for (const row of [
 		{ id: "project", displayName: "Project note", icon: { type: "lucide", value: "folder-kanban" }, colorDark: "#a78bfa", colorLight: "#7c3aed" },
@@ -49,7 +49,7 @@ const noteSources = {
 	"Inbox/Ideas.md": "> [!idea] Try a smaller pilot\n> Gather feedback from two teams first.\n\n> [!project] Pilot checklist\n> Keep the scope small and measurable.\n",
 };
 
-function syntheticVault(plugin, sources = noteSources) {
+export function syntheticVault(plugin, sources = noteSources) {
 	const files = Object.entries(sources).map(([path, text]) => ({ path, basename: path.split("/").at(-1).replace(/\.md$/, ""), extension: "md", stat: { mtime: 1791090000000, size: text.length } }));
 	const byPath = new Map(files.map(file => [file.path, file]));
 	Object.assign(plugin.app.vault, {
@@ -65,7 +65,9 @@ function syntheticVault(plugin, sources = noteSources) {
 	return files;
 }
 
-async function findScene(plugin, pickerOpen) {
+/** `open` is what the picture shows open: nothing, the type "picker", or the "formats" menu. */
+async function findScene(plugin, open) {
+	const pickerOpen = open === "picker";
 	seedCallouts(plugin);
 	const all = Object.entries(noteSources).flatMap(([path, text]) => scanCalloutOccurrences(path, text));
 	const index = { dataRevision: 1, query: () => ({ occurrences: all, fileCount: Object.keys(noteSources).length }) };
@@ -95,6 +97,14 @@ async function findScene(plugin, pickerOpen) {
 		input.value = "de";
 		input.dispatchEvent(new Event("input", { bubbles: true }));
 	}
+	if (open === "formats") {
+		openFormatMenu(frame.filter, undefined, () => {});
+		const host = document.querySelector("#guide-scene");
+		const bounds = host.getBoundingClientRect(), anchor = frame.filter.getBoundingClientRect();
+		const menuEl = placeMenu(host, 0, anchor.bottom - bounds.top + 2);
+		menuEl.style.left = `${anchor.right - bounds.left - menuEl.offsetWidth}px`;
+		return metadata("Find callouts: filter by format", "The format button beside the type field, with its menu open: All formats, then each of the three formats.");
+	}
 	return metadata(pickerOpen ? "Find callouts: searchable type picker": "Find callouts: Project note occurrences",
 		pickerOpen ? "The production CalloutCombobox, in Obsidian's right sidebar beside placeholder note text, searches registered types and the unregistered idea type derived by the real source scanner from synthetic notes."
 			: "The production occurrences sidebar frame and cards, in Obsidian's right sidebar beside placeholder note text, show source references to project across three synthetic notes, with block and heading formats counted separately.");
@@ -104,7 +114,7 @@ async function findScene(plugin, pickerOpen) {
  * `older` adds one version beneath the three the guide shows: a window that
  * cuts the list off (the website's) needs a row for the rail to run into.
  */
-function recoveryFixture(plugin, { older = false } = {}) {
+export function recoveryFixture(plugin, { older = false } = {}) {
 	seedCallouts(plugin);
 	const current = copy(plugin.registry.toSaveData());
 	const previous = copy(current);
@@ -184,11 +194,13 @@ async function pausedScene(plugin) {
 	return scene;
 }
 
+/** Two notes with heading and inline callouts, which are what a conversion changes. */
+export const conversionSources = {
+	"Projects/Launch plan.md": "# [!project] Launch plan\n\nShip [!decision]{the first milestone} this month.\n\n> [!note] Next steps\n> Invite the design team to review.\n",
+	"Meetings/Design review.md": "# [!meeting] Design review\n\nChoose [!tip]{a smaller pilot} before expanding the scope.\n\nMark the approved layout as [!decision]{ready}.\n",
+};
+
 async function conversionScene(plugin) {
-	const conversionSources = {
-		"Projects/Launch plan.md": "# [!project] Launch plan\n\nShip [!decision]{the first milestone} this month.\n\n> [!note] Next steps\n> Invite the design team to review.\n",
-		"Meetings/Design review.md": "# [!meeting] Design review\n\nChoose [!tip]{a smaller pilot} before expanding the scope.\n\nMark the approved layout as [!decision]{ready}.\n",
-	};
 	syntheticVault(plugin, conversionSources);
 	const plan = await preparePortableCalloutConversion(plugin.app);
 	const root = sidebarWindow({ cls: "cs-portable-view", icon: PORTABLE_CONVERSION_ICON_ID, label: t("portable.reviewTitle"), height: 670 });
@@ -227,6 +239,19 @@ function attachSyntheticEditor(plugin) {
 	plugin.localState.setQuickInsertSource ??= filter => { plugin.localState.quickInsertSource = filter; };
 }
 
+async function quickInsertAlias(plugin) {
+	seedCallouts(plugin);
+	attachSyntheticEditor(plugin);
+	const modal = new QuickInsertModal(plugin);
+	const result = openModal(modal, { title: "Quick insert: search by another ID", description: "Quick insert searched for tldr, one of Abstract's other IDs, showing the Abstract preview." });
+	await waitFor(() => modal.contentEl.querySelector(".cs-qi-preview .callout"));
+	const input = modal.contentEl.querySelector('input[type="search"], input[type="text"]');
+	input.value = "tldr";
+	input.dispatchEvent(new Event("input", { bubbles: true }));
+	await waitFor(() => modal.contentEl.querySelectorAll(".cs-qi-preview .callout").length === 1);
+	return result;
+}
+
 async function quickInsertScene(plugin, filtered) {
 	seedCallouts(plugin);
 	attachSyntheticEditor(plugin);
@@ -256,8 +281,9 @@ async function quickInsertScene(plugin, filtered) {
 }
 
 export const scenes = {
-	"find-results": plugin => findScene(plugin, false),
-	"find-picker": plugin => findScene(plugin, true),
+	"find-results": plugin => findScene(plugin, null),
+	"find-picker": plugin => findScene(plugin, "picker"),
+	"find-formats": plugin => findScene(plugin, "formats"),
 	"version-history": historyScene,
 	"version-details": detailsScene,
 	"saving-paused": pausedScene,
@@ -266,4 +292,5 @@ export const scenes = {
 	"reset-confirmation": resetScene,
 	"quick-insert": plugin => quickInsertScene(plugin, false),
 	"quick-insert-filter": plugin => quickInsertScene(plugin, true),
+	"quick-insert-alias": quickInsertAlias,
 };

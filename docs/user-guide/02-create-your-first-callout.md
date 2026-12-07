@@ -1,51 +1,61 @@
 # Create your first callout
 
-You can design a callout in the plugin settings or create one directly from autocomplete while writing.
+There are two ways to make a callout:
+
+- Design it in the plugin settings.
+- Create it from autocomplete, while you write.
 
 ## Create one in settings
 
-Open **Settings → Callout Studio**, then open **My callout types** on the first page and click **+** above its list (on a phone or tablet, the **Add new callout** row at the end of the list).
+Open **Settings → Callout Studio**. On the first page, open **My callout types**.
 
-![Callout Studio's first settings page in dark mode, with My callout types in its first box](../../assets/user-guide/create-settings.svg)
+![Callout Studio's first settings page, with My callout types in its first box](../../assets/user-guide/create-settings.svg)
 
-*Dark-mode render of the first settings page, with **My callout types** in its first box. Open it, and its **+** adds a callout.*
+Click **+** above the list. On a phone or tablet, use the **Add new callout** row at the end of the list.
 
-1. Enter a **Display name**. This is the readable name in Callout Studio and the default title shown when the note does not provide one.
-2. Review the **Callout IDs**. The first ID fills automatically from the display name and is the token you type in your notes. Add more IDs if you want aliases for the same callout. To remove one, click the small **x** on its pill, or press Tab until the pill is selected and press Backspace. An alias looks and behaves exactly like the first ID, but a callout written with it is titled after the alias, as Obsidian titles it: `[!attention]` reads **Attention**, not **Warning**.
-3. Choose a color from Obsidian's standard colors, Callout Studio's extended presets, or one of your saved palettes.
-4. Click the current icon, search for a replacement, and confirm it.
-5. Check the live previews for the Heading, Inline, and Block forms.
-6. Fine-tune the icon size, horizontal offset, and vertical offset for each form independently.
+![The My callout types page with two callouts and the + button above them](../../assets/user-guide/create-my-types.svg)
+
+Then fill in the editor:
+
+1. **Display name:** the readable name. It is also the title when a note gives none.
+2. **Callout IDs:** the word you type in your notes. The first one fills in from the display name.
+3. **Color:** one of Obsidian's colors, an extra preset or a saved palette.
+4. **Icon:** click it, search for another and confirm.
+5. **Preview:** check the Heading, Inline and Block forms.
+6. **Icon adjustments:** change the size and position of the icon, separately for each form.
 7. Click **Create callout**.
 
-The saved callout is now available in all three formats.
+![The callout editor for Project note, with previews of all three formats](../../assets/user-guide/create-editor.svg)
 
-![Create callout editor for Project note with heading, inline, and block previews in dark mode](../../assets/user-guide/create-editor.svg)
+The callout is now ready in all three formats.
 
-*Dark-mode render of the editor for **Project note**, using `project note` as its ID and the same design in all three previews.*
+### More than one ID
 
-Text fields and dropdown fields do not show tooltip bubbles on hover. Their
-labels remain available to screen readers.
+Add more IDs to give a callout aliases. To remove one, click the small **x** on its pill. With the keyboard, press Tab until the pill is selected, then Backspace.
+
+An alias looks and behaves like the first ID, with one difference: the title. As in Obsidian, `[!attention]` reads **Attention**, not **Warning**.
+
+Text fields and dropdowns show no tooltip when you hover over them. Screen readers still read their labels.
 
 ## Create one while typing
 
-Type a block, heading, or inline token for a callout that does not exist yet. For example, typing `> [!project` offers **Create "project"** in autocomplete. Select it to open the editor with the name already filled in, ready for you to choose its color and icon.
+Type a token for a callout that doesn't exist yet, such as `> [!project`. Autocomplete offers **Create "project"**.
 
-![Autocomplete offering to create an unknown project callout in dark mode](../../assets/user-guide/create-autocomplete.svg)
+![Autocomplete offering to create a project callout that does not exist yet](../../assets/user-guide/create-autocomplete.svg)
 
-*Dark-mode render of autocomplete for an unknown `project` type. Selecting **Create "project"** opens its editor.*
+Select it. The editor opens with the name filled in, ready for a color and an icon.
 
-Autocomplete is on by default. To turn it off, open **Settings → Callout
-Studio**, then **Autocomplete and metadata** under **Editor**, and turn off
-**Callout autocomplete**. While it is
-off, typing opens nothing, but the **Insert empty callout** and **Wrap in
-callout** commands still open the list so you can pick a type. Below it,
-**Include your theme's callouts** leaves the callouts your theme adds out of
-the list; it appears only while your theme adds some, or while it is off. A
-callout left out of the list still works in your notes, and typing its full
-name never offers to create it again.
+Nothing is saved until you click **Create callout**. If you close the editor, the token stays in your note and uses the default fallback style.
 
-The menu after `|` has a switch of its own on the same page (see
-[Callout metadata](13-callout-metadata.md#metadata-settings)).
+## Turn autocomplete off
 
-Nothing is saved until you click **Create callout**. If you close the editor, the unknown token remains in the note and uses the default fallback style.
+Autocomplete is on by default. Open **Settings → Callout Studio**, then **Autocomplete and metadata** under **Editor**.
+
+![The Autocomplete and metadata page, with a box for callouts and a box for metadata](../../assets/user-guide/settings-autocomplete.svg)
+
+- **Callout autocomplete:** turn it off, and typing opens nothing. **Insert empty callout** and **Wrap in callout** still open the list so you can pick a type.
+- **Include your theme's callouts:** turn it off to leave your theme's callouts out of the list. This switch appears only while your theme adds some, or while it is off.
+
+A callout left out of the list still works in your notes. Typing its full name never offers to create it again.
+
+The menu after `|` has its own switch on the same page. See [Callout metadata](13-callout-metadata.md#metadata-settings).

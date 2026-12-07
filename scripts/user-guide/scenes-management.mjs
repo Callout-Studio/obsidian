@@ -14,8 +14,9 @@ import { MENU_PAGE } from "../../src/settings/declarative/menuPage.ts";
 import { COMMANDS_PAGE } from "../../src/settings/declarative/commandsPage.ts";
 import { registerLocale, setLocale, t } from "../../src/i18n/index.ts";
 import { es } from "../../src/i18n/es.ts";
-import { openModal, mountNote, mountSettings, settingsContext } from "./fixture-host.mjs";
+import { openModal, mountNote, mountSettings, placeMenu, settingsContext } from "./fixture-host.mjs";
 import { rowById } from "./settingsPage.mjs";
+import { recoveryFixture } from "./scenes-sidebars.mjs";
 
 function ensureProjectNote(plugin) {
 	if (!plugin.registry.has("project note")) {
@@ -125,7 +126,7 @@ async function contextMenu(plugin) {
 	const markdown = "> [!project note]+ Project note\n> Keep the decisions, next steps, and useful links together.";
 	const metadata = await mountNote(plugin, markdown, {
 		title: "Right-click a block callout",
-		description: "The production reading processor and CSS render Project note. Its context actions are assembled by the plugin's actual addItems function for a regular, initially expanded callout; Obsidian's menu shell positions them beside the rendered note.",
+		description: "The production reading processor and CSS render Project note. Its context actions are assembled by the plugin's actual addItems function for a regular, initially expanded callout in Live Preview; Obsidian's menu shell is open on the callout, where it was right-clicked.",
 	});
 	const panel = document.querySelector(metadata.selector);
 	const targetEl = panel.querySelector('.callout[data-callout="project-note"]');
@@ -133,25 +134,14 @@ async function contextMenu(plugin) {
 	const editor = { getLine: () => markdown.split("\n")[0], lineCount: () => 2 };
 	const menu = new Menu();
 	addItems(plugin, menu, {
-		id: "project note", role: "regular", editor, view: null, surface: "reading", targetEl,
+		id: "project note", role: "regular", editor, view: null, surface: "live-preview", targetEl,
 		callout: { id: "project note", headerLine: 0, prefix: "> ", quoteDepth: 1 },
 	});
-	const rect = targetEl.getBoundingClientRect();
-	menu.showAtPosition({ x: rect.left + rect.width * 0.49, y: rect.top + 46 });
-	const menuEl = document.querySelector(".menu");
-	if (!menuEl) throw new Error("Documentation Obsidian adapter must provide the native menu DOM");
-	// Position the real menu inside the exported note panel, keeping its CSS.
-	panel.style.position = "relative";
-	panel.appendChild(menuEl);
-	menuEl.style.position = "absolute";
-	menuEl.style.left = "380px";
-	menuEl.style.top = "125px";
-	// Balance the frame against the rendered callout instead of reserving an
-	// unrelated fixed-height strip beneath the menu.
-	const panelRect = panel.getBoundingClientRect();
-	const topGap = targetEl.getBoundingClientRect().top - panelRect.top;
-	panel.style.boxSizing = "border-box";
-	panel.style.height = `${menuEl.getBoundingClientRect().bottom - panelRect.top + topGap}px`;
+	menu.showAtPosition({ x: 0, y: 0 });
+	// A right-click menu opens at the pointer, so its corner is on the callout:
+	// here under the sentence, where it hides none of it.
+	const bounds = panel.getBoundingClientRect(), rect = targetEl.getBoundingClientRect();
+	placeMenu(panel, rect.left - bounds.left + rect.width * 0.6, rect.bottom - bounds.top - 22);
 	return metadata;
 }
 
@@ -246,13 +236,15 @@ function languageSelector(plugin) {
 }
 
 function languageLocalized(plugin) {
+	// Saved versions of the setup, so the Danger zone offers to restore one.
+	recoveryFixture(plugin);
 	registerLocale("es", es);
 	plugin.settings.language = "es";
 	setLocale("es");
 	return mountSettings(plugin, {
 		title: "Callout Studio in Spanish",
 		// The foot of the page, where the language is chosen and the tiles sit.
-		boxes: ["import-export", "danger-zone", "footer"],
+		boxes: ["danger-zone", "footer"],
 		description: "The foot of the settings' main page in Spanish: production rows resolve their labels through the actual t() function and the repository's Spanish translation table, registered entirely offline. The row of icon tiles below them is the footer.",
 	});
 }

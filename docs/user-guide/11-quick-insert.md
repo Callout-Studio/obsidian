@@ -1,51 +1,68 @@
 # Quick insert
 
-Quick Insert lets you choose and insert a callout with the mouse instead of typing its Markdown.
+Quick Insert lets you pick a callout with the mouse, instead of typing it.
 
 ## Open Quick Insert
 
-Place the cursor in a note, then click the paintbrush icon with a plain plus at its lower right in Obsidian's left ribbon. You can also run **Callout Studio: Quick insert block callout** from the Command Palette.
+Put the cursor in a note. Then click the paintbrush with a plus in Obsidian's left ribbon.
 
-The window shows rendered previews of the available callouts. Search by name, ID or alias (the **×** at the end of the search field clears it) or filter the list by source with the funnel beside the search field, then click a preview or its insert button. Callout Studio writes the selected callout at the cursor. On an empty line, you get an empty callout. Otherwise it wraps your selection, or the paragraph under the cursor, in a block callout, following the block-callout rules of **Wrap in callout** (see [Commands & hotkeys](09-commands-and-hotkeys.md#what-gets-wrapped)).
-On desktop, the search field is ready for typing when the window opens. On a phone or tablet, the keyboard stays closed until you tap the field.
+![The Quick insert button in Obsidian's ribbon](../../assets/user-guide/quick-insert-ribbon.svg)
 
-Quick Insert creates **Block callouts only**. For Heading and Inline callouts, use **Wrap in callout** or **Insert empty callout**, which pick the kind from where the cursor is (see [Commands & hotkeys](09-commands-and-hotkeys.md)), autocomplete, or a custom command.
+You can also run **Callout Studio: Quick insert block callout** from the Command Palette.
 
-![Quick insert block callout window with search, source filter, and rendered callout previews](../../assets/user-guide/quick-insert.svg)
+![The Quick insert window with search, a filter and previews of each callout](../../assets/user-guide/quick-insert.svg)
 
-*Search and choose from rendered block-callout previews. Each row offers an edit action and an insert action.*
+Search by name, ID or alias. Then click a preview, or its insert button.
+
+- **On an empty line,** you get an empty callout.
+- **Otherwise,** your selection or the paragraph is wrapped, as by [Wrap in callout](09-commands-and-hotkeys.md#what-gets-wrapped).
+
+Quick Insert makes **block callouts only**. For Heading and Inline callouts, use autocomplete or the [commands](09-commands-and-hotkeys.md).
+
+On a computer the search field is ready for typing. On a phone or tablet, tap it first.
 
 ## Searching by alias
 
-Search looks at a callout's name, its IDs and its aliases. When an alias is what you searched for, such as `tldr` for **Abstract**, the row is drawn with that alias and inserts it: you get `> [!tldr] Tldr`, not `> [!abstract] Abstract`. The `[!` suggestions follow the same rule and title an alias the way Obsidian does. With an empty search, or when only the name matched, the callout is written with its first ID and its name.
+If you search for an alias, such as `tldr` for **Abstract**, that alias is what gets inserted: `> [!tldr] Tldr`.
+
+![Searching for tldr shows the Abstract callout under that alias](../../assets/user-guide/quick-insert-alias.svg)
+
+With no search, or when the name matched, the first ID and the name are used.
 
 ## Filter by source
 
-![Quick insert filtered to My callouts, with the source choices open](../../assets/user-guide/quick-insert-filter.svg)
+Click the funnel beside the search field.
 
-*Open the funnel beside the search field and choose **My callouts** to narrow the list to your own types. The funnel stays lit while the list is narrowed, and the source choice is remembered on this device.*
+![The source filter open, with My callouts selected](../../assets/user-guide/quick-insert-filter.svg)
 
-The first time you open Quick Insert, it starts with **All** selected. After you change the source, Callout Studio remembers your latest choice for the next opening, including after restarting Obsidian. Each device remembers its own choice. The available source choices are shown in this order:
+- **All:** every block callout.
+- **Built-in:** Obsidian's callouts that your theme doesn't control.
+- **Your theme's name** (or **Theme callouts**): every callout your theme controls.
+- **My callouts:** the ones you created, imported or discovered.
 
-- **All** - every available block callout.
-- **Built-in** - Obsidian's built-in callouts that the active theme does not currently control.
-- **The active theme's name** - shown only when the active theme supplies or restyles at least one callout. It includes any built-in or saved callout the theme currently controls. When Obsidian cannot provide a theme name, this option is labelled **Theme callouts**.
-- **My callouts** - your Callout Studio-managed callouts, including ones you created, imported, or deliberately discovered. A callout moves to the theme filter for as long as the active theme controls it.
+The funnel stays lit while the list is filtered. Your choice is remembered on each device.
 
-When the active theme owns no available callouts, Quick Insert omits its option entirely. If the theme filter was your remembered choice, the window temporarily shows **All** until a theme-owned callout becomes available. Selecting another empty source explains which category has no callouts. If you have typed a search, an empty result instead means that no callout in the selected source matches the search. When you have no custom callouts, the **My callouts** empty state points to **Callout Studio: Create new callout type** in the Command Palette. If you do have custom callouts but the active theme currently controls all of them, the message instead directs you to the theme filter.
+<details>
+<summary>When a source is empty or missing</summary>
+
+The theme source appears only when your theme supplies or restyles a callout. If it was your last choice and is now missing, **All** is shown for the time being.
+
+A callout of yours moves to the theme source while your theme controls it.
+
+An empty source explains why. With a search typed, it means nothing in that source matches. If **My callouts** is empty, it points you to **Create new callout type**, or to the theme source when your theme controls all of yours.
+
+</details>
 
 ## Long lists
 
-If you have hundreds of callouts, Quick Insert shows the first few dozen and draws more as you scroll towards the end of the list, or as you press the down arrow past the last row. Searching or changing the source starts again from the top. Nothing is left out: search and the source filter always look through every callout, not only the ones drawn so far.
+With hundreds of callouts, more are drawn as you scroll down. Search and filters always cover all of them.
 
 ## Edit from the same window
 
-Click the pencil beside a callout to open its editor. When you finish, Quick Insert refreshes the preview, so you can insert the updated callout without going through the main settings.
+Click the pencil beside a callout to edit it. The preview updates, and you can insert it right away.
 
-Quick Insert stays attached to the note from which you opened it. If that note closes, changes panes, or leaves editing mode, reopen Quick Insert from the note you want to edit.
+Quick Insert stays tied to the note you opened it from. If that note closes or leaves editing mode, open Quick Insert again.
 
 ## Move or hide the ribbon icon
 
-Drag the icon in Obsidian's ribbon to change its position.
-
-To hide it, use Obsidian's own ribbon customization settings, not Callout Studio's plugin settings. The Command Palette action remains available even when the ribbon icon is hidden.
+Drag the icon to move it. To hide it, use Obsidian's own ribbon settings. The Command Palette command still works.

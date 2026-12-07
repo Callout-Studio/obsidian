@@ -290,7 +290,9 @@ export async function exportSvg(page, selector, options = {}) {
 			const m = metrics.measureText(value), ascent = m.fontBoundingBoxAscent || px(style.fontSize) * .8, descent = m.fontBoundingBoxDescent || px(style.fontSize) * .2;
 			const baseline = r.y + (r.height - ascent - descent) / 2 + ascent;
 			const rtl = style.direction === "rtl", tracking = px(style.letterSpacing);
-			return `<text x="${n(r.x + (rtl ? measuredWidth : 0))}" y="${n(baseline)}" fill="${escape(color(fill))}" font-family="${escape(style.fontFamily)}" font-size="${escape(style.fontSize)}" font-weight="${escape(style.fontWeight)}" font-style="${escape(style.fontStyle)}" direction="${rtl ? "rtl" : "ltr"}" unicode-bidi="embed" letter-spacing="${n(tracking)}" textLength="${n(measuredWidth)}" lengthAdjust="spacing" xml:space="preserve">${escape(value)}</text>`;
+			// A link is only told apart from its sentence by its underline.
+			const underline = style.textDecorationLine.includes("underline") ? ' text-decoration="underline"' : "";
+			return `<text x="${n(r.x + (rtl ? measuredWidth : 0))}" y="${n(baseline)}" fill="${escape(color(fill))}" font-family="${escape(style.fontFamily)}" font-size="${escape(style.fontSize)}" font-weight="${escape(style.fontWeight)}" font-style="${escape(style.fontStyle)}"${underline} direction="${rtl ? "rtl" : "ltr"}" unicode-bidi="embed" letter-spacing="${n(tracking)}" textLength="${n(measuredWidth)}" lengthAdjust="spacing" xml:space="preserve">${escape(value)}</text>`;
 		}
 		function textNode(node, style, element) {
 			const value = node.textContent, range = document.createRange(), runs = [];
@@ -462,8 +464,14 @@ export async function exportSvg(page, selector, options = {}) {
 			result += children + (beforeOnTop ? before : "") + (afterBehind ? "" : after);
 			return Number(style.opacity) < 1 ? `<g opacity="${style.opacity}">${result}</g>` : result;
 		}
-		pieces.push(rect({ x: 0, y: 0, width, height }, options.background || getComputedStyle(document.body).backgroundColor || "#1e1e1e", 12));
-		pieces.push(walk(root));
+		// A framed picture is its own box: the corners are the frame's, what the
+		// scene draws is cut to them, and the frame's line is painted last, over
+		// the picture's edge. Without a frame the picture is a plain rounded card.
+		const frame = options.frame, corner = frame?.radius ?? 12;
+		pieces.push(rect({ x: 0, y: 0, width, height }, options.background || getComputedStyle(document.body).backgroundColor || "#1e1e1e", corner));
+		const drawn = walk(root);
+		pieces.push(frame ? `<g clip-path="url(#${clip({ x: 0, y: 0, width, height }, corner)})">${drawn}</g>` : drawn);
+		if (frame) pieces.push(rect({ x: .5, y: .5, width: width - 1, height: height - 1 }, "none", corner - .5, `stroke="${escape(frame.stroke)}" stroke-width="1"`));
 		const svg = `<svg xmlns="${svgNs}" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="title description"><title id="title">${escape(options.title || "Callout Studio")}</title><desc id="description">${escape(options.description || "Dark-mode vector rendering of the plugin source UI.")}</desc><defs>${defs.join("")}</defs>${pieces.join("")}</svg>\n`;
 		if (/<(?:script|foreignObject|image)\b|\son\w+=|href\s*=/.test(svg)) throw new Error("Export contains unsupported active or non-vector content");
 		return svg;
