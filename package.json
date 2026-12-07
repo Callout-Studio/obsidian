@@ -1,6 +1,6 @@
 {
 	"name": "callout-studio",
-	"version": "3.1.0",
+	"version": "3.2.0",
 	"description": "Create custom callouts as blocks, headings, or inline text. Choose icons from several libraries, emoji, or your own images, set light and dark colors, and keep them looking right in themes and on published sites.",
 	"main": "main.js",
 	"type": "module",
