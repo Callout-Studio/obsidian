@@ -815,6 +815,3 @@ separate, manual step - `npm run icons:generate` - **never** part of
 `npm run build`, and its output **is committed to the repo**. See
 [Build, test, and release](22-build-test-release.md#regenerating-icon-and-locale-data)
 and [Adding features](24-extending.md#refreshing-icon-pack-artwork).
-
----
-Next chapter: [14-callout-editor.md](14-callout-editor.md)

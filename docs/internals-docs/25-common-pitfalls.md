@@ -499,6 +499,3 @@ no-guard case keeps it. `tests/cssInjectorThemeSurface.test.ts` pins both.
   JSON round-trip through `data.json` produces exactly that ambiguity -
   removing it would make a built-in read as "modified" after any save/load
   cycle even with no real change.
-
----
-Next chapter: [26-logging-and-diagnostics.md](26-logging-and-diagnostics.md)

@@ -1293,6 +1293,3 @@ leaf is active, and navigation hands the leaf back to the note a moment later.
 It is expected; see
 [Vault discovery](11-vault-discovery.md#the-occurrence-index)
 for why it has no fix.
-
----
-Next chapter: [11-vault-discovery.md](11-vault-discovery.md)

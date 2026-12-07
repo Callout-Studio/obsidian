@@ -131,6 +131,3 @@ The callout type itself stays in your list. To remove it as well, choose **Delet
 If some notes cannot be updated, Callout Studio reports the incomplete work; the notes it already converted stay converted. Resolve the file or sync problem and run the action again to finish.
 
 When it finishes, the notice offers **Undo**. It puts back every note the conversion changed, unless you've edited that note since.
-
----
-**Next:** [The right-click menu](08-the-right-click-menu.md)

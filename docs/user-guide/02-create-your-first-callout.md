@@ -49,6 +49,3 @@ The menu after `|` has a switch of its own on the same page (see
 [Callout metadata](13-callout-metadata.md#metadata-settings)).
 
 Nothing is saved until you click **Create callout**. If you close the editor, the unknown token remains in the note and uses the default fallback style.
-
----
-**Next:** [Custom color palettes](03-custom-color-palettes.md)

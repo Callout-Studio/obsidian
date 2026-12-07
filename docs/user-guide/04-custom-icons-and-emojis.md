@@ -109,6 +109,3 @@ After choosing an icon, adjust its size and horizontal or vertical offset separa
 The adjustment sections are labeled **Block icon adjustments**, **Heading icon adjustments**, and **Inline icon adjustments**, translated into your interface language.
 
 If you do not want an icon, hover over the icon tile and click the **X**. The title and content realign automatically.
-
----
-**Next:** [Fallback styles & discovery](05-fallback-styles-and-discovery.md)

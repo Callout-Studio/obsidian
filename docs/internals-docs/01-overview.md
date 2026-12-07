@@ -118,6 +118,3 @@ by pure CSS keyed on the attribute - see
 [Metadata colours](06-css-generation.md#metadata-colours-typecolour). The
 dropdown that offers them after `|` is in
 [10-editor-integrations.md](10-editor-integrations.md#metadata-suggestions-after-the-pipe).
-
----
-Next chapter: [02-architecture.md](02-architecture.md)

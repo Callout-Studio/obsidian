@@ -49,6 +49,3 @@ Quick Insert stays attached to the note from which you opened it. If that note c
 Drag the icon in Obsidian's ribbon to change its position.
 
 To hide it, use Obsidian's own ribbon customization settings, not Callout Studio's plugin settings. The Command Palette action remains available even when the ribbon icon is hidden.
-
----
-**Next:** [Advanced heading callouts](12-advanced-heading-callouts.md)

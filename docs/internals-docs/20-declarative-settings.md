@@ -878,6 +878,3 @@ searchSettings(tab.settingItems, "palette");  // what Search settings… finds
 
 What it leaves out: the pointer drag engine, control types other than toggle
 and slider, animations and focus moves. Those are checked in the real app.
-
----
-Next chapter: [21-brush-mascot.md](21-brush-mascot.md)

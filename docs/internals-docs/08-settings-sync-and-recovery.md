@@ -1534,9 +1534,3 @@ When extending this subsystem, add a regression for the actual failure boundary,
 state which store changed before failure, and require evidence for any stronger
 durability claim. Do not remove an apparently redundant reread, backup, or
 ownership check without accounting for the await it protects.
-
----
-Previous chapter: [07-persistence-and-caching.md](07-persistence-and-caching.md)
-
----
-Next chapter: [09-render-roles.md](09-render-roles.md)

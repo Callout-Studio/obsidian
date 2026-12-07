@@ -282,6 +282,3 @@ Before considering a registry-touching change done, verify:
 - [ ] Does the icon cache need `cleanupUnusedIconSvgs()` - and if so, is the
       resulting write actually `await`ed into a save, since that method
       doesn't itself call `notifyChange()`?
-
----
-Next chapter: [25-common-pitfalls.md](25-common-pitfalls.md)

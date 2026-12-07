@@ -3855,6 +3855,3 @@ stroke ([27 - The brush mascot](21-brush-mascot.md)).
 
 The vault-scan fade is the same idea, documented with its feature in
 [Vault discovery](11-vault-discovery.md).
-
----
-Next chapter: [17-i18n.md](17-i18n.md)

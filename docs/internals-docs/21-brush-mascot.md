@@ -515,6 +515,3 @@ kind has an animation of its own, it keeps still until its timer is flushed and
 then asks for frames, and it stops with the notice. What it cannot see - how it
 looks and moves - was checked by rendering every animation frame by frame in
 Chrome and in WebKit.
-
----
-Next chapter: [22-build-test-release.md](22-build-test-release.md)

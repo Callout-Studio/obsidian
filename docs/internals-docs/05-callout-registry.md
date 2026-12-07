@@ -582,6 +582,3 @@ it takes the `isDemo` half only and lives just as long as the modal does.
 That is also the one place `previewShadowedDef` earns its keep in production
 rather than in principle: if the user does own a `demo`, the splash shadows it
 and the slot hands the real row back on close.
-
----
-Next chapter: [06-css-generation.md](06-css-generation.md)

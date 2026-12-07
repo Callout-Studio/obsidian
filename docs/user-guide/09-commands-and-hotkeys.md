@@ -181,6 +181,3 @@ For example, you can create a command that always wraps text in your favorite bl
 Heading and inline commands you made before they had an **Action** keep doing exactly what they did, which is **Wrap selection**. Their names in the Command Palette now start with "Wrap in", and their shortcuts stay assigned.
 
 Each custom command appears in the Command Palette and can receive its own hotkey. Because its callout type is already selected, it runs without opening the suggestion list.
-
----
-**Next:** [Find callouts](10-find-callouts.md)

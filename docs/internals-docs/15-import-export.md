@@ -1631,6 +1631,3 @@ file - an `admonitions.json` its export button wrote, a shared pack, or a
   branch when the source file carried an explicit `title` field, so
   re-importing a file that predates a rename the user made locally doesn't
   clobber it.
-
----
-Next chapter: [16-settings-ui-and-modals.md](16-settings-ui-and-modals.md)

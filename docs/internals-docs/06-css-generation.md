@@ -1664,6 +1664,3 @@ cssAttrValue(raw)                // the shared escaper both call
 > stylesheet. `cssAttrValue` escapes backslash first (order matters - escaping
 > quotes first would double the backslashes just added), then quotes, then
 > raw newlines as hex escapes.
-
----
-Next chapter: [07-persistence-and-caching.md](07-persistence-and-caching.md)

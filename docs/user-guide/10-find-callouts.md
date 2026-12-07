@@ -212,6 +212,3 @@ closed notes use saved Markdown. If files cannot be read, the sidebar labels
 the available results as incomplete and lists the affected notes. Later source
 changes or reopening the sidebar trigger another attempt; failures do not start
 an endless retry loop.
-
----
-**Next:** [Quick insert](11-quick-insert.md)

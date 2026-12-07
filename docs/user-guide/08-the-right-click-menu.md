@@ -58,6 +58,3 @@ runtime labels appears in a note: **Edit callout settings** for a saved type or
 **Create new callout** for an unknown one.
 
 Obsidian's **Search settings…** finds this page by its name, as it finds the ribbon page.
-
----
-**Next:** [Commands & hotkeys](09-commands-and-hotkeys.md)

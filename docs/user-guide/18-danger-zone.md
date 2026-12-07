@@ -262,6 +262,3 @@ somewhere else if you may want your setup later.
 To undo just one icon or color, use the return arrow in the callout editor. To
 restore one customized built-in callout, choose **Reset to default** from its
 three-dot menu.
-
----
-**Next:** [Theme integration](19-theme-integration.md)

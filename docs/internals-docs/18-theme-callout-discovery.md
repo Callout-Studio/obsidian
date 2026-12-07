@@ -1905,6 +1905,3 @@ Suites: `themeCalloutScan`, `themeOwnership`, `manualDiscovery`,
 `themeAppearanceProbe`, `themeClaimCheck`, `themeClaimCache`, `themeClaimSelectors`, `quietGate`,
 `registryChangeKinds`, `restoreCoreIcon`, `themeRowActions`, `themeReport`,
 `cssSpecificity`.
-
----
-Next chapter: [19-upgrading-manual-discovery.md](19-upgrading-manual-discovery.md)

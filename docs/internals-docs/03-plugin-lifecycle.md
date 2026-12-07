@@ -112,6 +112,3 @@ The startup CSS snapshot is derived presentation state only. Local storage
 holds UI folds, installation markers and the one-time sidebar offer; it never
 restores callout definitions.
 Disabling and re-enabling the plugin follows the same saved-settings load path.
-
----
-Next chapter: [04-data-model.md](04-data-model.md)

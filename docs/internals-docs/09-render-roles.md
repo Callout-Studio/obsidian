@@ -752,6 +752,3 @@ While open, freshly built inline pills, heading bars, and fold chevrons get the
 `cs-anim-in` class so they animate in rather than snap. Ref tokens (outline,
 links) are deliberately excluded - they render late, well outside any window
 where a snap would be visible as a flash.
-
----
-Next chapter: [10-editor-integrations.md](10-editor-integrations.md)

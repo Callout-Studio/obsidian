@@ -1235,8 +1235,6 @@ pages:
 - A code fence marked `preview` (` ```md preview `) is followed on the site by
   what its callouts look like in a note: block callouts as callouts, heading and
   inline callouts as the plugin draws them. On GitHub it is an ordinary fence.
-- The closing `---` and `**Next:** …` (or `Next chapter: …`) lines go, since
-  the chapter list beside every page of the site already gives that link.
 - A page listed in the site repository's `site.json` under `redirects` (old
   file name → new one) keeps its old address as a redirect, so renaming a page
   does not break links to the site. Add the old name there when renaming.
@@ -1251,6 +1249,8 @@ under **More**. On the user guide's home page those tables are drawn as cards.
 A new chapter therefore goes into one of the README's tables, and its number
 keeps the chapters numbered in the order the groups list them, so the folder
 on GitHub lists them in the same order as the sites' chapter list.
+A page does not end with a link to the next or previous chapter: that list, and
+the numbered file names on GitHub, already give the order.
 `<details>` blocks (with a blank line after `<summary>` and before
 `</details>`) fold on both GitHub and the sites.
 
@@ -1425,6 +1425,3 @@ Each folder is named after its repository (`Callout-Studio/quartz`,
 `.vscode/`, `.npmrc`, and `.gitignore` remain at the root for their conventional
 consumers. `styles.css` remains the maintained root stylesheet and the release
 artifact.
-
----
-Next chapter: [23-public-api.md](23-public-api.md)

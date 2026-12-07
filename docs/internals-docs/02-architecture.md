@@ -178,6 +178,3 @@ and Tabler (one source, two files: outline/filled). Cache keys and pack-store
 calls always use `icon.type` (an `IconPackId`) - using the source id would
 collapse both Font Awesome styles onto one cache entry. Full treatment in
 [Icons](13-icons.md).
-
----
-Next chapter: [03-plugin-lifecycle.md](03-plugin-lifecycle.md)

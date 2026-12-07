@@ -129,6 +129,3 @@ Callout Studio checks whether your theme really draws each built-in callout, and
 - **A callout with several IDs stayed in your list although your theme styles one of them.** See [When your theme uses some of the IDs](#when-your-theme-uses-some-of-the-ids).
 - **A theme type written in capital letters disappeared from Callouts from your theme.** Obsidian writes callout types in lower case, so a theme rule such as `[data-callout="I"]` never matched a note. Notes using that type are now treated like any other type Callout Studio doesn't know (see [When your theme uses some of the IDs](#default-fallback)).
 - **One change of look at the first start.** The check runs once after Obsidian starts and then remembers its answer on this device for the themes you use, so a callout may change look once, at the first start after the update or after switching to a theme for the first time.
-
----
-**Next:** [Back to the user guide](README.md)

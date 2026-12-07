@@ -273,6 +273,3 @@ This works again in a version of Share Note that copies those styles too. Then r
 - **Digital Garden: the icon appears a moment late.** A garden adds the icon to a block callout after the page has loaded. Your icon appears at that moment.
 - **Printing a page.** Obsidian Publish and Digital Garden print a block callout with the site's own icon instead of yours. The colors print.
 - **Pictures make the files larger.** A callout whose icon is a picture you uploaded carries that picture in the styles. A few large pictures can double the size of the files.
-
----
-**Next:** [Languages](17-languages.md)

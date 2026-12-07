@@ -89,6 +89,3 @@ The name stays on one line and ends in "…" when it is too long, so a very long
 On a computer the color is shown as two small circles before the buttons, the accent and the background. On a phone or an iPad there are no circles: the icon is drawn in the accent on a tile of the background, and the name is in the accent too, as a callout's title is in a note. A very light accent makes a light-colored name hard to read on a light page; its icon tile still shows it. The rows are ordinary Obsidian setting rows: the up and down arrow keys move between them, and Enter goes to the row's first button.
 
 </details>
-
----
-**Next:** [Create your first callout](02-create-your-first-callout.md)

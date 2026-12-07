@@ -126,6 +126,3 @@ These pictures live in the plugin's own data file alongside the rest of your set
   `.obsidian/snippets/callout-studio-recovery/` (or your configured equivalent).
   These copies do not apply CSS and remain until you remove them. If a copy
   cannot be verified, the original snippet is left alone for a later retry.
-
----
-**Next:** [Back to the internals overview](README.md)

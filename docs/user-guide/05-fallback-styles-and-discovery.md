@@ -47,6 +47,3 @@ To make an existing saved callout follow the fallback, open its three-dot menu a
 To make it independent again, edit any part of its design. The **Auto** label disappears, and later fallback changes no longer change that callout.
 
 Theme-provided callouts are handled separately because the active theme controls their appearance. See [Theme integration](19-theme-integration.md).
-
----
-**Next:** [Global styling](06-global-styling.md)

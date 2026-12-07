@@ -213,6 +213,3 @@ flag, not an environment check. Revisit this if the call-site count grows
 substantially (roughly 75 - 100), if `console.debug` noise starts showing up in
 real bug reports as confusing, or if more than two modules start hand-rolling
 their own ad hoc "should I log this" logic.
-
----
-Next chapter: [27-privacy-and-permissions.md](27-privacy-and-permissions.md)

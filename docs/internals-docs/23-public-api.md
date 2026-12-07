@@ -220,6 +220,3 @@ features land - `src/api/types.ts` (`Callout`, `CalloutDetails`,
 `CalloutIconInfo`) is a **stable, separately-versioned public shape** that
 must not move in lockstep with it. The mapper functions in `PluginAPI.ts`
 are the seam between the two.
-
----
-Next chapter: [24-extending.md](24-extending.md)

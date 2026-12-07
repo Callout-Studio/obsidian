@@ -888,6 +888,3 @@ header written from an alias, which carries the alias's own title
 [editor integrations § the typed word decides the title](10-editor-integrations.md#the-typed-word-decides-the-title)):
 the swap matches the display name only, so that title stays after the id is
 replaced.
-
----
-Next chapter: [12-color-system.md](12-color-system.md)

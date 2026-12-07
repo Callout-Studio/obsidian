@@ -968,6 +968,3 @@ its panel or in the Icon libraries window - or confirming a pick from a
 `perIconRemote`/`bundledRemote` source whose artwork is not already saved, ever
 touches the network. See [Icons](13-icons.md) for the fetch/cache mechanics
 this triggers.
-
----
-Next chapter: [15-import-export.md](15-import-export.md)
