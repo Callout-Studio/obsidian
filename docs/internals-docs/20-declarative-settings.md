@@ -835,7 +835,7 @@ the same id, name and aliases, whose line (`web.phoneDesc`) says to set it up on
 a computer or tablet, and that its files stay up to date on the phone too
 (the automatic refresh runs on every device). It is not a jump target, since
 nothing offers to show it: the settings tab does not look for a service to
-offer on a phone (`beginVisit`), and the command is not registered
+offer on a phone (`beginVisit`), and the command hides itself
 ([Editor integrations § Built-in commands](10-editor-integrations.md#built-in-commands-and-availability)).
 A tablet, an iPad among them, keeps the button. The user decided on
 2026-12-08: phone only.

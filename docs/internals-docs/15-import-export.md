@@ -190,7 +190,7 @@ followed. Before that it was a window of two screens, `WebSetupModal`.
   panel stays beside the windows its steps open; on a phone the sidebar is a
   drawer each of them covers, and Quartz needs a terminal anyway. So a phone
   has no way in: the settings row has a line instead of its button, the
-  settings offer nothing, and the command is not registered
+  settings offer nothing, and the command hides itself from the palette
   ([Declarative settings § The Website row](20-declarative-settings.md#the-website-row)).
   What the panel sets up still works there: the automatic refresh
   ([Keeping files up to date](#keeping-files-up-to-date)) runs on every device.

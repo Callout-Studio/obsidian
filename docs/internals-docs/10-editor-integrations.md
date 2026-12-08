@@ -690,21 +690,28 @@ note in Live Preview or Source mode and focus its text to make them available.
 
 The other built-ins use plain `callback`s and can appear without an active
 editor: **Open settings**, **Create new callout type**, **Quick insert block
-callout**, the **Find callouts** command (shown as
-**Callout Studio: Find callouts** in the Command Palette), and **Publish to the
-web**. **Manage commands** lists all of this device's built-ins regardless of
-whether Obsidian currently considers their execution context available.
+callout**, and the **Find callouts** command (shown as
+**Callout Studio: Find callouts** in the Command Palette). **Publish to the
+web** needs no editor either, but has a `checkCallback` (below).
+**Manage commands** lists all of this device's built-ins regardless of whether
+Obsidian currently considers their execution context available. Hotkeys are
+also bound independently of the active editor context.
 
-**A phone has no Publish to the web.** `fixedCommandIdsHere()` is the list a
-device registers, renames after a language arrives, and shows in **Manage
-commands**: every `FIXED_COMMAND_IDS` entry, but not `open-publish-to-web` on a
-phone, where no site is set up
-([`webPanel/setupHere.ts`](../../src/webPanel/setupHere.ts)). The id stays
-declared everywhere: it is the same command on the user's other devices, and a
-phone leaves its `disabledFixedCommands` entry as those devices set it (the
-**Built-in commands** ↺ turns on only what the phone has). A tablet registers
-it. Hotkeys are also bound independently
-of the active editor context.
+**A phone has no Publish to the web.** No site is set up on a phone
+([`webPanel/setupHere.ts`](../../src/webPanel/setupHere.ts)), so its
+`checkCallback` answers false there: the command is not in the palette, and a
+hotkey or a toolbar button runs nothing. It is still registered on every
+device, and asked each time rather than once at startup, because Obsidian
+decides "phone" from the window's size (smaller than 600 × 600) and changes its
+mind while running: an iPad going into Split View or Slide Over is a phone
+until it widens again. Registering only where it was not a phone at startup
+left the command missing on a phone that had become a tablet, or offered on a
+tablet that had become a phone, while the settings row, drawn at each opening,
+already said otherwise. **Manage commands** lists `fixedCommandIdsHere()`, also
+asked at each drawing: every `FIXED_COMMAND_IDS` entry, but not
+`open-publish-to-web` on a phone. A phone leaves its `disabledFixedCommands`
+entry as the user's other devices set it (the **Built-in commands** ↺ turns on
+only what the phone lists).
 
 > [!IMPORTANT]
 > **These ids are a stable API - never rename one.** Users may have hotkeys

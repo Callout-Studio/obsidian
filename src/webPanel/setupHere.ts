@@ -12,10 +12,12 @@
  * sidebar is a drawer that each of those windows covers, and a Quartz site
  * needs a terminal anyway. So a phone offers no way in: the Website row says
  * where to set it up instead of having a button, the settings offer nothing,
- * and the command is not registered. What was set up keeps working there:
- * the files are kept up to date on every device (`manager/web/autoUpdate.ts`),
- * which this does not touch. A tablet, an iPad among them, is not a phone
- * (`Platform.isTablet`) and keeps it all.
+ * and the command hides itself. Each asks when it is drawn or run, not once:
+ * Obsidian decides "phone" from the window's size, and an iPad in Split View
+ * or Slide Over turns into one while it runs. What was set up keeps working
+ * there: the files are kept up to date on every device
+ * (`manager/web/autoUpdate.ts`), which this does not touch. A tablet, an iPad
+ * among them, is not a phone (`Platform.isTablet`) and keeps it all.
  */
 import { Platform } from "obsidian";
 

@@ -231,7 +231,8 @@ describe("show-callout-occurrences", () => {
 });
 
 describe("open-publish-to-web", () => {
-	it("opens the Publish to the web panel through its injected owner, with no note in front", () => {
+	/** Registers the commands with a panel that counts its openings, and returns the command. */
+	function publishCommand(): { command: Command; opens: () => number } {
 		const h = host();
 		let opens = 0;
 		registerCalloutCommands(h.plugin, {
@@ -241,41 +242,53 @@ describe("open-publish-to-web", () => {
 			},
 		});
 		const command = h.added.find((item) => item.id === "open-publish-to-web");
-		// A plain callback: setting a site up needs no editor.
-		assert.ok(command?.callback);
+		assert.ok(command, "registered on every device");
+		return { command, opens: () => opens };
+	}
+
+	it("opens the Publish to the web panel through its injected owner, with no note in front", () => {
+		const { command, opens } = publishCommand();
+		// A check callback, not an editor one: setting a site up needs no editor.
+		assert.ok(command.checkCallback);
 		assert.equal(command.editorCallback, undefined);
+		assert.equal(command.callback, undefined);
 		assert.equal(command.name, "Publish to the web");
 		assert.equal(command.icon, "callout-studio-publish-to-web");
-		command.callback();
-		assert.equal(opens, 1);
+		assert.equal(command.checkCallback(true), true, "offered in the palette");
+		assert.equal(opens(), 0, "asking opens nothing");
+		command.checkCallback(false);
+		assert.equal(opens(), 1);
 	});
 
-	it("is not registered on a phone, which sets no site up; a tablet has it", () => {
-		registerLocale("cs-phone", { "web.command": "Publier sur le web" });
-		const registeredOn = (device: { isPhone: boolean; isTablet: boolean }): string[] => {
-			const was = { isPhone: Platform.isPhone, isTablet: Platform.isTablet };
-			Object.assign(Platform, device);
-			try {
-				const h = host();
-				registerCalloutCommands(h.plugin, deps());
-				// A language arriving later re-adds what changed its name.
-				setLocale("cs-phone");
-				refreshFixedCommandNames(h.plugin, deps());
-				return idsOf(h.added);
-			} finally {
-				setLocale("en");
-				Object.assign(Platform, was);
-			}
-		};
+	it("hides itself on a phone, which sets no site up, and asks again each time", () => {
+		const was = { isPhone: Platform.isPhone, isTablet: Platform.isTablet };
+		try {
+			// Registered while the window was a tablet's, then made narrow: what
+			// Obsidian does to an iPad going into Slide Over, while it runs.
+			Object.assign(Platform, { isPhone: false, isTablet: true });
+			const { command, opens } = publishCommand();
+			Object.assign(Platform, { isPhone: true, isTablet: false });
+			assert.equal(command.checkCallback?.(true), false, "not in the palette");
+			command.checkCallback?.(false);
+			assert.equal(opens(), 0, "and a hotkey opens nothing");
+			// Wide again: there at once, with no restart.
+			Object.assign(Platform, { isPhone: false, isTablet: true });
+			assert.equal(command.checkCallback?.(true), true);
+		} finally {
+			Object.assign(Platform, was);
+		}
+	});
 
-		// Every other command, once: its name did not change.
-		const others = FIXED_COMMAND_IDS.filter((id) => id !== "open-publish-to-web");
-		assert.deepStrictEqual(registeredOn({ isPhone: true, isTablet: false }), others);
-		// An iPad is a tablet: registered, and re-added under its new name.
-		assert.deepStrictEqual(registeredOn({ isPhone: false, isTablet: true }), [
-			...FIXED_COMMAND_IDS,
-			"open-publish-to-web",
-		]);
+	it("is registered on a phone too, so a phone that becomes a tablet has it", () => {
+		const was = Platform.isPhone;
+		Platform.isPhone = true;
+		try {
+			const h = host();
+			registerCalloutCommands(h.plugin, deps());
+			assert.deepStrictEqual(idsOf(h.added), [...FIXED_COMMAND_IDS]);
+		} finally {
+			Platform.isPhone = was;
+		}
 	});
 });
 
