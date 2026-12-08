@@ -1,48 +1,16 @@
 # Callout Studio internals
 
-This is a from-the-source guide to how Callout Studio actually works
-underneath - the mechanisms, the data flow, and the reasons a given piece of
-code looks the way it does. It's written for two audiences and no others:
-someone reading the source to understand a subsystem before changing it, and
-someone preparing a pull request who needs to know every place a change has
-to land together. It documents the repository as it actually exists today;
-where something looked intentional but the reason wasn't provable from the
-code, that's said explicitly rather than guessed at.
-
-**This is not a how-to for using the plugin.** There's no "how to create your
-own callout" or "how to pick a colour" here - [`user-guide/`](../user-guide/README.md)
-already covers that ground for end users, and duplicating it here would just
-give it a second place to go stale. If you're looking for that, start there
-instead.
-
-Two chapters also serve readers outside the core contributor audience.
-[18-theme-callout-discovery.md](18-theme-callout-discovery.md) ends with a
-compatibility section for **Obsidian theme authors**: which CSS patterns Callout
-Studio reads correctly, which ones hide a theme's callouts from it, and how to
-check a theme against it. [27-privacy-and-permissions.md](27-privacy-and-permissions.md)
-is the complete privacy reference for anyone who needs to audit vault access,
-network requests, downloaded assets, and local storage.
-
-It complements, rather than replaces, two other documents already in the
-repo:
-
-- **[`API.md`](../API.md)** - the public plugin API contract for other
-  Obsidian plugins. [23-public-api.md](23-public-api.md) explains how the
-  implementation enforces what that document promises.
-- **`AGENTS.md`** (repo root) - a short entry point for AI coding assistants:
-  a one-paragraph project summary, essential project-level conventions, and
-  pointers into this guide and into [`user-guide/`](../user-guide/README.md).
-  It deliberately carries none of the architectural detail itself - this
-  guide is that detail, and is the one to trust and to update.
-
-## Reading order
-
-There isn't one required order, but if you're new to the codebase, reading
-**01 through 10 in sequence** gives you the whole mental model: what the
-plugin is, how its pieces fit together, what happens when it loads, how data
-is shaped and stored, and how a callout actually gets from a definition to
-pixels on screen. After that, the remaining files are largely independent
-and can be read in whatever order matches what you're touching.
+- **New to the code?** Read [01](01-overview.md) to
+  [10](10-editor-integrations.md) in order. The other chapters stand alone.
+- **Opening a pull request?** [`CONTRIBUTING.md`](../CONTRIBUTING.md) has the
+  process, [Extending](24-extending.md) lists every place a change has to land,
+  and [Common pitfalls](25-common-pitfalls.md) the traps.
+- **Writing a theme?** See the
+  [compatibility guide](18-theme-callout-discovery.md) for theme authors.
+- **Checking privacy?** [Privacy and permissions](27-privacy-and-permissions.md)
+  covers vault access, network requests and storage.
+- **Calling the plugin from another one?** [`API.md`](../API.md) is the contract.
+- **Only using the plugin?** The [user guide](../user-guide/README.md) is the place.
 
 ## Core concepts - read in order
 
@@ -95,7 +63,3 @@ codebase has already been bitten by once.
 | [25-common-pitfalls.md](25-common-pitfalls.md) | Concentrated warnings: state sync, id normalization, helpers that must always be used, mobile quirks, backward compatibility. |
 | [26-logging-and-diagnostics.md](26-logging-and-diagnostics.md) | Every `console.debug`/`warn`/`error` call site, the policy behind which one and when to use a `Notice` instead, and why there's no centralized logger. |
 | [27-privacy-and-permissions.md](27-privacy-and-permissions.md) | Vault access, network requests, downloaded assets, local storage, and the privacy boundaries around each one. |
-
-Opening a PR? [`CONTRIBUTING.md`](../CONTRIBUTING.md) has the
-process - fork, branch, lint, test, commit style. This guide is what to read
-*before* that, so the change itself lands right the first time.
