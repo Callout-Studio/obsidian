@@ -1159,6 +1159,8 @@ export const de: Record<string, string> = {
 	"web.desc":
 		"Zeigen Sie Ihre Callouts auf Obsidian Publish, Quartz oder Digital Garden so an, wie Sie sie eingerichtet haben.",
 	"web.setUp": "Einrichten",
+	"web.phoneDesc":
+		"Richten Sie dies auf einem Computer oder Tablet ein. Danach bleiben die Dateien auch auf diesem Telefon aktuell.",
 	"web.openFailed": "Die Seitenleiste „Im Web veröffentlichen“ konnte nicht geöffnet werden.",
 	"web.closeSettings": "Schließen Sie die Einstellungen, um „Im Web veröffentlichen“ in der Seitenleiste zu sehen.",
 	"web.intro": "Wählen Sie den Dienst, der Ihre Website hostet.",

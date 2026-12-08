@@ -1129,6 +1129,8 @@ export const sv: Record<string, string> = {
 	"web.command": "Publicera på webben",
 	"web.desc": "Visa dina callouts som du har ställt in dem på Obsidian Publish, Quartz eller Digital Garden.",
 	"web.setUp": "Ställ in",
+	"web.phoneDesc":
+		"Konfigurera detta på en dator eller surfplatta. Sedan hålls filerna uppdaterade på den här telefonen också.",
 	"web.openFailed": "Sidofältet Publicera på webben kunde inte öppnas.",
 	"web.closeSettings": "Stäng inställningarna för att se Publicera på webben i sidofältet.",
 	"web.intro": "Välj tjänsten som är värd för din webbplats.",

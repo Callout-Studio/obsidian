@@ -1109,6 +1109,7 @@ export const ar: Record<string, string> = {
 	"web.command": "النشر على الويب",
 	"web.desc": "اعرض callouts الخاصة بك كما أعددتها على Obsidian Publish أو Quartz أو Digital Garden.",
 	"web.setUp": "إعداد",
+	"web.phoneDesc": "أعدّ هذا على حاسوب أو جهاز لوحي. بعدها تبقى ملفاته محدَّثة على هذا الهاتف أيضًا.",
 	"web.openFailed": "تعذّر فتح الشريط الجانبي «النشر على الويب».",
 	"web.closeSettings": "أغلق الإعدادات لرؤية «النشر على الويب» في الشريط الجانبي.",
 	"web.intro": "اختر الخدمة التي تستضيف موقعك.",

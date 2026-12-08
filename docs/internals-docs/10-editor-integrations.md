@@ -674,7 +674,7 @@ to this module, so a new static registration cannot silently bypass the list.
 FIXED_COMMAND_IDS = [
   "open-settings", "create-callout", "insert-empty-callout",
   "callout-wrap", "callout-unwrap", "open-quick-insert",
-  "show-callout-occurrences",
+  "show-callout-occurrences", "open-publish-to-web",
 ]
 ```
 
@@ -690,10 +690,20 @@ note in Live Preview or Source mode and focus its text to make them available.
 
 The other built-ins use plain `callback`s and can appear without an active
 editor: **Open settings**, **Create new callout type**, **Quick insert block
-callout**, and the **Find callouts** command (shown as
-**Callout Studio: Find callouts** in the Command Palette).
-**Manage commands** lists all built-ins regardless of whether Obsidian currently
-considers their execution context available. Hotkeys are also bound independently
+callout**, the **Find callouts** command (shown as
+**Callout Studio: Find callouts** in the Command Palette), and **Publish to the
+web**. **Manage commands** lists all of this device's built-ins regardless of
+whether Obsidian currently considers their execution context available.
+
+**A phone has no Publish to the web.** `fixedCommandIdsHere()` is the list a
+device registers, renames after a language arrives, and shows in **Manage
+commands**: every `FIXED_COMMAND_IDS` entry, but not `open-publish-to-web` on a
+phone, where no site is set up
+([`webPanel/setupHere.ts`](../../src/webPanel/setupHere.ts)). The id stays
+declared everywhere: it is the same command on the user's other devices, and a
+phone leaves its `disabledFixedCommands` entry as those devices set it (the
+**Built-in commands** ↺ turns on only what the phone has). A tablet registers
+it. Hotkeys are also bound independently
 of the active editor context.
 
 > [!IMPORTANT]

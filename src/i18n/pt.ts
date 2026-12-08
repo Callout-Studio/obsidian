@@ -1142,6 +1142,8 @@ export const pt: Record<string, string> = {
 	"web.command": "Publicar na web",
 	"web.desc": "Mostre seus callouts como você os configurou no Obsidian Publish, Quartz ou Digital Garden.",
 	"web.setUp": "Configurar",
+	"web.phoneDesc":
+		"Configure isto em um computador ou tablet. Depois, os arquivos também ficam atualizados neste telefone.",
 	"web.openFailed": "Não foi possível abrir a barra lateral Publicar na web.",
 	"web.closeSettings": "Feche as configurações para ver Publicar na web na barra lateral.",
 	"web.intro": "Escolha o serviço que hospeda seu site.",

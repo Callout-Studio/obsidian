@@ -22,8 +22,9 @@ import { ImportSourceModal } from "../ImportSourceModal";
 import { confirmAndResetEverything } from "../resetEverything";
 import { openPortableConversionFromSettings } from "../../portable/registerPortableConversionView";
 import { openWebPanel } from "../../webPanel/registerWebPanel";
+import { webSetupHere } from "../../webPanel/setupHere";
 import { buttonRow, pausedReason } from "./rowParts";
-import type { CsGroup, TreeContext } from "./types";
+import type { CsEmpty, CsGroup, CsRender, TreeContext } from "./types";
 import { versionHistoryRow } from "./versionHistoryPage";
 
 /** The rows other parts of the settings jump to, by name. */
@@ -44,27 +45,44 @@ export const MAIN_PAGE_ROWS = {
  * panel now and closes the settings, as the conversion review's row does: the
  * steps are done elsewhere in Obsidian, and the settings would be in the way.
  * It stays usable while saving is paused: the panel changes no setting.
+ *
+ * On a phone the row has no button, and its line says to set it up on a
+ * computer or tablet (`webPanel/setupHere.ts`).
  */
 export function websiteGroup(ctx: TreeContext): CsGroup {
 	return {
 		type: "group",
 		id: "website",
 		heading: t("settings.websiteBox"),
-		items: [
-			buttonRow({
-				id: MAIN_PAGE_ROWS.website,
-				name: t("web.title"),
-				desc: t("web.desc"),
-				// Names, not words to translate: the services it is for.
-				aliases: ["Obsidian Publish", "Quartz", "Digital Garden"],
-				buttonText: t("web.setUp"),
-				registerIn: ctx.rows,
-				onClick: () => {
-					void openWebPanel(ctx.app);
-				},
-			}),
-		],
+		items: [webSetupHere() ? websiteRow(ctx) : websitePhoneRow()],
 	};
+}
+
+/** Names, not words to translate: the services the Website row is for. */
+const WEBSITE_ALIASES = ["Obsidian Publish", "Quartz", "Digital Garden"];
+
+/** The Website row with its Set up button, which opens the panel. */
+function websiteRow(ctx: TreeContext): CsRender {
+	return buttonRow({
+		id: MAIN_PAGE_ROWS.website,
+		name: t("web.title"),
+		desc: t("web.desc"),
+		aliases: WEBSITE_ALIASES,
+		buttonText: t("web.setUp"),
+		registerIn: ctx.rows,
+		onClick: () => {
+			void openWebPanel(ctx.app);
+		},
+	});
+}
+
+/**
+ * The Website row on a phone: its name, and a line saying where it is set up
+ * in place of the button. It is not a jump target: on a phone nothing offers
+ * to show it.
+ */
+function websitePhoneRow(): CsEmpty {
+	return { id: MAIN_PAGE_ROWS.website, name: t("web.title"), desc: t("web.phoneDesc"), aliases: WEBSITE_ALIASES };
 }
 
 /** Import and export: two rows, each opening its window. */

@@ -1041,6 +1041,8 @@ export const nb: Record<string, string> = {
 	"web.command": "Publiser på nettet",
 	"web.desc": "Vis calloutsene dine slik du har satt dem opp, på Obsidian Publish, Quartz eller Digital Garden.",
 	"web.setUp": "Sett opp",
+	"web.phoneDesc":
+		"Sett dette opp på en datamaskin eller et nettbrett. Deretter holdes filene oppdatert på denne telefonen også.",
 	"web.openFailed": "Sidepanelet Publiser på nettet kunne ikke åpnes.",
 	"web.closeSettings": "Lukk innstillingene for å se Publiser på nettet i sidepanelet.",
 	"web.intro": "Velg tjenesten som er vert for nettstedet ditt.",

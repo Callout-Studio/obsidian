@@ -15,7 +15,7 @@ import { installFakeDom, type FakeElement } from "./support/fakeDom";
 import { openDropdownMenu } from "./support/selectDropdown";
 import { getSelectableLocales, t } from "../src/i18n";
 import { DeclarativeHarness, searchSettings } from "./support/declarativeRenderer";
-import { PluginSettingTab, type ButtonLike } from "./support/obsidianStub";
+import { Platform, PluginSettingTab, type ButtonLike } from "./support/obsidianStub";
 import { footerGroup } from "../src/settings/declarative/footerGroup";
 import {
 	dangerZoneGroup,
@@ -114,6 +114,36 @@ describe("the boxes at the foot of the main page", () => {
 		tab.update();
 		const again = connect(harness.row("Publish to the web")!.settingEl);
 		assert.equal(ctx.rows.get(MAIN_PAGE_ROWS.website), again);
+	});
+
+	it("on a phone, says to set Publish to the web up on a computer or tablet, with no button", () => {
+		const drawnOn = (device: { isPhone: boolean; isTablet: boolean }) => {
+			const was = { isPhone: Platform.isPhone, isTablet: Platform.isTablet, isMobile: Platform.isMobile };
+			Object.assign(Platform, device, { isMobile: device.isPhone || device.isTablet });
+			try {
+				const ctx = treeContext();
+				const { tab, harness } = drawMainPage(ctx);
+				const row = harness.row("Publish to the web")!;
+				(row.settingEl as unknown as { isConnected: boolean }).isConnected = true;
+				const found = searchSettings(tab.settingItems, "Quartz").map((hit) => hit.name);
+				return { row, registered: ctx.rows.get(MAIN_PAGE_ROWS.website), found };
+			} finally {
+				Object.assign(Platform, was);
+			}
+		};
+
+		const phone = drawnOn({ isPhone: true, isTablet: false });
+		assert.deepEqual(phone.row.setting.components, []);
+		assert.equal(phone.row.def.desc, t("web.phoneDesc"));
+		assert.equal(phone.registered, undefined, "nothing on a phone offers to show it");
+		assert.deepEqual(phone.found, ["Publish to the web"], "still found by the services' names");
+
+		// An iPad is a tablet, not a phone: it sets sites up as a computer does.
+		const tablet = drawnOn({ isPhone: false, isTablet: true });
+		const button = (tablet.row.setting.components[0] as ButtonLike).buttonEl as unknown as HTMLElement;
+		assert.equal(button.dataset.csText, t("web.setUp"));
+		assert.equal(tablet.row.def.desc, t("web.desc"));
+		assert.equal(tablet.registered, tablet.row.settingEl);
 	});
 
 	it("hides Restore an earlier version on a host that keeps no versions", () => {

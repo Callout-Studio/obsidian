@@ -1079,6 +1079,8 @@ export const hu: Record<string, string> = {
 	"web.desc":
 		"Jelenítse meg a callout-jait úgy, ahogy beállította őket az Obsidian Publishen, a Quartzon vagy a Digital Gardenen.",
 	"web.setUp": "Beállítás",
+	"web.phoneDesc":
+		"Ezt számítógépen vagy táblagépen állítsa be. Utána a fájljai ezen a telefonon is naprakészek maradnak.",
 	"web.openFailed": "A Közzététel a weben oldalsáv nem nyitható meg.",
 	"web.closeSettings": "Zárja be a beállításokat, hogy lássa a Közzététel a weben részt az oldalsávban.",
 	"web.intro": "Válassza ki a webhelyét üzemeltető szolgáltatást.",

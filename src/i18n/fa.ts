@@ -1130,6 +1130,7 @@ export const fa: Record<string, string> = {
 	"web.desc":
 		"callout‌های خود را همان‌طور که در Obsidian Publish، Quartz یا Digital Garden تنظیم کرده‌اید نمایش دهید.",
 	"web.setUp": "راه‌اندازی",
+	"web.phoneDesc": "این را در رایانه یا تبلت راه‌اندازی کنید. پس از آن، فایل‌هایش در این تلفن هم به‌روز می‌مانند.",
 	"web.openFailed": "نوار کناری «انتشار در وب» باز نشد.",
 	"web.closeSettings": "برای دیدن «انتشار در وب» در نوار کناری، تنظیمات را ببندید.",
 	"web.intro": "سرویسی را که میزبان سایت شماست انتخاب کنید.",

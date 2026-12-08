@@ -15,13 +15,17 @@ import { unwrapCalloutAtCursor } from "./unwrapAnyCallout";
 import { t } from "../i18n";
 import type { PluginSettings } from "../types";
 import { QUICK_INSERT_ICON_ID, STATISTICS_ICON_ID, WEB_PANEL_ICON_ID } from "../icons/uiIcons";
+import { webSetupHere } from "../webPanel/setupHere";
 
 interface SettingsApi {
 	open?: () => void;
 	openTabById?: (id: string) => void;
 }
 
-/** The commands registered and displayed in Manage commands, in stable order. */
+/**
+ * The commands registered and displayed in Manage commands, in stable order;
+ * on a phone, all but Publish to the web ({@link fixedCommandIdsHere}).
+ */
 export const FIXED_COMMAND_IDS = [
 	"open-settings",
 	"create-callout",
@@ -35,6 +39,16 @@ export const FIXED_COMMAND_IDS = [
 
 /** Stable API — never rename a command id after release. */
 export type FixedCommandId = (typeof FIXED_COMMAND_IDS)[number];
+
+/**
+ * The fixed commands this device registers and lists in Manage commands: all
+ * of them, but Publish to the web only where a site is set up, which is not a
+ * phone (`webPanel/setupHere.ts`). The id stays declared everywhere: it is
+ * still the same command on the user's other devices.
+ */
+export function fixedCommandIdsHere(): readonly FixedCommandId[] {
+	return webSetupHere() ? FIXED_COMMAND_IDS : FIXED_COMMAND_IDS.filter((id) => id !== "open-publish-to-web");
+}
 
 /**
  * The name key behind each fixed command.
@@ -173,7 +187,7 @@ function assertNever(value: never): never {
  * once the user switches it back on, through {@link setFixedCommandEnabled}.
  */
 export function registerCalloutCommands(plugin: CommandHostPlugin, deps: FixedCommandDeps): void {
-	for (const id of FIXED_COMMAND_IDS) {
+	for (const id of fixedCommandIdsHere()) {
 		if (!isFixedCommandEnabled(plugin.settings, id)) continue;
 		const command = buildFixedCommand(id, plugin, deps);
 		registeredNames.set(id, command.name);
@@ -201,7 +215,7 @@ const registeredNames = new Map<FixedCommandId, string>();
  * unload callback — doing it needlessly would accumulate both.
  */
 export function refreshFixedCommandNames(plugin: CommandHostPlugin, deps: FixedCommandDeps): void {
-	for (const id of FIXED_COMMAND_IDS) {
+	for (const id of fixedCommandIdsHere()) {
 		if (!isFixedCommandEnabled(plugin.settings, id)) continue;
 		const name = t(FIXED_COMMAND_NAME_KEYS[id]);
 		if (registeredNames.get(id) === name) continue;

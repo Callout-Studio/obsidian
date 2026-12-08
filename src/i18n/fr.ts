@@ -1163,6 +1163,8 @@ export const fr: Record<string, string> = {
 	"web.desc":
 		"Affichez vos callouts tels que vous les avez configurés sur Obsidian Publish, Quartz ou Digital Garden.",
 	"web.setUp": "Configurer",
+	"web.phoneDesc":
+		"Configurez-le sur un ordinateur ou une tablette. Les fichiers restent ensuite à jour sur ce téléphone aussi.",
 	"web.openFailed": "Impossible d'ouvrir la barre latérale Publier sur le web.",
 	"web.closeSettings": "Fermez les paramètres pour voir Publier sur le web dans la barre latérale.",
 	"web.intro": "Choisissez le service qui héberge votre site.",

@@ -29,6 +29,8 @@ Open **Settings → Callout Studio**, scroll to **Website** and click **Set up**
 
 A panel opens in the right sidebar. You can also run **Callout Studio: Publish to the web** from the Command Palette.
 
+**On a phone** there is no **Set up** and no command: set it up on a computer or tablet. The files then stay up to date on the phone too.
+
 The first time, the panel asks which service hosts your site. Click yours.
 
 ![The panel asking for a service, with one button each for Quartz, Obsidian Publish and Digital Garden](../../assets/user-guide/web-choose.svg)
@@ -61,13 +63,13 @@ The buttons:
 - **Reveal in Finder** (**Show in system explorer** on Windows and Linux) shows files that Obsidian's file list hides.
 - **Copy** copies a line of configuration.
 
-If a needed plugin is off, or you are on a phone or tablet, the step explains in words. You can set up more than one service, and the panel remembers the last one you chose.
+If a needed plugin is off, or you are on a tablet, the step explains in words. You can set up more than one service, and the panel remembers the last one you chose.
 
 </details>
 
 ### The notice at the top of the settings
 
-When your vault looks published, a notice at the top of the settings says so.
+When your vault looks published, a notice at the top of the settings says so. A phone doesn't show it.
 
 ![The notice saying the vault looks published with Quartz](../../assets/user-guide/web-notice.svg)
 
@@ -132,7 +134,7 @@ On a computer, **Reveal in Finder** appears:
 - When your vault's folder is named `content`. It shows that folder, inside your site's.
 - When your vault is the whole repository. It shows the configuration file, and the panel also checks your version and whether the plugin is loaded.
 
-Otherwise, for example through a linked folder, there is no button. On a phone or tablet there is none either: the plugin is installed where your site is built.
+Otherwise, for example through a linked folder, there is no button. On a tablet there is none either: the plugin is installed where your site is built.
 
 </details>
 

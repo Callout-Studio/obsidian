@@ -1064,6 +1064,7 @@ export const ko: Record<string, string> = {
 	"web.command": "웹에 게시",
 	"web.desc": "Obsidian Publish, Quartz 또는 Digital Garden에서 설정한 대로 callout을 표시합니다.",
 	"web.setUp": "설정",
+	"web.phoneDesc": "컴퓨터나 태블릿에서 설정하세요. 그 후에는 이 휴대폰에서도 파일이 최신 상태로 유지됩니다.",
 	"web.openFailed": "사이드바의 '웹에 게시'를 열 수 없습니다.",
 	"web.closeSettings": "설정을 닫으면 사이드바에서 '웹에 게시'를 볼 수 있습니다.",
 	"web.intro": "사이트를 호스팅하는 서비스를 선택하세요.",

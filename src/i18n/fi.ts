@@ -1124,6 +1124,8 @@ export const fi: Record<string, string> = {
 	"web.desc":
 		"Näytä callouttisi sellaisina kuin olet ne määrittänyt Obsidian Publishissa, Quartzissa tai Digital Gardenissa.",
 	"web.setUp": "Ota käyttöön",
+	"web.phoneDesc":
+		"Ota tämä käyttöön tietokoneella tai tabletilla. Sen jälkeen sen tiedostot pysyvät ajan tasalla myös tässä puhelimessa.",
 	"web.openFailed": "Sivupalkkia Julkaise verkossa ei voitu avata.",
 	"web.closeSettings": "Sulje asetukset nähdäksesi Julkaise verkossa sivupalkissa.",
 	"web.intro": "Valitse palvelu, joka isännöi sivustoasi.",

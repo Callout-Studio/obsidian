@@ -351,7 +351,8 @@ a heading and three nameless render rows, which the settings search skips
   It holds no state, so it is built again on every draw, and the row's cleanup
   removes it (it sits outside the controls `setting.clear()` empties).
 - **The website offer** (`web-offer`) shows while `webServicesToOffer` names a
-  service the vault looks published with
+  service the vault looks published with (never on a phone, where the tab does
+  not look: [The Website row](#the-website-row))
   ([Import & export § The offer on the settings page](15-import-export.md#the-offer-on-the-settings-page)).
   **Show me** jumps to `publish-to-web`, the Publish to the web row, as **Import**
   jumps to its row; ✕ stops offering and redraws. It is drawn like the import
@@ -817,13 +818,27 @@ each role (heading, inline, block) two of Obsidian's lists:
 
 The **Website** box holds one row, **Publish to the web** (`websiteGroup` in
 [`mainPageGroups.ts`](../../src/settings/declarative/mainPageGroups.ts)). Its
-**Open** closes the settings and opens the Publish to the web panel in the
+**Set up** closes the settings and opens the Publish to the web panel in the
 right sidebar (`webPanel/registerWebPanel.openWebPanel`), as the conversion
 review's row does: the steps are done elsewhere in Obsidian, and the settings
 would be in the way. The row stays usable while saving is paused, since the
 panel changes no setting. It registers itself in `ctx.rows`
 (`MAIN_PAGE_ROWS.website`), which is what the website offer's **Show me**
 scrolls to and flashes.
+
+**On a phone the row has no button.** A site is set up on a computer or a
+tablet ([`webPanel/setupHere.ts`](../../src/webPanel/setupHere.ts),
+`Platform.isPhone`): there the panel stays in the sidebar beside the windows
+its steps open, while on a phone the sidebar is a drawer each of them covers,
+and Quartz needs a terminal anyway. So on a phone the row is a `CsEmpty` with
+the same id, name and aliases, whose line (`web.phoneDesc`) says to set it up on
+a computer or tablet, and that its files stay up to date on the phone too
+(the automatic refresh runs on every device). It is not a jump target, since
+nothing offers to show it: the settings tab does not look for a service to
+offer on a phone (`beginVisit`), and the command is not registered
+([Editor integrations § Built-in commands](10-editor-integrations.md#built-in-commands-and-availability)).
+A tablet, an iPad among them, keeps the button. The user decided on
+2026-12-08: phone only.
 
 Until 2026-11-16 the row opened a page of the settings (`declarative/webPage.ts`),
 whose row Obsidian draws itself, so a hidden row beside it did the

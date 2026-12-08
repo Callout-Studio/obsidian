@@ -1141,6 +1141,8 @@ export const ro: Record<string, string> = {
 	"web.command": "Publică pe web",
 	"web.desc": "Afișați callout-urile dvs. așa cum le-ați configurat pe Obsidian Publish, Quartz sau Digital Garden.",
 	"web.setUp": "Configurează",
+	"web.phoneDesc":
+		"Configurați acest lucru pe un computer sau pe o tabletă. Apoi fișierele rămân actualizate și pe acest telefon.",
 	"web.openFailed": "Bara laterală Publică pe web nu a putut fi deschisă.",
 	"web.closeSettings": "Închideți setările pentru a vedea Publică pe web în bara laterală.",
 	"web.intro": "Alegeți serviciul care găzduiește site-ul dvs.",

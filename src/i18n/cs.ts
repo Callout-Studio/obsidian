@@ -1124,6 +1124,7 @@ export const cs: Record<string, string> = {
 	"web.command": "Publikovat na webu",
 	"web.desc": "Zobrazte své callouty tak, jak jste je nastavili, v Obsidian Publish, Quartz nebo Digital Garden.",
 	"web.setUp": "Nastavit",
+	"web.phoneDesc": "Nastavte to na počítači nebo tabletu. Jeho soubory pak zůstanou aktuální i na tomto telefonu.",
 	"web.openFailed": "Postranní panel Publikovat na webu se nepodařilo otevřít.",
 	"web.closeSettings": "Zavřete nastavení, abyste viděli Publikovat na webu v postranním panelu.",
 	"web.intro": "Vyberte službu, která hostuje váš web.",

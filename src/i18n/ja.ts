@@ -1074,6 +1074,8 @@ export const ja: Record<string, string> = {
 	"web.command": "Webに公開",
 	"web.desc": "Obsidian Publish、Quartz、Digital Gardenで、設定したとおりにcalloutを表示します。",
 	"web.setUp": "設定する",
+	"web.phoneDesc":
+		"これはパソコンかタブレットで設定してください。設定後は、このスマートフォンでもファイルが最新の状態に保たれます。",
 	"web.openFailed": "サイドバーの「Webに公開」を開けませんでした。",
 	"web.closeSettings": "設定を閉じると、サイドバーで「Webに公開」を確認できます。",
 	"web.intro": "サイトをホストしているサービスを選んでください。",

@@ -1614,6 +1614,10 @@ export const en: Record<string, string> = {
 	// box, and the row's button.
 	"web.desc": "Show your callouts as you set them up on Obsidian Publish, Quartz or Digital Garden.",
 	"web.setUp": "Set up",
+	// On a phone, the Website row's line in place of its Set up button: a site
+	// is set up on a computer or tablet (webPanel/setupHere.ts). "Its files" are
+	// the files the panel writes for the site, which every device keeps current.
+	"web.phoneDesc": "Set this up on a computer or tablet. Its files then stay up to date on this phone too.",
 	"web.openFailed": "The Publish to the web sidebar could not be opened.",
 	"web.closeSettings": "Close settings to see Publish to the web in the sidebar.",
 	// The panel before a service is chosen: the question over one button per

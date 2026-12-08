@@ -29,8 +29,8 @@ import { Platform, setIcon, setTooltip } from "obsidian";
 import { t } from "../../i18n";
 import { emptyListState } from "../../ui/mascot/mascotPlaces";
 import {
-	FIXED_COMMAND_IDS,
 	FIXED_COMMAND_NAME_KEYS,
+	fixedCommandIdsHere,
 	isFixedCommandEnabled,
 	type FixedCommandId,
 } from "../../editor/commands";
@@ -179,7 +179,10 @@ function pausedSentence(calloutExists: boolean): string {
 
 /* ---- Built-in commands ---- */
 
-/** The built-in commands, each with a switch; ↺ in the heading turns them all on. */
+/**
+ * The built-in commands this device has (not Publish to the web on a phone),
+ * each with a switch; ↺ in the heading turns them all on.
+ */
 function builtInCommandsBox(ctx: TreeContext): CsGroup {
 	const heading = t("commandBuilder.builtIn");
 	return {
@@ -191,7 +194,7 @@ function builtInCommandsBox(ctx: TreeContext): CsGroup {
 				void enableAllFixedCommands(ctx.plugin).then(() => ctx.redraw());
 			}),
 		],
-		items: FIXED_COMMAND_IDS.map((id) => fixedCommandRow(ctx, id)),
+		items: fixedCommandIdsHere().map((id) => fixedCommandRow(ctx, id)),
 	};
 }
 

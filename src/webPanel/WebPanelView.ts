@@ -317,7 +317,7 @@ export class WebPanelView extends ItemView {
 		// its own: the panel looks again when its window has the focus back.
 		const win = this.contentEl.ownerDocument?.defaultView;
 		if (win) this.registerDomEvent(win, "focus", () => this.rereadSoon());
-		// Where the settings are no window of their own (a phone), nothing takes
+		// Where the settings are no window of their own (a tablet), nothing takes
 		// the focus back, so a core plugin switched on is listened for too.
 		const core = onCorePluginsChange(this.app, () => this.rereadSoon());
 		if (core) this.registerEvent(core);

@@ -1070,6 +1070,7 @@ export const id: Record<string, string> = {
 	"web.command": "Publikasikan ke web",
 	"web.desc": "Tampilkan callout Anda seperti yang Anda atur di Obsidian Publish, Quartz, atau Digital Garden.",
 	"web.setUp": "Siapkan",
+	"web.phoneDesc": "Siapkan ini di komputer atau tablet. Setelah itu, berkasnya tetap diperbarui di ponsel ini juga.",
 	"web.openFailed": "Bilah samping Publikasikan ke web tidak dapat dibuka.",
 	"web.closeSettings": "Tutup pengaturan untuk melihat Publikasikan ke web di bilah samping.",
 	"web.intro": "Pilih layanan yang menghosting situs Anda.",

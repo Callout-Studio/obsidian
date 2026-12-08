@@ -1138,6 +1138,8 @@ export const vi: Record<string, string> = {
 	"web.command": "Xuất bản lên web",
 	"web.desc": "Hiển thị callout của bạn như đã thiết lập trên Obsidian Publish, Quartz hoặc Digital Garden.",
 	"web.setUp": "Thiết lập",
+	"web.phoneDesc":
+		"Hãy thiết lập trên máy tính hoặc máy tính bảng. Sau đó, các tệp cũng được cập nhật trên điện thoại này.",
 	"web.openFailed": "Không thể mở thanh bên Xuất bản lên web.",
 	"web.closeSettings": "Đóng cài đặt để xem Xuất bản lên web trong thanh bên.",
 	"web.intro": "Chọn dịch vụ lưu trữ trang web của bạn.",

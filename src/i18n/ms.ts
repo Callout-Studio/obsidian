@@ -1049,6 +1049,8 @@ export const ms: Record<string, string> = {
 	"web.command": "Terbitkan ke web",
 	"web.desc": "Paparkan callout anda seperti yang anda tetapkan di Obsidian Publish, Quartz atau Digital Garden.",
 	"web.setUp": "Sediakan",
+	"web.phoneDesc":
+		"Sediakan ini pada komputer atau tablet. Selepas itu, failnya kekal terkini pada telefon ini juga.",
 	"web.openFailed": "Bar sisi Terbitkan ke web tidak dapat dibuka.",
 	"web.closeSettings": "Tutup tetapan untuk melihat Terbitkan ke web di bar sisi.",
 	"web.intro": "Pilih perkhidmatan yang menjadi hos laman anda.",

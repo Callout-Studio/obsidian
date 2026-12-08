@@ -27,7 +27,7 @@
  */
 import assert from "node:assert";
 import { describe, it } from "node:test";
-import type { Command } from "obsidian";
+import { Platform, type Command } from "obsidian";
 import {
 	FIXED_COMMAND_IDS,
 	FIXED_COMMAND_NAME_KEYS,
@@ -248,6 +248,34 @@ describe("open-publish-to-web", () => {
 		assert.equal(command.icon, "callout-studio-publish-to-web");
 		command.callback();
 		assert.equal(opens, 1);
+	});
+
+	it("is not registered on a phone, which sets no site up; a tablet has it", () => {
+		registerLocale("cs-phone", { "web.command": "Publier sur le web" });
+		const registeredOn = (device: { isPhone: boolean; isTablet: boolean }): string[] => {
+			const was = { isPhone: Platform.isPhone, isTablet: Platform.isTablet };
+			Object.assign(Platform, device);
+			try {
+				const h = host();
+				registerCalloutCommands(h.plugin, deps());
+				// A language arriving later re-adds what changed its name.
+				setLocale("cs-phone");
+				refreshFixedCommandNames(h.plugin, deps());
+				return idsOf(h.added);
+			} finally {
+				setLocale("en");
+				Object.assign(Platform, was);
+			}
+		};
+
+		// Every other command, once: its name did not change.
+		const others = FIXED_COMMAND_IDS.filter((id) => id !== "open-publish-to-web");
+		assert.deepStrictEqual(registeredOn({ isPhone: true, isTablet: false }), others);
+		// An iPad is a tablet: registered, and re-added under its new name.
+		assert.deepStrictEqual(registeredOn({ isPhone: false, isTablet: true }), [
+			...FIXED_COMMAND_IDS,
+			"open-publish-to-web",
+		]);
 	});
 });
 

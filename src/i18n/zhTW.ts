@@ -1048,6 +1048,7 @@ export const zhTW: Record<string, string> = {
 	"web.command": "發布到網路",
 	"web.desc": "依照您在 Obsidian Publish、Quartz 或 Digital Garden 上的設定顯示您的 callout。",
 	"web.setUp": "設定",
+	"web.phoneDesc": "請在電腦或平板上設定。設定後，相關檔案在這支手機上也會保持最新。",
 	"web.openFailed": "無法開啟側邊欄中的「發布到網路」。",
 	"web.closeSettings": "關閉設定即可在側邊欄中看到「發布到網路」。",
 	"web.intro": "選擇代管您網站的服務。",

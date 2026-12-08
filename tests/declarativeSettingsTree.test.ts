@@ -8,15 +8,17 @@
  * boxes or rows sharing a key on any page; the visit (one version in the
  * history) starting once per opening of the tab and ending when it is left;
  * what the settings search finds, and that it leaves the built-in callouts
- * out; a change in the registry drawing the page again on the next frame; and
- * everything stopping when the plugin unloads.
+ * out; a change in the registry drawing the page again on the next frame; the
+ * looks each visit takes (the pack folder, and whether the vault is published,
+ * which a phone does not take); and everything stopping when the plugin
+ * unloads.
  */
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import type { App } from "obsidian";
 import { installFakeDom, type FakeWindow } from "./support/fakeDom";
 import { DeclarativeHarness, searchSettings, type LooseDef } from "./support/declarativeRenderer";
-import { Notice, type ButtonLike } from "./support/obsidianStub";
+import { Notice, Platform, type ButtonLike } from "./support/obsidianStub";
 import { t } from "../src/i18n";
 import { CalloutRegistry } from "../src/manager/CalloutRegistry";
 import { SettingsSaveStatus } from "../src/manager/settingsSaveStatus";
@@ -401,5 +403,38 @@ describe("the settings tab as a tree", () => {
 		tab.hide();
 		tab.update();
 		assert.equal(packs.looks, 2);
+	});
+
+	it("looks whether the vault is published on opening, but not on a phone, which sets no site up", async () => {
+		const looksOn = async (phone: boolean): Promise<number> => {
+			const was = Platform.isPhone;
+			Platform.isPhone = phone;
+			try {
+				const made = fakePlugin();
+				// What the offer remembers on this device: nothing offered yet.
+				Object.assign(made.plugin, { localState: { webExport: {}, setWebExport: () => {} } });
+				// The look for the website offer goes on to the vault; this one has
+				// none, so the look ends there, and the offer with it.
+				let reads = 0;
+				Object.defineProperty(made.app, "vault", {
+					get: () => {
+						reads++;
+						return undefined;
+					},
+				});
+				const tab = new CalloutStudioSettingsTab(
+					made.app as unknown as App,
+					made.plugin as unknown as SettingsTabPlugin,
+				);
+				new DeclarativeHarness(tab);
+				tab.update();
+				await new Promise((resolve) => setTimeout(resolve, 0));
+				return reads;
+			} finally {
+				Platform.isPhone = was;
+			}
+		};
+		assert.ok((await looksOn(false)) > 0);
+		assert.equal(await looksOn(true), 0);
 	});
 });

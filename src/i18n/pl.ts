@@ -1067,6 +1067,8 @@ export const pl: Record<string, string> = {
 	"web.command": "Opublikuj w sieci",
 	"web.desc": "Pokaż swoje callouty tak, jak je skonfigurowałeś, w Obsidian Publish, Quartz lub Digital Garden.",
 	"web.setUp": "Skonfiguruj",
+	"web.phoneDesc":
+		"Skonfiguruj to na komputerze lub tablecie. Potem jego pliki pozostaną aktualne także na tym telefonie.",
 	"web.openFailed": "Nie udało się otworzyć paska bocznego Opublikuj w sieci.",
 	"web.closeSettings": "Zamknij ustawienia, aby zobaczyć Opublikuj w sieci na pasku bocznym.",
 	"web.intro": "Wybierz usługę, która hostuje Twoją stronę.",

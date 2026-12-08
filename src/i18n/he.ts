@@ -1152,6 +1152,7 @@ export const he: Record<string, string> = {
 	"web.command": "פרסום באינטרנט",
 	"web.desc": "הציגו את תיבות־ההבלטה שלכם כפי שהגדרתם אותן ב־Obsidian Publish, ב־Quartz או ב־Digital Garden.",
 	"web.setUp": "הגדרה",
+	"web.phoneDesc": "הגדירו את זה במחשב או בטאבלט. אחר כך הקבצים שלו נשמרים מעודכנים גם בטלפון הזה.",
 	"web.openFailed": "לא ניתן היה לפתוח את סרגל הצד „פרסום באינטרנט”.",
 	"web.closeSettings": "סגרו את ההגדרות כדי לראות את „פרסום באינטרנט” בסרגל הצד.",
 	"web.intro": "בחרו את השירות שמארח את האתר שלכם.",

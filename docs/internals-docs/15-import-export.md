@@ -185,6 +185,17 @@ followed. Before that it was a window of two screens, `WebSetupModal`.
   launch (`ui/initializeSidebarTabs.ts`), as the conversion review's is. Nothing
   is lost: all it shows is read from the vault and from this device's memory
   each time it opens.
+- **Not on a phone** ([`setupHere.ts`](../../src/webPanel/setupHere.ts),
+  since 2026-12-08). A site is set up on a computer or a tablet, where the
+  panel stays beside the windows its steps open; on a phone the sidebar is a
+  drawer each of them covers, and Quartz needs a terminal anyway. So a phone
+  has no way in: the settings row has a line instead of its button, the
+  settings offer nothing, and the command is not registered
+  ([Declarative settings § The Website row](20-declarative-settings.md#the-website-row)).
+  What the panel sets up still works there: the automatic refresh
+  ([Keeping files up to date](#keeping-files-up-to-date)) runs on every device.
+  A tablet keeps the panel, and its steps say in words what has no button
+  there (below).
 - **The service is a dropdown at the top**, detected services first
   (`detectService.ts`). It is the plugin's `SelectDropdown`
   ([`ui/selectDropdown.ts`](../../src/ui/selectDropdown.ts)): Obsidian's
@@ -416,7 +427,7 @@ followed. Before that it was a window of two screens, `WebSetupModal`.
   so **Create the note** / **Create the files** stays 1, and installing or
   turning on while the panel is open renumbers nothing; the panel reads
   again when its window has the focus back, and when a core plugin is switched
-  (`onCorePluginsChange`, for a phone, where the settings are no window), so
+  (`onCorePluginsChange`, for a tablet, where the settings are no window), so
   the box goes. `NO_ACTIONS` says `gardenInstalled: true` and `publishOn: true`, and
   an Obsidian with no core plugins list, or no Publish in it, counts as on,
   so a failed lookup never tells anyone to install or turn on anything.
@@ -1081,7 +1092,8 @@ callouts to look the same on your site?*, with **Show me** and ✕.
 names.
 
 - **When it looks.** Once each time the settings tab opens (the visit, in
-  `declarativeSettings.ts`), never while the plugin loads. The look is the
+  `declarativeSettings.ts`), never while the plugin loads, and never on a phone,
+  which sets no site up (`webPanel/setupHere.ts`). The look is the
   same guess as above and takes file reads, while a row's `visible` cannot
   wait; so the answer is kept for the session and the page is drawn again only
   if it changed. On the very first opening the offer therefore arrives a frame

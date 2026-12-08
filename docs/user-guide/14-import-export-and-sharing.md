@@ -151,6 +151,6 @@ Sites made with Obsidian Publish, Quartz or Digital Garden don't run Callout Stu
 
 ![The Publish to the web row in the settings](../../assets/user-guide/website-row.svg)
 
-Under **Website** in the settings, click **Set up** beside **Publish to the web**. A panel walks you through it. See [Publish to the web](16-publish-to-the-web.md).
+On a computer or tablet, under **Website** in the settings, click **Set up** beside **Publish to the web**. A panel walks you through it. See [Publish to the web](16-publish-to-the-web.md).
 
 Those files are not a backup either.

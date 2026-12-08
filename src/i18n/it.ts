@@ -1085,6 +1085,7 @@ export const it: Record<string, string> = {
 	"web.command": "Pubblica sul web",
 	"web.desc": "Mostra i tuoi callout come li hai impostati su Obsidian Publish, Quartz o Digital Garden.",
 	"web.setUp": "Configura",
+	"web.phoneDesc": "Configuralo su un computer o un tablet. Poi i file restano aggiornati anche su questo telefono.",
 	"web.openFailed": "Impossibile aprire la barra laterale Pubblica sul web.",
 	"web.closeSettings": "Chiudi le impostazioni per vedere Pubblica sul web nella barra laterale.",
 	"web.intro": "Scegli il servizio che ospita il tuo sito.",

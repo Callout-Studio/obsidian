@@ -12,7 +12,7 @@
  */
 import type { App } from "obsidian";
 import { t } from "../../i18n";
-import { FIXED_COMMAND_IDS, isFixedCommandEnabled, type FixedCommandId } from "../../editor/commands";
+import { fixedCommandIdsHere, isFixedCommandEnabled, type FixedCommandId } from "../../editor/commands";
 import type { CustomCommandManager } from "../../editor/CustomCommandManager";
 import type { CalloutDefinition, CustomCommand } from "../../types";
 import { ConfirmModal } from "../../utils/ConfirmModal";
@@ -88,21 +88,22 @@ export async function deleteCommand(app: App, host: CommandBuilderHost, command:
 	return true;
 }
 
-/** Whether every built-in command is on. */
+/** Whether every built-in command this device has is on. */
 export function allFixedCommandsEnabled(host: CommandBuilderHost): boolean {
-	return FIXED_COMMAND_IDS.every((id) => isFixedCommandEnabled(host.settings, id));
+	return fixedCommandIdsHere().every((id) => isFixedCommandEnabled(host.settings, id));
 }
 
 /**
  * Turn every built-in command back on, through the path that registers each
  * one, so the command palette has them again at once. Obsidian offers no way
  * to clear the shortcuts a user bound, and turning a command back on keeps
- * them.
+ * them. Only the commands this device has: a phone leaves Publish to the web
+ * as the user's other devices set it.
  */
 export async function enableAllFixedCommands(host: CommandBuilderHost): Promise<void> {
 	await Promise.all(
-		FIXED_COMMAND_IDS.filter((id) => !isFixedCommandEnabled(host.settings, id)).map((id) =>
-			host.setFixedCommandEnabled(id, true),
-		),
+		fixedCommandIdsHere()
+			.filter((id) => !isFixedCommandEnabled(host.settings, id))
+			.map((id) => host.setFixedCommandEnabled(id, true)),
 	);
 }
