@@ -15,13 +15,18 @@ import { unwrapCalloutAtCursor } from "./unwrapAnyCallout";
 import { t } from "../i18n";
 import type { PluginSettings } from "../types";
 import { QUICK_INSERT_ICON_ID, STATISTICS_ICON_ID, WEB_PANEL_ICON_ID } from "../icons/uiIcons";
+import { webSetupHere } from "../webPanel/setupHere";
 
 interface SettingsApi {
 	open?: () => void;
 	openTabById?: (id: string) => void;
 }
 
-/** The commands registered and displayed in Manage commands, in stable order. */
+/**
+ * The commands registered and displayed in Manage commands, in stable order;
+ * on a phone, Manage commands lists all but Publish to the web
+ * ({@link fixedCommandIdsHere}).
+ */
 export const FIXED_COMMAND_IDS = [
 	"open-settings",
 	"create-callout",
@@ -35,6 +40,18 @@ export const FIXED_COMMAND_IDS = [
 
 /** Stable API — never rename a command id after release. */
 export type FixedCommandId = (typeof FIXED_COMMAND_IDS)[number];
+
+/**
+ * The fixed commands Manage commands lists on this device now: all of them,
+ * but Publish to the web only where a site is set up, which is not a phone
+ * (`webPanel/setupHere.ts`). Asked at each drawing, since a device can turn
+ * from a tablet into a phone while it runs. Every one is registered all the
+ * same; Publish to the web hides itself from the palette on a phone
+ * ({@link buildFixedCommand}).
+ */
+export function fixedCommandIdsHere(): readonly FixedCommandId[] {
+	return webSetupHere() ? FIXED_COMMAND_IDS : FIXED_COMMAND_IDS.filter((id) => id !== "open-publish-to-web");
+}
 
 /**
  * The name key behind each fixed command.
@@ -156,7 +173,15 @@ function buildFixedCommand(id: FixedCommandId, plugin: CommandHostPlugin, deps: 
 				id,
 				name,
 				icon: WEB_PANEL_ICON_ID,
-				callback: () => deps.openWebPanel(),
+				// Not on a phone, which sets no site up (webPanel/setupHere.ts).
+				// Asked each time, not once at startup: Obsidian decides "phone"
+				// from the window's size and changes its mind while running (an
+				// iPad in Split View or Slide Over), as the settings row does.
+				checkCallback: (checking) => {
+					if (!webSetupHere()) return false;
+					if (!checking) deps.openWebPanel();
+					return true;
+				},
 			};
 	}
 	return assertNever(id);

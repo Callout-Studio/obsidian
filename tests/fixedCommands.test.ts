@@ -40,6 +40,7 @@ import {
 import { registerLocale, setLocale, t } from "../src/i18n";
 import { DEFAULT_SETTINGS } from "../src/constants";
 import type { PluginSettings } from "../src/types";
+import { setDevice } from "./support/device";
 import { asEditor, editor, FakeEditor } from "./support/fakeEditor";
 
 /* -------------------------------------------------------------------------- */
@@ -231,7 +232,8 @@ describe("show-callout-occurrences", () => {
 });
 
 describe("open-publish-to-web", () => {
-	it("opens the Publish to the web panel through its injected owner, with no note in front", () => {
+	/** Registers the commands with a panel that counts its openings, and returns the command. */
+	function publishCommand(): { command: Command; opens: () => number } {
 		const h = host();
 		let opens = 0;
 		registerCalloutCommands(h.plugin, {
@@ -241,13 +243,63 @@ describe("open-publish-to-web", () => {
 			},
 		});
 		const command = h.added.find((item) => item.id === "open-publish-to-web");
-		// A plain callback: setting a site up needs no editor.
-		assert.ok(command?.callback);
+		assert.ok(command, "registered on every device");
+		return { command, opens: () => opens };
+	}
+
+	it("opens the Publish to the web panel through its injected owner, with no note in front", () => {
+		const { command, opens } = publishCommand();
+		// A check callback, not an editor one: setting a site up needs no editor.
+		assert.ok(command.checkCallback);
 		assert.equal(command.editorCallback, undefined);
+		assert.equal(command.callback, undefined);
 		assert.equal(command.name, "Publish to the web");
 		assert.equal(command.icon, "callout-studio-publish-to-web");
-		command.callback();
-		assert.equal(opens, 1);
+		assert.equal(command.checkCallback(true), true, "offered in the palette");
+		assert.equal(opens(), 0, "asking opens nothing");
+		command.checkCallback(false);
+		assert.equal(opens(), 1);
+	});
+
+	it("hides itself on a phone, which sets no site up", () => {
+		const restore = setDevice("phone");
+		try {
+			const { command, opens } = publishCommand();
+			assert.equal(command.checkCallback?.(true), false, "not in the palette");
+			command.checkCallback?.(false);
+			assert.equal(opens(), 0, "and a hotkey opens nothing");
+		} finally {
+			restore();
+		}
+	});
+
+	it("stays on an iPad however narrow its window, and asks again each time", () => {
+		const restore = setDevice("tablet");
+		try {
+			const { command } = publishCommand();
+			// Into Slide Over while it runs: Obsidian lays it out as a phone's,
+			// but the screen is still a tablet's.
+			setDevice("narrowTablet");
+			assert.equal(command.checkCallback?.(true), true, "a narrow iPad is no phone");
+			// A foldable folded shut changes screens while it runs: a phone now.
+			setDevice("phone");
+			assert.equal(command.checkCallback?.(true), false);
+			setDevice("tablet");
+			assert.equal(command.checkCallback?.(true), true, "and open again, with no restart");
+		} finally {
+			restore();
+		}
+	});
+
+	it("is registered on a phone too, so a foldable opened into a tablet has it", () => {
+		const restore = setDevice("phone");
+		try {
+			const h = host();
+			registerCalloutCommands(h.plugin, deps());
+			assert.deepStrictEqual(idsOf(h.added), [...FIXED_COMMAND_IDS]);
+		} finally {
+			restore();
+		}
 	});
 });
 

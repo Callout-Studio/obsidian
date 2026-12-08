@@ -4617,12 +4617,11 @@ body:not(.is-phone) .cs-choice-row {
    `.cs-fallback-tag` above): sit on the name's baseline, raised 1px, with 1px
    of vertical padding so a flex line is no taller than its title. The same goes
    for the "Custom" tag of a conversion row, which is a flair inside a text
-   line, and for the "Beta" tag after the Publish to the web row's name. The
-   selectors repeat `.flair.mod-flat` because Obsidian's own
+   line. (The "Beta" tag after the Publish to the web row's name was the third,
+   until the feature left beta on 2026-12-08.) The selectors repeat `.flair.mod-flat` because Obsidian's own
    `vertical-align` rule is (0,2,0): a lone class loses to it. */
 .flair.mod-flat.cs-recommended-badge,
-.flair.mod-flat.cs-portable-custom-badge,
-.flair.mod-flat.cs-beta-badge {
+.flair.mod-flat.cs-portable-custom-badge {
 	vertical-align: baseline;
 	padding-block: 1px;
 	top: -1px;
@@ -4706,6 +4705,35 @@ body:not(.is-phone) .cs-choice-row {
 	flex: 0 1 auto;
 }
 
+/* A service was just chosen on the page that asked for one (the list was off
+   until then): the list glows once in the accent colour, a ring around it
+   and a tint in it, so the eye goes to where the service is changed from
+   then on (`WebPanelView.pointOut`, POINT_OUT_MS = its length). The ring is
+   an outline and the field's own shadow is left alone: Obsidian's
+   `--input-shadow` is `none` on a phone and in some themes, and a `none`
+   inside a list of shadows would make the whole keyframe invalid. Only
+   colour changes and nothing moves, so it is the same with reduced motion
+   asked for. It glowed twice for a moment the day it was made; once was
+   found enough. `--cs-web-glow-delay` is negative when the panel was drawn
+   again during the glow, so it carries on where it was. */
+@keyframes cs-web-service-glow {
+	0%,
+	100% {
+		outline-color: transparent;
+	}
+	25%,
+	45% {
+		outline-color: color-mix(in oklch, var(--interactive-accent) 85%, transparent);
+		background-color: color-mix(in oklch, var(--interactive-accent) 16%, var(--background-modifier-form-field));
+	}
+}
+
+.cs-web-top > .cs-select-dropdown.is-pointed-out {
+	outline: 2px solid transparent;
+	outline-offset: 2px;
+	animation: cs-web-service-glow 1400ms ease-in-out var(--cs-web-glow-delay, 0ms);
+}
+
 /* After an option's words, in a field and in Obsidian's menu: the sign of how
    it stands (SelectOption.badge), on the Publish to the web panel a warning
    triangle. In a menu row it sits in the title's line of text, so it is an
@@ -4732,27 +4760,113 @@ body:not(.is-phone) .cs-choice-row {
 	padding: var(--size-4-3) var(--size-4-3) var(--size-4-8);
 }
 
-/* Before a service is chosen there are no steps: the mascot and its quiet
-   line sit in the middle of the height the pane has under the list, not at the
-   top of it, as Find callouts' do when it found nothing (`.cs-sidebar-empty`).
-   The scroller is the pane's free height, so centring in it is enough; the
-   padding is the same above and below, which the steps' extra room under
-   their last box is not. Until 2026-11-17 the line stood alone, right under
-   the list, from the boxes' edge, and until 2026-11-16 night a second one
-   said why the vault points at the service. */
+/* Before a service is chosen the question is the whole pane (there is no
+   list at the top yet): the question, one button per service, each a row,
+   and a quiet line, together in the middle of the pane's height, as Find
+   callouts' line is when it found nothing (`.cs-sidebar-empty`).
+   `margin-block: auto` centres them and, unlike `justify-content: center`,
+   lets a pane too short for them scroll to their top instead of cutting it
+   off. The padding is the same above and below, which the steps' extra room
+   under their last box is not. Until 2026-12-08 it was the mascot over one
+   quiet line, under the list. */
 .cs-web-scroll.is-choosing {
 	display: flex;
 	flex-direction: column;
-	justify-content: center;
 	padding-block: var(--size-4-3);
 }
 
-/* Obsidian's line has a margin under it and a start padding of its own;
-   centred under the mascot, it would sit that much off. */
-.cs-web-scroll > .cs-web-choose {
-	margin-block-end: 0;
+.cs-web-choose-page {
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-4-4);
+	margin-block: auto;
+}
+
+/* The question: the page's one heading, so in the normal colour and a little
+   weight, not the muted words of an empty search. */
+.cs-web-choose {
 	padding-inline: var(--cs-web-box-padding);
+	font-size: var(--font-ui-medium);
+	font-weight: var(--font-semibold);
+	line-height: var(--line-height-tight);
+	color: var(--text-normal);
+	text-align: center;
+}
+
+/* One button per service, each a row, each a box as a step's is
+   (`.cs-web-row-box`), so the choice and the steps that follow it are of a
+   piece: the service's icon before its name, the Suggested tag at the row's
+   end. Three across the pane were tried first, the same day; the user found
+   rows read more naturally, and a row has room for any language's tag.
+   Obsidian's app.css gives a `button` a fixed height, a raised fill and a
+   shadow; two classes here win over its one element selector and one
+   class. */
+.cs-web-choices {
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-4-2);
+}
+
+.cs-web-choices > .cs-web-choice {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-start;
+	gap: var(--size-4-1) var(--size-4-3);
+	block-size: auto;
+	padding: var(--size-4-3) var(--size-4-4);
+	border: var(--setting-items-border-width) solid var(--setting-items-border-color);
+	border-radius: var(--setting-items-radius);
+	corner-shape: var(--corner-shape);
+	background-color: var(--cs-web-box-background);
+	box-shadow: none;
+	color: var(--text-normal);
+	font-size: var(--font-ui-medium);
+	font-weight: var(--font-medium);
+	line-height: var(--line-height-tight);
+	text-align: start;
+	white-space: normal;
+	cursor: var(--cursor);
+}
+
+@media (hover: hover) {
+	.cs-web-choices > .cs-web-choice:hover {
+		background-color: var(--background-modifier-hover);
+	}
+}
+
+.cs-web-choices > .cs-web-choice:focus-visible {
+	box-shadow: 0 0 0 2px var(--background-modifier-border-focus);
+}
+
+.cs-web-choice-icon {
+	display: flex;
+	flex: none;
+	--icon-size: var(--icon-l);
+	--icon-stroke: var(--icon-l-stroke-width);
+	color: var(--text-muted);
+}
+
+/* The name takes the row's room, its words wrapping between them; the tag
+   sits at the row's end, and where the pane is too narrow for both (or the
+   language's word for it is long) it goes to a line of its own under them,
+   at the end still, rather than past the row's edge. */
+.cs-web-choice-name {
+	flex: 1 1 0;
+}
+
+.cs-web-choice > .flair.cs-recommended-badge {
+	flex: none;
+	margin-inline-start: auto;
+}
+
+/* The line under the buttons: what is good to know, quiet. */
+.cs-web-choose-note {
+	padding-inline: var(--cs-web-box-padding);
+	font-size: var(--font-ui-smaller);
 	line-height: var(--line-height-normal);
+	color: var(--text-muted);
+	text-align: center;
 }
 
 .cs-web-rows {

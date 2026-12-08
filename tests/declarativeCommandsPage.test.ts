@@ -13,6 +13,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { Platform, type App } from "obsidian";
+import { setDevice } from "./support/device";
 import { installFakeDom } from "./support/fakeDom";
 import { DeclarativeHarness, searchSettings, type RenderedBox } from "./support/declarativeRenderer";
 import { PluginSettingTab, type ButtonLike, type ToggleComponent } from "./support/obsidianStub";
@@ -236,6 +237,26 @@ describe("Commands and shortcuts", () => {
 		await settle();
 		assert.deepEqual(made.registry.settings.disabledFixedCommands, []);
 		assert.equal(idle(), true);
+	});
+
+	it("on a phone, leaves Publish to the web out, and ↺ leaves it as the other devices set it", async () => {
+		const restore = setDevice("phone");
+		try {
+			const made = fakePlugin([], { off: ["open-publish-to-web"] });
+			const { harness } = drawCommands(made);
+			const builtIn = box(harness, COMMANDS_PAGE.builtIn);
+			const ids = builtIn.children.map((r) => r.def.id);
+			assert.equal(ids.length, FIXED_COMMAND_IDS.length - 1);
+			assert.ok(!ids.includes("command-open-publish-to-web"));
+			const reset = builtIn.settingGroup.extraButtons[0] as ButtonLike;
+			const idle = (reset.extraSettingsEl as unknown as HTMLElement).hasClass("cs-reset-idle");
+			assert.equal(idle, true, "every command this phone has is on");
+			reset.press();
+			await settle();
+			assert.deepEqual(made.registry.settings.disabledFixedCommands, ["open-publish-to-web"]);
+		} finally {
+			restore();
+		}
 	});
 
 	it("deletes a command on ✕ only after a yes", async () => {

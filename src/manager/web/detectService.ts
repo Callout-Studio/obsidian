@@ -2,9 +2,12 @@
  * manager/web/detectService.ts — a guess at which service publishes this
  * vault, so the Publish to the web panel can put that one first.
  *
- * It is a guess, and is used as one: a detected service is listed first with a
- * line saying why, and nothing is chosen, written or switched on because of
- * it. The user still presses the button.
+ * It is a guess, and is used as one: a detected service is listed first, and
+ * the likeliest is tagged **Suggested** on the panel's page that asks for a
+ * service, and nothing is chosen, written or switched on because of it. The
+ * user still presses the button. (Until 2026-12-08 the panel chose the
+ * likeliest itself, and a vault that only looked like Obsidian Publish's was
+ * set up for it: issue #94.)
  *
  * **Only the vault is looked at** — its top folder, its notes' properties and
  * its own configuration folder — through the vault adapter, which is the same

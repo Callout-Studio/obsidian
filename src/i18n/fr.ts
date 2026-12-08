@@ -1163,12 +1163,15 @@ export const fr: Record<string, string> = {
 	"web.desc":
 		"Affichez vos callouts tels que vous les avez configurés sur Obsidian Publish, Quartz ou Digital Garden.",
 	"web.setUp": "Configurer",
-	"web.beta": "Bêta",
+	"web.phoneDesc":
+		"Configurez-le sur un ordinateur ou une tablette. Les fichiers restent ensuite à jour sur ce téléphone aussi.",
 	"web.openFailed": "Impossible d'ouvrir la barre latérale Publier sur le web.",
 	"web.closeSettings": "Fermez les paramètres pour voir Publier sur le web dans la barre latérale.",
 	"web.intro": "Choisissez le service qui héberge votre site.",
 	"web.serviceLabel": "Service d'hébergement du site",
-	"web.serviceChoose": "Choisissez votre service…",
+	"web.serviceChooseBelow": "Choisissez votre service ci-dessous",
+	"web.suggested": "Suggéré",
+	"web.chooseLater": "Vous pouvez le changer à tout moment depuis la liste ci-dessus.",
 	"web.servicePublish": "Obsidian Publish",
 	"web.serviceQuartz": "Quartz",
 	"web.serviceGarden": "Digital Garden",
@@ -1225,6 +1228,8 @@ export const fr: Record<string, string> = {
 	"web.rowGardenPlugin": "Installer le plugin du jardin",
 	"web.prereqTitle": "Avant de commencer",
 	"web.prereqGarden": "Installer Digital Garden",
+	"web.prereqPublish": "Activez Obsidian Publish dans Paramètres → Plugins principaux.",
+	"web.prereqPublishButton": "Activer Obsidian Publish",
 	"web.stepGardenOpenPlugins":
 		"Dans le Publication Center de Digital Garden, allez dans Site → Plugins → Browse & install.",
 	"web.stepGardenGoPlugins": "Allez dans Site → Plugins → Browse & install.",

@@ -206,7 +206,8 @@ holds everything the tree is built with:
   pictures are left out, being large and drawn through the callouts and the
   icon signal), whether saving is paused and why, the language download, a scan
   running, the plugins the import offer names, the services the website offer
-  names, and the Icon libraries row's count.
+  names, whether this device sets a website up (`webSetupHere()`: not on a
+  phone), and the Icon libraries row's count.
 - **The visit.** Obsidian has no "the tab opened" hook. The notices' box
   starts with a hidden row (`settings-visit`) whose `render` Obsidian runs
   whenever it draws the main page, which it does on every opening of the tab;
@@ -214,8 +215,12 @@ holds everything the tree is built with:
   (`openVisit`), the theme's styles switch applied in the settings window
   (Obsidian 1.14 opens the settings in a window of their own), and Escape
   closing the plugin's own pickers first (`registerMenuScopeHost`, on the
-  content area, beside which sub-pages are drawn). `SettingsTab.hide()` ends
-  it, runs what the parts registered and disposes the kept parts.
+  content area, beside which sub-pages are drawn). It also makes one request,
+  not forced: whether this is a phone can change while the settings are closed
+  with no signal (a foldable folded shut), and the opening draws the stored
+  tree, so the signature is compared then and the tree is built again only if
+  it moved. `SettingsTab.hide()` ends it, runs what the parts registered and
+  disposes the kept parts.
 
 **Measured** with 500 extra callouts (computer): opening My callout types took
 260 ms and a redraw of it 320 ms; with the CPU slowed four times (a phone),
@@ -298,9 +303,10 @@ registry, the parts store and `jumpTo`). Most rows are "name, sentence, one butt
 `buttonRow` builds them the way every blockable button in the plugin works
 (ui/blockedButton.ts): while it cannot act it is dimmed (`aria-disabled`), and a
 press says why instead of doing nothing. Obsidian's own `disabled` would leave
-it silently dead. `pausedReason(writer)` is the usual reason. A row can carry a
-small grey tag after its name (`tag`, drawn by `betaBadge.ts`; Publish to the web
-has **Beta**), which the row's cleanup takes away before the next draw.
+it silently dead. `pausedReason(writer)` is the usual reason. (Until 2026-12-08
+a row could carry a small grey tag after its name, `tag`, drawn by
+`betaBadge.ts`; its one user was Publish to the web's **Beta**, and both went
+when the feature left beta.)
 
 | Box (`id`) | Rows | While saving is paused |
 |---|---|---|
@@ -350,7 +356,8 @@ a heading and three nameless render rows, which the settings search skips
   It holds no state, so it is built again on every draw, and the row's cleanup
   removes it (it sits outside the controls `setting.clear()` empties).
 - **The website offer** (`web-offer`) shows while `webServicesToOffer` names a
-  service the vault looks published with
+  service the vault looks published with (never on a phone, where the tab does
+  not look: [The Website row](#the-website-row))
   ([Import & export § The offer on the settings page](15-import-export.md#the-offer-on-the-settings-page)).
   **Show me** jumps to `publish-to-web`, the Publish to the web row, as **Import**
   jumps to its row; ✕ stops offering and redraws. It is drawn like the import
@@ -816,13 +823,31 @@ each role (heading, inline, block) two of Obsidian's lists:
 
 The **Website** box holds one row, **Publish to the web** (`websiteGroup` in
 [`mainPageGroups.ts`](../../src/settings/declarative/mainPageGroups.ts)). Its
-**Open** closes the settings and opens the Publish to the web panel in the
+**Set up** closes the settings and opens the Publish to the web panel in the
 right sidebar (`webPanel/registerWebPanel.openWebPanel`), as the conversion
 review's row does: the steps are done elsewhere in Obsidian, and the settings
 would be in the way. The row stays usable while saving is paused, since the
 panel changes no setting. It registers itself in `ctx.rows`
 (`MAIN_PAGE_ROWS.website`), which is what the website offer's **Show me**
 scrolls to and flashes.
+
+**On a phone the row has no button.** A site is set up on a computer or a
+tablet ([`webPanel/setupHere.ts`](../../src/webPanel/setupHere.ts):
+`Platform.isPhone` on a screen whose short side is under 600): there the panel stays in the sidebar beside the windows
+its steps open, while on a phone the sidebar is a drawer each of them covers,
+and Quartz needs a terminal anyway. So on a phone the row is a `CsEmpty` with
+the same id, name and aliases, whose line (`web.phoneDesc`) says to set it up on
+a computer or tablet, and that its files stay up to date on the phone too
+(the automatic refresh runs on every device). It is not a jump target, since
+nothing offers to show it: the settings tab does not look for a service to
+offer on a phone (`beginVisit`), and the command hides itself
+([Editor integrations § Built-in commands](10-editor-integrations.md#built-in-commands-and-availability)).
+The choice is made when the tree is built; the signature holds it, and each
+opening compares it ([The tab and its tree](#the-tab-and-its-tree)), so a
+foldable folded shut while the settings were closed opens on the phone's row.
+A tablet, an iPad among them, keeps the button, in a window as narrow as
+Slide Over's too. The user decided on 2026-12-08: phone only, and an iPad at
+any width.
 
 Until 2026-11-16 the row opened a page of the settings (`declarative/webPage.ts`),
 whose row Obsidian draws itself, so a hidden row beside it did the

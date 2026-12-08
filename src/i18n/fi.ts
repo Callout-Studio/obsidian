@@ -1124,12 +1124,15 @@ export const fi: Record<string, string> = {
 	"web.desc":
 		"Näytä callouttisi sellaisina kuin olet ne määrittänyt Obsidian Publishissa, Quartzissa tai Digital Gardenissa.",
 	"web.setUp": "Ota käyttöön",
-	"web.beta": "Beta",
+	"web.phoneDesc":
+		"Ota tämä käyttöön tietokoneella tai tabletilla. Sen jälkeen sen tiedostot pysyvät ajan tasalla myös tässä puhelimessa.",
 	"web.openFailed": "Sivupalkkia Julkaise verkossa ei voitu avata.",
 	"web.closeSettings": "Sulje asetukset nähdäksesi Julkaise verkossa sivupalkissa.",
 	"web.intro": "Valitse palvelu, joka isännöi sivustoasi.",
 	"web.serviceLabel": "Sivuston isännöintipalvelu",
-	"web.serviceChoose": "Valitse palvelusi…",
+	"web.serviceChooseBelow": "Valitse palvelusi alta",
+	"web.suggested": "Ehdotettu",
+	"web.chooseLater": "Voit vaihtaa sen milloin tahansa yllä olevasta luettelosta.",
 	"web.servicePublish": "Obsidian Publish",
 	"web.serviceQuartz": "Quartz",
 	"web.serviceGarden": "Digital Garden",
@@ -1185,6 +1188,8 @@ export const fi: Record<string, string> = {
 	"web.rowGardenPlugin": "Asenna puutarhan lisäosa",
 	"web.prereqTitle": "Ennen kuin aloitat",
 	"web.prereqGarden": "Asenna Digital Garden",
+	"web.prereqPublish": "Ota Obsidian Publish käyttöön kohdassa Asetukset → Ydinlaajennukset.",
+	"web.prereqPublishButton": "Ota Obsidian Publish käyttöön",
 	"web.stepGardenOpenPlugins":
 		"Siirry Digital Gardenin Publication Centerissä kohtaan Site → Plugins → Browse & install.",
 	"web.stepGardenGoPlugins": "Siirry kohtaan Site → Plugins → Browse & install.",

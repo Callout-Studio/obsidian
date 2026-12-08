@@ -8,12 +8,15 @@
  * boxes or rows sharing a key on any page; the visit (one version in the
  * history) starting once per opening of the tab and ending when it is left;
  * what the settings search finds, and that it leaves the built-in callouts
- * out; a change in the registry drawing the page again on the next frame; and
- * everything stopping when the plugin unloads.
+ * out; a change in the registry drawing the page again on the next frame; the
+ * looks each visit takes (the pack folder, and whether the vault is published,
+ * which a phone does not take); and everything stopping when the plugin
+ * unloads.
  */
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import type { App } from "obsidian";
+import { setDevice, type Device } from "./support/device";
 import { installFakeDom, type FakeWindow } from "./support/fakeDom";
 import { DeclarativeHarness, searchSettings, type LooseDef } from "./support/declarativeRenderer";
 import { Notice, type ButtonLike } from "./support/obsidianStub";
@@ -401,5 +404,66 @@ describe("the settings tab as a tree", () => {
 		tab.hide();
 		tab.update();
 		assert.equal(packs.looks, 2);
+	});
+
+	it("looks whether the vault is published on opening, but not on a phone, which sets no site up", async () => {
+		const looksOn = async (device: Device): Promise<number> => {
+			const restore = setDevice(device);
+			try {
+				const made = fakePlugin();
+				// What the offer remembers on this device: nothing offered yet.
+				Object.assign(made.plugin, { localState: { webExport: {}, setWebExport: () => {} } });
+				// The look for the website offer goes on to the vault; this one has
+				// none, so the look ends there, and the offer with it.
+				let reads = 0;
+				Object.defineProperty(made.app, "vault", {
+					get: () => {
+						reads++;
+						return undefined;
+					},
+				});
+				const tab = new CalloutStudioSettingsTab(
+					made.app as unknown as App,
+					made.plugin as unknown as SettingsTabPlugin,
+				);
+				new DeclarativeHarness(tab);
+				tab.update();
+				await new Promise((resolve) => setTimeout(resolve, 0));
+				return reads;
+			} finally {
+				restore();
+			}
+		};
+		assert.ok((await looksOn("computer")) > 0);
+		assert.ok((await looksOn("narrowTablet")) > 0, "an iPad in Slide Over is no phone");
+		assert.equal(await looksOn("phone"), 0);
+	});
+
+	it("draws the Website row again at an opening only if the device changed under it, as a foldable folded shut does", () => {
+		const restore = setDevice("tablet");
+		try {
+			const { tab, harness } = drawTab();
+			const updates = (): number => (tab as unknown as { updateCount: number }).updateCount;
+			const website = () => harness.row("Publish to the web")!;
+			assert.equal(website().setting.components.length, 1, "a tablet's row has its button");
+			const before = updates();
+
+			// Opening draws the tree last built; on the same device, nothing more.
+			tab.hide();
+			harness.draw();
+			win(tab).flushFrames();
+			assert.equal(updates(), before);
+
+			// Folded shut while the settings were closed: the opening finds out.
+			tab.hide();
+			setDevice("phone");
+			harness.draw();
+			win(tab).flushFrames();
+			assert.equal(updates(), before + 1);
+			assert.deepEqual(website().setting.components, []);
+			assert.equal(website().def.desc, t("web.phoneDesc"));
+		} finally {
+			restore();
+		}
 	});
 });

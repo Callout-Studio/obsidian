@@ -13,9 +13,10 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { installFakeDom, type FakeElement } from "./support/fakeDom";
 import { openDropdownMenu } from "./support/selectDropdown";
-import { getSelectableLocales } from "../src/i18n";
+import { getSelectableLocales, t } from "../src/i18n";
 import { DeclarativeHarness, searchSettings } from "./support/declarativeRenderer";
 import { PluginSettingTab, type ButtonLike } from "./support/obsidianStub";
+import { setDevice, type Device } from "./support/device";
 import { footerGroup } from "../src/settings/declarative/footerGroup";
 import {
 	dangerZoneGroup,
@@ -85,21 +86,11 @@ describe("the boxes at the foot of the main page", () => {
 		assert.deepEqual(harness.duplicateKeys, []);
 	});
 
-	it("marks Publish to the web as Beta with a tag after its name, and takes it away with the row", () => {
+	it("names Publish to the web with no tag after its name: the feature left beta on 2026-12-08", () => {
 		const { harness } = drawMainPage(treeContext());
-		const row = harness.row("Publish to the web")!;
-		const nameEl = row.setting.nameEl as unknown as FakeElement;
-		const tag = nameEl.querySelector(".cs-beta-badge");
-		assert.ok(tag, "a tag after the name");
-		assert.equal(tag.textContent, "Beta");
-		// Obsidian's flat flair, as the Recommended tag is, and outside the words.
-		assert.ok(tag.classList.contains("flair") && tag.classList.contains("mod-flat"));
-		// The other rows of the page carry none.
-		const other = harness.row("Import callouts")!.setting.nameEl as unknown as FakeElement;
-		assert.equal(other.querySelector(".cs-beta-badge"), null);
-		// The row's cleanup takes the tag away before the next draw.
-		row.cleanup?.();
-		assert.equal(nameEl.querySelector(".cs-beta-badge"), null);
+		const nameEl = harness.row("Publish to the web")!.setting.nameEl as unknown as FakeElement;
+		assert.equal(nameEl.querySelector(".flair"), null);
+		assert.equal(nameEl.textContent, t("web.title"));
 	});
 
 	it("knows where the Publish to the web row is, for the website offer's Show me", () => {
@@ -124,6 +115,38 @@ describe("the boxes at the foot of the main page", () => {
 		tab.update();
 		const again = connect(harness.row("Publish to the web")!.settingEl);
 		assert.equal(ctx.rows.get(MAIN_PAGE_ROWS.website), again);
+	});
+
+	it("on a phone, says to set Publish to the web up on a computer or tablet, with no button", () => {
+		const drawnOn = (device: Device) => {
+			const restore = setDevice(device);
+			try {
+				const ctx = treeContext();
+				const { tab, harness } = drawMainPage(ctx);
+				const row = harness.row("Publish to the web")!;
+				(row.settingEl as unknown as { isConnected: boolean }).isConnected = true;
+				const found = searchSettings(tab.settingItems, "Quartz").map((hit) => hit.name);
+				return { row, registered: ctx.rows.get(MAIN_PAGE_ROWS.website), found };
+			} finally {
+				restore();
+			}
+		};
+
+		const phone = drawnOn("phone");
+		assert.deepEqual(phone.row.setting.components, []);
+		assert.equal(phone.row.def.desc, t("web.phoneDesc"));
+		assert.equal(phone.registered, undefined, "nothing on a phone offers to show it");
+		assert.deepEqual(phone.found, ["Publish to the web"], "still found by the services' names");
+
+		// An iPad is a tablet, not a phone: it sets sites up as a computer does,
+		// in a window as narrow as Slide Over's too.
+		for (const device of ["tablet", "narrowTablet"] as const) {
+			const tablet = drawnOn(device);
+			const button = (tablet.row.setting.components[0] as ButtonLike).buttonEl as unknown as HTMLElement;
+			assert.equal(button.dataset.csText, t("web.setUp"), device);
+			assert.equal(tablet.row.def.desc, t("web.desc"));
+			assert.equal(tablet.registered, tablet.row.settingEl);
+		}
 	});
 
 	it("hides Restore an earlier version on a host that keeps no versions", () => {

@@ -2823,7 +2823,8 @@ kinds show two things side by side, deliberately kept separate:
 - **⊕**, which *opens* Obsidian's own hotkeys pane, filtered to that command
   (`openHotkeySettings`), because binding a key is Obsidian's job.
 
-The **Built-in commands** ↺ is lit while any `FIXED_COMMAND_IDS` entry is off.
+The **Built-in commands** ↺ is lit while any built-in command this device has
+(`fixedCommandIdsHere()`: on a phone, all but Publish to the web) is off.
 It re-enables those commands through the existing command-registration path and
 leaves custom commands untouched. Assigned hotkeys are preserved: Obsidian
 exposes no public API for deleting user bindings, and this reset does not write

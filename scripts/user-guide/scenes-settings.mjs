@@ -63,7 +63,7 @@ function websiteRow(plugin) {
 	return mountSettings(plugin, {
 		boxes: ["website"],
 		title: "Publish to the web in the settings",
-		description: "The Website box on the settings' first page: the Publish to the web row with its Beta tag and Set up button.",
+		description: "The Website box on the settings' first page: the Publish to the web row with its Set up button.",
 	});
 }
 

@@ -27,9 +27,17 @@ Open **Settings → Callout Studio**, scroll to **Website** and click **Set up**
 
 ![The Publish to the web row in the settings, with its Set up button](../../assets/user-guide/website-row.svg)
 
-A panel opens in the right sidebar. You can also run **Callout Studio: Publish to the web** from the Command Palette. This feature is in **Beta**, so it may still change.
+A panel opens in the right sidebar. You can also run **Callout Studio: Publish to the web** from the Command Palette.
 
-At the top, choose your service. Callout Studio looks at your vault and suggests the one it finds. It only reads, and sends nothing anywhere.
+**On a phone** there is no **Set up** and no command: set it up on a computer or tablet. The files then stay up to date on the phone too. An iPad keeps both in any window, even a narrow Split View or Slide Over.
+
+The first time, the panel asks which service hosts your site. Click yours.
+
+![The panel asking for a service, with one button each for Quartz, Obsidian Publish and Digital Garden](../../assets/user-guide/web-choose.svg)
+
+If your vault points at one, it comes first and is marked **Suggested**. That's only a guess, so check it's yours. Callout Studio only reads your vault, and sends nothing anywhere.
+
+Then the steps for that service appear, and the list at the top lights up. That's where you change the service later.
 
 ![The panel with Obsidian Publish chosen and its numbered steps](../../assets/user-guide/web-setup.svg)
 
@@ -55,13 +63,13 @@ The buttons:
 - **Reveal in Finder** (**Show in system explorer** on Windows and Linux) shows files that Obsidian's file list hides.
 - **Copy** copies a line of configuration.
 
-If a needed plugin is off, or you are on a phone or tablet, the step explains in words. You can set up more than one service, and the panel remembers the last one you chose.
+If a needed plugin is off, or you are on a tablet, the step explains in words. You can set up more than one service, and the panel remembers the last one you chose.
 
 </details>
 
 ### The notice at the top of the settings
 
-When your vault looks published, a notice at the top of the settings says so.
+When your vault looks published, a notice at the top of the settings says so. A phone doesn't show it.
 
 ![The notice saying the vault looks published with Quartz](../../assets/user-guide/web-notice.svg)
 
@@ -126,7 +134,7 @@ On a computer, **Reveal in Finder** appears:
 - When your vault's folder is named `content`. It shows that folder, inside your site's.
 - When your vault is the whole repository. It shows the configuration file, and the panel also checks your version and whether the plugin is loaded.
 
-Otherwise, for example through a linked folder, there is no button. On a phone or tablet there is none either: the plugin is installed where your site is built.
+Otherwise, for example through a linked folder, there is no button. On a tablet there is none either: the plugin is installed where your site is built.
 
 </details>
 
@@ -314,6 +322,8 @@ Publish loads two files from your vault: `publish.js` and `publish.css`. Callout
 
 > [!IMPORTANT]
 > Publish loads `publish.js` only on a **custom domain**. On a `publish.obsidian.md` address, heading and inline callouts stay as text. Block callouts work on any address.
+
+If the **Publish** core plugin is off, the panel shows **Before you start**. Click **Turn on Obsidian Publish** to open **Settings → Core plugins**, and switch **Publish** on.
 
 1. In the panel, choose **Obsidian Publish** and click **Create files**.
 2. Connect a [custom domain](https://obsidian.md/help/publish/domains), if you don't have one. Once is enough.

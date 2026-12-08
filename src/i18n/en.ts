@@ -1614,16 +1614,24 @@ export const en: Record<string, string> = {
 	// box, and the row's button.
 	"web.desc": "Show your callouts as you set them up on Obsidian Publish, Quartz or Digital Garden.",
 	"web.setUp": "Set up",
-	// A small grey tag after the row's name: the whole feature is still new.
-	"web.beta": "Beta",
+	// On a phone, the Website row's line in place of its Set up button: a site
+	// is set up on a computer or tablet (webPanel/setupHere.ts). "Its files" are
+	// the files the panel writes for the site, which every device keeps current.
+	"web.phoneDesc": "Set this up on a computer or tablet. Its files then stay up to date on this phone too.",
 	"web.openFailed": "The Publish to the web sidebar could not be opened.",
 	"web.closeSettings": "Close settings to see Publish to the web in the sidebar.",
-	// The panel before a service is chosen (under the mascot), the caption over
-	// the list of services (also its name for a screen reader), and the words
-	// in the list until one is chosen.
+	// The panel before a service is chosen: the question over one button per
+	// service; the grey tag on the button of the service the vault points at;
+	// and the line under the buttons. "The list above" is the list of
+	// services at the top of the panel (web.serviceLabel), which is off until
+	// a service is chosen and says web.serviceChooseBelow.
 	"web.intro": "Choose the service that hosts your site.",
+	"web.suggested": "Suggested",
+	"web.chooseLater": "You can change it anytime from the list above.",
+	// The caption over the list of services (also its name for a screen
+	// reader), and the words in the list until a service is chosen below it.
 	"web.serviceLabel": "Website hosting service",
-	"web.serviceChoose": "Choose your service…",
+	"web.serviceChooseBelow": "Choose your service below",
 	"web.servicePublish": "Obsidian Publish",
 	"web.serviceQuartz": "Quartz",
 	"web.serviceGarden": "Digital Garden",
@@ -1729,6 +1737,13 @@ export const en: Record<string, string> = {
 	// installed and on: a button to its page in Community plugins.
 	"web.prereqTitle": "Before you start",
 	"web.prereqGarden": "Install Digital Garden",
+	// Shown in the same place for Obsidian Publish while its core plugin is
+	// off: the button, which opens Core plugins on Publish's row, or, where
+	// the settings cannot be opened from here, the sentence. Settings and Core
+	// plugins are Obsidian's own names for them, as its settings show them in
+	// the language.
+	"web.prereqPublish": "Turn on Obsidian Publish in Settings → Core plugins.",
+	"web.prereqPublishButton": "Turn on Obsidian Publish",
 	"web.stepGardenOpenPlugins": "In Digital Garden's Publication Center, go to Site → Plugins → Browse & install.",
 	"web.stepGardenGoPlugins": "Go to Site → Plugins → Browse & install.",
 	"web.stepGardenSearch": "Search for Callout Studio and install it.",

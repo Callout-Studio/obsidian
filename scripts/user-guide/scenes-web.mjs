@@ -6,7 +6,9 @@
  *
  * The fixture's Obsidian has no other plugins, no commands and no
  * `showInFolder`, so the buttons that lead to Digital Garden, Publish changes
- * or Finder are said in words, as they are where those are missing. The
+ * or Finder are said in words, as they are where those are missing. It has no
+ * list of core plugins either, so nothing can tell whether Obsidian Publish is
+ * on, and the panel says nothing about it. The
  * Quartz scene gives itself a Mac's `showInFolder` and a vault named
  * `content`, the layout the guide describes: its terminal step then shows the
  * site's folder with Reveal in Finder, as it does on a computer.
@@ -51,20 +53,42 @@ function standInFingerprint() {
 	Object.defineProperty(globalThis.crypto, "subtle", { configurable: true, value: { digest } });
 }
 
-/** The production panel, opened in the picture's sidebar. */
-async function openPanel(plugin, height) {
+/**
+ * The production panel, opened in the picture's sidebar. `ready` is what the
+ * first reading shows: a service's steps, or, where none is chosen, the page
+ * that asks for one.
+ */
+async function openPanel(plugin, height, ready = ".cs-web-rows") {
 	const root = sidebarWindow({ cls: "cs-web-view", icon: WEB_PANEL_ICON_ID, label: t("web.title"), height });
 	const view = new WebPanelView({ app: plugin.app }, plugin, 0);
 	// The view draws into the sidebar's own content element.
 	view.contentEl = root;
 	await view.onOpen();
-	await drawn(() => root.querySelector(".cs-web-rows"), "its first reading");
+	await drawn(() => root.querySelector(ready), "its first reading");
 	return root;
 }
 
+async function webChoose(plugin) {
+	// Quartz Syncer on, so the vault points at Quartz: it comes first, tagged
+	// Suggested. Nothing is chosen until a button is pressed.
+	plugin.seedNote(".obsidian/community-plugins.json", JSON.stringify(["quartz-syncer"]));
+	const root = await openPanel(plugin, 560, ".cs-web-choose-page");
+	const field = root.querySelector(".cs-web-top .cs-dropdown-field");
+	if (!field?.classList.contains("mod-disabled")) throw new Error("web panel: the list at the top is not off while the question is asked");
+	const names = [...root.querySelectorAll(".cs-web-choice")].map(button => button.children[1]?.textContent);
+	const expected = [t("web.serviceQuartz"), t("web.servicePublish"), t("web.serviceGarden")];
+	if (names.join("|") !== expected.join("|")) throw new Error(`web panel: the buttons are ${names.join(", ")}`);
+	if (!root.querySelector(".cs-web-choice .cs-recommended-badge")) throw new Error("web panel: no Suggested tag");
+	return metadata(
+		"Choose your service",
+		"The production Publish to the web panel in Obsidian's right sidebar, opened for the first time, beside placeholder note text. At the top, under the caption Website hosting service, the list of services is off, half faded, and says Choose your service below. In the middle of the pane, the question Choose the service that hosts your site., then three buttons one under another, each a rounded box with the service's icon before its name: Quartz, with a grey Suggested tag at the row's end because Quartz Syncer is on in the vault, then Obsidian Publish and Digital Garden. Under them, a muted line says it can be changed anytime from the list above. Nothing is chosen and nothing is written.",
+	);
+}
+
 async function webSetup(plugin) {
-	// A vault connected to a Publish site, so there is a service to detect.
+	// A vault connected to a Publish site, with Obsidian Publish chosen.
 	plugin.seedNote(".obsidian/publish.json", "{}");
+	plugin.localState.webExport = { service: "publish" };
 	await openPanel(plugin, 660);
 	return metadata(
 		"Set up Obsidian Publish",
@@ -124,6 +148,7 @@ async function webSetupGarden(plugin) {
 }
 
 export const scenes = {
+	"web-choose": webChoose,
 	"web-setup": webSetup,
 	"web-setup-garden": webSetupGarden,
 	"web-setup-quartz": webSetupQuartz,

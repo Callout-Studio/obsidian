@@ -42,7 +42,8 @@ migration/runtime-refresh."
 ## Adding a command
 
 The built-in command list (`FIXED_COMMAND_IDS` in `src/editor/commands.ts`) is
-also the list shown by **Manage commands**. A new generic action belongs there
+also the list shown by **Manage commands** (on a phone, without Publish to the
+web: `fixedCommandIdsHere()`). A new generic action belongs there
 only if it is independent of any specific callout; never register one command
 per callout type, which would flood the command palette. The list derives the
 `FixedCommandId` union, and the total name map plus exhaustive command builder

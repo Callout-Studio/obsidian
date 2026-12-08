@@ -32,7 +32,8 @@
  * - **Short.** The address to paste under Install from GitHub, the line about
  *   community plugins, and the line that said why the vault points at a
  *   service were dropped on 2026-11-16 night: the button opens the right
- *   place, and the list already opens on the likeliest service.
+ *   place. Since 2026-12-08 the service the vault points at is a grey
+ *   **Suggested** tag on its button, before one is chosen, and no line.
  * - **A note's first step has its sentence under its buttons** (Digital
  *   Garden, Quartz), on a line of its own after a hairline, not above them:
  *   the note is the one file the user is asked to open and read (it starts
@@ -427,16 +428,31 @@ function doneWords(ctx: WordsContext): RowWords {
 
 /**
  * What must be true before step 1, where it is not: Digital Garden is not
- * installed. It is no numbered step, so the steps keep their numbers whether
- * or not the plugin is there (installing it from the panel's side would
- * otherwise renumber every step under the user's hands).
+ * installed, or the Obsidian Publish core plugin is off. It is no numbered
+ * step, so the steps keep their numbers whether or not the plugin is there
+ * (installing it from the panel's side would otherwise renumber every step
+ * under the user's hands).
+ *
+ * Publish's button leads to its switch in Settings; where the settings cannot
+ * be opened from here, a sentence says where it is. It is a fact and not a
+ * guess (nothing is published with the core plugin off), so it can stand
+ * where the guess at the service could not (2026-12-08, issue #94: a vault
+ * that only looked like Publish was set up for it).
  */
 export function prerequisiteWords(ctx: WordsContext): RowWords | null {
-	if (ctx.id !== "garden" || ctx.actions.gardenInstalled) return null;
-	return {
-		title: t("web.prereqTitle"),
-		parts: [action(t("web.prereqGarden"), { kind: "openPage", href: GARDEN_PLUGIN_PAGE })],
-	};
+	if (ctx.id === "garden" && !ctx.actions.gardenInstalled) {
+		return {
+			title: t("web.prereqTitle"),
+			parts: [action(t("web.prereqGarden"), { kind: "openPage", href: GARDEN_PLUGIN_PAGE })],
+		};
+	}
+	if (ctx.id === "publish" && !ctx.actions.publishOn) {
+		const turnOn = ctx.actions.publishSettings
+			? action(t("web.prereqPublishButton"), { kind: "publishSettings" })
+			: text(t("web.prereqPublish"));
+		return { title: t("web.prereqTitle"), parts: [turnOn] };
+	}
+	return null;
 }
 
 /** What `row` says, for the service and the vault in `ctx`. */
@@ -452,7 +468,7 @@ export function rowWords(row: ChecklistRow, ctx: WordsContext): RowWords {
 			return publishDomainWords(row);
 		case "site":
 			return siteWords(ctx);
-		case "gardenInstall":
+		case "prerequisite":
 			return prerequisiteWords(ctx) ?? { title: "", parts: [] };
 		case "done":
 			return doneWords(ctx);
