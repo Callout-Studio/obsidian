@@ -194,8 +194,9 @@ followed. Before that it was a window of two screens, `WebSetupModal`.
   ([Declarative settings § The Website row](20-declarative-settings.md#the-website-row)).
   What the panel sets up still works there: the automatic refresh
   ([Keeping files up to date](#keeping-files-up-to-date)) runs on every device.
-  A tablet keeps the panel, and its steps say in words what has no button
-  there (below).
+  A phone is the device, not the window: an iPad in a narrow Split View or
+  Slide Over, which Obsidian lays out as a phone, keeps it all. A tablet keeps
+  the panel, and its steps say in words what has no button there (below).
 - **The service is a dropdown at the top**, detected services first
   (`detectService.ts`). It is the plugin's `SelectDropdown`
   ([`ui/selectDropdown.ts`](../../src/ui/selectDropdown.ts)): Obsidian's

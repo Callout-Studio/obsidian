@@ -700,13 +700,16 @@ also bound independently of the active editor context.
 **A phone has no Publish to the web.** No site is set up on a phone
 ([`webPanel/setupHere.ts`](../../src/webPanel/setupHere.ts)), so its
 `checkCallback` answers false there: the command is not in the palette, and a
-hotkey or a toolbar button runs nothing. It is still registered on every
-device, and asked each time rather than once at startup, because Obsidian
-decides "phone" from the window's size (smaller than 600 × 600) and changes its
-mind while running: an iPad going into Split View or Slide Over is a phone
-until it widens again. Registering only where it was not a phone at startup
-left the command missing on a phone that had become a tablet, or offered on a
-tablet that had become a phone, while the settings row, drawn at each opening,
+hotkey or a toolbar button runs nothing. A phone is the device, not the window:
+Obsidian lays out as a phone's any window under 600 × 600 (`Platform.isPhone`),
+an iPad in Split View or Slide Over among them, so `webSetupHere()` also asks
+whether the screen's short side is under 600 (`window.screen`, which stays the
+whole display in any window). An iPad keeps the command at any width. It is
+still registered on every device, and asked each time rather than once at
+startup, because a foldable phone changes screens while it runs: registering
+only where it was not a phone at startup would leave the command missing on a
+phone opened into a tablet, while the settings row, compared at each opening
+([Declarative settings § The tab and its tree](20-declarative-settings.md#the-tab-and-its-tree)),
 already said otherwise. **Manage commands** lists `fixedCommandIdsHere()`, also
 asked at each drawing: every `FIXED_COMMAND_IDS` entry, but not
 `open-publish-to-web` on a phone. A phone leaves its `disabledFixedCommands`

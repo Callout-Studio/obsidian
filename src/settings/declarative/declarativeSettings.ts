@@ -191,6 +191,11 @@ export class DeclarativeSettings {
 			void refreshWebOffer(app, plugin).then((changed) => {
 				if (changed) this.ctx.redraw();
 			});
+		// Opening draws the tree last built, and whether this is a phone can
+		// have changed since without a signal (a foldable folded shut). The
+		// signature reads it, so comparing now draws the Website row and the
+		// command list again only if it did.
+		this.updater.request();
 		// The Icon libraries row's count was known before the tab opened (the
 		// look at startup). Looking again catches a pack file a sync brought or
 		// someone dropped in since; the row is drawn again only if its count
@@ -232,6 +237,7 @@ export class DeclarativeSettings {
 				scanRunning(plugin),
 				competitorsToOffer(app, plugin).map((competitor) => competitor.id),
 				webServicesToOffer(plugin),
+				webSetupHere(),
 				iconLibrariesValue(plugin) ?? null,
 			],
 			(key, value: unknown) => (key === "userImages" ? undefined : value),

@@ -206,7 +206,8 @@ holds everything the tree is built with:
   pictures are left out, being large and drawn through the callouts and the
   icon signal), whether saving is paused and why, the language download, a scan
   running, the plugins the import offer names, the services the website offer
-  names, and the Icon libraries row's count.
+  names, whether this device sets a website up (`webSetupHere()`: not on a
+  phone), and the Icon libraries row's count.
 - **The visit.** Obsidian has no "the tab opened" hook. The notices' box
   starts with a hidden row (`settings-visit`) whose `render` Obsidian runs
   whenever it draws the main page, which it does on every opening of the tab;
@@ -214,8 +215,12 @@ holds everything the tree is built with:
   (`openVisit`), the theme's styles switch applied in the settings window
   (Obsidian 1.14 opens the settings in a window of their own), and Escape
   closing the plugin's own pickers first (`registerMenuScopeHost`, on the
-  content area, beside which sub-pages are drawn). `SettingsTab.hide()` ends
-  it, runs what the parts registered and disposes the kept parts.
+  content area, beside which sub-pages are drawn). It also makes one request,
+  not forced: whether this is a phone can change while the settings are closed
+  with no signal (a foldable folded shut), and the opening draws the stored
+  tree, so the signature is compared then and the tree is built again only if
+  it moved. `SettingsTab.hide()` ends it, runs what the parts registered and
+  disposes the kept parts.
 
 **Measured** with 500 extra callouts (computer): opening My callout types took
 260 ms and a redraw of it 320 ms; with the CPU slowed four times (a phone),
@@ -827,8 +832,8 @@ panel changes no setting. It registers itself in `ctx.rows`
 scrolls to and flashes.
 
 **On a phone the row has no button.** A site is set up on a computer or a
-tablet ([`webPanel/setupHere.ts`](../../src/webPanel/setupHere.ts),
-`Platform.isPhone`): there the panel stays in the sidebar beside the windows
+tablet ([`webPanel/setupHere.ts`](../../src/webPanel/setupHere.ts):
+`Platform.isPhone` on a screen whose short side is under 600): there the panel stays in the sidebar beside the windows
 its steps open, while on a phone the sidebar is a drawer each of them covers,
 and Quartz needs a terminal anyway. So on a phone the row is a `CsEmpty` with
 the same id, name and aliases, whose line (`web.phoneDesc`) says to set it up on
@@ -837,8 +842,12 @@ a computer or tablet, and that its files stay up to date on the phone too
 nothing offers to show it: the settings tab does not look for a service to
 offer on a phone (`beginVisit`), and the command hides itself
 ([Editor integrations § Built-in commands](10-editor-integrations.md#built-in-commands-and-availability)).
-A tablet, an iPad among them, keeps the button. The user decided on
-2026-12-08: phone only.
+The choice is made when the tree is built; the signature holds it, and each
+opening compares it ([The tab and its tree](#the-tab-and-its-tree)), so a
+foldable folded shut while the settings were closed opens on the phone's row.
+A tablet, an iPad among them, keeps the button, in a window as narrow as
+Slide Over's too. The user decided on 2026-12-08: phone only, and an iPad at
+any width.
 
 Until 2026-11-16 the row opened a page of the settings (`declarative/webPage.ts`),
 whose row Obsidian draws itself, so a hidden row beside it did the

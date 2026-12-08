@@ -13,6 +13,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { Platform, type App } from "obsidian";
+import { setDevice } from "./support/device";
 import { installFakeDom } from "./support/fakeDom";
 import { DeclarativeHarness, searchSettings, type RenderedBox } from "./support/declarativeRenderer";
 import { PluginSettingTab, type ButtonLike, type ToggleComponent } from "./support/obsidianStub";
@@ -239,8 +240,7 @@ describe("Commands and shortcuts", () => {
 	});
 
 	it("on a phone, leaves Publish to the web out, and ↺ leaves it as the other devices set it", async () => {
-		const was = Platform.isPhone;
-		Platform.isPhone = true;
+		const restore = setDevice("phone");
 		try {
 			const made = fakePlugin([], { off: ["open-publish-to-web"] });
 			const { harness } = drawCommands(made);
@@ -255,7 +255,7 @@ describe("Commands and shortcuts", () => {
 			await settle();
 			assert.deepEqual(made.registry.settings.disabledFixedCommands, ["open-publish-to-web"]);
 		} finally {
-			Platform.isPhone = was;
+			restore();
 		}
 	});
 

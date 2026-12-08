@@ -27,7 +27,7 @@
  */
 import assert from "node:assert";
 import { describe, it } from "node:test";
-import { Platform, type Command } from "obsidian";
+import type { Command } from "obsidian";
 import {
 	FIXED_COMMAND_IDS,
 	FIXED_COMMAND_NAME_KEYS,
@@ -40,6 +40,7 @@ import {
 import { registerLocale, setLocale, t } from "../src/i18n";
 import { DEFAULT_SETTINGS } from "../src/constants";
 import type { PluginSettings } from "../src/types";
+import { setDevice } from "./support/device";
 import { asEditor, editor, FakeEditor } from "./support/fakeEditor";
 
 /* -------------------------------------------------------------------------- */
@@ -260,34 +261,44 @@ describe("open-publish-to-web", () => {
 		assert.equal(opens(), 1);
 	});
 
-	it("hides itself on a phone, which sets no site up, and asks again each time", () => {
-		const was = { isPhone: Platform.isPhone, isTablet: Platform.isTablet };
+	it("hides itself on a phone, which sets no site up", () => {
+		const restore = setDevice("phone");
 		try {
-			// Registered while the window was a tablet's, then made narrow: what
-			// Obsidian does to an iPad going into Slide Over, while it runs.
-			Object.assign(Platform, { isPhone: false, isTablet: true });
 			const { command, opens } = publishCommand();
-			Object.assign(Platform, { isPhone: true, isTablet: false });
 			assert.equal(command.checkCallback?.(true), false, "not in the palette");
 			command.checkCallback?.(false);
 			assert.equal(opens(), 0, "and a hotkey opens nothing");
-			// Wide again: there at once, with no restart.
-			Object.assign(Platform, { isPhone: false, isTablet: true });
-			assert.equal(command.checkCallback?.(true), true);
 		} finally {
-			Object.assign(Platform, was);
+			restore();
 		}
 	});
 
-	it("is registered on a phone too, so a phone that becomes a tablet has it", () => {
-		const was = Platform.isPhone;
-		Platform.isPhone = true;
+	it("stays on an iPad however narrow its window, and asks again each time", () => {
+		const restore = setDevice("tablet");
+		try {
+			const { command } = publishCommand();
+			// Into Slide Over while it runs: Obsidian lays it out as a phone's,
+			// but the screen is still a tablet's.
+			setDevice("narrowTablet");
+			assert.equal(command.checkCallback?.(true), true, "a narrow iPad is no phone");
+			// A foldable folded shut changes screens while it runs: a phone now.
+			setDevice("phone");
+			assert.equal(command.checkCallback?.(true), false);
+			setDevice("tablet");
+			assert.equal(command.checkCallback?.(true), true, "and open again, with no restart");
+		} finally {
+			restore();
+		}
+	});
+
+	it("is registered on a phone too, so a foldable opened into a tablet has it", () => {
+		const restore = setDevice("phone");
 		try {
 			const h = host();
 			registerCalloutCommands(h.plugin, deps());
 			assert.deepStrictEqual(idsOf(h.added), [...FIXED_COMMAND_IDS]);
 		} finally {
-			Platform.isPhone = was;
+			restore();
 		}
 	});
 });

@@ -29,7 +29,7 @@ Open **Settings → Callout Studio**, scroll to **Website** and click **Set up**
 
 A panel opens in the right sidebar. You can also run **Callout Studio: Publish to the web** from the Command Palette.
 
-**On a phone** there is no **Set up** and no command: set it up on a computer or tablet. The files then stay up to date on the phone too. An iPad in a narrow Split View or Slide Over counts as a phone.
+**On a phone** there is no **Set up** and no command: set it up on a computer or tablet. The files then stay up to date on the phone too. An iPad keeps both in any window, even a narrow Split View or Slide Over.
 
 The first time, the panel asks which service hosts your site. Click yours.
 
