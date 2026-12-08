@@ -69,10 +69,14 @@ export interface CalloutIcon {
 
 /**
  * A settings tab as `openTabById` hands it back. Only what this plugin reads:
- * the hotkeys tab drives its own search box, which no other tab has.
+ * the hotkeys tab drives its own search box, which no other tab has, and the
+ * core plugins tab can scroll to one plugin's row.
  */
 export interface ObsidianSettingTab {
 	setQuery?(query: string): void;
+	revealPlugin?(pluginId: string): void;
+	/** The tab's own box; its document is the settings window's. */
+	containerEl?: HTMLElement;
 }
 
 /**

@@ -27,9 +27,15 @@ Open **Settings → Callout Studio**, scroll to **Website** and click **Set up**
 
 ![The Publish to the web row in the settings, with its Set up button](../../assets/user-guide/website-row.svg)
 
-A panel opens in the right sidebar. You can also run **Callout Studio: Publish to the web** from the Command Palette. This feature is in **Beta**, so it may still change.
+A panel opens in the right sidebar. You can also run **Callout Studio: Publish to the web** from the Command Palette.
 
-At the top, choose your service. Callout Studio looks at your vault and suggests the one it finds. It only reads, and sends nothing anywhere.
+The first time, the panel asks which service hosts your site. Click yours.
+
+![The panel asking for a service, with one button each for Quartz, Obsidian Publish and Digital Garden](../../assets/user-guide/web-choose.svg)
+
+If your vault points at one, it comes first and is marked **Suggested**. That's only a guess, so check it's yours. Callout Studio only reads your vault, and sends nothing anywhere.
+
+Then the steps for that service appear, and the list at the top lights up. That's where you change the service later.
 
 ![The panel with Obsidian Publish chosen and its numbered steps](../../assets/user-guide/web-setup.svg)
 
@@ -314,6 +320,8 @@ Publish loads two files from your vault: `publish.js` and `publish.css`. Callout
 
 > [!IMPORTANT]
 > Publish loads `publish.js` only on a **custom domain**. On a `publish.obsidian.md` address, heading and inline callouts stay as text. Block callouts work on any address.
+
+If the **Publish** core plugin is off, the panel shows **Before you start**. Click **Turn on Obsidian Publish** to open **Settings → Core plugins**, and switch **Publish** on.
 
 1. In the panel, choose **Obsidian Publish** and click **Create files**.
 2. Connect a [custom domain](https://obsidian.md/help/publish/domains), if you don't have one. Once is enough.

@@ -18,9 +18,13 @@
  * - **Nothing is held back.** No step is dimmed, and every Copy button
  *   works: until 2026-11-16 night a step whose time had not come waited,
  *   with its Copy buttons off.
- * - **The service is a list**, Obsidian's menu, detected ones first, each
- *   with its icon and a triangle while something needs the user; a panel
- *   never opened before opens on what the vault points at.
+ * - **The service is the user's choice.** Until one is chosen the panel asks,
+ *   with one button per service, the one the vault points at first and
+ *   tagged Suggested, under the list at the top, which is off and says to
+ *   choose below; it opens on a service only where that one is set up in the
+ *   vault already (issue #94). A choice there lights the list up. Once
+ *   chosen, the service is a list, Obsidian's menu, detected ones first,
+ *   each with its icon and a triangle while something needs the user.
  * - **Every step on one page**, in order, ending with "All done"; a step
  *   says the same before and after it is done, and only its button changes.
  * - **Nothing folds.** A step's heading is only a heading: no arrow, no
@@ -79,7 +83,7 @@ import {
 import { exportWebTarget } from "../src/manager/web/writeTarget";
 import { openWebPanel } from "../src/webPanel/registerWebPanel";
 import { WEB_PANEL_VIEW } from "../src/webPanel/viewType";
-import { WebPanelView, type WebPanelHost } from "../src/webPanel/WebPanelView";
+import { POINT_OUT_MS, WebPanelView, type WebPanelHost } from "../src/webPanel/WebPanelView";
 import { newQuartzNoteFrontmatter } from "../src/web/static/quartzNote";
 import { buildNoteBody } from "../src/web/static/webNote";
 import { readingHarness } from "./support/readingHarness";
@@ -118,6 +122,8 @@ interface Mounted {
 	ran: string[];
 	/** Turn the Digital Garden plugin and its commands off, as a user can while the panel is open. */
 	turnOffGarden(): void;
+	/** Turn the Obsidian Publish core plugin on or off, as a user can in Settings while the panel is open. */
+	setPublishCore(on: boolean): void;
 	destroy(): void;
 }
 
@@ -133,6 +139,13 @@ interface Internals {
 	garden?: "current" | "older";
 	/** `app.showInFolder`, as on a desktop. */
 	reveal?: true;
+	/**
+	 * Obsidian's list of core plugins, with Obsidian Publish in it, on or off.
+	 * Left out, there is no such list, and nothing can tell whether it is on.
+	 */
+	publishCore?: "on" | "off";
+	/** The settings can be opened on a tab. */
+	settings?: boolean;
 }
 
 interface TabStandIn {
@@ -225,7 +238,17 @@ function mount(options: MountOptions = {}): Mounted {
 					}
 				: {};
 	}
+	const publishCore = { enabled: internals.publishCore === "on" };
+	const coreListeners: Array<() => void> = [];
+	const setting = {
+		open: () => void ran.push("settings"),
+		openTabById(id: string) {
+			ran.push(`tab ${id}`);
+			return { revealPlugin: (plugin: string) => void ran.push(`reveal plugin ${plugin}`) };
+		},
+	};
 	const app = {
+		...(internals.settings ? { setting } : {}),
 		commands: {
 			findCommand: (id: string) => (commands.has(id) ? { id } : undefined),
 			executeCommandById(id: string): boolean {
@@ -235,6 +258,17 @@ function mount(options: MountOptions = {}): Mounted {
 			},
 		},
 		plugins: { getPlugin: (id: string) => (id === "digitalgarden" ? garden : null) },
+		...(internals.publishCore
+			? {
+					internalPlugins: {
+						getPluginById: (id: string) => (id === "publish" ? publishCore : null),
+						on(_name: "change", changed: () => void) {
+							coreListeners.push(changed);
+							return { e: emitter };
+						},
+					},
+				}
+			: {}),
 		...(internals.reveal ? { showInFolder: (path: string) => void ran.push(`reveal ${path}`) } : {}),
 		workspace: {
 			rootSplit,
@@ -341,6 +375,10 @@ function mount(options: MountOptions = {}): Mounted {
 		tabs,
 		focused: () => focused,
 		ran,
+		setPublishCore(on) {
+			publishCore.enabled = on;
+			for (const changed of coreListeners) changed();
+		},
 		turnOffGarden() {
 			garden = null;
 			for (const id of [...commands]) if (id.startsWith("digitalgarden:")) commands.delete(id);
@@ -486,6 +524,23 @@ function chooseService(content: FakeElement, name: string): void {
 	menu.clickItemAt(index);
 }
 
+/** The buttons that ask for a service, before one is chosen, in order: each one's name, and whether it is Suggested. */
+function choices(content: FakeElement): Array<{ el: FakeElement; name: string; suggested: boolean }> {
+	return content.querySelectorAll(".cs-web-choices .cs-web-choice").map((el) => ({
+		el,
+		// The icon, then the name, then the tag where there is one.
+		name: el.children[1]?.textContent ?? "",
+		suggested: el.querySelector(".cs-recommended-badge")?.textContent === t("web.suggested"),
+	}));
+}
+
+/** The button that chooses a service, by its name. */
+function choice(content: FakeElement, name: string): { el: FakeElement; name: string; suggested: boolean } {
+	const found = choices(content).find((entry) => entry.name === name);
+	assert.ok(found, `no ${name} button among the choices`);
+	return found;
+}
+
 /** The Quartz version's list, as last drawn, if the panel shows one. */
 const versionList = (content: FakeElement): DropdownComponent | undefined =>
 	content.querySelector(".cs-web-version")
@@ -538,7 +593,7 @@ function aroundButton(step: FakeElement, text: string): { line: FakeElement; nex
 }
 
 /** The panel read the vault and drew what it found: a service's steps, or the line that asks for one. */
-const drawn = (content: FakeElement): boolean => content.querySelector(".cs-web-rows, .cs-web-choose") !== null;
+const drawn = (content: FakeElement): boolean => content.querySelector(".cs-web-rows, .cs-web-choose-page") !== null;
 
 const lastNotice = (): string | null => (Notice.last ? String(Notice.last.message) : null);
 
@@ -581,21 +636,37 @@ describe("the Publish to the web panel", () => {
 		}
 	});
 
-	it("opens on the detected service, listed first with its icon, says nothing more about it, and writes nothing", async () => {
+	it("asks for the service with one button each, the detected one first and Suggested, and chooses nothing itself", async () => {
 		const h = mount({ plugins: ["digitalgarden"] });
 		try {
 			await until(() => drawn(h.content), "the panel");
-			// Obsidian's menu, each service with its icon; nothing of any is wrong, so no sign.
+			// Issue #94: the vault's signs are a guess, and a guess chooses nothing.
+			assert.equal(h.memory.value.service, undefined, "nothing is chosen for the user");
+			assert.deepEqual(
+				choices(h.content).map(({ name, suggested }) => ({ name, suggested })),
+				[
+					{ name: t("web.serviceGarden"), suggested: true },
+					{ name: t("web.servicePublish"), suggested: false },
+					{ name: t("web.serviceQuartz"), suggested: false },
+				],
+			);
+			assert.equal(rows(h.content).length, 0);
+			assert.deepEqual(h.writes, [], "asking writes nothing");
+
+			press(choice(h.content, t("web.serviceGarden")).el);
+			assert.equal(h.memory.value.service, "garden");
+			assert.equal(h.content.querySelector(".cs-web-choose-page"), null, "the question is gone");
+			// The list at the top lights up: from now on, the service is changed there.
+			assert.ok(serviceField(h.content).hasClass("is-pointed-out"));
+			// The list at the top is there now: Obsidian's menu, each service with
+			// its icon, detected ones first; nothing of any is wrong, so no sign.
 			assert.deepEqual(services(h.content), [
 				{ title: t("web.serviceGarden"), icon: "sprout", checked: true },
 				{ title: t("web.servicePublish"), icon: "send", checked: false },
 				{ title: t("web.serviceQuartz"), icon: "gem", checked: false },
 			]);
-			// Never opened before: the panel opens on what the vault points at, with no line on why.
 			assert.equal(serviceShown(h.content), t("web.serviceGarden"));
 			assert.equal(fieldSign(h.content), undefined);
-			assert.equal(h.memory.value.service, "garden");
-			assert.equal(h.content.querySelector(".cs-web-why"), null);
 			assert.equal(summary(h.content), t("web.summaryNone"));
 			// Every step on one page, in order, none of them held back.
 			assert.deepEqual(standing(h.content), [
@@ -610,35 +681,57 @@ describe("the Publish to the web panel", () => {
 				rows(h.content).map((entry) => entry.number),
 				["1.", "2.", "3.", "4."],
 			);
-			assert.deepEqual(h.writes, [], "showing a service writes nothing");
+			assert.deepEqual(h.writes, [], "choosing a service writes nothing");
 		} finally {
 			h.destroy();
 		}
 	});
 
-	it("asks for a service where nothing points anywhere, and draws no step until one is chosen", async () => {
+	it("asks below the list where nothing points anywhere: the list off and saying so, no tag, a line on changing it later", async () => {
 		const h = mount();
 		try {
 			await until(() => drawn(h.content), "the panel");
-			// The field asks; the menu offers the services only, none of them chosen.
-			assert.equal(serviceShown(h.content), t("web.serviceChoose"));
-			const offered = services(h.content);
+			// One place to make the one choice: the list is where it always is,
+			// but off, and says to choose below. A press on it opens nothing.
+			assert.equal(serviceShown(h.content), t("web.serviceChooseBelow"));
+			const field = serviceField(h.content);
+			assert.ok(field.hasClass("mod-disabled"));
+			assert.equal(field.getAttribute("aria-disabled"), "true");
+			assert.equal(field.getAttribute("tabindex"), "-1", "no stop for the keyboard");
+			const menus = createdMenus.length;
+			press(field);
+			assert.equal(createdMenus.length, menus, "no menu opens");
+			assert.ok(!field.hasClass("is-pointed-out"));
+			assert.equal(summary(h.content), null);
+			assert.equal(h.memory.value.service, undefined);
+			const question = h.content.querySelector(".cs-web-choose");
+			assert.equal(question?.textContent, t("web.intro"));
+			// The buttons are a group, named by the question.
+			const group = h.content.querySelector(".cs-web-choices");
+			assert.equal(group?.getAttribute("role"), "group");
+			assert.equal(group?.getAttribute("aria-labelledby"), question?.getAttribute("id"));
+			assert.ok(question?.getAttribute("id"), "the question has an id to be named by");
+			// The services in the list's order, real buttons that write nothing, none suggested.
+			const offered = choices(h.content);
 			assert.deepEqual(
-				offered.map((item) => item.title),
-				[t("web.servicePublish"), t("web.serviceQuartz"), t("web.serviceGarden")],
+				offered.map(({ name, suggested }) => ({ name, suggested })),
+				[
+					{ name: t("web.servicePublish"), suggested: false },
+					{ name: t("web.serviceQuartz"), suggested: false },
+					{ name: t("web.serviceGarden"), suggested: false },
+				],
 			);
-			assert.ok(offered.every((item) => !item.checked));
-			assert.equal(h.memory.value.service, undefined, "nothing is chosen for the user");
-			assert.equal(h.content.querySelector(".cs-web-choose")?.textContent, t("web.intro"));
-			// The line stands in the middle of what is left under the list, not
-			// at the top of it, and it is the only thing there.
+			assert.ok(offered.every(({ el }) => el.tagName === "BUTTON" && el.getAttribute("type") === "button"));
+			assert.equal(h.content.querySelector(".cs-web-choose-note")?.textContent, t("web.chooseLater"));
+			// The page stands in the middle of the pane, and it is the only thing there.
 			const scroll = h.content.querySelector(".cs-web-scroll");
 			assert.ok(scroll?.classList.contains("is-choosing"), "centred while nothing is chosen");
 			assert.equal(scroll?.children.length, 1);
 			assert.equal(rows(h.content).length, 0);
-			assert.equal(summary(h.content), null);
 
-			chooseService(h.content, t("web.servicePublish"));
+			const publish = choice(h.content, t("web.servicePublish")).el;
+			publish.focus();
+			press(publish);
 			assert.equal(h.memory.value.service, "publish");
 			assert.equal(serviceShown(h.content), t("web.servicePublish"));
 			// Every step, publishing included, though the files are not there yet.
@@ -649,6 +742,8 @@ describe("the Publish to the web panel", () => {
 				`${t("web.rowDone")}: clear`,
 			]);
 			assert.equal(h.content.querySelector(".cs-web-choose"), null);
+			// The keyboard was on the button that went: it lands on the steps' first control.
+			assert.equal(fakeDom.document.activeElement, action(h.content, t("web.write")));
 			// The steps sit from the top, as they always did.
 			assert.ok(!h.content.querySelector(".cs-web-scroll")?.classList.contains("is-choosing"));
 			assert.deepEqual(h.writes, []);
@@ -657,8 +752,89 @@ describe("the Publish to the web panel", () => {
 		}
 	});
 
-	it("names the list of services in a caption over it, and ends the top in a line of its own", async () => {
+	it("opens on a service already set up in the vault, on a device that never chose one", async () => {
+		// Set up with the button on another device: this device's memory of the
+		// choice is its own and empty. The garden is detected first, but the
+		// files say which service was chosen.
+		const h = mount({
+			plugins: ["digitalgarden"],
+			files: { [PUBLISH_CSS]: "/* callout-studio:start */\n/* callout-studio:end */\n" },
+		});
+		try {
+			await until(() => drawn(h.content), "the panel");
+			assert.equal(h.memory.value.service, "publish");
+			assert.equal(serviceShown(h.content), t("web.servicePublish"));
+			assert.equal(h.content.querySelector(".cs-web-choose-page"), null);
+			assert.deepEqual(h.writes, []);
+		} finally {
+			h.destroy();
+		}
+	});
+
+	it("keeps the question up while the vault changes, the keyboard on the same button", async () => {
 		const h = mount();
+		try {
+			await until(() => drawn(h.content), "the panel");
+			const quartz = choice(h.content, t("web.serviceQuartz")).el;
+			quartz.focus();
+			// A note appears: the panel reads the vault again and draws the page anew.
+			h.edit("Some note.md", "text");
+			await until(() => choice(h.content, t("web.serviceQuartz")).el !== quartz, "the page drawn again");
+			assert.equal(fakeDom.document.activeElement, choice(h.content, t("web.serviceQuartz")).el);
+			assert.equal(h.memory.value.service, undefined);
+		} finally {
+			h.destroy();
+		}
+	});
+
+	it("lights the list up only for a choice made on the page that asks, and carries the glow on through a drawing", async () => {
+		const realNow = Date.now;
+		let now = realNow();
+		Date.now = () => now;
+		const h = mount();
+		try {
+			await until(() => drawn(h.content), "the panel");
+			press(choice(h.content, t("web.serviceQuartz")).el);
+			const lit = serviceField(h.content);
+			assert.ok(lit.hasClass("is-pointed-out"));
+			// The vault read again half way through: the new field glows on from there.
+			now += POINT_OUT_MS / 2;
+			h.edit("Some note.md", "text");
+			await until(() => serviceField(h.content) !== lit, "the panel drawn again");
+			assert.ok(serviceField(h.content).hasClass("is-pointed-out"));
+			assert.equal(
+				serviceField(h.content).style.getPropertyValue("--cs-web-glow-delay"),
+				`${-POINT_OUT_MS / 2}ms`,
+			);
+			// Once it is over, a drawing does not start it again.
+			now += POINT_OUT_MS;
+			const after = serviceField(h.content);
+			h.edit("Another note.md", "text");
+			await until(() => serviceField(h.content) !== after, "the panel drawn again");
+			assert.ok(!serviceField(h.content).hasClass("is-pointed-out"));
+			// A choice in the list itself lights nothing: the eye is on it already.
+			chooseService(h.content, t("web.serviceGarden"));
+			assert.equal(h.memory.value.service, "garden");
+			assert.ok(!serviceField(h.content).hasClass("is-pointed-out"));
+		} finally {
+			Date.now = realNow;
+			h.destroy();
+		}
+	});
+
+	it("lights nothing when it opens on a service chosen before", async () => {
+		const h = mount({ memory: { service: "publish" } });
+		try {
+			await until(() => drawn(h.content), "the panel");
+			assert.ok(!serviceField(h.content).hasClass("is-pointed-out"));
+			assert.ok(!serviceField(h.content).hasClass("mod-disabled"));
+		} finally {
+			h.destroy();
+		}
+	});
+
+	it("names the list of services in a caption over it, and ends the top in a line of its own", async () => {
+		const h = mount({ memory: { service: "publish" } });
 		try {
 			await until(() => drawn(h.content), "the panel");
 			const top = h.content.querySelector(".cs-web-top");
@@ -680,14 +856,90 @@ describe("the Publish to the web panel", () => {
 		}
 	});
 
-	it("opens with nothing chosen on a device that remembers a service this version no longer has", async () => {
+	it("asks again on a device that remembers a service this version no longer has", async () => {
 		const h = mount({ memory: { service: "script" } });
 		try {
 			await until(() => drawn(h.content), "the panel");
-			assert.equal(serviceShown(h.content), t("web.serviceChoose"));
+			assert.equal(serviceShown(h.content), t("web.serviceChooseBelow"));
+			assert.equal(choices(h.content).length, 3);
 			assert.equal(rows(h.content).length, 0);
 		} finally {
 			h.destroy();
+		}
+	});
+
+	it("says to turn the Publish core plugin on before step 1 while it is off, and goes once it is on", async () => {
+		const h = mount({ memory: { service: "publish" }, internals: { publishCore: "off" } });
+		try {
+			await until(() => drawn(h.content), "the panel");
+			const before = h.content.querySelector(".cs-web-prereq");
+			assert.ok(before, "the box before the steps");
+			assert.match(before.textContent, new RegExp(t("web.prereqTitle")));
+			assert.deepEqual(wordsOf(before), [t("web.prereqPublish")]);
+			assert.equal(before.querySelector(".cs-web-row-number"), null, "it has no number");
+			assert.equal(before.querySelectorAll("button").length, 0, "words only: the settings cannot be opened");
+			// The steps keep their numbers.
+			assert.deepEqual(
+				rows(h.content).map((entry) => entry.number),
+				["1.", "2.", "3.", "4."],
+			);
+			// Turned on in Settings, a window of its own: back on Obsidian's, the box goes.
+			h.setPublishCore(true);
+			fakeDom.window.fire("focus");
+			await until(() => h.content.querySelector(".cs-web-prereq") === null, "the box gone");
+			assert.deepEqual(h.writes, []);
+		} finally {
+			h.destroy();
+		}
+	});
+
+	it("leads to Publish's row in Core plugins with a button, and goes once it is switched on there", async () => {
+		const h = mount({ memory: { service: "publish" }, internals: { publishCore: "off", settings: true } });
+		try {
+			await until(() => drawn(h.content), "the panel");
+			const before = h.content.querySelector(".cs-web-prereq");
+			assert.ok(before, "the box before the steps");
+			const buttons = [...before.querySelectorAll("button")];
+			assert.deepEqual(
+				buttons.map((button) => button.textContent),
+				[t("web.prereqPublishButton")],
+			);
+			buttons[0]?.click();
+			await until(() => h.ran.length === 3, "the settings opened");
+			assert.deepEqual(h.ran, ["settings", "tab plugins", "reveal plugin publish"]);
+			// No focus event: where the settings are no window, the switch itself is heard.
+			h.setPublishCore(true);
+			await until(() => h.content.querySelector(".cs-web-prereq") === null, "the box gone");
+			assert.deepEqual(h.writes, []);
+		} finally {
+			h.destroy();
+		}
+	});
+
+	it("says nothing about the Publish core plugin where it is on, or where nothing can tell", async () => {
+		const cases: Array<{ what: string; internals: Internals }> = [
+			{ what: "on in the core plugins", internals: { publishCore: "on" } },
+			{ what: "its command there", internals: { publishCore: "off", commands: ["publish:view-changes"] } },
+			{ what: "no list of core plugins", internals: {} },
+		];
+		for (const { what, internals } of cases) {
+			const h = mount({ memory: { service: "publish" }, internals });
+			try {
+				await until(() => drawn(h.content), "the panel");
+				assert.equal(h.content.querySelector(".cs-web-prereq"), null, what);
+			} finally {
+				h.destroy();
+			}
+		}
+		// Only Obsidian Publish's: the other services say nothing of it.
+		for (const service of ["quartz", "garden"] as const) {
+			const h = mount({ memory: { service }, internals: { publishCore: "off", garden: "current" } });
+			try {
+				await until(() => drawn(h.content), "the panel");
+				assert.equal(h.content.querySelector(".cs-web-prereq"), null, service);
+			} finally {
+				h.destroy();
+			}
 		}
 	});
 
@@ -1109,7 +1361,7 @@ describe("the Publish to the web panel", () => {
 
 describe("the panel for Quartz", () => {
 	it("asks which Quartz it is where the configuration is outside the vault, and shows that version's steps", async () => {
-		const h = mount({ plugins: ["quartz-syncer"] });
+		const h = mount({ plugins: ["quartz-syncer"], memory: { service: "quartz" } });
 		try {
 			await until(() => drawn(h.content), "the panel");
 			assert.equal(serviceShown(h.content), t("web.serviceQuartz"));
@@ -1158,7 +1410,7 @@ describe("the panel for Quartz", () => {
 	});
 
 	it("says how to tell the versions apart in a ? that is only pointed at: no sentence under the line, and nothing to press", async () => {
-		const h = mount({ plugins: ["quartz-syncer"] });
+		const h = mount({ plugins: ["quartz-syncer"], memory: { service: "quartz" } });
 		try {
 			await until(() => drawn(h.content), "the panel");
 			const sentence = t("web.quartzVersionDesc");
@@ -1220,7 +1472,10 @@ describe("the panel for Quartz", () => {
 	}
 
 	it("Quartz 4: reads the configuration where it is in the vault, and says what it found", async () => {
-		const h = mount({ files: { "quartz.config.ts": quartz4Config("", ["Plugin.Description(),"]) } });
+		const h = mount({
+			files: { "quartz.config.ts": quartz4Config("", ["Plugin.Description(),"]) },
+			memory: { service: "quartz" },
+		});
 		try {
 			await until(() => drawn(h.content), "the panel");
 			// The vault is the Quartz repository: found, and its file goes under content/.
@@ -1278,7 +1533,10 @@ describe("the panel for Quartz", () => {
 	it("Quartz 5: reads quartz.config.yaml, and says when the entry is switched off", async () => {
 		const yaml = (enabled: boolean): string =>
 			`plugins:\n${QUARTZ5_ENTRY.replace("enabled: true", `enabled: ${String(enabled)}`)}\n`;
-		const h = mount({ files: { "quartz.config.yaml": yaml(false) }, memory: { quartzVersion: 4 } });
+		const h = mount({
+			files: { "quartz.config.yaml": yaml(false) },
+			memory: { service: "quartz", quartzVersion: 4 },
+		});
 		try {
 			await until(() => drawn(h.content), "the panel");
 			assert.equal(versionList(h.content), undefined);
@@ -1316,6 +1574,7 @@ describe("the panel for Quartz", () => {
 	it("says nothing is wrong where the plugin is installed and the file is not written yet: the site builds as before", async () => {
 		const h = mount({
 			files: { "quartz.config.ts": quartz4Config(IMPORT_LINE, ["CalloutStudio(),", "Plugin.Description(),"]) },
+			memory: { service: "quartz" },
 		});
 		try {
 			await until(() => drawn(h.content), "the panel");
@@ -1584,7 +1843,7 @@ describe("the panel for Obsidian Publish", () => {
 		const opened: string[] = [];
 		const win = fakeDom.window as unknown as { open?: (url: string) => void };
 		win.open = (url: string) => void opened.push(url);
-		const h = mount({ plugins: [], files: { ".obsidian/publish.json": "{}" } });
+		const h = mount({ plugins: [], files: { ".obsidian/publish.json": "{}" }, memory: { service: "publish" } });
 		try {
 			await until(() => drawn(h.content), "the panel");
 			assert.equal(serviceShown(h.content), t("web.servicePublish"));
@@ -1801,6 +2060,7 @@ describe("the panel's buttons that lead somewhere else", () => {
 		const h = mount({
 			files: { "quartz.config.ts": quartz4Config("", ["Plugin.Description(),"]) },
 			internals: { reveal: true },
+			memory: { service: "quartz" },
 		});
 		try {
 			await until(() => drawn(h.content), "the panel");

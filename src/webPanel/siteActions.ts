@@ -1,8 +1,8 @@
 /**
  * webPanel/siteActions.ts — the Publish to the web panel's buttons that lead
  * somewhere else: Digital Garden's and Quartz Syncer's Publication Center,
- * Obsidian Publish's **Publish changes**, a file in the system's file
- * manager, the site's note, a help page.
+ * Obsidian Publish's **Publish changes** and its switch in Settings, a file
+ * in the system's file manager, the site's note, a help page.
  *
  * Who calls it. `WebPanelView.ts`: once per drawing, to learn which of them
  * can run here (`actionsHere`), and on a press, to run one (`runAction`).
@@ -26,7 +26,18 @@
  *   Publication Center** (`digitalgarden:dg-open-publish-modal`), which opens
  *   the center where it was left; the step's words then say where to go.
  * - **Obsidian Publish**: the core plugin's **Publish changes** command
- *   (`publish:view-changes`), there while the core plugin is on.
+ *   (`publish:view-changes`), there while the core plugin is on. Whether the
+ *   core plugin is on at all (`publishOn`) is asked of Obsidian's list of
+ *   core plugins too (`internalPlugins.getPluginById`, read in 1.15.1's
+ *   app.js: the plugin's entry, with `enabled`), so the panel can say to turn
+ *   it on before step 1. Where neither can tell, it counts as on: saying
+ *   nothing is better than telling someone to turn on what may be on.
+ *   The button that leads to the switch opens **Settings → Core plugins**
+ *   and scrolls to Publish's row, as Obsidian's own **Reveal in list** does
+ *   (`openTabById("plugins")?.revealPlugin(id)`, read in 1.15.1's app.js).
+ *   It turns nothing on: that stays the user's press. Turning it on there
+ *   draws the panel again (`onCorePluginsChange`). The scrolling waits for
+ *   the settings window's style sheet (`stylesLoaded`).
  * - **Quartz Syncer**: its **Open Publication Center** command
  *   (`quartz-syncer:open-publish-modal`, read in its 2.2.0 source), on every
  *   platform. Enveloppe has no window to open: its step is words.
@@ -49,7 +60,7 @@
  * read through a type of its own and checked before it is called, as
  * `app.setting` is elsewhere (`settings/declarative/jumpToRow.ts`).
  */
-import { Platform, type App } from "obsidian";
+import { Platform, type App, type EventRef } from "obsidian";
 import { GARDEN_PLUGIN_ID } from "../manager/web/targets";
 import { openWebNote } from "./openWebNote";
 
@@ -61,6 +72,8 @@ export type PanelAction =
 	| { kind: "gardenNotes" }
 	/** Obsidian Publish's Publish changes. */
 	| { kind: "publishChanges" }
+	/** Settings → Core plugins, on Obsidian Publish's row. */
+	| { kind: "publishSettings" }
 	/** Quartz Syncer's Publication Center. */
 	| { kind: "syncerCenter" }
 	/** The file or folder at `path`, selected in the system's file manager; {@link VAULT_FOLDER} is the vault itself. */
@@ -77,9 +90,13 @@ export const VAULT_FOLDER = "";
 export interface ActionsHere {
 	/** Digital Garden is installed and on: its plugin object or its Publication Center command is there. */
 	gardenInstalled: boolean;
+	/** The Obsidian Publish core plugin is on, or nothing here can tell. */
+	publishOn: boolean;
 	gardenPlugins: boolean;
 	gardenNotes: boolean;
 	publishChanges: boolean;
+	/** The settings can be opened on one of their tabs. */
+	publishSettings: boolean;
 	/** Quartz Syncer is on: its Publication Center command is there. */
 	syncerCenter: boolean;
 	/** Whether a file can be shown in the system's file manager, and which one it is, for the button's words. */
@@ -90,9 +107,11 @@ export interface ActionsHere {
 export const NO_ACTIONS: ActionsHere = {
 	// "Says nothing" must not tell anyone to install a plugin that may be there.
 	gardenInstalled: true,
+	publishOn: true,
 	gardenPlugins: false,
 	gardenNotes: false,
 	publishChanges: false,
+	publishSettings: false,
 	syncerCenter: false,
 	reveal: false,
 };
@@ -100,6 +119,9 @@ export const NO_ACTIONS: ActionsHere = {
 const GARDEN_PLUGIN = "digitalgarden";
 const GARDEN_CENTER_COMMAND = "digitalgarden:dg-open-publish-modal";
 const PUBLISH_CHANGES_COMMAND = "publish:view-changes";
+const PUBLISH_PLUGIN = "publish";
+/** The id of Obsidian's own **Core plugins** settings tab. */
+const CORE_PLUGINS_TAB = "plugins";
 const SYNCER_CENTER_COMMAND = "quartz-syncer:open-publish-modal";
 
 /** The parts of Obsidian's `App` that are not in its typings. */
@@ -109,6 +131,11 @@ interface AppInternals {
 		executeCommandById?(id: string): boolean;
 	};
 	plugins?: { getPlugin?(id: string): unknown };
+	/** Obsidian's core plugins: each one's entry, `null` for an id this Obsidian does not have. */
+	internalPlugins?: {
+		getPluginById?(id: string): unknown;
+		on?(name: "change", changed: () => void): EventRef;
+	};
 	showInFolder?(path: string): unknown;
 }
 
@@ -135,6 +162,51 @@ function runCommand(app: App, id: string): boolean {
 	return internals(app).commands?.executeCommandById?.(id) === true;
 }
 
+/**
+ * Whether the Obsidian Publish core plugin is on. Its command says yes; else
+ * its entry in the core plugins says. An Obsidian without that list, or
+ * without Publish in it, cannot tell, and that counts as on.
+ */
+function publishOn(app: App): boolean {
+	if (hasCommand(app, PUBLISH_CHANGES_COMMAND)) return true;
+	const core = internals(app).internalPlugins;
+	if (typeof core?.getPluginById !== "function") return true;
+	const entry: unknown = core.getPluginById(PUBLISH_PLUGIN);
+	if (!entry || typeof entry !== "object") return true;
+	return (entry as { enabled?: unknown }).enabled === true;
+}
+
+/** Call `changed` when a core plugin is switched on or off; `null` where Obsidian cannot say. */
+export function onCorePluginsChange(app: App, changed: () => void): EventRef | null {
+	return internals(app).internalPlugins?.on?.("change", changed) ?? null;
+}
+
+/** The settings, where they can be opened on a tab (`app.setting` is not in the typings). */
+function settingsPane(app: App): App["setting"] | null {
+	const pane = app.setting as App["setting"] | undefined;
+	return typeof pane?.open === "function" && typeof pane.openTabById === "function" ? pane : null;
+}
+
+/**
+ * Resolves once `doc`'s style sheets are in. The settings are a window of
+ * their own, which gets its style sheet a moment after it first opens; until
+ * then its rows have no places to scroll to (seen in 1.15.1).
+ */
+function stylesLoaded(doc: Document | undefined): Promise<unknown> {
+	const links = Array.from(doc?.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]') ?? []);
+	return Promise.all(
+		links
+			.filter((link) => !link.sheet)
+			.map(
+				(link) =>
+					new Promise((done) => {
+						link.addEventListener("load", done, { once: true });
+						link.addEventListener("error", done, { once: true });
+					}),
+			),
+	);
+}
+
 /** Which buttons can do their work here. Read once for each drawing of the panel. */
 export function actionsHere(app: App): ActionsHere {
 	try {
@@ -142,9 +214,11 @@ export function actionsHere(app: App): ActionsHere {
 		const center = hasCommand(app, GARDEN_CENTER_COMMAND);
 		return {
 			gardenInstalled: garden !== null || center,
+			publishOn: publishOn(app),
 			gardenPlugins: typeof garden?.openGardenPlugins === "function",
 			gardenNotes: typeof garden?.activatePublicationCenter === "function" || center,
 			publishChanges: hasCommand(app, PUBLISH_CHANGES_COMMAND),
+			publishSettings: settingsPane(app) !== null,
 			syncerCenter: hasCommand(app, SYNCER_CENTER_COMMAND),
 			reveal:
 				Platform.isDesktopApp && typeof internals(app).showInFolder === "function"
@@ -182,6 +256,16 @@ export async function runAction(app: App, action: PanelAction): Promise<boolean>
 			}
 			case "publishChanges":
 				return runCommand(app, PUBLISH_CHANGES_COMMAND);
+			case "publishSettings": {
+				const pane = settingsPane(app);
+				if (!pane) return false;
+				pane.open();
+				const tab = pane.openTabById(CORE_PLUGINS_TAB);
+				if (!tab) return false;
+				await stylesLoaded(tab.containerEl?.ownerDocument);
+				tab.revealPlugin?.(PUBLISH_PLUGIN);
+				return true;
+			}
 			case "syncerCenter":
 				return runCommand(app, SYNCER_CENTER_COMMAND);
 			case "reveal": {

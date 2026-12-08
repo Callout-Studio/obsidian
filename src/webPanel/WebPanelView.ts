@@ -64,9 +64,28 @@
  *   Garden · All done", "· Detected"). A caption over it names it (**Website
  *   hosting service**), and a hairline the width of the pane under it ends the
  *   top, as the field row and count of the other two sidebars end in one.
- * - **Before a service is chosen, a mascot in the middle** (`drawChoose`), over
- *   one quiet line, as Find callouts draws a search that found nothing. Until
- *   2026-11-17 the line stood alone, right under the list.
+ * - **The service is the user's choice, never the panel's** (2026-12-08,
+ *   issue #94). Until then a panel opened for the first time chose the
+ *   service the vault seemed to point at, on any sign, a weak one included
+ *   (the Publish core plugin on). A Quartz user whose vault had such a sign
+ *   never pressed the list, so never saw it was one, and set the site up for
+ *   Obsidian Publish. Now the guess only puts a service first with a
+ *   **Suggested** tag. The one exception is a service already set up in
+ *   this vault (its files or note are there): that was chosen, with the
+ *   button, on this device before or on another one, and this device's
+ *   memory of the choice is its own, so the panel opens on it.
+ * - **Before a service is chosen, the question is the page** (`drawChoose`):
+ *   the question, one button per service, each a row of its own, and a line
+ *   saying the choice can be changed anytime from the list above. The list
+ *   is there, where it always is, but off, saying **Choose your service
+ *   below**: one place to make the choice, and the eye already knows where
+ *   the list is. Until 2026-12-08 the list was on, saying **Choose your
+ *   service…**, over the mascot and one quiet line; the mascot went then,
+ *   the page being full enough without it.
+ * - **A choice made on that page lights the list up** (`pointOut`): once, in
+ *   the accent colour, so the eye goes from the button just pressed to the
+ *   place the service is changed from then on. Choosing in the list itself,
+ *   or opening on a service, lights nothing.
  * - **Every step on one page** (`drawService`), in order, the last one
  *   saying the whole is done and what happens from then on. Until
  *   2026-11-16 night the panel showed one phase at a time: the setup's
@@ -120,11 +139,11 @@ import {
 	type WebTargetStatus,
 } from "../manager/web/writeTarget";
 import { showNotice } from "../ui/mascot/mascotNotices";
-import { KeptMascot } from "../ui/mascot/mascotPlaces";
 import { SelectDropdown } from "../ui/selectDropdown";
 import { ConfirmModal } from "../utils/ConfirmModal";
+import { drawChooseService } from "./chooseServicePage";
 import { openWebNote } from "./openWebNote";
-import { actionsHere, runAction, type PanelAction } from "./siteActions";
+import { actionsHere, onCorePluginsChange, runAction, type PanelAction } from "./siteActions";
 import { WEB_PANEL_VIEW } from "./viewType";
 import {
 	SERVICE_ICON,
@@ -163,6 +182,9 @@ interface ServiceRead {
 	facts: SiteFacts;
 }
 
+/** How long the list at the top glows after a choice on the page that asks: one pulse (styles.css). */
+export const POINT_OUT_MS = 1400;
+
 /** How long the vault must sit still before it is read again. */
 export const WEB_PANEL_REREAD_MS = 300;
 
@@ -172,10 +194,10 @@ export class WebPanelView extends ItemView {
 	private generation = 0;
 	/** The vault was read once, so there is something to draw. */
 	private loaded = false;
+	/** When a service was chosen on the page that asks for one, while the list at the top is lit up for it. */
+	private pointedOutAt: number | null = null;
 	private detections: Detection[] = [];
 	private readonly read = new Map<WebTargetId, ServiceRead>();
-	/** The mascot over the line that asks for a service; on the page only while none is chosen. */
-	private readonly chooseMascot = new KeptMascot("medium");
 	/** Where each service's note is (Digital Garden, Quartz); missing until it was looked for. */
 	private readonly notes = new Map<WebTargetId, WebNoteLocation>();
 	private scrollEl: HTMLElement | null = null;
@@ -236,7 +258,6 @@ export class WebPanelView extends ItemView {
 		this.readAgain = false;
 		this.stopListening?.();
 		this.stopListening = null;
-		this.chooseMascot.detach();
 	}
 
 	/* --- The device's memory -------------------------------------------------- */
@@ -296,6 +317,10 @@ export class WebPanelView extends ItemView {
 		// its own: the panel looks again when its window has the focus back.
 		const win = this.contentEl.ownerDocument?.defaultView;
 		if (win) this.registerDomEvent(win, "focus", () => this.rereadSoon());
+		// Where the settings are no window of their own (a phone), nothing takes
+		// the focus back, so a core plugin switched on is listened for too.
+		const core = onCorePluginsChange(this.app, () => this.rereadSoon());
+		if (core) this.registerEvent(core);
 	}
 
 	/**
@@ -361,11 +386,15 @@ export class WebPanelView extends ItemView {
 		// it was at the last visit.
 		const inVault = this.detectionFor("quartz")?.quartzInVault === true;
 		if ((this.memory().quartzInVault === true) !== inVault) this.remember({ quartzInVault: inVault });
-		// Never chosen: open on the likeliest service. That writes no file.
-		const likely = this.detections[0]?.id;
-		if (!this.selected() && likely) this.remember({ service: likely });
 		await this.readAll();
 		if (generation !== this.generation) return;
+		// Never chosen on this device, but set up in this vault: the choice was
+		// made with the button, here before or on another device. The guess
+		// chooses nothing (see the top of this file).
+		if (!this.selected()) {
+			const setUp = this.order().find((id) => (this.read.get(id)?.status ?? "missing") !== "missing");
+			if (setUp) this.remember({ service: setUp });
+		}
 		this.loaded = true;
 		this.draw();
 		this.readMissed();
@@ -442,7 +471,6 @@ export class WebPanelView extends ItemView {
 		const choosing = this.loaded && !id;
 		scroll.toggleClass("is-choosing", choosing);
 		if (choosing) this.drawChoose(scroll);
-		else this.chooseMascot.detach();
 		if (this.loaded && id) this.drawService(scroll, id);
 		scroll.scrollTop = scrollTop;
 		if (!focusKey) return;
@@ -461,12 +489,13 @@ export class WebPanelView extends ItemView {
 	}
 
 	/**
-	 * The top of the panel, which stays put: a caption, then the service, each with its icon
-	 * and, while something needs the user, a triangle (`drawServiceBadge`),
-	 * the chosen one's in the field too. Until one is chosen the field says
-	 * so, and the menu offers only the services. Where the chosen one is not
-	 * set up yet, that is also read out, as a live region: a screen reader
-	 * hears it change, and the eye has the steps.
+	 * The top of the panel, which stays put: a caption, then the service, each
+	 * with its icon and, while something needs the user, a triangle
+	 * (`drawServiceBadge`), the chosen one's in the field too. Until one is
+	 * chosen the field says to choose below, and is off: the page under it
+	 * asks. Where the chosen one is not set up yet, that is also read out, as
+	 * a live region: a screen reader hears it change, and the eye has the
+	 * steps.
 	 */
 	private drawTop(root: HTMLElement, id: WebTargetId | undefined): void {
 		const top = root.createDiv({ cls: "cs-web-top" });
@@ -475,7 +504,7 @@ export class WebPanelView extends ItemView {
 		top.createDiv({ cls: "cs-web-top-label", text: t("web.serviceLabel"), attr: { "aria-hidden": "true" } });
 		const picker = new SelectDropdown(top, t("web.serviceLabel"), {
 			fieldIcon: true,
-			placeholder: t("web.serviceChoose"),
+			placeholder: t("web.serviceChooseBelow"),
 		});
 		picker.controlEl.dataset.csKey = "service";
 		picker.setOptions(
@@ -490,12 +519,15 @@ export class WebPanelView extends ItemView {
 			}),
 		);
 		picker.setValue(id ?? "");
+		if (!id) {
+			picker.setDisabled(true);
+			return;
+		}
 		picker.onChange((value) => {
-			if (!isWebTargetId(value)) return;
-			this.remember({ service: value });
-			this.draw();
+			if (isWebTargetId(value)) this.choose(value);
 		});
-		if (!id || !this.loaded) return;
+		this.pointOut(picker.el);
+		if (!this.loaded) return;
 		top.createDiv({
 			cls: "cs-web-summary cs-visually-hidden",
 			text: summaryText(this.checklist(id).verdict) ?? "",
@@ -503,18 +535,39 @@ export class WebPanelView extends ItemView {
 		});
 	}
 
-	/**
-	 * No service is chosen: the mascot over one quiet line, in the middle of
-	 * what the panel has under the list (styles.css), drawn as Find callouts
-	 * draws a search that found nothing. Nothing is wrong here, so the face is
-	 * the friendly one, held still: a panel can stay open for hours. Where the
-	 * mascot cannot be drawn the line stands alone.
-	 */
+	/** No service is chosen: the question is the whole page (`chooseServicePage.ts`). */
 	private drawChoose(scroll: HTMLElement): void {
-		const line = scroll.createDiv({ cls: "search-empty-state cs-web-choose", text: t("web.intro") });
-		if (!this.chooseMascot.attach(line, "start")) return;
-		line.addClass("cs-mascot-line");
-		this.chooseMascot.setMood("hello");
+		drawChooseService(scroll, {
+			services: this.order(),
+			suggested: this.detections[0]?.id,
+			onChoose: (service) => {
+				this.pointedOutAt = Date.now();
+				this.choose(service);
+			},
+		});
+	}
+
+	/**
+	 * Light the list at the top up while a choice made on the page that asks
+	 * is fresh (styles.css, `.is-pointed-out`). The panel is drawn whole, so a
+	 * drawing during the glow (the vault read again) carries it on from where
+	 * it was, by a negative delay, rather than starting it over or cutting it.
+	 */
+	private pointOut(field: HTMLElement): void {
+		if (this.pointedOutAt === null) return;
+		const elapsed = Date.now() - this.pointedOutAt;
+		if (elapsed >= POINT_OUT_MS) {
+			this.pointedOutAt = null;
+			return;
+		}
+		field.addClass("is-pointed-out");
+		field.setCssProps({ "--cs-web-glow-delay": `${-elapsed}ms` });
+	}
+
+	/** The user chose `service`, on the page that asks or in the list at the top. That writes no file. */
+	private choose(service: WebTargetId): void {
+		this.remember({ service });
+		this.draw();
 	}
 
 	private wordsContext(id: WebTargetId): WordsContext {
@@ -540,13 +593,7 @@ export class WebPanelView extends ItemView {
 		const prerequisite = prerequisiteWords(ctx);
 		if (prerequisite) {
 			const box = drawPrerequisite(list, prerequisite.title);
-			this.drawLines(
-				box,
-				prerequisite.parts,
-				id,
-				{ kind: "gardenInstall", mark: "todo" },
-				{ code: 0, action: 0 },
-			);
+			this.drawLines(box, prerequisite.parts, id, { kind: "prerequisite", mark: "todo" }, { code: 0, action: 0 });
 		}
 		this.checklist(id).rows.forEach((row, index) => this.drawRow(list, id, row, index + 1, ctx));
 	}

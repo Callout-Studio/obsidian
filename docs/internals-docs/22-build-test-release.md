@@ -435,10 +435,15 @@ website export:
   a device adopting settings while running is refreshed; the Digital Garden
   note is compared by its data, repaired after a merge, and its sync copies
   kept current. The devices that adopt settings are real launches.
-- `webPanel.test.ts` drives the Publish to the web panel: a detected service
-  first in the list (Obsidian's menu, each service with its icon and a
-  triangle while it needs the user, in the menu and in the field), nothing
-  written before **Create files**; each row a number with a period and a
+- `webPanel.test.ts` drives the Publish to the web panel: nothing chosen for
+  the user (one button per service, the detected one first and tagged
+  **Suggested**, the list at the top off and saying to choose below until a
+  press, which lights it up, a drawing carrying the glow on; a service opened
+  on only where it is set up in the vault already), then a detected service first in
+  the list (Obsidian's menu, each service with its icon and a triangle while
+  it needs the user, in the menu and in the field); **Before you start** for
+  Obsidian Publish only while its core plugin is off, and never where nothing
+  can tell; nothing written before **Create files**; each row a number with a period and a
   name, with no sign of done and no box to tick anywhere, and none held back;
   every row on one page in its place, ending with **All done**; a row's words
   the same before and after it is done, and after the files are rewritten;

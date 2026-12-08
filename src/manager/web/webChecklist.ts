@@ -56,8 +56,8 @@ export type RowMark =
 	/** Something is wrong and needs the user. */
 	| "warning";
 
-/** `gardenInstall` is never in a checklist: it is the unnumbered box before the steps (`webPanel/`). */
-export type RowKind = "gardenInstall" | "files" | "quartzPlugin" | "gardenPlugin" | "publishDomain" | "site" | "done";
+/** `prerequisite` is never in a checklist: it is the unnumbered box before the steps (`webPanel/`). */
+export type RowKind = "prerequisite" | "files" | "quartzPlugin" | "gardenPlugin" | "publishDomain" | "site" | "done";
 
 export interface ChecklistRow {
 	kind: RowKind;

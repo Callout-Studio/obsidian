@@ -13,7 +13,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { installFakeDom, type FakeElement } from "./support/fakeDom";
 import { openDropdownMenu } from "./support/selectDropdown";
-import { getSelectableLocales } from "../src/i18n";
+import { getSelectableLocales, t } from "../src/i18n";
 import { DeclarativeHarness, searchSettings } from "./support/declarativeRenderer";
 import { PluginSettingTab, type ButtonLike } from "./support/obsidianStub";
 import { footerGroup } from "../src/settings/declarative/footerGroup";
@@ -85,21 +85,11 @@ describe("the boxes at the foot of the main page", () => {
 		assert.deepEqual(harness.duplicateKeys, []);
 	});
 
-	it("marks Publish to the web as Beta with a tag after its name, and takes it away with the row", () => {
+	it("names Publish to the web with no tag after its name: the feature left beta on 2026-12-08", () => {
 		const { harness } = drawMainPage(treeContext());
-		const row = harness.row("Publish to the web")!;
-		const nameEl = row.setting.nameEl as unknown as FakeElement;
-		const tag = nameEl.querySelector(".cs-beta-badge");
-		assert.ok(tag, "a tag after the name");
-		assert.equal(tag.textContent, "Beta");
-		// Obsidian's flat flair, as the Recommended tag is, and outside the words.
-		assert.ok(tag.classList.contains("flair") && tag.classList.contains("mod-flat"));
-		// The other rows of the page carry none.
-		const other = harness.row("Import callouts")!.setting.nameEl as unknown as FakeElement;
-		assert.equal(other.querySelector(".cs-beta-badge"), null);
-		// The row's cleanup takes the tag away before the next draw.
-		row.cleanup?.();
-		assert.equal(nameEl.querySelector(".cs-beta-badge"), null);
+		const nameEl = harness.row("Publish to the web")!.setting.nameEl as unknown as FakeElement;
+		assert.equal(nameEl.querySelector(".flair"), null);
+		assert.equal(nameEl.textContent, t("web.title"));
 	});
 
 	it("knows where the Publish to the web row is, for the website offer's Show me", () => {

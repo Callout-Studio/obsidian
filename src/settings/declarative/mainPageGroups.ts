@@ -55,7 +55,6 @@ export function websiteGroup(ctx: TreeContext): CsGroup {
 				id: MAIN_PAGE_ROWS.website,
 				name: t("web.title"),
 				desc: t("web.desc"),
-				tag: t("web.beta"),
 				// Names, not words to translate: the services it is for.
 				aliases: ["Obsidian Publish", "Quartz", "Digital Garden"],
 				buttonText: t("web.setUp"),

@@ -298,9 +298,10 @@ registry, the parts store and `jumpTo`). Most rows are "name, sentence, one butt
 `buttonRow` builds them the way every blockable button in the plugin works
 (ui/blockedButton.ts): while it cannot act it is dimmed (`aria-disabled`), and a
 press says why instead of doing nothing. Obsidian's own `disabled` would leave
-it silently dead. `pausedReason(writer)` is the usual reason. A row can carry a
-small grey tag after its name (`tag`, drawn by `betaBadge.ts`; Publish to the web
-has **Beta**), which the row's cleanup takes away before the next draw.
+it silently dead. `pausedReason(writer)` is the usual reason. (Until 2026-12-08
+a row could carry a small grey tag after its name, `tag`, drawn by
+`betaBadge.ts`; its one user was Publish to the web's **Beta**, and both went
+when the feature left beta.)
 
 | Box (`id`) | Rows | While saving is paused |
 |---|---|---|

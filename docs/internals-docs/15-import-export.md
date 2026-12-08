@@ -155,12 +155,12 @@ settings row is the one row of the **Website** box (`websiteGroup` in
 of its own (`open-publish-to-web`). Until 2026-11-16 the row was the Import
 and export box's last, and `ExportFormatModal` had a **Website** row leading
 to it too; both went when the box was made. Nothing is written until the
-panel's own button is pressed. The row carries a grey **Beta** tag after its
-name (`ButtonRowSpec.tag`, drawn by
-[`settings/betaBadge.ts`](../../src/settings/betaBadge.ts) as Obsidian's flat
-flair, and shown in capitals by Obsidian's own `.flair` rule): the feature is
-new, and the tag says it may still change. It is on the row, not on the panel,
-whose tab carries only the feature's name.
+panel's own button is pressed. The feature is no longer in beta: until
+2026-12-08 the row carried a grey **Beta** tag after its name
+(`ButtonRowSpec.tag`, drawn by `settings/betaBadge.ts` as Obsidian's flat
+flair), and the user guide said the feature may still change. Both went
+then, with the tag's string (`web.beta`) in every language; the row's `tag`
+had no other user, so it went too.
 
 The **Share Note** plugin is not a service of the panel, and has no target: it
 uploads a note's reading view with the window's `document.styleSheets`, so
@@ -195,31 +195,65 @@ followed. Before that it was a window of two screens, `WebSetupModal`.
   `webPanelFrame.drawServiceBadge`): the warning triangle while the service's
   verdict is `attention`, nothing otherwise. Until 2026-11-16 night a done
   tick stood there too, once the verdict was `done`, a verdict that is gone.
-  The field shows the chosen service's icon (`fieldIcon`) and sign too, and
-  **Choose your service…** (`placeholder`) until one is chosen; the menu
-  offers only the services. Until 2026-11-16 night it was a `<select>` of
-  words (**Detected** before a service had files, "· All done" after, and
-  earlier still a count of the steps left). Three names do not fit across a
-  sidebar, and nearly every vault has one service. A panel never opened
-  before opens on the likeliest service, which writes no file; the choice is
-  remembered in `DeviceLocalStore.webExport.service`. The line under the list
-  that said why the vault points at a service (`web.reason*`) went that night
-  too: `Detection.reason` is still computed, and only ordering uses it.
-- **A caption over the list, a hairline under it, and a mascot while none is
-  chosen** (2026-11-17). The top (`.cs-web-top`) starts with a small muted
+  The field shows the chosen service's icon (`fieldIcon`) and sign too. Until
+  2026-11-16 night it was a `<select>` of words (**Detected** before a
+  service had files, "· All done" after, and earlier still a count of the
+  steps left). Three names do not fit across a sidebar, and nearly every
+  vault has one service. The choice is remembered in
+  `DeviceLocalStore.webExport.service`. The line under the list that said why
+  the vault points at a service (`web.reason*`) went that night too:
+  `Detection.reason` is still computed, and only ordering uses it.
+- **The service is the user's choice, never the panel's** (2026-12-08, issue
+  #94). Until then a panel never opened before chose the likeliest service
+  itself, on any sign, a weak one included (the Publish core plugin on). A
+  Quartz user whose vault had such a sign never pressed the field, so never
+  learnt it was a list, and set the site up for Obsidian Publish. Now
+  `firstRead` chooses only a service **already set up** in the vault (its
+  `webTargetStatus` is not `missing`, so its files or note were written with
+  the button, here before or on another device, whose memory of the choice
+  is its own), the first such in `order()`. Anything else is the user's to
+  choose, on the page below.
+- **Before a service is chosen, the question is the page**
+  ([`chooseServicePage.ts`](../../src/webPanel/chooseServicePage.ts),
+  `drawChooseService`). The list at the top is there, where it always is,
+  but off (`SelectDropdown.setDisabled`: half opacity, no menu, no stop for
+  the keyboard), saying **Choose your service below**
+  (`web.serviceChooseBelow`, its `placeholder`): one place to make the
+  choice, and the eye already knows where the list is. The
+  page: the question (`web.intro`), one button per service in `order()`,
+  each a row of its own, a box like a step's with the service's icon before
+  its name, the likeliest (`detections[0]`) with a grey **Suggested** tag at
+  the row's end (`renderRecommendedBadge`, Obsidian's flat flair: no fill or
+  accent, so a weak sign does not pull the press), and a muted line under
+  them (`web.chooseLater`): the choice can be changed anytime from the list
+  above. (For a moment it also said more than one service can be set up;
+  the user found that odd to raise there.) The buttons are a
+  `role="group"` named by the question (`aria-labelledby`). Three side by
+  side were tried first that day: the user found rows read more naturally,
+  and in a 300px pane a German tag broke in the middle of its word. No
+  mascot: with the buttons and the line the page was too full. The page is
+  centred with `margin-block: auto`, which, unlike `justify-content: center`,
+  lets a pane too short for it scroll to its top. A press remembers the
+  service and draws the steps; the keyboard, on a button that went, lands on
+  the steps' first control. Until that day the list was on, saying **Choose
+  your service…**, over the mascot and one quiet line.
+- **A choice on that page lights the list up** (`WebPanelView.pointOut`,
+  `.is-pointed-out`): once, in the accent colour, a ring (an outline, so the
+  field's own `--input-shadow`, `none` on a phone, is left alone) and a tint,
+  for `POINT_OUT_MS`; only colour changes, so reduced motion gets the same.
+  (It glowed twice for a moment that day; once was found enough.) The eye goes from the
+  button just pressed to where the service is changed from then on. The panel
+  is drawn whole, so a drawing during the glow carries it on by a negative
+  `--cs-web-glow-delay` instead of starting it over. A choice in the list
+  itself, or opening on a service, lights nothing.
+- **A caption over the list and a hairline under it** (2026-11-17). The top
+  (`.cs-web-top`) starts with a small muted
   caption, **Website hosting service** (`web.serviceLabel`, also the list's own
   accessible name, so the caption is `aria-hidden`), and ends in a hairline the
   width of the pane: `border-bottom: var(--border-width) solid
   var(--background-modifier-border)`, the rule Obsidian's `.search-results-info`
   draws under the field row of Find callouts and Review conversion. Until then
-  the list ran into the steps. Before a service is chosen (nothing detected and
-  nothing remembered) the steps' place holds the mascot over one quiet line
-  (`web.intro`, `drawChoose`), centred in the height the pane has left
-  (`.cs-web-scroll.is-choosing`), as Find callouts draws a search that found
-  nothing; the face is `hello` held still, since nothing is wrong. It was the
-  line alone, at the top of the steps' column, until then. The mascot is a
-  `KeptMascot` of the view, put away when a service is chosen and when the
-  panel closes.
+  the list ran into the steps.
 - **Numbered steps, with no sign of which are done and none held back**
   ([`manager/web/webChecklist.ts`](../../src/manager/web/webChecklist.ts)):
   each row's heading is its number (1., 2., 3., in the order they are done)
@@ -362,14 +396,30 @@ followed. Before that it was a window of two screens, `WebSetupModal`.
   under **Open note**. The note's step warns of the plugin's property off
   (`web.noteNotMarked`) or a folder it does not publish from
   (`web.noteOutsideFolder`, `web.noteExcludedFolder`).
-- **Digital Garden not installed is a box with no number, not a step.**
-  `actionsHere().gardenInstalled` (the plugin object, or its Publication
-  Center command, is there) is read at every drawing; where it is false,
-  `prerequisiteWords` / `drawPrerequisite` draw **Before you start** above the
-  list. It is not a row of `webChecklist.ts` and not counted, so **Create the
-  note** stays 1 whether or not the plugin is installed, and installing it
-  while the panel is open renumbers nothing. `NO_ACTIONS` says
-  `gardenInstalled: true`, so a failed lookup never tells anyone to install.
+- **Digital Garden not installed, or the Obsidian Publish core plugin off, is
+  a box with no number, not a step.** `actionsHere().gardenInstalled` (the
+  plugin object, or its Publication Center command, is there) and
+  `actionsHere().publishOn` (the `publish:view-changes` command is there, or
+  else `app.internalPlugins.getPluginById("publish").enabled`, read in
+  Obsidian 1.15.1's app.js) are read at every drawing; where the chosen
+  service's is false, `prerequisiteWords` / `drawPrerequisite` draw **Before
+  you start** above the list (the row kind `prerequisite`): a button to
+  Digital Garden's page in Community plugins, or **Turn on Obsidian Publish**
+  (`web.prereqPublishButton`), which opens **Settings → Core plugins** on
+  Publish's row (`openTabById("plugins")?.revealPlugin("publish")`, the call
+  behind Obsidian's own **Reveal in list**, read in 1.15.1) and switches
+  nothing on. Where `app.setting` cannot do that, the words "Turn on Obsidian
+  Publish in Settings → Core plugins" (`web.prereqPublish`) stand instead.
+  Publish's is a fact, not a guess: nothing is published with the
+  core plugin off. It came with issue #94, beside the end of the guess
+  choosing the service. Neither box is a row of `webChecklist.ts` or counted,
+  so **Create the note** / **Create the files** stays 1, and installing or
+  turning on while the panel is open renumbers nothing; the panel reads
+  again when its window has the focus back, and when a core plugin is switched
+  (`onCorePluginsChange`, for a phone, where the settings are no window), so
+  the box goes. `NO_ACTIONS` says `gardenInstalled: true` and `publishOn: true`, and
+  an Obsidian with no core plugins list, or no Publish in it, counts as on,
+  so a failed lookup never tells anyone to install or turn on anything.
 - **A button wherever a step can be done by one**
   ([`siteActions.ts`](../../src/webPanel/siteActions.ts)): **Open garden
   plugins** (the Digital Garden plugin's own `openGardenPlugins`, which its
@@ -998,9 +1048,11 @@ anyway, see [Two devices](#two-devices).
 
 ### Guessing the service
 
-[`detectService.ts`](../../src/manager/web/detectService.ts) lets the page
-put the likely service first, with the reason. It is a guess and is used as
-one: nothing is chosen, written or switched on because of it.
+[`detectService.ts`](../../src/manager/web/detectService.ts) lets the panel
+put the likely service first, and tag the likeliest **Suggested** on the
+page that asks for one. It is a guess and is used as one: nothing is chosen,
+written or switched on because of it (until 2026-12-08 the panel chose it,
+issue #94).
 
 Only the vault is read - its top folder, its notes' properties, its own
 configuration folder - through the vault adapter:
