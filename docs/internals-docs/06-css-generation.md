@@ -470,8 +470,8 @@ Three properties of that rule are the whole design, and each is load-bearing:
   colour**. Sanctum's whole callout section is one bare rule carrying
   `background-color` and `border`; reading only `border-color` suppressed the
   first and missed the second. What that cost was not a colour swap - Sanctum
-  sets `--callout-border-opacity: 30%`, so core's `calc(var(--callout-border-opacity)
-  * 100%)`, which this shim transliterates, multiplies two percentages and is
+  sets `--callout-border-opacity: 30%`, so core's
+  `calc(var(--callout-border-opacity) * 100%)`, which this shim transliterates, multiplies two percentages and is
   invalid; the declaration unset and the border fell back to `currentColor`.
   Raising Sanctum's **Callout border width** drew a black frame where the theme
   asked for a 30% tint of the accent - and it only became reachable *because*

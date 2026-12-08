@@ -386,8 +386,8 @@ Review conversion keeps it through a rescan. It is never saved with the layout.
 `revealSidebarCard` scrolls to the **title row** when the row it was asked to
 show is inside a folded group (it has no size), and never unfolds anything.
 **Right-to-left:** the triangle is Obsidian's own, and Obsidian turns it by
-`.collapse-icon.is-collapsed svg.svg-icon { transform: rotate(calc(var(--direction)
-* -1 * 90deg)) }`, where `--direction` is 1, or -1 under `.mod-rtl` / `[dir=rtl]`:
+`.collapse-icon.is-collapsed svg.svg-icon { transform: rotate(calc(var(--direction) * -1 * 90deg)) }`,
+where `--direction` is 1, or -1 under `.mod-rtl` / `[dir=rtl]`:
 folded points right in a left-to-right window and left in a right-to-left one,
 with nothing of the plugin's to turn it. The row's padding is written with logical
 sides (`padding-inline: 24px 8px`), so the room for the triangle is on the side

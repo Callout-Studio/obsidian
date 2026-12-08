@@ -203,10 +203,8 @@ follows the same `"[CalloutStudio] ..."` prefix convention by hand, and the
 audit behind this chapter found only two sites that were actually
 misclassified (both fixed above). A logger module would mainly buy two
 things: de-duplicating the prefix string, and one place to gate
-`console.debug` behind a settings flag so the two highest-frequency traces
-(manual discovery diagnostics)`/`scanFileNow()` success logs, which
-can fire on nearly every callout a user types) don't spam anyone who opens
-devtools for an unrelated reason. That is a real but narrow win, not worth a
+`console.debug` behind a settings flag, so that background traces don't spam
+anyone who opens devtools for an unrelated reason. That is a real but narrow win, not worth a
 new abstraction layer at this scale - and since there is no dev/production
 build split (see above), any such gate would have to be a persisted settings
 flag, not an environment check. Revisit this if the call-site count grows
