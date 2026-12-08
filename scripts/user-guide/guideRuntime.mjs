@@ -3,7 +3,8 @@
  * scene against the guide's offline Obsidian.
  *
  * Who calls it. The scripts that render the user guide's and the store's
- * pictures (render-*.mjs).
+ * pictures (render-*.mjs), and the website artwork's
+ * (assets/website/generator/render.mjs).
  *
  * The main idea. Every `import … from "obsidian"` becomes
  * scripts/user-guide/obsidian-runtime.ts, which draws Obsidian's real DOM. One

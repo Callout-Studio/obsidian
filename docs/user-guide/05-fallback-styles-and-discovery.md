@@ -26,7 +26,7 @@ The editor opens with that ID, ready to style.
 
 By default, an unknown callout looks like Obsidian's **Note**.
 
-Find **Default fallback callout** in the settings to choose another look. It can be one of your own callouts.
+Find **Default fallback callout** in the settings to choose another look. It can be one of your own callouts. **New callout**, at the end of the list, makes one and chooses it.
 
 ![The open list of the Default fallback callout setting](../../assets/user-guide/fallback-picker.svg)
 

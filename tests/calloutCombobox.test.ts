@@ -565,12 +565,62 @@ describe("CalloutCombobox — creating the callout you searched for", () => {
 		assert.strictEqual(h.box.value, "note");
 	});
 
-	it("offers nothing to create for an empty query", () => {
+	it("ends the full list with a New callout row, never highlighted on opening", () => {
 		const h = mountCreatable(CREATED);
 
 		h.field.fire("click");
 
+		const rows = h.menu.querySelectorAll(".cs-combobox-option");
+		const last = rows.at(-1);
+		assert.ok(last?.classList.contains("callout-studio-suggestion-create-new"));
+		assert.strictEqual(last?.querySelector(".callout-studio-suggestion-name")?.textContent, "New callout");
+		assert.strictEqual(h.menu.querySelectorAll(".callout-studio-suggestion-create-new").length, 1);
+		assert.ok(!last?.classList.contains("is-active"), "Enter on opening must not create");
+		// A line sets it apart from the callouts, as in the color menu.
+		const line = h.menu.querySelector(".cs-combobox-separator");
+		assert.ok(line, "a line above the create row");
+		assert.strictEqual(line.getAttribute("aria-hidden"), "true");
+	});
+
+	it("opens the editor empty from the New callout row, and adopts what was made", async () => {
+		const h = mountCreatable(CREATED);
+
+		h.field.fire("click");
+		h.menu.fire("mousedown", { preventDefault: () => {} });
+		h.menu.querySelectorAll(".callout-studio-suggestion-create-new").at(-1)?.fire("click");
+		await Promise.resolve();
+		await Promise.resolve();
+
+		assert.deepStrictEqual(h.asked, [""]);
+		assert.strictEqual(h.box.value, "recipe");
+		assert.deepStrictEqual(h.committed, ["recipe"]);
+	});
+
+	it('offers Create "name" under a partial match, as the [! popover does', () => {
+		const h = mountCreatable(CREATED);
+
+		h.field.fire("click");
+		h.input.value = "no";
+		h.input.fire("input");
+
+		const rows = h.menu.querySelectorAll(".cs-combobox-option");
+		assert.strictEqual(rows[0]?.querySelector(".callout-studio-suggestion-name")?.textContent, "Note");
+		const last = rows.at(-1);
+		assert.ok(last?.classList.contains("callout-studio-suggestion-create-new"));
+		assert.strictEqual(last?.querySelector(".callout-studio-suggestion-name")?.textContent, 'Create "no"');
+		assert.ok(h.menu.querySelector(".cs-combobox-separator"), "a line above it");
+		assert.ok(rows[0]?.classList.contains("is-active"), "Enter still takes the match");
+	});
+
+	it("offers nothing to create for a name already taken, id or alias, in any case", () => {
+		const h = mountCreatable(CREATED);
+
+		h.field.fire("click");
+		h.input.value = "NOTE";
+		h.input.fire("input");
+
 		assert.strictEqual(h.menu.querySelector(".callout-studio-suggestion-create-new"), null);
+		assert.strictEqual(h.menu.querySelector(".cs-combobox-separator"), null);
 	});
 });
 
@@ -683,12 +733,13 @@ describe("New command — Callout type list", () => {
 
 			host.querySelector(".cs-dropdown-field")?.fire("click");
 			assert.deepStrictEqual(labels(), []);
-			assert.deepStrictEqual(names(), ["A Registered", "B Detected", "Note"]);
+			// The last row makes a callout for the command; see calloutRow.ts.
+			assert.deepStrictEqual(names(), ["A Registered", "B Detected", "Note", "New callout"]);
 
 			input.value = "det";
 			input.fire("input");
 			assert.deepStrictEqual(labels(), []);
-			assert.deepStrictEqual(names(), ["B Detected"]);
+			assert.deepStrictEqual(names(), ["B Detected", 'Create "det"']);
 		} finally {
 			row.destroy();
 		}

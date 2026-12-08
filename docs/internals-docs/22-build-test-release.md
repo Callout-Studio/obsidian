@@ -120,7 +120,7 @@ could go stale against it. The same plugin is installed in `run-tests.mjs`, so
 the suites evaluate the bytes that ship, and in
 `scripts/user-guide/guideRuntime.mjs`, because every picture renderer that
 draws the settings bundles the Export chooser and would otherwise fail to
-resolve the import. The types for the specifier are in
+resolve the import. The website artwork's `render.mjs` bundles through it too. The types for the specifier are in
 `src/web/webAssets.d.ts`; `tests/tsconfig.json` lists that file too, since the
 linter resolves each tree's own project.
 
@@ -976,7 +976,10 @@ check (not exhaustive - see each file directly for the full list):
 They are private-use artwork, not plugin content: no plugin file or public document links to them.
 `node assets/website/generator/build.mjs` regenerates them from production plugin code on the same
 offline documentation host as the user-guide renderer, with the same `PLAYWRIGHT_MODULE` and
-`BROWSER_EXECUTABLE` variables. The folder's `README.md` lists each image, where it appears on the
+`BROWSER_EXECUTABLE` variables. Its `render.mjs` bundles the scenes with the same
+`guideRuntimeOptions` as the guide: the scenes reach code that imports
+`virtual:callout-studio-web-assets`, and a bundle that only aliases `obsidian` stops on that
+import. The folder's `README.md` lists each image, where it appears on the
 site, and how to copy the result into the website repo. The generator is plain Node `.mjs`, like `scripts/`: it is in the ESLint ignore list
 (`scripts/eslint.config.mts`) and `npm test` does not scan it.
 

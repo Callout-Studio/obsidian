@@ -35,6 +35,65 @@ function autocomplete(plugin) {
 	};
 }
 
+/** The `[!` list for a block token on the third line of `text`, drawn by the production suggest. */
+function openTokenList(plugin, text) {
+	const panel = document.body.createDiv({ cls: "guide-autocomplete", attr: { id: "guide-scene" } });
+	const view = new EditorView({
+		state: EditorState.create({ doc: text, selection: { anchor: text.length } }),
+		parent: panel,
+	});
+	const editor = {
+		getLine: line => view.state.doc.line(line + 1).text,
+		lineCount: () => view.state.doc.lines,
+	};
+	const suggest = new CalloutAutoComplete(plugin);
+	const trigger = suggest.onTrigger({ line: 2, ch: editor.getLine(2).length }, editor, null);
+	if (!trigger) throw new Error(`The production autocomplete did not open on ${text}`);
+	const context = { ...trigger, editor, file: null };
+	suggest.context = context;
+	const list = panel.createDiv({ cls: "suggestion-container" }).createDiv({ cls: "suggestion" });
+	return { suggest, list, choices: suggest.getSuggestions(context) };
+}
+
+/** A word typed after `[!`: the matches stay, and the last row now creates that word. */
+function autocompleteTyped(plugin) {
+	seedExample(plugin, { id: "project note", displayName: "Project note" });
+	const { suggest, list, choices } = openTokenList(plugin, "# Research notes\n\n> [!project");
+	const last = choices[choices.length - 1];
+	if (!choices.some(choice => choice.id === "project note")) throw new Error("The typed word must still find Project note");
+	if (!last?.__createNew || last.query !== "project") throw new Error('The production list must end with Create "project"');
+	// Obsidian highlights the first row as you type.
+	choices.forEach((choice, index) => suggest.renderSuggestion(choice, list.createDiv({
+		cls: `suggestion-item${index === 0 ? " is-selected" : ""}`,
+	})));
+	return {
+		selector: "#guide-scene", title: "Create a callout from a typed word",
+		description: "A real CodeMirror editor holds a block-callout token with project typed. CalloutAutoComplete still lists the saved Project note callout, and its last row now reads Create project instead of New callout.",
+	};
+}
+
+/** `> [!` with nothing typed yet, after ↑ from the top: the list ends with New callout. */
+async function autocompleteNewCallout(plugin) {
+	const { suggest, list, choices } = openTokenList(plugin, "# Research notes\n\n> [!");
+	const last = choices.length - 1;
+	if (!choices[last]?.__createNew || choices[last].query !== "") throw new Error("The production list must end with New callout");
+	choices.forEach((choice, index) => suggest.renderSuggestion(choice, list.createDiv({
+		cls: `suggestion-item${index === last ? " is-selected" : ""}`,
+	})));
+	await document.fonts.ready;
+	// Half a row lower than Obsidian's cap, so the top row shows cut in half:
+	// the list reads as running on above what is shown.
+	const container = list.parentElement;
+	const rowHeight = list.querySelector(".suggestion-item").getBoundingClientRect().height;
+	container.style.maxHeight = `${container.getBoundingClientRect().height - rowHeight / 2}px`;
+	// Where ↑ from the first row leaves Obsidian's list: scrolled to its end.
+	list.scrollTop = list.scrollHeight;
+	return {
+		selector: "#guide-scene", title: "New callout at the end of autocomplete",
+		description: "A real CodeMirror editor holds an empty block-callout token. CalloutAutoComplete lists every callout and ends with New callout, shown scrolled to the end and selected, as the up arrow leaves it.",
+	};
+}
+
 function discovery(plugin) {
 	const note = plugin.registry.getReal("note");
 	for (const [id, displayName] of [["research", "Research"], ["meeting", "Meeting"]]) {
@@ -75,6 +134,8 @@ async function fallbackPicker(plugin) {
 
 export const scenes = {
 	"formats-autocomplete": autocomplete,
+	"autocomplete-new-callout": autocompleteNewCallout,
+	"autocomplete-typed": autocompleteTyped,
 	"fallback-discovery": discovery,
 	"fallback-picker": fallbackPicker,
 };

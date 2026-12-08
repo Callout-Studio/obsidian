@@ -30,6 +30,24 @@ async function colorMenu(plugin) {
 	return scene;
 }
 
+/** The same list walked to its end with the down arrow, onto New palette. */
+async function colorMenuNew(plugin) {
+	seedPalettes(plugin);
+	const editor = new CalloutEditor(plugin, undefined, { seedDisplayName: "Project note" });
+	const scene = openModal(editor, {
+		title: "New palette at the end of the color menu",
+		description: "The callout editor with its Color list open and scrolled to the end: the last color presets, a line, then New palette, highlighted.",
+	});
+	const field = editor.modalEl.querySelector(".cs-palette-combobox .cs-dropdown-field");
+	field.click();
+	await waitFor(() => field.getAttribute("aria-expanded") === "true", "the open color list");
+	const input = editor.modalEl.querySelector(".cs-palette-combobox .cs-combobox-input");
+	const rows = editor.modalEl.querySelectorAll(".cs-palette-combobox .cs-combobox-option");
+	for (let i = 0; i < rows.length; i++) input.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }));
+	await waitFor(() => rows[rows.length - 1].classList.contains("is-active"), "New palette highlighted");
+	return scene;
+}
+
 /** A saved callout whose palette no longer exists, as it opens in the editor. */
 function deletedColor(plugin) {
 	seedPalettes(plugin);
@@ -140,6 +158,7 @@ export const scenes = {
 		description: "With pink already written and w typed, the list offers the theme's word wide and the colors that match, and the line at the bottom says which color would be replaced.",
 	}),
 	"color-menu": colorMenu,
+	"color-menu-new": colorMenuNew,
 	"palette-deleted": deletedColor,
 	"palette-colors": separateColors,
 	"icon-sources": iconSources,

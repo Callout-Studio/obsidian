@@ -2407,8 +2407,10 @@ body:not(.is-phone) .modal.callout-studio-editor-modal {
 }
 
 /* The same line above Use "…", which belongs to none of the groups: under a
-   theme's words it read as the theme's last word. */
-.cs-meta-suggestion-separator {
+   theme's words it read as the theme's last word. The `[!` popover draws it
+   above its create row too. */
+.cs-meta-suggestion-separator,
+.cs-suggestion-separator {
 	margin-block: var(--size-2-3);
 	border-top: var(--border-width) solid var(--background-modifier-border);
 }
@@ -2601,12 +2603,15 @@ body:not(.is-phone) .modal.callout-studio-editor-modal {
 	flex: 0 0 auto;
 }
 
-/* The list. Obsidian's `.suggestion` gives it its 6px padding and its scroll. */
+/* The list. Obsidian's `.suggestion` gives it its 6px padding and its scroll.
+   Arrow keys scroll a row only as far as the edge; the bottom scroll padding
+   keeps that 6px under it, so the last row's highlight is never cut. */
 .cs-combobox-menu {
 	flex: 1 1 auto;
 	min-height: 0;
 	overflow-x: hidden;
 	overscroll-behavior: contain;
+	scroll-padding-block-end: var(--size-2-3);
 }
 
 /* A run of rows under one heading. It reaches across the list's 6px side
@@ -2647,6 +2652,15 @@ body:not(.is-phone) .modal.callout-studio-editor-modal {
 .cs-combobox-group + .cs-combobox-group {
 	margin-top: var(--size-2-3);
 	padding-top: var(--size-2-3);
+	border-top: var(--border-width, 1px) solid var(--background-modifier-border);
+}
+
+/* The same line above a list's closing create row ("New palette", Create
+   "…"), so the row reads as none of the rows above it: across the whole list,
+   6px of air each side. */
+.cs-combobox-separator {
+	margin-block: var(--size-2-3);
+	margin-inline: calc(var(--size-2-3) * -1);
 	border-top: var(--border-width, 1px) solid var(--background-modifier-border);
 }
 

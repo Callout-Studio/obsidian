@@ -3223,14 +3223,39 @@ Action and Fold state rows are not this picker: they are `SelectDropdown`s,
 which open Obsidian's own menu (see
 [Shared dropdown controls](#shared-dropdown-controls)).
 
-A query that matches nothing does **not** dead-end. When the call site supplies
-`onCreate`, the empty state is replaced by a real, keyboard-reachable row
-offering to create the callout under that name - the same offer, and the same
+A typed name nothing has yet does **not** dead-end. When the call site
+supplies `onCreate`, a real, keyboard-reachable row after the matches (or in
+place of the empty state, when nothing matched) offers to create the callout
+under that name - the same offer, under the same rule, and the same
 markup (`createSuggestionRow` with a plus, `callout-studio-suggestion-create-new`
 kept as a hook), as the `[!` popover. It is a plain row like the others; until
 2026-10-24 it was italic accent text. The picker
 then adopts what comes back, which is why `choices` is a *function*: the list is
 re-read after the editor closes, so the new row is simply there.
+
+The same row also ends the full list while nothing is typed, when the
+`emptyAction` has an `idleLabel`: **New callout** (`editor.newCallout`) in the
+two callout pickers that can create (**Default fallback callout** and the
+command editor's **Callout type**), **New palette** (`settings.newPalette`, the
+row that ends **Saved color palettes**) in the callout editor's **Color** menu.
+`onSelect` then gets `""`, so the editor opens empty. Without `idleLabel`
+nothing changes: an empty query shows only the rows. `createRowLabel(query)` in
+`listboxPopup.ts` decides which row, if any, is drawn. A typed word gets
+**Create "…"** even under partial matches ("blu" lists Blue, then Create
+"blu"), as the `[!` popover does, unless `emptyAction.taken(query)` says the
+name exists in full: an id or alias for the callout pickers, a palette name for
+the **Color** menu, case ignored. Without `taken`, no name counts as taken.
+
+The row always sits at index `rowEls.length`, after every match. It is never
+highlighted on opening (the opening highlight is a match or nothing), so Enter
+on a freshly opened list never creates; ↓ past the last match reaches it.
+Hovering it calls `onHighlight(null)`, so the **Color** menu previews nothing
+there. Whenever any row comes before it, flat list or grouped, a
+`cs-combobox-separator` goes above it, the same line as between groups, so it
+does not read as the last callout or the last group's last colour; the `[!`
+popover draws the same line (`cs-suggestion-separator`). The line has
+`aria-hidden` and is not in `rowEls`, so the arrows skip it. A create row with
+nothing above it has no line.
 
 Two rules in `listboxPopup.ts` carry the searchable mode and are worth reading
 before changing it:

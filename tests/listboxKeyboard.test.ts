@@ -363,3 +363,139 @@ describe("searchable popup keyboard", () => {
 		}
 	});
 });
+
+describe("the create row that ends the list", () => {
+	function mountCreatable(idle: boolean, choices = ["Alpha", "Beta"]) {
+		fakeDom.light();
+		const host = el();
+		const made: string[] = [];
+		const previews: Array<string | null> = [];
+		const popup = new ListboxPopup(asEl(host), {
+			ariaLabel: "Choices",
+			placeholder: "Search",
+			itemsFor: (query) => choices.filter((item) => item.toLowerCase().includes(query.toLowerCase())),
+			keyOf: (item) => item,
+			labelOf: (item) => item,
+			renderRow: (row, item) => row.setText(item),
+			emptyText: () => "No matches",
+			onCommit: () => {},
+			onHighlight: (item) => previews.push(item),
+			emptyAction: {
+				label: (query) => `Create ${query}`,
+				...(idle ? { idleLabel: () => "New choice" } : {}),
+				taken: (query) => choices.some((item) => item.toLowerCase() === query.toLowerCase()),
+				onSelect: (query) => made.push(query),
+			},
+		});
+		const field = host.querySelector(".cs-dropdown-field")!;
+		const input = host.querySelector(".cs-combobox-input")!;
+		const menu = host.querySelector(".cs-combobox-menu")!;
+		const rows = () => menu.querySelectorAll(".cs-combobox-option");
+		const key = (name: string) =>
+			input.fire("keydown", { key: name, preventDefault: () => {}, stopPropagation: () => {} });
+		const type = (text: string) => {
+			input.value = text;
+			input.fire("input");
+		};
+		return { popup, field, menu, rows, made, previews, key, type };
+	}
+
+	it("ends the full list with the idle label, after every row", () => {
+		const h = mountCreatable(true);
+		try {
+			h.field.fire("click");
+			assert.deepEqual(
+				h.rows().map((row) => row.textContent),
+				["Alpha", "Beta", "New choice"],
+			);
+			// Opening highlights the first match, never the create row.
+			assert.ok(h.rows()[0]?.classList.contains("is-active"));
+			// A line above it, flat list or grouped, right before the row.
+			const line = h.menu.querySelector(".cs-combobox-separator");
+			assert.ok(line);
+			assert.equal(line.getAttribute("role"), null, "the line is not a row");
+		} finally {
+			h.popup.destroy();
+		}
+	});
+
+	it("is reached by ArrowDown, previews nothing, and Enter hands it an empty name", () => {
+		const h = mountCreatable(true);
+		try {
+			h.field.fire("click");
+			h.key("ArrowDown");
+			h.key("ArrowDown");
+			assert.ok(h.rows()[2]?.classList.contains("is-active"));
+			assert.equal(h.previews.at(-1), null);
+			h.key("ArrowDown");
+			assert.ok(h.rows()[2]?.classList.contains("is-active"), "the last row stays last: no wrap");
+			h.key("Enter");
+			assert.deepEqual(h.made, [""]);
+		} finally {
+			h.popup.destroy();
+		}
+	});
+
+	it("stays away while nothing is typed, without an idle label", () => {
+		const h = mountCreatable(false);
+		try {
+			h.field.fire("click");
+			assert.deepEqual(
+				h.rows().map((row) => row.textContent),
+				["Alpha", "Beta"],
+			);
+		} finally {
+			h.popup.destroy();
+		}
+	});
+
+	it("offers Create for any typed word no choice is called, with or without an idle label", () => {
+		for (const idle of [true, false]) {
+			const h = mountCreatable(idle);
+			try {
+				h.field.fire("click");
+				h.type("al");
+				assert.deepEqual(
+					h.rows().map((row) => row.textContent),
+					["Alpha", "Create al"],
+				);
+				assert.ok(h.rows()[0]?.classList.contains("is-active"), "the match, not the create row");
+				h.type("ALPHA");
+				assert.deepEqual(
+					h.rows().map((row) => row.textContent),
+					["Alpha"],
+					"a name already taken gets no row",
+				);
+				assert.equal(h.menu.querySelector(".cs-combobox-separator"), null);
+				h.type("  zeta ");
+				assert.deepEqual(
+					h.rows().map((row) => row.textContent),
+					["Create zeta"],
+				);
+				assert.equal(h.menu.querySelector(".callout-studio-empty-state"), null);
+				h.key("ArrowDown");
+				h.key("Enter");
+				assert.deepEqual(h.made, ["zeta"]);
+			} finally {
+				h.popup.destroy();
+			}
+		}
+	});
+
+	it("reads a list with nothing to offer as an idle row alone, not an empty state", () => {
+		const h = mountCreatable(true, []);
+		try {
+			h.field.fire("click");
+			assert.deepEqual(
+				h.rows().map((row) => row.textContent),
+				["New choice"],
+			);
+			assert.equal(h.menu.querySelector(".callout-studio-empty-state"), null);
+			// Still not chosen on opening: Enter creates nothing.
+			h.key("Enter");
+			assert.deepEqual(h.made, []);
+		} finally {
+			h.popup.destroy();
+		}
+	});
+});

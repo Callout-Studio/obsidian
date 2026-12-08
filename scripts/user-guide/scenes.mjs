@@ -1,9 +1,6 @@
 /** Offline documentation fixtures: the plugin owns every illustrated control. */
 import { installDomHelpers } from "obsidian";
-import { EditorState } from "@codemirror/state";
-import { EditorView } from "@codemirror/view";
 import { CalloutEditor } from "../../src/settings/CalloutEditor.ts";
-import { CalloutAutoComplete } from "../../src/editor/AutoComplete.ts";
 import { setLocale } from "../../src/i18n/index.ts";
 import { UI_ICON_CONTENT } from "../../src/icons/uiIcons.ts";
 import { scenes as designScenes } from "./scenes-design.mjs";
@@ -20,7 +17,7 @@ import { makeHost } from "./fixture-host.mjs";
 import { mountSettingsPage } from "./settingsPage.mjs";
 import "./mascotStill.mjs";
 
-const mounts = { "create-settings": mountSettings, "create-editor": mountEditor, "create-autocomplete": mountAutocomplete, ...designScenes, ...managementScenes, ...sidebarScenes, ...webScenes, ...formatScenes, ...integrationScenes, ...settingsScenes, ...menuScenes, ...pickerScenes, ...flowScenes };
+const mounts = { "create-settings": mountSettings, "create-editor": mountEditor, ...designScenes, ...managementScenes, ...sidebarScenes, ...webScenes, ...formatScenes, ...integrationScenes, ...settingsScenes, ...menuScenes, ...pickerScenes, ...flowScenes };
 export const sceneNames = Object.keys(mounts);
 
 /** The settings' main page, whose first box holds My callout types (its + adds a callout). */
@@ -38,29 +35,6 @@ function mountEditor(plugin) {
 	return {
 		selector: "#guide-scene", title: "Create a Project note callout",
 		description: "The actual CalloutEditor form with Project note as the display name and project note as the primary ID. The plugin's Reading view fallback renders the three preview forms through its real postprocessor and generated CSS.",
-	};
-}
-
-function mountAutocomplete(plugin) {
-	const panel = document.body.createDiv({ cls: "guide-autocomplete", attr: { id: "guide-scene" } });
-	const editor = new EditorView({
-		state: EditorState.create({ doc: "> [!project", selection: { anchor: 11 } }),
-		parent: panel,
-	});
-	const editorApi = { getLine: () => editor.state.doc.toString(), lineCount: () => 1 };
-	const suggest = new CalloutAutoComplete(plugin);
-	const trigger = suggest.onTrigger({ line: 0, ch: 11 }, editorApi, null);
-	if (!trigger) throw new Error("The plugin did not recognize the unknown project token");
-	const context = { ...trigger, editor: editorApi, file: null };
-	suggest.context = context;
-	const popover = panel.createDiv({ cls: "suggestion-container" });
-	const list = popover.createDiv({ cls: "suggestion" });
-	const items = suggest.getSuggestions(context);
-	if (items.length !== 1 || items[0].query !== "project") throw new Error("Expected the real create suggestion for project");
-	for (const item of items) suggest.renderSuggestion(item, list.createDiv({ cls: "suggestion-item is-selected" }));
-	return {
-		selector: "#guide-scene", title: "Create a callout while typing",
-		description: "A real CodeMirror editor contains an unknown block-callout token. CalloutAutoComplete computes and renders its Create project suggestion; the documentation host positions the popover below the typed line.",
 	};
 }
 

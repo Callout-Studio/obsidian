@@ -39,9 +39,13 @@ Text fields and dropdowns show no tooltip when you hover over them. Screen reade
 
 ## Create one while typing
 
-Type a token for a callout that doesn't exist yet, such as `> [!project`. Autocomplete offers **Create "project"**.
+Type `> [!`. Before you type a name, autocomplete's list ends with **New callout**. It opens the editor empty. Press ↑ to reach it from the top of the list.
 
-![Autocomplete offering to create a project callout that does not exist yet](../../assets/user-guide/create-autocomplete.svg)
+![Autocomplete after > [! with nothing typed, scrolled to New callout at the end](../../assets/user-guide/autocomplete-new-callout.svg)
+
+Start typing a name, such as `> [!project`. The last row changes to **Create "project"**. Callouts that match what you typed stay above it. A name a callout already has gets no such row.
+
+![Autocomplete after > [!project: Project note, then Create "project" in the last row](../../assets/user-guide/autocomplete-typed.svg)
 
 Select it. The editor opens with the name filled in, ready for a color and an icon.
 

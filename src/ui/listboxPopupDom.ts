@@ -229,16 +229,30 @@ export function appendComboboxCheck(rowEl: HTMLElement): HTMLElement {
 }
 
 /**
- * The row offered when a query matched nothing — "Create «warning»" rather than
- * "no matches".
+ * The row that closes the list with an offer to create something: "Create
+ * «warning»" for a typed name nothing has, or a picker's idle label ("New
+ * palette") under the full list.
  *
  * Deliberately the `[!` popover's own create-row markup, class for class
  * (both are built by {@link createSuggestionRow}), so the offer looks and
  * reads identically wherever the user meets it. It is a real row: the caller
  * appends it to the navigable list, so an arrow key reaches it and Enter takes
  * it, which an empty-state paragraph could never do.
+ *
+ * Under other rows (`afterRows`) it would read as the last of them, so a line
+ * like the one between groups goes above it, as above the `[!` popover's
+ * create row. The line is decoration: it is not a row, and a screen reader
+ * skips it.
  */
-export function renderComboboxCreateRow(menuEl: HTMLElement, label: string, rowId: string): HTMLElement {
+export function renderComboboxCreateRow(
+	menuEl: HTMLElement,
+	label: string,
+	rowId: string,
+	afterRows: boolean,
+): HTMLElement {
+	if (afterRows) {
+		menuEl.createDiv({ cls: "cs-combobox-separator", attr: { "aria-hidden": "true" } });
+	}
 	const rowEl = menuEl.createDiv({
 		cls: "cs-combobox-option callout-studio-suggestion-create-new",
 		attr: { role: "option", id: rowId },

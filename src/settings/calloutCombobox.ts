@@ -52,9 +52,10 @@ export interface CalloutComboboxOptions {
 	/**
 	 * Make a callout named `query`, or return null if the user backed out.
 	 *
-	 * When present, a search that matches nothing offers to create it instead of
-	 * reporting a dead end — the same offer the `[!` popover makes. The call site
-	 * owns this because opening the callout editor needs the whole plugin, which
+	 * When present, a typed name no callout has (as an id or alias) offers to
+	 * create it, after any partial matches — the same offer the `[!` popover
+	 * makes — and the full list ends with a New callout row, which calls this
+	 * with `""`. The call site owns this because opening the callout editor needs the whole plugin, which
 	 * a picker has no business holding.
 	 */
 	onCreate?: (query: string) => Promise<CalloutDefinition | null>;
@@ -108,6 +109,17 @@ export class CalloutCombobox {
 			emptyAction: options.onCreate
 				? {
 						label: (query) => t("autocomplete.createNew", { name: query }),
+						// The editor's own title, which this row opens.
+						idleLabel: () => t("editor.newCallout"),
+						// An id or alias already, in full: the `[!` popover's rule.
+						taken: (query) => {
+							const name = query.toLowerCase();
+							return this.choices().some(
+								(d) =>
+									d.id.toLowerCase() === name ||
+									(d.aliases ?? []).some((alias) => alias.toLowerCase() === name),
+							);
+						},
 						onSelect: (query) => void this.createAndAdopt(query),
 					}
 				: undefined,

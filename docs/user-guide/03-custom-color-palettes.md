@@ -11,6 +11,8 @@ Your saved palettes are listed first, under **Custom**. Then come the built-in c
 
 Hover over a color to preview it on the callout. Click it, or use the arrows and Enter, to choose it.
 
+The last row, **New palette**, makes a palette of your own. See [Create a saved palette](#create-a-saved-palette). Once you type, it reads **Create "…"** with your words, under the colors that match. A name a color already has gets no such row.
+
 <details>
 <summary>Colors that were renamed or removed</summary>
 
@@ -27,6 +29,10 @@ In the plugin settings, open **Saved color palettes**, in the **Colors and icons
 ![The Saved color palettes page with three palettes](../../assets/user-guide/palette-list.svg)
 
 Click **+** above the list. On a phone or tablet, use the **New palette** row at its end.
+
+You can also start from a callout: choose **New palette** at the end of its **Color** menu. Save the palette, and the callout you are editing takes it.
+
+![The end of the color menu in the callout editor, with New palette under the color presets](../../assets/user-guide/color-menu-new.svg)
 
 ![A new palette called Ocean, with a base color, intensity and a live preview](../../assets/user-guide/palette-editor.svg)
 

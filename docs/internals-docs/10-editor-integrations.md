@@ -438,8 +438,20 @@ line and by that point the cursor is already known to sit inside a token.
 substring match, excluding fallback rows the last prune scan **confirmed**
 have zero vault usage (`isKnownZeroUsageFallback`) - a row that's genuinely in
 use elsewhere but never adopted through the editor still autocompletes
-normally. A non-empty query with no exact id/alias match appends a synthetic
-"Create new: …" row.
+normally. One synthetic create row (`{ __createNew: true, query }`) ends the
+list. With nothing typed (an empty or whitespace-only query) its `query` is
+`""` and it reads **New callout** (`editor.newCallout`, the editor's own title);
+with a typed name it reads **Create "…"**. A typed name that is already an id
+or an alias, exactly, gets no row. Obsidian's `showSuggestions` draws only the
+first `limit` (100) rows, so the callouts are cut to `limit - 1` before the row
+is appended: in a vault with more callouts than that, the row would otherwise
+be the one cut. Obsidian highlights the first row when the list opens, so
+Enter right after `[!` still takes a callout; ↑ from the first row wraps to
+the last, which makes the row one keypress away. Under any callouts,
+`renderSuggestion` puts a `cs-suggestion-separator` line before the row, as a
+sibling (the line the metadata suggest draws above Use "…"): Obsidian's arrow
+keys walk its own rows, so they pass it by. The settings pickers draw the same
+line above their create row, and follow the same create rule.
 
 **What a row looks like.** Every row is Obsidian's own rich suggestion, built
 by [`ui/suggestionRow.ts`](../../src/ui/suggestionRow.ts) (`createSuggestionRow`):
@@ -458,8 +470,8 @@ flair. Until 2026-10-24 (S10-16) the name wore the callout's colour, the
 untyped part of the ids was faded, "Create new" was italic accent text, and an
 8px inset of ours beat Obsidian's 12px.
 
-Picking "Create new" opens `CalloutEditor` pre-filled with the typed name and
-awaits the result. Both block and heading creation preserve the current title
+Picking "Create new" opens `CalloutEditor` pre-filled with the typed name (empty,
+from **New callout**) and awaits the result. Both block and heading creation preserve the current title
 after the token, including metadata and titles edited while the modal is open;
 only block titles strip the old fold marker before applying the new defaults.
 Because the modal can sit open for an arbitrary amount of

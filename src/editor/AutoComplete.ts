@@ -7,7 +7,8 @@
  * (`## [!` — heading callout), or mid-line (inline callout). Selecting a
  * suggestion inserts role-appropriate markdown, and Enter placement differs
  * per role (see selectSuggestion and autoCompleteCursor). The "Create new" row
- * opens the CalloutEditor pre-filled with the typed query in all three contexts.
+ * opens the CalloutEditor pre-filled with the typed query in all three contexts;
+ * while nothing is typed it reads New callout and opens the editor empty.
  *
  * Tab and `|` accept too, the way they do in Obsidian's own link suggest: Tab
  * writes the type alone and leaves the cursor before the `]`; `|` completes a
@@ -56,6 +57,7 @@ import { showNotice } from "../ui/mascot/mascotNotices";
 
 interface CreateNewSuggestion {
 	__createNew: true;
+	/** The typed name, or `""` for the New callout row under the full list. */
 	query: string;
 }
 
@@ -187,18 +189,17 @@ export class CalloutAutoComplete extends EditorSuggest<CalloutSuggestion> {
 
 		const sorted = sortCalloutsByDisplayName(filtered, getLocale());
 
-		const result: CalloutSuggestion[] = [...sorted];
-		// Append "Create new" if query is non-empty and no exact match
+		// The create row ends the list: New callout while nothing is typed,
+		// Create "name" for a name no callout has. A name already taken in full
+		// (an id or an alias) gets none.
 		const trimmed = context.query.trim();
-		if (trimmed.length > 0) {
-			const exact = all.some(
-				(d) => d.id.toLowerCase() === query || (d.aliases ?? []).some((a) => a.toLowerCase() === query),
-			);
-			if (!exact) {
-				result.push({ __createNew: true, query: trimmed });
-			}
-		}
-		return result;
+		const exact =
+			trimmed !== "" &&
+			all.some((d) => d.id.toLowerCase() === query || (d.aliases ?? []).some((a) => a.toLowerCase() === query));
+		if (exact) return sorted;
+		// Obsidian shows only the first `limit` rows, and a long vault would
+		// push the last one out of sight: room is kept for it.
+		return [...sorted.slice(0, Math.max(0, this.limit - 1)), { __createNew: true, query: trimmed }];
 	}
 
 	/**
@@ -209,10 +210,18 @@ export class CalloutAutoComplete extends EditorSuggest<CalloutSuggestion> {
 	renderSuggestion(item: CalloutSuggestion, el: HTMLElement): void {
 		el.closest<HTMLElement>(".suggestion")?.addClass("callout-studio-suggestion-list");
 		if (isCreateNew(item)) {
+			// A line above it, under any callouts: it is none of them, and
+			// the settings pickers draw the same line above their create row.
+			// A sibling, so Obsidian's arrow keys (which walk its own rows)
+			// pass it by.
+			const parent = el.parentElement;
+			if (parent && el.previousElementSibling) {
+				parent.insertBefore(parent.createDiv({ cls: "cs-suggestion-separator" }), el);
+			}
 			// The plain look of any other row: a plus where a callout's icon
 			// would be. The class stays as a hook.
 			const { iconEl } = createSuggestionRow(el, {
-				title: t("autocomplete.createNew", { name: item.query }),
+				title: item.query === "" ? t("editor.newCallout") : t("autocomplete.createNew", { name: item.query }),
 			});
 			el.addClass("callout-studio-suggestion-create-new");
 			setIcon(iconEl, "plus");

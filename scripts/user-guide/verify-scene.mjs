@@ -26,10 +26,6 @@ export async function verifyScene(page, name, selector) {
 			require(getComputedStyle(block.querySelector(".callout-title")).color !== getComputedStyle(root).color, "block title lost its accent color");
 			require(document.adoptedStyleSheets.some(sheet => [...sheet.cssRules].some(rule => rule.cssText.includes("new-callout-preview"))), "missing actual generated callout CSS");
 			require(root.innerText.includes("Create callout"), "missing create action");
-		} else if (name === "create-autocomplete") {
-			require(root.querySelector(".cm-content").textContent === "> [!project", "wrong CodeMirror source");
-			require(root.querySelector(".callout-studio-suggestion-name").textContent === 'Create "project"', "wrong autocomplete label");
-			require(root.querySelector(".callout-studio-suggestion-icon svg"), "missing actual create icon");
 		} else if (name === "formats-autocomplete") {
 			require(root.querySelector(".cm-content").textContent.includes("> [!note"), "wrong CodeMirror token");
 			require(root.querySelector(".callout-studio-suggestion-name").textContent === "Note", "missing actual Note suggestion");
@@ -44,6 +40,34 @@ export async function verifyScene(page, name, selector) {
 					require(role, `missing palette preview role ${selector}`);
 					if (name === "palette-gradient") require(getComputedStyle(role).backgroundImage.startsWith("linear-gradient("), "missing source gradient");
 				}
+			}
+			if (name === "color-menu-new") {
+				const rows = root.querySelectorAll(".cs-palette-combobox .cs-combobox-option");
+				const last = rows[rows.length - 1];
+				require(last?.classList.contains("callout-studio-suggestion-create-new") && last.classList.contains("is-active"), "New palette is not the highlighted last row");
+				require(last.textContent.trim() === "New palette", "wrong New palette label");
+				require(last.previousElementSibling?.classList.contains("cs-combobox-separator"), "missing the line above New palette");
+				const menu = last.closest(".cs-combobox-menu").getBoundingClientRect();
+				require(last.getBoundingClientRect().bottom <= menu.bottom + 0.5, "New palette is scrolled out of sight");
+				require(menu.bottom - last.getBoundingClientRect().bottom >= 5.5, "New palette's highlight touches the list's bottom edge");
+			}
+			if (name === "autocomplete-new-callout") {
+				require(root.querySelector(".cm-content").textContent.endsWith("> [!"), "wrong CodeMirror token");
+				const selected = root.querySelector(".suggestion-item.is-selected");
+				require(selected?.classList.contains("callout-studio-suggestion-create-new"), "New callout is not selected");
+				require(selected.querySelector(".callout-studio-suggestion-name")?.textContent === "New callout", "wrong New callout label");
+				require(selected.previousElementSibling?.classList.contains("cs-suggestion-separator"), "missing the line above New callout");
+				const list = selected.closest(".suggestion").getBoundingClientRect();
+				require(selected.getBoundingClientRect().bottom <= list.bottom + 0.5, "New callout is scrolled out of sight");
+			}
+			if (name === "autocomplete-typed") {
+				require(root.querySelector(".cm-content").textContent.endsWith("> [!project"), "wrong CodeMirror token");
+				const names = [...root.querySelectorAll(".suggestion-item .callout-studio-suggestion-name")].map(el => el.textContent);
+				require(names[0] === "Project note", "the typed word lost its match");
+				require(names[names.length - 1] === 'Create "project"', 'the last row is not Create "project"');
+				require(!names.includes("New callout"), "New callout is still offered after typing");
+				const create = root.querySelector(".suggestion-item.callout-studio-suggestion-create-new");
+				require(create?.previousElementSibling?.classList.contains("cs-suggestion-separator"), 'missing the line above Create "project"');
 			}
 			if (name === "icon-picker" || name === "icon-emoji") require(root.querySelector(".icon-picker-grid .icon-picker-cell.is-selected"), "missing selected production icon");
 			if (name === "theme-callouts") require(root.querySelectorAll("svg").length > 8 && root.innerText.includes("Callouts from your theme"), "missing measured theme rows");

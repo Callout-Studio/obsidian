@@ -238,26 +238,23 @@ export class ListboxPopup<T> {
 			onLeaveRow: () => this.clearPointerHighlight(),
 			onClickRow: (i) => this.commit(i, true),
 		});
-		// Nothing matched: offer to create it, or say so. The create row joins
-		// `rowEls` so the keyboard reaches it, and `commit` knows it by index.
+		// The create row comes after every match, a line above it when there
+		// are any. It joins `rowEls` so the keyboard reaches it, and `commit`
+		// knows it by index. With no row to offer and nothing matched, the
+		// list says so instead.
 		this.createRowIndex = null;
-		if (this.items.length === 0) {
-			const action = this.options.emptyAction;
-			if (action && query.trim() !== "") {
-				const rowEl = renderComboboxCreateRow(
-					this.menuEl,
-					action.label(query.trim()),
-					`${this.listboxId}-create`,
-				);
-				rowEl.addEventListener("mouseenter", () => this.restorePointerHighlight(0));
-				rowEl.addEventListener("mousemove", () => this.restorePointerHighlight(0));
-				rowEl.addEventListener("mouseleave", () => this.clearPointerHighlight());
-				rowEl.addEventListener("click", () => this.commit(0, true));
-				this.rowEls.push(rowEl);
-				this.createRowIndex = 0;
-			} else {
-				renderComboboxEmptyState(this.menuEl, this.options.emptyText(query));
-			}
+		const createLabel = this.createRowLabel(query);
+		if (createLabel !== null) {
+			const index = this.rowEls.length;
+			const rowEl = renderComboboxCreateRow(this.menuEl, createLabel, `${this.listboxId}-create`, index > 0);
+			rowEl.addEventListener("mouseenter", () => this.restorePointerHighlight(index));
+			rowEl.addEventListener("mousemove", () => this.restorePointerHighlight(index));
+			rowEl.addEventListener("mouseleave", () => this.clearPointerHighlight());
+			rowEl.addEventListener("click", () => this.commit(index, true));
+			this.rowEls.push(rowEl);
+			this.createRowIndex = index;
+		} else if (this.items.length === 0) {
+			renderComboboxEmptyState(this.menuEl, this.options.emptyText(query));
 		}
 
 		const note = this.options.footerNote?.() ?? "";
@@ -270,6 +267,21 @@ export class ListboxPopup<T> {
 		const active = at >= 0 ? at : idleMissing ? -1 : this.items.length > 0 ? 0 : -1;
 		this.applyMenuHeightCap();
 		this.setActive(active, { preview: false });
+	}
+
+	/**
+	 * The create row's words for `query`, or `null` for no row: "Create …"
+	 * for a typed name nothing has yet (matches or not, as the `[!` popover
+	 * does), the idle label while nothing is typed. Never highlighted on
+	 * opening (see `rebuild`), so Enter on a list with matches still takes
+	 * the first match, not this.
+	 */
+	private createRowLabel(query: string): string | null {
+		const action = this.options.emptyAction;
+		if (!action) return null;
+		const typed = query.trim();
+		if (typed === "") return action.idleLabel?.() ?? null;
+		return action.taken?.(typed) ? null : action.label(typed);
 	}
 
 	private clearPointerHighlight(): void {

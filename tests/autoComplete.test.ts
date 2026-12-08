@@ -18,8 +18,9 @@
  *    matching on them — and it reads the token body to its `]` rather than to
  *    the cursor, so a cursor parked mid-token still filters on the whole id.
  * 3. **`getSuggestions` is the same usable-callout list AutoComplete shares with
- *    the public API**, plus one synthetic "Create new" row that appears only
- *    when the typed text names nothing that already exists.
+ *    the public API**, plus one synthetic create row at its end: New callout
+ *    while nothing is typed, Create "name" while the typed text names nothing
+ *    that already exists.
  *
  * `selectSuggestion` is checked through the text it writes, per role, including
  * the two carry-overs that are easy to lose: a `|metadata` the user already
@@ -112,6 +113,54 @@ describe("Create new preserves occurrence titles", () => {
 			settlePlacement();
 			assert.strictEqual(ed.valueWithCursor(), expected, source);
 		}
+	});
+});
+
+describe("New callout — the row under the full list", () => {
+	/** Choose the New callout row on `source` as Enter (a click) would. */
+	async function chooseNewCallout(h: Harness, source: string): Promise<FakeEditor> {
+		const { info, editor: ed, line, ch } = triggerAt(h, source);
+		assert.ok(info);
+		assert.strictEqual(info.query, "");
+		(h.suggest as unknown as { context: unknown }).context = {
+			editor: asEditor(ed),
+			file: null,
+			start: info.start,
+			end: { line, ch },
+			query: info.query,
+		};
+		const MouseEventCtor = (globalThis as unknown as { MouseEvent: new () => MouseEvent }).MouseEvent;
+		h.suggest.selectSuggestion({ __createNew: true, query: "" }, new MouseEventCtor());
+		// The editor's answer arrives a promise later.
+		await new Promise((resolve) => setImmediate(resolve));
+		settlePlacement();
+		return ed;
+	}
+
+	for (const [source, expected] of [
+		["> [!⎸]", "> [!quiet] Quiet\n> |"],
+		["## [!⎸]", "## [!quiet]\n|"],
+		["Some [!⎸] text", "Some [!quiet] |text"],
+	]) {
+		it(`writes the callout made in the empty editor: ${source}`, async (test) => {
+			const h = harness();
+			addCallout(h.registry);
+			const seeds: string[] = [];
+			test.mock.method(CalloutEditor.prototype, "openAndWait", async function (this: unknown) {
+				seeds.push((this as { displayName: string }).displayName);
+				return h.registry.get("quiet")!;
+			});
+			const ed = await chooseNewCallout(h, source!);
+			assert.deepStrictEqual(seeds, [""], "the editor opens with no name in it");
+			assert.strictEqual(ed.valueWithCursor(), expected);
+		});
+	}
+
+	it("writes nothing when the editor is cancelled", async (test) => {
+		const h = harness();
+		test.mock.method(CalloutEditor.prototype, "openAndWait", async () => null);
+		const ed = await chooseNewCallout(h, "> [!⎸]");
+		assert.strictEqual(ed.getValue(), "> [!]");
 	});
 });
 
@@ -420,12 +469,26 @@ describe("getSuggestions", () => {
 	const ids = (h: Harness, query: string): string[] =>
 		h.suggest.getSuggestions(context(query)).map((item) => ("__createNew" in item ? `+${item.query}` : item.id));
 
-	it("offers every usable callout for an empty query", () => {
+	it("offers every usable callout for an empty query, then one New callout row", () => {
 		const h = harness();
 		const offered = ids(h, "");
 		assert.ok(offered.includes("note"));
 		assert.ok(offered.includes("warning"));
-		assert.ok(!offered.some((id) => id.startsWith("+")), "no create-new row");
+		assert.strictEqual(offered.at(-1), "+", "the last row creates, with nothing to name");
+		assert.strictEqual(offered.filter((id) => id.startsWith("+")).length, 1);
+	});
+
+	it("keeps the New callout row inside Obsidian's row limit", () => {
+		// Obsidian draws only the first `limit` rows; a vault with more callouts
+		// than that would otherwise push the row out of sight.
+		const h = harness();
+		const many = ids(h, "").length;
+		h.suggest.limit = 5;
+		assert.ok(many > 5, "the test needs more callouts than the limit");
+		const offered = ids(h, "");
+		assert.strictEqual(offered.length, 5);
+		assert.strictEqual(offered.at(-1), "+");
+		assert.strictEqual(ids(h, "brandnew").at(-1), "+brandnew");
 	});
 
 	it("matches on the id, the display name and any alias", () => {
@@ -494,9 +557,11 @@ describe("getSuggestions", () => {
 		assert.strictEqual(ids(h, "  spaced  ").at(-1), "+spaced");
 	});
 
-	it("appends nothing for a whitespace-only query", () => {
+	it("reads a whitespace-only query as nothing typed", () => {
 		const h = harness();
-		assert.ok(!ids(h, "   ").some((id) => id.startsWith("+")));
+		const offered = ids(h, "   ");
+		assert.strictEqual(offered.at(-1), "+");
+		assert.strictEqual(offered.filter((id) => id.startsWith("+")).length, 1);
 	});
 
 	it("offers a manually discovered row even when unused", () => {
@@ -888,6 +953,34 @@ describe("renderSuggestion", () => {
 		const { flair, title } = parts(el);
 		assert.ok(classes(flair).includes("suggestion-flair"));
 		assert.ok(title.textContent.includes("brand new"));
+	});
+
+	it("draws a line above the create row under callouts, and none when it is alone", () => {
+		const h = harness();
+		addCallout(h.registry);
+		const list = el({ tag: "div" });
+		h.suggest.renderSuggestion(h.registry.get("quiet")!, asEl(list.createDiv({ cls: "suggestion-item" })));
+		const create = list.createDiv({ cls: "suggestion-item" });
+		h.suggest.renderSuggestion({ __createNew: true, query: "qu" }, asEl(create));
+		const line = list.children.at(-2);
+		assert.ok(line && classes(asEl(line)).includes("cs-suggestion-separator"), "a line right above it");
+		assert.ok(!classes(asEl(line)).includes("suggestion-item"), "the line is no row");
+
+		const alone = el({ tag: "div" });
+		h.suggest.renderSuggestion(
+			{ __createNew: true, query: "zz" },
+			asEl(alone.createDiv({ cls: "suggestion-item" })),
+		);
+		assert.strictEqual(alone.children.length, 1);
+	});
+
+	it("names the row New callout while nothing is typed", () => {
+		const h = harness();
+		const el = row();
+		h.suggest.renderSuggestion({ __createNew: true, query: "" }, el);
+
+		assert.ok(classes(el).includes("callout-studio-suggestion-create-new"));
+		assert.strictEqual(parts(el).title.textContent, "New callout");
 	});
 
 	it("draws the muted no-icon ring for a callout that hides its icon", () => {

@@ -45,7 +45,11 @@ export interface PaletteComboboxOptions {
 	 */
 	onPreview(palette: ColorPalette | null): void;
 	onCommit(entry: PaletteEntry): void;
-	/** The Create "name" row — opens the palette editor. */
+	/**
+	 * The create row — opens the palette editor. `name` is the typed search
+	 * no palette is called (Create "name"), or `""` from the New palette row
+	 * that ends the list while nothing is typed.
+	 */
 	onNewColor(name: string): void;
 }
 
@@ -90,6 +94,13 @@ export class PaletteCombobox {
 			onHighlight: (entry) => options.onPreview(entry?.palette ?? null),
 			emptyAction: {
 				label: (query) => t("autocomplete.createNew", { name: query.trim() }),
+				// The words of the row that already ends Saved color palettes.
+				idleLabel: () => t("settings.newPalette"),
+				// A palette already called that, preset or custom.
+				taken: (query) => {
+					const name = query.toLowerCase();
+					return this.options.entries().some((entry) => entry.name.toLowerCase() === name);
+				},
 				onSelect: (query) => options.onNewColor(query.trim()),
 			},
 		});

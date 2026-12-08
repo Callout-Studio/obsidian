@@ -13,6 +13,8 @@ const { build } = repoRequire("esbuild");
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || "playwright");
 const { exportSvg } = await import(path.join(REPO, "scripts/user-guide/vector-exporter.mjs"));
 const { loadObsidianAssets } = await import(path.join(REPO, "scripts/user-guide/obsidian-assets.mjs"));
+// The guide's bundle options, which also answer `virtual:callout-studio-web-assets`.
+const { guideRuntimeOptions } = await import(path.join(REPO, "scripts/user-guide/guideRuntime.mjs"));
 const { appCss, icons, version } = loadObsidianAssets();
 const pluginCss = readFileSync(path.join(REPO, "styles.css"), "utf8");
 
@@ -55,7 +57,7 @@ body[data-store-scene="03-create"] .modal { width:var(--site-editor-width, 640px
 
 const { outputFiles } = await build({
 	entryPoints: [path.join(here, "scenes.mjs")], bundle: true, write: false, format: "iife", globalName: "siteScenes",
-	alias: { obsidian: path.join(REPO, "scripts/user-guide/obsidian-runtime.ts") },
+	...guideRuntimeOptions(REPO),
 	nodePaths: [path.join(REPO, "node_modules")], logLevel: "warning",
 });
 const out = partsDir();

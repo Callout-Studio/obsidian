@@ -18,11 +18,23 @@ export interface ListboxPopupOptions<T> extends ComboboxRowContract<T> {
 	 */
 	footerNote?(): string;
 	/**
-	 * Offered *instead of* the empty state when a non-empty query matches
-	 * nothing. It is a real row: the keyboard reaches it.
+	 * The row that creates something, always the last one, after every match
+	 * (or *instead of* the empty state when nothing matched). A typed query
+	 * gets it unless `taken` says that name exists already, so "blu" offers
+	 * Create "blu" under Blue. With `idleLabel` it also ends the full list
+	 * while nothing is typed; `onSelect` then gets `""`. It is a real row: the
+	 * keyboard reaches it.
 	 */
 	emptyAction?: {
 		label(query: string): string;
+		/** The row's words while nothing is typed, such as "New palette". */
+		idleLabel?(): string;
+		/**
+		 * True when the trimmed `query` already names an item in full (case
+		 * ignored): creating it again would only make a second one. Absent,
+		 * no name counts as taken.
+		 */
+		taken?(query: string): boolean;
 		onSelect(query: string): void;
 	};
 	/** Accessible name for the field and its search box; emitted through a hidden referenced label. */

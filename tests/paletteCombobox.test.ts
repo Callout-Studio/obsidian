@@ -227,6 +227,102 @@ describe("PaletteCombobox — deleted saved color", () => {
 	});
 });
 
+describe("PaletteCombobox — the New palette row", () => {
+	const newRow = (h: Harness) => {
+		const last = h.rows().at(-1);
+		assert.ok(last);
+		assert.ok(last.classList.contains("callout-studio-suggestion-create-new"), "the last row creates");
+		return last;
+	};
+
+	it("ends the full list, after a line and outside every group", () => {
+		const h = mount();
+		h.open();
+
+		const row = newRow(h);
+		assert.strictEqual(row.querySelector(".callout-studio-suggestion-name")?.textContent, "New palette");
+		assert.strictEqual(h.menu.querySelectorAll(".callout-studio-suggestion-create-new").length, 1);
+		assert.strictEqual(row.closest(".cs-combobox-group"), null);
+		const children = (h.menu as unknown as { children: FakeElement[] }).children;
+		const at = children.indexOf(row);
+		assert.strictEqual(at, children.length - 1);
+		const line = children[at - 1];
+		assert.ok(line?.classList.contains("cs-combobox-separator"), "a line sets it apart from the last group");
+		assert.strictEqual(line?.getAttribute("aria-hidden"), "true");
+		assert.strictEqual(line?.getAttribute("role"), null, "the line is not a row");
+	});
+
+	it("opens an empty palette editor on click", () => {
+		const h = mount();
+		h.open();
+		h.menu.fire("mousedown", { preventDefault: () => {} });
+		newRow(h).fire("click");
+
+		assert.deepStrictEqual(h.created, [""]);
+		assert.deepStrictEqual(h.committed, []);
+		assert.ok(!h.isOpen());
+	});
+
+	it("is reached by the arrow keys and taken by Enter", () => {
+		const h = mount();
+		h.open();
+		h.key("ArrowDown");
+		h.key("ArrowDown");
+
+		assert.ok(newRow(h).classList.contains("is-active"));
+		assert.strictEqual(h.input.getAttribute("aria-activedescendant"), newRow(h).id);
+		h.key("Enter");
+		assert.deepStrictEqual(h.created, [""]);
+	});
+
+	it("previews nothing while hovered", () => {
+		const h = mount();
+		h.open();
+		newRow(h).fire("mouseenter");
+
+		assert.ok(newRow(h).classList.contains("is-active"));
+		assert.deepStrictEqual(h.previews, [null]);
+	});
+
+	it("is not what Enter takes on a list that opened on the chosen color", () => {
+		const h = mount();
+		h.box.setSelection(SAVED.id, SAVED.name);
+		h.open();
+		h.key("Enter");
+
+		assert.deepStrictEqual(h.committed, [SAVED.id]);
+		assert.deepStrictEqual(h.created, []);
+	});
+
+	it('gives way to Create "name" once something is typed, under the colors it matches', () => {
+		const h = mount();
+		h.open();
+
+		h.type("oce");
+		assert.strictEqual(h.rows().length, 2);
+		assert.strictEqual(newRow(h).querySelector(".callout-studio-suggestion-name")?.textContent, 'Create "oce"');
+		assert.ok(h.rows()[0]?.classList.contains("is-active"), "Enter still takes Ocean");
+		assert.ok(h.menu.querySelector(".cs-combobox-separator"), "a line between Ocean and the row");
+
+		h.type("sunset");
+		const row = newRow(h);
+		assert.strictEqual(row.querySelector(".callout-studio-suggestion-name")?.textContent, 'Create "sunset"');
+		assert.strictEqual(h.rows().length, 1);
+		// Nothing above it to set it apart from.
+		assert.strictEqual(h.menu.querySelector(".cs-combobox-separator"), null);
+	});
+
+	it("offers nothing to create for a palette name already taken, in any case", () => {
+		const h = mount();
+		h.open();
+
+		h.type(" ocean ");
+		assert.strictEqual(h.rows().length, 1);
+		assert.strictEqual(h.menu.querySelector(".callout-studio-suggestion-create-new"), null);
+		assert.strictEqual(h.menu.querySelector(".cs-combobox-separator"), null);
+	});
+});
+
 describe("ListboxPopup — an unknown selection without a fallback label", () => {
 	it("still reads as an empty picker before and after dismissal", () => {
 		fakeDom.light();

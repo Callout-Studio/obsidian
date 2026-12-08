@@ -152,7 +152,7 @@ Click **+** in the **Your commands** heading. On a phone or tablet, use the **Ne
 
 ![Creating a command that wraps selected text in a collapsed Warning block](../../assets/user-guide/command-editor.svg)
 
-1. Choose the **Callout type**. It starts on **Note**, and you can search it.
+1. Choose the **Callout type**. It starts on **Note**, and you can search it. **New callout**, at the end of the list, makes one for this command.
 2. Choose the **Callout format**.
 3. Choose the options for that format.
 4. Check the **Command name**, which is how it appears in the Command Palette.

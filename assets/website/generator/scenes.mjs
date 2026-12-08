@@ -230,9 +230,11 @@ async function wrap() {
 }
 
 // ─── 6. Right-click menus ──────────────────────────────────────────────────
+// The menu as the editor shows it: Reading view leaves out the items that edit
+// the note (fold, cut, delete), and the picture is meant to show them all.
 async function menuFor(plugin, pane, targetEl, context, offset) {
 	const menu = new Menu();
-	addItems(plugin, menu, { ...context, view: null, surface: "reading", targetEl });
+	addItems(plugin, menu, { ...context, view: null, surface: "live-preview", targetEl });
 	menu.showAtPosition({ x: 0, y: 0 });
 	const menuEl = document.querySelector("body > .menu");
 	pane.style.position = "relative";
