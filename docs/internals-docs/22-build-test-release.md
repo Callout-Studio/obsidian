@@ -1245,7 +1245,8 @@ pages:
   title; GitHub shows it as the alert's first line.
 - A code fence marked `preview` (` ```md preview `) is followed on the site by
   what its callouts look like in a note: block callouts as callouts, heading and
-  inline callouts as the plugin draws them. On GitHub it is an ordinary fence.
+  inline callouts as the plugin draws them. As in a note, a token in `code`
+  stays code. On GitHub it is an ordinary fence.
 - A page listed in the site repository's `site.json` under `redirects` (old
   file name → new one) keeps its old address as a redirect, so renaming a page
   does not break links to the site. Add the old name there when renaming.

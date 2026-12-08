@@ -47,7 +47,7 @@ Remember to check the settings [!example] before you continue.
 To write your own text inside the pill, add it in curly braces:
 
 ```md preview
-Want an [!example]{inline callout}? It sits inside the sentence.
+Want an [!example]{inline callout}? Add `[!type]{text}` inside a sentence.
 ```
 
 The `{` must touch the closing `]`.
