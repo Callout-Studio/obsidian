@@ -53,7 +53,7 @@ You can change:
 
 The icon and spacing scale with the text, and the pill stays centered in its line.
 
-Click the pill in the preview to see its Markdown.
+Click the pill in the preview to see its Markdown. On a phone or tablet, tap it; no keyboard opens.
 
 ## Block callouts
 

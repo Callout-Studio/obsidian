@@ -214,6 +214,21 @@ in a real note, in whatever theme is active - not an approximation.
   "blocked" means is
   [`src/settings/previewReadOnly.ts`](../../src/settings/previewReadOnly.ts),
   and it is worth reading before touching it - see below.
+- **On a phone or tablet the keyboard and Obsidian's toolbar stay down.** The
+  caret needs a `contenteditable`, and a focused one raises the virtual
+  keyboard. With `Platform.isMobile`, `EmbeddableMarkdownEditor` passes
+  `keepKeyboardDown`, which adds `inputmode="none"` beside the
+  `tabindex="-1"`: a tap still focuses and reveals the markdown, with no
+  keyboard. Obsidian's mobile toolbar shows whenever
+  `workspace.activeEditor.editor.hasFocus()` (on iOS with no keyboard at all;
+  on Android only while one is up), and the editor's shared focus handler
+  has just made the preview that active editor. So the preview also passes
+  `onFocus`, which calls `releaseActiveEditor` at once. That handler sits at
+  `Prec.lowest` so it runs after core's: before it, the release would be
+  undone in the same event. Core's `mobileToolbar.update()` is debounced, so
+  it reads the empty slot and keeps the toolbar hidden. A computer gets
+  neither, and text fields and notes are untouched: both live on the
+  preview's own view only.
 - **Graceful degradation**: the embed API is explicitly undocumented and may
   change out from under the plugin. If constructing it throws, the preview
   falls back to a static (non-editable) `MarkdownRenderer.render()` pass -

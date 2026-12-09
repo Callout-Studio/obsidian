@@ -29,6 +29,21 @@
  * and it would be wrong: with no caret there is no cursor position, and Live
  * Preview reveals a line's raw markdown by cursor position. The preview would
  * stop being a preview of anything.
+ *
+ * ## On a phone or tablet
+ *
+ * The same `contenteditable` that keeps the caret also tells the phone there
+ * is text to type, so a tap used to raise the keyboard over half the screen —
+ * for a surface that refuses every key. {@link ReadOnlyPreviewOptions.keepKeyboardDown}
+ * adds `inputmode="none"`, the standard way to keep focus and the caret (so
+ * the tap still reveals the markdown) without a virtual keyboard.
+ *
+ * Obsidian then still shows its own mobile toolbar: core shows it whenever
+ * `workspace.activeEditor.editor.hasFocus()`, and the editor's shared focus
+ * handler has just made the preview that active editor (on iOS with no
+ * keyboard at all; on Android only while one is up). {@link ReadOnlyPreviewOptions.onFocus}
+ * is how the owner hands that slot straight back. Both are the caller's
+ * choice, so this module stays plain CodeMirror and knows nothing of devices.
  */
 import { EditorState, Prec, type Extension } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
@@ -63,6 +78,16 @@ export interface ReadOnlyPreviewOptions {
 	 * module's.
 	 */
 	onBlur?: () => void;
+	/**
+	 * Keep the virtual keyboard down when the preview takes focus
+	 * (`inputmode="none"`). The owner passes `Platform.isMobile`.
+	 */
+	keepKeyboardDown?: boolean;
+	/**
+	 * Invoked when the editor gains focus, *after* Obsidian's own focus
+	 * handler has made it the app's `activeEditor`. Mirrors {@link onBlur}.
+	 */
+	onFocus?: () => void;
 }
 
 /**
@@ -76,7 +101,7 @@ export function readOnlyPreviewExtensions(options: ReadOnlyPreviewOptions = {}):
 	extensions: Extension[];
 	gate: PreviewWriteGate;
 } {
-	const { onEditAttempt, onBlur } = options;
+	const { onEditAttempt, onBlur, keepKeyboardDown = false, onFocus } = options;
 
 	let open = false;
 	const gate: PreviewWriteGate = {
@@ -107,8 +132,9 @@ export function readOnlyPreviewExtensions(options: ReadOnlyPreviewOptions = {}):
 		EditorState.readOnly.of(true),
 		// Keeps Obsidian's modal focus-first pass (which skips
 		// `[tabindex="-1"]`) from dropping the caret into a preview when a
-		// popup opens. Clicking still focuses.
-		EditorView.contentAttributes.of({ tabindex: "-1" }),
+		// popup opens. Clicking still focuses. On a phone or tablet,
+		// `inputmode="none"` keeps that focus from raising the keyboard.
+		EditorView.contentAttributes.of(keepKeyboardDown ? { tabindex: "-1", inputmode: "none" } : { tabindex: "-1" }),
 		// The guarantee. Every route that can change the document — menu
 		// commands, `Editor.replaceRange`, another plugin's command, a raw
 		// `view.dispatch` — arrives here.
@@ -123,6 +149,17 @@ export function readOnlyPreviewExtensions(options: ReadOnlyPreviewOptions = {}):
 				return false;
 			},
 		}),
+		// Lowest precedence, so it runs after Obsidian's own focus handler —
+		// the one that installs the preview as `activeEditor`. Run before it,
+		// a release would be undone in the same event.
+		Prec.lowest(
+			EditorView.domEventHandlers({
+				focus: () => {
+					onFocus?.();
+					return false;
+				},
+			}),
+		),
 		// The filter above already guarantees nothing lands; these run at the
 		// highest precedence to stop the *browser's* default as well, so a
 		// paste or a drop never repaints the contenteditable for a frame

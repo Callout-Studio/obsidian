@@ -16,7 +16,7 @@
  * rendering, our heading/inline ViewPlugin, and the injected per-callout CSS —
  * i.e. it renders exactly like a real note, in the active theme, for free.
  */
-import { Component, type App, type Editor, type TFile } from "obsidian";
+import { Component, Platform, type App, type Editor, type TFile } from "obsidian";
 import type { EditorView } from "@codemirror/view";
 import { EditorSelection, StateEffect } from "@codemirror/state";
 import { createEditorOwner, releaseActiveEditor, type EditorOwner } from "./embeddedEditorOwner";
@@ -208,12 +208,20 @@ export class EmbeddableMarkdownEditor {
 	 *
 	 * On blur the caret is parked at the end of the document (see
 	 * {@link parkCursor} for why it must not idle inside a callout).
+	 *
+	 * On a phone or tablet a tap focuses the preview without raising the
+	 * keyboard, and the preview gives the `activeEditor` slot back at once, so
+	 * Obsidian's mobile toolbar (shown for a focused active editor) stays away
+	 * too. Text fields elsewhere are untouched: both apply to this editor only.
 	 */
 	private applyReadOnly(onEditAttempt?: () => void): void {
 		const cm = this.cm;
 		if (!cm) return;
+		const mobile = Platform.isMobile;
 		const { extensions, gate } = readOnlyPreviewExtensions({
 			onEditAttempt,
+			keepKeyboardDown: mobile,
+			onFocus: mobile ? () => releaseActiveEditor(this.app, this.owner) : undefined,
 			onBlur: () => {
 				// Focus is what made this the app's active editor, and losing
 				// it is what makes that untrue. Releasing here narrows the

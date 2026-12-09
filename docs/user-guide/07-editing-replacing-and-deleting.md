@@ -48,6 +48,8 @@ Only the previews in the editor change while you work. Your notes keep showing t
 
 The preview also shows what your theme, snippets and Obsidian add to the callout by its name.
 
+On a phone or tablet, tapping the preview shows its Markdown without opening the keyboard.
+
 ### Reset a built-in callout
 
 Changed IDs, icons, colors and icon adjustments each get a small return arrow. An adjustment arrow resets only its own format.

@@ -33,6 +33,7 @@
 import assert from "node:assert";
 import { describe, it } from "node:test";
 import { EditorSelection, EditorState, StateEffect, type Extension, type TransactionSpec } from "@codemirror/state";
+import { EditorView } from "@codemirror/view";
 import { readOnlyPreviewExtensions } from "../src/settings/previewReadOnly";
 
 const DOC = "> [!note] Note\n> body\n\ntail";
@@ -195,5 +196,51 @@ describe("the write gate", () => {
 
 	it("is closed to begin with", () => {
 		assert.strictEqual(harness().gate.isOpen, false);
+	});
+});
+
+/* -------------------------------------------------------------------------- */
+/* Phones and tablets                                                         */
+/* -------------------------------------------------------------------------- */
+
+/** Every attribute the extensions put on `.cm-content`, merged in order. */
+function contentAttrs(options: Parameters<typeof readOnlyPreviewExtensions>[0]): Record<string, string> {
+	const { extensions } = readOnlyPreviewExtensions(options);
+	const state = EditorState.create({ doc: DOC, extensions: extensions as Extension });
+	const merged: Record<string, string> = {};
+	for (const source of state.facet(EditorView.contentAttributes)) {
+		if (typeof source === "object") Object.assign(merged, source);
+	}
+	return merged;
+}
+
+describe("on a phone or tablet", () => {
+	it("keeps the keyboard down with inputmode=none", () => {
+		// A tap still focuses the preview, so it still reveals the markdown;
+		// `inputmode="none"` is what stops the phone raising a keyboard for a
+		// surface that refuses every key.
+		const attrs = contentAttrs({ keepKeyboardDown: true });
+		assert.strictEqual(attrs.inputmode, "none");
+		assert.strictEqual(attrs.tabindex, "-1");
+	});
+
+	it("leaves the desktop preview without an inputmode", () => {
+		// The default, and what a computer gets: nothing about input changes.
+		assert.strictEqual(contentAttrs({}).inputmode, undefined);
+		assert.strictEqual(contentAttrs({ keepKeyboardDown: false }).inputmode, undefined);
+		assert.strictEqual(contentAttrs({}).tabindex, "-1");
+	});
+
+	it("still blocks edits with both phone options on", () => {
+		let focused = 0;
+		const { extensions } = readOnlyPreviewExtensions({
+			keepKeyboardDown: true,
+			onFocus: () => focused++,
+		});
+		const state = EditorState.create({ doc: DOC, extensions: extensions as Extension });
+		assert.strictEqual(state.readOnly, true);
+		assert.strictEqual(state.update({ changes: { from: 0, insert: "x" } }).state.doc.toString(), DOC);
+		// The focus hook is a DOM event; building the state never calls it.
+		assert.strictEqual(focused, 0);
 	});
 });

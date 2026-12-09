@@ -455,6 +455,13 @@ no-guard case keeps it. `tests/cssInjectorThemeSurface.test.ts` pins both.
   [Settings UI § where the cursor lands](16-settings-ui-and-modals.md#where-the-cursor-lands).
   The Hotkeys-settings DOM fallback may fill its query on mobile, but it must
   not focus or select the field there.
+- **A tap on a settings preview must not raise the keyboard or Obsidian's
+  toolbar.** On mobile the preview carries `inputmode="none"` and hands
+  `activeEditor` back on focus (`keepKeyboardDown` / `onFocus` in
+  `previewReadOnly.ts`). Keep both, and keep the focus hook at
+  `Prec.lowest`. Don't reach for `EditorView.editable.of(false)` instead: it
+  would also stop the tap revealing the markdown. See
+  [Callout editor § the live preview](14-callout-editor.md#the-live-preview).
 
 ## Backward compatibility constraints
 
