@@ -1345,8 +1345,6 @@ export const pl: Record<string, string> = {
 		"Twoje ustawienia zostały zapisane, ale nie udało się zaktualizować kopii odzyskiwania na tym urządzeniu. Sprawdź dostępne miejsce na tym urządzeniu. Callout Studio spróbuje ponownie przy Twojej następnej zmianie.",
 	"notice.blockedWhilePaused":
 		"Zapisywanie jest wstrzymane, więc ta zmiana nie może zostać teraz zachowana. Najpierw rozwiąż problem z zapisem pokazany w ustawieniach Callout Studio.",
-	"welcome.syncNote":
-		"Używasz już Callout Studio na innym urządzeniu? Poczekaj najpierw, aż Twoja usługa synchronizacji zakończy pracę. Twoje callouty i ustawienia pojawią się tutaj, gdy tylko dotrą.",
 	"settings.resetBackupFailed":
 		"Nic nie zostało zresetowane: nie udało się najpierw zapisać kopii zapasowej bieżącej konfiguracji. Sprawdź dostępne miejsce, a następnie spróbuj ponownie.",
 	"settings.resetNotSaved":

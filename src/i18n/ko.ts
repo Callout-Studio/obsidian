@@ -1329,8 +1329,6 @@ export const ko: Record<string, string> = {
 		"설정은 저장되었지만 이 기기의 복구 사본은 업데이트할 수 없었습니다. 이 기기의 사용 가능한 저장 공간을 확인하세요. Callout Studio가 다음 변경 시 다시 시도합니다.",
 	"notice.blockedWhilePaused":
 		"저장이 일시 중지되어 있어 지금은 이 변경 사항을 유지할 수 없습니다. Callout Studio 설정에 표시된 저장 문제를 먼저 해결하세요.",
-	"welcome.syncNote":
-		"이미 다른 기기에서 Callout Studio를 사용 중이신가요? 먼저 동기화 서비스가 끝나도록 두세요. 콜아웃과 설정은 도착하는 즉시 여기에 나타납니다.",
 	"settings.resetBackupFailed":
 		"아무것도 초기화되지 않았습니다. 현재 설정의 백업을 먼저 저장할 수 없었습니다. 사용 가능한 저장 공간을 확인한 후 다시 시도하세요.",
 	"settings.resetNotSaved":

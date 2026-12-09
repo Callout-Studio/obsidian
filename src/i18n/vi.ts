@@ -1345,8 +1345,6 @@ export const vi: Record<string, string> = {
 		"Cài đặt của bạn đã được lưu, nhưng bản sao khôi phục của thiết bị này không thể được cập nhật. Kiểm tra bộ nhớ khả dụng trên thiết bị này. Callout Studio sẽ thử lại vào lần thay đổi tiếp theo của bạn.",
 	"notice.blockedWhilePaused":
 		"Việc lưu đang tạm dừng, nên thay đổi này không thể được giữ lại ngay bây giờ. Trước tiên hãy giải quyết vấn đề lưu được hiển thị trong cài đặt Callout Studio.",
-	"welcome.syncNote":
-		"Đã sử dụng Callout Studio trên thiết bị khác? Hãy để dịch vụ đồng bộ hóa của bạn hoàn tất trước. Các callout và cài đặt của bạn sẽ xuất hiện ở đây khi chúng đến.",
 	"settings.resetBackupFailed":
 		"Không có gì được đặt lại: không thể lưu bản sao lưu của thiết lập hiện tại của bạn trước. Kiểm tra bộ nhớ khả dụng, sau đó thử lại.",
 	"settings.resetNotSaved":

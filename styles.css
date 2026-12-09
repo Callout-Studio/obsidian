@@ -6739,15 +6739,6 @@ body.cs-anim-window .cs-heading-callout:not(.cm-line) {
 	line-height: 1.5;
 }
 
-/* Shown only on a launch that found no settings file: it may be a new device
-   whose synced settings have not arrived yet. */
-.cs-welcome-sync-note {
-	margin: var(--size-4-3) 0 0;
-	font-size: var(--font-ui-small);
-	color: var(--text-faint);
-	line-height: 1.5;
-}
-
 .cs-welcome-right {
 	min-width: 0;
 	display: flex;

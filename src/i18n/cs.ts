@@ -1330,8 +1330,6 @@ export const cs: Record<string, string> = {
 		"Vaše nastavení bylo uloženo, ale záložní kopii pro obnovu na tomto zařízení se nepodařilo aktualizovat. Zkontrolujte dostupný úložný prostor na tomto zařízení. Callout Studio to zkusí znovu při vaší příští změně.",
 	"notice.blockedWhilePaused":
 		"Ukládání je pozastaveno, takže tuto změnu nyní nelze zachovat. Nejprve vyřešte problém s ukládáním zobrazený v nastavení Callout Studia.",
-	"welcome.syncNote":
-		"Už používáte Callout Studio na jiném zařízení? Nechte nejprve synchronizační službu doběhnout. Vaše callouty a nastavení se zde objeví, jakmile dorazí.",
 	"settings.resetBackupFailed":
 		"Nic nebylo resetováno: nejprve se nepodařilo uložit zálohu vaší aktuální konfigurace. Zkontrolujte dostupný úložný prostor a poté to zkuste znovu.",
 	"settings.resetNotSaved":

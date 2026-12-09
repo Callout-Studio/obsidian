@@ -1379,8 +1379,6 @@ export const fr: Record<string, string> = {
 		"Vos paramètres ont été enregistrés, mais la copie de récupération de cet appareil n'a pas pu être mise à jour. Vérifiez l'espace de stockage disponible sur cet appareil. Callout Studio réessaiera lors de votre prochaine modification.",
 	"notice.blockedWhilePaused":
 		"L'enregistrement est en pause, cette modification ne peut donc pas être conservée pour le moment. Résolvez d'abord le problème d'enregistrement affiché dans les paramètres de Callout Studio.",
-	"welcome.syncNote":
-		"Vous utilisez déjà Callout Studio sur un autre appareil ? Laissez d'abord votre service de synchronisation se terminer. Vos callouts et paramètres apparaîtront ici dès leur arrivée.",
 	"settings.resetBackupFailed":
 		"Rien n'a été réinitialisé : une sauvegarde de votre configuration actuelle n'a pas pu être enregistrée au préalable. Vérifiez l'espace de stockage disponible, puis réessayez.",
 	"settings.resetNotSaved":

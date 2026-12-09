@@ -3382,11 +3382,9 @@ Releases up to 3.1.0 open `docs/user-guide` on GitHub at revision
 `fa1c8e29aa1f9a40b7a90226d12197c6fe96f1f4` instead: the guide as it was on
 2026-10-04.
 
-Only the automatic first-launch welcome (`new WelcomeModal(plugin, true)`) adds
-`welcome.syncNote` below the tagline: a user joining from another device should
-let sync finish, and their setup appears once it arrives. It is informational;
-the [genesis rule](08-settings-sync-and-recovery.md#a-devices-first-file)
-is what keeps this device's defaults from overwriting that setup.
+The welcome carries no sync hint. A user joining from another device is
+protected by the [genesis rule](08-settings-sync-and-recovery.md#a-devices-first-file),
+which keeps this device's defaults from overwriting the synced setup.
 
 #### Its own demo callout
 

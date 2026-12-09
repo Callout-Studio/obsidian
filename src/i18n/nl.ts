@@ -1362,8 +1362,6 @@ export const nl: Record<string, string> = {
 		"Je instellingen zijn opgeslagen, maar de herstelkopie van dit apparaat kon niet worden bijgewerkt. Controleer de beschikbare opslagruimte op dit apparaat. Callout Studio probeert het opnieuw bij je volgende wijziging.",
 	"notice.blockedWhilePaused":
 		"Opslaan is gepauzeerd, dus deze wijziging kan nu niet worden bewaard. Los eerst het opslagprobleem op dat in de Callout Studio-instellingen wordt getoond.",
-	"welcome.syncNote":
-		"Gebruik je Callout Studio al op een ander apparaat? Laat je synchronisatiedienst eerst afronden. Je callouts en instellingen verschijnen hier zodra ze aankomen.",
 	"settings.resetBackupFailed":
 		"Er is niets gereset: er kon geen back-up van je huidige configuratie worden opgeslagen. Controleer de beschikbare opslagruimte en probeer het opnieuw.",
 	"settings.resetNotSaved":

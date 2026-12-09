@@ -1337,8 +1337,6 @@ export const tr: Record<string, string> = {
 		"Ayarlarınız kaydedildi, ancak bu cihazın kurtarma kopyası güncellenemedi. Bu cihazdaki kullanılabilir depolamayı kontrol edin. Callout Studio, bir sonraki değişikliğinizde tekrar dener.",
 	"notice.blockedWhilePaused":
 		"Kaydetme duraklatıldığından, bu değişiklik şu anda korunamıyor. Önce Callout Studio ayarlarında gösterilen kaydetme sorununu çözün.",
-	"welcome.syncNote":
-		"Callout Studio'yu başka bir cihazda zaten mi kullanıyorsunuz? Önce senkronizasyon hizmetinizin tamamlanmasına izin verin. Callout'larınız ve ayarlarınız geldiğinde burada görünecek.",
 	"settings.resetBackupFailed":
 		"Hiçbir şey sıfırlanmadı: mevcut kurulumunuzun bir yedeği önce kaydedilemedi. Kullanılabilir depolamayı kontrol edin, ardından tekrar deneyin.",
 	"settings.resetNotSaved":

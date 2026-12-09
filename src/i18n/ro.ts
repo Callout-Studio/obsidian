@@ -1353,8 +1353,6 @@ export const ro: Record<string, string> = {
 		"Setările tale au fost salvate, dar copia de recuperare a acestui dispozitiv nu a putut fi actualizată. Verifică spațiul de stocare disponibil pe acest dispozitiv. Callout Studio va încerca din nou la următoarea ta modificare.",
 	"notice.blockedWhilePaused":
 		"Salvarea este întreruptă, așa că această modificare nu poate fi păstrată acum. Rezolvă mai întâi problema de salvare afișată în setările Callout Studio.",
-	"welcome.syncNote":
-		"Folosești deja Callout Studio pe alt dispozitiv? Lasă serviciul tău de sincronizare să se termine mai întâi. Callout-urile și setările tale vor apărea aici imediat ce ajung.",
 	"settings.resetBackupFailed":
 		"Nu a fost resetat nimic: nu s-a putut salva mai întâi un backup al configurației curente. Verifică spațiul de stocare disponibil, apoi încearcă din nou.",
 	"settings.resetNotSaved":

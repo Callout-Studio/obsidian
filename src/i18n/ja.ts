@@ -1345,8 +1345,6 @@ export const ja: Record<string, string> = {
 		"設定は保存されましたが、この端末の復元用コピーを更新できませんでした。この端末で利用可能なストレージを確認してください。Callout Studioは次回の変更時に再試行します。",
 	"notice.blockedWhilePaused":
 		"保存が一時停止しているため、この変更は今は保持できません。まずCallout Studioの設定に表示されている保存の問題を解決してください。",
-	"welcome.syncNote":
-		"他の端末ですでにCallout Studioを使っていますか？まず同期サービスを完了させてください。calloutと設定は到着次第ここに表示されます。",
 	"settings.resetBackupFailed":
 		"何もリセットされませんでした。現在の設定一式のバックアップを先に保存できませんでした。利用可能なストレージを確認してから再試行してください。",
 	"settings.resetNotSaved":

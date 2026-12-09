@@ -1375,8 +1375,6 @@ export const de: Record<string, string> = {
 		"Deine Einstellungen wurden gespeichert, aber die Wiederherstellungskopie dieses Geräts konnte nicht aktualisiert werden. Prüfe den verfügbaren Speicherplatz auf diesem Gerät. Callout Studio versucht es bei deiner nächsten Änderung erneut.",
 	"notice.blockedWhilePaused":
 		"Das Speichern ist pausiert, daher kann diese Änderung gerade nicht übernommen werden. Behebe zuerst das in den Callout-Studio-Einstellungen angezeigte Speicherproblem.",
-	"welcome.syncNote":
-		"Nutzt du Callout Studio bereits auf einem anderen Gerät? Lass deinen Sync-Dienst zuerst abschließen. Deine Callouts und Einstellungen erscheinen hier, sobald sie ankommen.",
 	"settings.resetBackupFailed":
 		"Es wurde nichts zurückgesetzt: Ein Backup deiner aktuellen Konfiguration konnte nicht zuerst gespeichert werden. Prüfe den verfügbaren Speicherplatz, und versuche es dann erneut.",
 	"settings.resetNotSaved":

@@ -1316,8 +1316,6 @@ export const nb: Record<string, string> = {
 		"Innstillingene dine ble lagret, men denne enhetens gjenopprettingskopi kunne ikke oppdateres. Sjekk tilgjengelig lagringsplass på denne enheten. Callout Studio prøver igjen ved din neste endring.",
 	"notice.blockedWhilePaused":
 		"Lagring er satt på pause, så denne endringen kan ikke beholdes akkurat nå. Løs lagringsproblemet vist i Callout Studio-innstillingene først.",
-	"welcome.syncNote":
-		"Bruker du allerede Callout Studio på en annen enhet? La synkroniseringstjenesten din fullføre først. Calloutene og innstillingene dine vises her så snart de ankommer.",
 	"settings.resetBackupFailed":
 		"Ingenting ble tilbakestilt: en sikkerhetskopi av ditt nåværende oppsett kunne ikke lagres først. Sjekk tilgjengelig lagringsplass, og prøv igjen.",
 	"settings.resetNotSaved":

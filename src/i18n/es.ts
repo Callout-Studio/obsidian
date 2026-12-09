@@ -1359,8 +1359,6 @@ export const es: Record<string, string> = {
 		"Tu configuración se guardó, pero la copia de recuperación de este dispositivo no se pudo actualizar. Comprueba el almacenamiento disponible en este dispositivo. Callout Studio lo vuelve a intentar con tu próximo cambio.",
 	"notice.blockedWhilePaused":
 		"El guardado está en pausa, así que este cambio no se puede conservar ahora mismo. Resuelve primero el problema de guardado que se muestra en los ajustes de Callout Studio.",
-	"welcome.syncNote":
-		"¿Ya usas Callout Studio en otro dispositivo? Deja que tu servicio de sincronización termine primero. Tus callouts y configuración aparecerán aquí en cuanto lleguen.",
 	"settings.resetBackupFailed":
 		"No se restableció nada: no se pudo guardar primero una copia de seguridad de tu configuración actual. Comprueba el almacenamiento disponible, y vuelve a intentarlo.",
 	"settings.resetNotSaved":

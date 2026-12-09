@@ -1232,8 +1232,6 @@ export const zhTW: Record<string, string> = {
 	"notice.recoveryCopyStale":
 		"你的設定已儲存，但這部裝置的復原副本未能更新。請檢查這部裝置上的可用儲存空間。Callout Studio 會在你下次變更時重試。",
 	"notice.blockedWhilePaused": "儲存已暫停，因此此變更目前無法保留。請先解決 Callout Studio 設定中顯示的儲存問題。",
-	"welcome.syncNote":
-		"已經在另一部裝置上使用 Callout Studio？請先讓你的同步服務完成同步。你的 callout 和設定到達後會顯示在這裡。",
 	"settings.resetBackupFailed": "未重設任何內容：無法先儲存你目前設定的備份。請檢查可用儲存空間，然後重試。",
 	"settings.resetNotSaved":
 		"重設已顯示，但尚未能儲存，因此你的設定檔仍保留先前的設定。請查看 Callout Studio 設定中的儲存狀態。",

@@ -1324,8 +1324,6 @@ export const ms: Record<string, string> = {
 		"Tetapan anda telah disimpan, tetapi salinan pemulihan peranti ini tidak dapat dikemas kini. Semak storan yang tersedia pada peranti ini. Callout Studio akan cuba lagi pada perubahan seterusnya anda.",
 	"notice.blockedWhilePaused":
 		"Penyimpanan dijeda, jadi perubahan ini tidak dapat disimpan buat masa ini. Selesaikan dahulu masalah penyimpanan yang ditunjukkan dalam tetapan Callout Studio.",
-	"welcome.syncNote":
-		"Sudah menggunakan Callout Studio pada peranti lain? Biarkan perkhidmatan penyegerakan anda selesai dahulu. Callout dan tetapan anda akan muncul di sini sebaik sahaja ia tiba.",
 	"settings.resetBackupFailed":
 		"Tiada yang ditetapkan semula: sandaran persediaan semasa anda tidak dapat disimpan dahulu. Semak storan yang tersedia, kemudian cuba lagi.",
 	"settings.resetNotSaved":

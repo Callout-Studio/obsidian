@@ -42,14 +42,7 @@ export class WelcomeModal extends Modal {
 	/** Unbinds the mascot's wink from the pointer. */
 	private unbindMascot: () => void = () => {};
 
-	/**
-	 * @param freshLaunch the launch found no settings file. That is also what a
-	 *   new device looks like before its synced settings arrive, so say so.
-	 */
-	constructor(
-		private readonly plugin: SettingsTabPlugin,
-		private readonly freshLaunch = false,
-	) {
+	constructor(private readonly plugin: SettingsTabPlugin) {
 		super(plugin.app);
 	}
 
@@ -74,12 +67,6 @@ export class WelcomeModal extends Modal {
 			cls: "cs-welcome-tagline",
 			text: t("welcome.tagline"),
 		});
-		if (this.freshLaunch) {
-			left.createEl("p", {
-				cls: "cs-welcome-sync-note",
-				text: t("welcome.syncNote"),
-			});
-		}
 
 		// ── Right column: self-describing live preview ─────────────────
 		const right = panel.createDiv({ cls: "cs-welcome-right" });

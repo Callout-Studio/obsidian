@@ -1337,8 +1337,6 @@ export const sv: Record<string, string> = {
 		"Dina inställningar sparades, men den här enhetens återställningskopia kunde inte uppdateras. Kontrollera tillgängligt lagringsutrymme på den här enheten. Callout Studio försöker igen vid din nästa ändring.",
 	"notice.blockedWhilePaused":
 		"Sparandet är pausat, så den här ändringen kan inte behållas just nu. Lös sparandeproblemet som visas i Callout Studios inställningar först.",
-	"welcome.syncNote":
-		"Använder du redan Callout Studio på en annan enhet? Låt din synktjänst bli klar först. Dina callouts och inställningar visas här när de anländer.",
 	"settings.resetBackupFailed":
 		"Inget återställdes: en säkerhetskopia av din nuvarande uppsättning kunde inte sparas först. Kontrollera tillgängligt lagringsutrymme och försök igen.",
 	"settings.resetNotSaved":

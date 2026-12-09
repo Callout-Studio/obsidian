@@ -61,5 +61,5 @@ export async function maybeShowWelcomeOnLaunch(plugin: WelcomeHost, isFreshInsta
 	plugin.localState.markWelcomeSeen();
 	armCompetitorImportBanner(plugin);
 	plugin.settings.welcomeSeen = true;
-	await new WelcomeModal(plugin, true).prompt();
+	await new WelcomeModal(plugin).prompt();
 }

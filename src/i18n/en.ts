@@ -397,8 +397,6 @@ export const en: Record<string, string> = {
 	// Welcome / splash screen (shown once on first load; reopen via header icon)
 	"welcome.title": "Welcome to Callout Studio!",
 	"welcome.tagline": "Your complete solution for creating, styling and managing Obsidian callouts.",
-	"welcome.syncNote":
-		"Already use Callout Studio on another device? Let your sync service finish first. Your callouts and settings appear here once they arrive.",
 	"importBanner.message": "We noticed you are using {{plugins}}. Would you like to import your callouts?",
 	"importBanner.action": "Import",
 	"importBanner.dismiss": "Dismiss",

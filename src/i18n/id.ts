@@ -1345,8 +1345,6 @@ export const id: Record<string, string> = {
 		"Pengaturan Anda telah disimpan, tetapi salinan pemulihan perangkat ini tidak dapat diperbarui. Periksa penyimpanan yang tersedia di perangkat ini. Callout Studio akan mencoba lagi pada perubahan berikutnya.",
 	"notice.blockedWhilePaused":
 		"Penyimpanan dijeda, sehingga perubahan ini tidak dapat disimpan saat ini. Selesaikan dahulu masalah penyimpanan yang ditampilkan di pengaturan Callout Studio.",
-	"welcome.syncNote":
-		"Sudah menggunakan Callout Studio di perangkat lain? Biarkan layanan sinkronisasi Anda selesai terlebih dahulu. Callout dan pengaturan Anda akan muncul di sini setelah tiba.",
 	"settings.resetBackupFailed":
 		"Tidak ada yang direset: cadangan konfigurasi Anda saat ini tidak dapat disimpan terlebih dahulu. Periksa penyimpanan yang tersedia, lalu coba lagi.",
 	"settings.resetNotSaved":

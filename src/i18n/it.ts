@@ -1366,8 +1366,6 @@ export const it: Record<string, string> = {
 		"Le tue impostazioni sono state salvate, ma la copia di ripristino di questo dispositivo non ha potuto essere aggiornata. Controlla lo spazio di archiviazione disponibile su questo dispositivo. Callout Studio riproverà alla tua prossima modifica.",
 	"notice.blockedWhilePaused":
 		"Il salvataggio è in pausa, quindi questa modifica non può essere mantenuta in questo momento. Risolvi prima il problema di salvataggio mostrato nelle impostazioni di Callout Studio.",
-	"welcome.syncNote":
-		"Usi già Callout Studio su un altro dispositivo? Lascia che il tuo servizio di sincronizzazione finisca prima. I tuoi callout e impostazioni appariranno qui non appena arrivano.",
 	"settings.resetBackupFailed":
 		"Nulla è stato reimpostato: non è stato possibile salvare prima un backup della tua configurazione attuale. Controlla lo spazio di archiviazione disponibile, poi riprova.",
 	"settings.resetNotSaved":

@@ -1313,8 +1313,6 @@ export const da: Record<string, string> = {
 		"Dine indstillinger blev gemt, men denne enheds gendannelseskopi kunne ikke opdateres. Tjek ledig lagerplads på denne enhed. Callout Studio prøver igen ved din næste ændring.",
 	"notice.blockedWhilePaused":
 		"Gemning er sat på pause, så denne ændring kan ikke gemmes lige nu. Løs det gemmeproblem, der vises i Callout Studios indstillinger, først.",
-	"welcome.syncNote":
-		"Bruger du allerede Callout Studio på en anden enhed? Lad din synkroniseringstjeneste blive færdig først. Dine callouts og indstillinger vises her, når de ankommer.",
 	"settings.resetBackupFailed":
 		"Intet blev nulstillet: en backup af din nuværende opsætning kunne ikke gemmes først. Tjek ledig lagerplads, og prøv så igen.",
 	"settings.resetNotSaved":

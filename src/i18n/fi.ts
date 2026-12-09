@@ -1334,8 +1334,6 @@ export const fi: Record<string, string> = {
 		"Asetuksesi tallennettiin, mutta tämän laitteen palautuskopiota ei voitu päivittää. Tarkista tämän laitteen käytettävissä oleva tallennustila. Callout Studio yrittää uudelleen seuraavan muutoksesi yhteydessä.",
 	"notice.blockedWhilePaused":
 		"Tallennus on keskeytetty, joten tätä muutosta ei voida säilyttää juuri nyt. Ratkaise ensin Callout Studion asetuksissa näkyvä tallennusongelma.",
-	"welcome.syncNote":
-		"Käytätkö jo Callout Studiota toisella laitteella? Anna synkronointipalvelusi valmistua ensin. Calloutisi ja asetuksesi ilmestyvät tänne, kun ne saapuvat.",
 	"settings.resetBackupFailed":
 		"Mitään ei palautettu: nykyisestä kokonaisuudesta ei voitu ensin tallentaa varmuuskopiota. Tarkista käytettävissä oleva tallennustila ja yritä sitten uudelleen.",
 	"settings.resetNotSaved":

@@ -1361,8 +1361,6 @@ export const hu: Record<string, string> = {
 		"A beállításai mentésre kerültek, de ennek az eszköznek a helyreállítási másolatát nem sikerült frissíteni. Ellenőrizze a rendelkezésre álló tárhelyet ezen az eszközön. A Callout Studio a következő módosításnál újra megpróbálja.",
 	"notice.blockedWhilePaused":
 		"A mentés szüneteltetve van, ezért ez a módosítás jelenleg nem tartható meg. Először oldja meg a Callout Studio beállításaiban megjelenő mentési problémát.",
-	"welcome.syncNote":
-		"Már használja a Callout Studiót egy másik eszközön? Hagyja, hogy a szinkronizálási szolgáltatása előbb befejeződjön. A callout-jai és beállításai megjelennek itt, amint megérkeznek.",
 	"settings.resetBackupFailed":
 		"Semmi nem lett visszaállítva: a jelenlegi konfigurációjáról nem sikerült előbb mentést készíteni. Ellenőrizze a rendelkezésre álló tárhelyet, majd próbálja újra.",
 	"settings.resetNotSaved":
