@@ -54,7 +54,6 @@ describe("ID pills — Obsidian's multi-select pill", () => {
 		const el = pill("spark");
 		assert.ok(el.hasClass("multi-select-pill"));
 		assert.equal(el.getAttribute("tabindex"), "0");
-		assert.equal(el.getAttribute("aria-label"), "spark");
 		assert.equal(el.querySelector(".multi-select-pill-content")?.textContent, "spark");
 		assert.ok(el.querySelector(".multi-select-pill-remove-button"), "an x to remove it");
 	});
@@ -63,12 +62,76 @@ describe("ID pills — Obsidian's multi-select pill", () => {
 		const { pill } = mount({ tags: ["note", "mine"], pinned: "note", readonly: ["note", "seealso"] });
 		const pinned = pill("note");
 		assert.ok(pinned.hasClass("is-pinned"));
-		assert.equal(pinned.getAttribute("aria-label"), t("editor.idLinkedToName"));
 		assert.ok(pinned.querySelector(".multi-select-pill-remove-button.cs-tag-chip-lock"));
 		assert.equal(pinned.querySelector(".cs-tag-chip-remove"), null);
 
 		const { pill: pillOf } = mount({ tags: ["seealso"], readonly: ["seealso"] });
 		assert.equal(pillOf("seealso").querySelector(".multi-select-pill-remove-button"), null);
+	});
+});
+
+describe("ID pills — the tooltip", () => {
+	/**
+	 * Put the pointer on `target` inside `pill` and say what Obsidian would show:
+	 * its listener on the body reads the nearest `aria-label` from the target up.
+	 */
+	const hover = (pill: FakeElement, target: FakeElement, cut: boolean): string | null => {
+		const text = pill.querySelector(".cs-tag-chip-text");
+		assert.ok(text);
+		text.clientWidth = 140;
+		text.scrollWidth = cut ? 260 : 140;
+		target.dispatchEvent({ type: "pointerover", bubbles: true });
+		for (let el: FakeElement | null = target; el; el = el.parentElement) {
+			const label = el.getAttribute("aria-label");
+			if (label !== null) return label;
+		}
+		return null;
+	};
+	const part = (pill: FakeElement, selector: string): FakeElement => {
+		const el = pill.querySelector(selector);
+		assert.ok(el, `no ${selector}`);
+		return el;
+	};
+
+	it("says nothing over an ID that is all there", () => {
+		const { pill } = mount({ tags: ["note", "spark", "seealso"], pinned: "note", readonly: ["seealso"] });
+		for (const id of ["note", "spark", "seealso"]) {
+			const el = pill(id);
+			assert.equal(hover(el, part(el, ".cs-tag-chip-text"), false), null, id);
+		}
+		const spark = pill("spark");
+		assert.equal(hover(spark, part(spark, ".cs-tag-chip-remove"), false), null, "nor over its x");
+	});
+
+	it("gives the whole ID when it is cut short, the pinned one too", () => {
+		const { pill } = mount({ tags: ["note", "spark", "seealso"], pinned: "note", readonly: ["seealso"] });
+		for (const id of ["note", "spark", "seealso"]) {
+			const el = pill(id);
+			assert.equal(hover(el, part(el, ".cs-tag-chip-text"), true), id);
+		}
+	});
+
+	it("goes again when the ID has room", () => {
+		const { pill } = mount({ tags: ["spark"] });
+		const el = pill("spark");
+		const text = part(el, ".cs-tag-chip-text");
+		assert.equal(hover(el, text, true), "spark");
+		assert.equal(hover(el, text, false), null);
+	});
+
+	it("says over the lock what the lock means, whether the ID is cut or not", () => {
+		const { pill } = mount({ tags: ["note"], pinned: "note" });
+		const el = pill("note");
+		const lock = part(el, ".cs-tag-chip-lock");
+		assert.equal(hover(el, lock, false), t("editor.idLinkedToName"));
+		assert.equal(hover(el, lock, true), t("editor.idLinkedToName"));
+	});
+
+	it("follows the pill to its new ID when the name changes", () => {
+		const { pill, input } = mount({ tags: ["old", "mine"], pinned: "old" });
+		input.setPinnedTag("new");
+		const el = pill("new");
+		assert.equal(hover(el, part(el, ".cs-tag-chip-text"), true), "new");
 	});
 });
 

@@ -3722,7 +3722,8 @@ body:not(.is-phone) .cs-command-field > .setting-item-control {
 	margin-inline-start: var(--size-2-1);
 }
 
-/* A long ID ends in "…"; the pill's aria-label shows the whole of it. */
+/* A long ID ends in "…"; the pill then has a tooltip with the whole of it
+   (TagInput.syncPillTooltip). */
 .cs-tag-chip-text {
 	display: block;
 	max-width: 140px;

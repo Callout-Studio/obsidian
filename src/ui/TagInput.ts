@@ -566,21 +566,24 @@ export class TagInput {
 			// keyboard can reach it and remove it (see `onPillKeydown`).
 			attr: { tabindex: "0", "data-tag": tag },
 		});
-		// Long IDs are truncated with an ellipsis in CSS; the full value is
-		// shown on hover. As an aria-label, never a `title` — that draws the OS
-		// tooltip, which stacks with Obsidian's and is inherited by the x inside.
-		// The pinned pill says instead why it has a lock.
-		pillEl.setAttribute("aria-label", isPinned ? t("editor.idLinkedToName") : tag);
 		if (isPinned) pillEl.addClass("is-pinned");
 		if (isReadonly) pillEl.addClass("is-readonly");
 
-		pillEl.createDiv({ cls: "multi-select-pill-content" }).createSpan({ cls: "cs-tag-chip-text", text: tag });
+		const textEl = pillEl
+			.createDiv({ cls: "multi-select-pill-content" })
+			.createSpan({ cls: "cs-tag-chip-text", text: tag });
+		// `pointerover`, not `pointerenter`: Obsidian opens a tooltip from a
+		// `pointerover` listener on the body, so this one, further in, runs just
+		// before it, while `pointerenter` would come after it.
+		pillEl.addEventListener("pointerover", () => this.syncPillTooltip(pillEl, textEl, tag));
 
 		if (isPinned) {
 			// The name-linked primary: the x is replaced by a lock in the same
-			// slot. Clicking it explains why the ID can't be removed.
+			// slot. Its tooltip says what it is; clicking it explains why the ID
+			// can't be removed.
 			const lockEl = pillEl.createDiv({
 				cls: "multi-select-pill-remove-button cs-tag-chip-lock",
+				attr: { "aria-label": t("editor.idLinkedToName") },
 			});
 			setIcon(lockEl, "lock");
 			lockEl.addEventListener("click", (e) => {
@@ -604,6 +607,20 @@ export class TagInput {
 		}
 
 		pillEl.addEventListener("keydown", (e) => this.onPillKeydown(e, tag));
+	}
+
+	/**
+	 * Give the pill a tooltip with the whole ID while CSS shortens it with "…",
+	 * and none while it is all there: a tooltip that repeats what is already on
+	 * screen says nothing. The ids in the settings list follow the same rule
+	 * (`idsLineFit.ts`).
+	 *
+	 * An aria-label, never a `title`: that draws the OS tooltip, which stacks
+	 * with Obsidian's.
+	 */
+	private syncPillTooltip(pillEl: HTMLElement, textEl: HTMLElement, tag: string): void {
+		if (textEl.scrollWidth > textEl.clientWidth) pillEl.setAttribute("aria-label", tag);
+		else pillEl.removeAttribute("aria-label");
 	}
 
 	/** The Notice a press on the pinned pill's lock (or Backspace on it) shows. */

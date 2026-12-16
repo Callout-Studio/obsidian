@@ -1693,6 +1693,16 @@ stood closer to the text (3.2px of visible gap against the x's 4.9px). A theme
 that restyles `.multi-select-pill` for Properties restyles these too, which is
 the point.
 
+A pill has a tooltip only while its ID is cut short: then it gives the whole ID,
+and an ID that is all there says nothing, the same rule as the ids in the
+callout list. `syncPillTooltip` decides when the pointer arrives
+(`scrollWidth > clientWidth`) and sets or removes the pill's `aria-label`. It
+listens for `pointerover`, because Obsidian opens tooltips from a delegated
+`pointerover` listener on the body: the pill's own listener runs before that
+one, and a `pointerenter` listener would run after it. The lock has its own
+tooltip, *Linked to the display name*, so a long pinned ID can be read in full
+from its text.
+
 The keys are Obsidian's multi-select keys: Backspace (and Delete) removes the
 focused pill and focuses the one before it, or the field when none is left;
 ←/→ move in reading order (flipped in a right-to-left language), ↑ goes to
