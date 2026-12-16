@@ -1683,11 +1683,13 @@ The IDs under the IDs field are Obsidian's own pills, on every device
 builds for a list value in Properties (`div.multi-select-pill[tabindex=0] >
 .multi-select-pill-content + .multi-select-pill-remove-button`), and app.css
 draws them from the `--pill-*` tokens: an outline, round ends (`2em`), muted
-text, a small x that turns accent on hover. The plugin adds three things only:
+text, a small x that turns accent on hover. The plugin adds four things only:
 the focus ring re-aimed onto the pill's border (`--pill-focus-width: 100%`,
 `--pill-focus-left-adjust: 0`; Obsidian's default suits the borderless pills
 of a property value), end room for a pill without an x (a built-in's own IDs),
-and the 140px ellipsis cap. The pinned ID's lock sits in the x's slot. A theme
+the 140px ellipsis cap, and 2px before the pinned ID's lock. The lock sits in
+the x's slot, but its drawing fills more of the icon box, so without the 2px it
+stood closer to the text (3.2px of visible gap against the x's 4.9px). A theme
 that restyles `.multi-select-pill` for Properties restyles these too, which is
 the point.
 

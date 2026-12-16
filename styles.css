@@ -3715,6 +3715,13 @@ body:not(.is-phone) .cs-command-field > .setting-item-control {
 	margin-inline-end: var(--pill-padding-x);
 }
 
+/* The pinned ID's lock sits in the x's slot, and its drawing fills more of the
+   icon box than the x does, so it stood closer to the text. This gives both
+   the same visible gap. */
+.cs-tag-chip-lock {
+	margin-inline-start: var(--size-2-1);
+}
+
 /* A long ID ends in "…"; the pill's aria-label shows the whole of it. */
 .cs-tag-chip-text {
 	display: block;

@@ -112,6 +112,9 @@ the other store images. The callout is open (`+`), so the menu has five rows:
 Copy, the two fold states it is not in (closed, non-collapsible), Edit and Open
 settings. (From 2026-10-23 to 2026-10-27 it listed all three fold states with
 the current one checked, six rows; the current state is not offered again now.)
+The scene opens the menu in Live Preview, like the guide's and the website's
+menu pictures: Reading view leaves out the fold rows (`EDITS_NOTE` in
+`src/editor/contextmenu/items.ts`), which fails the capture's five-row check.
 The shared user-guide context-menu asset remains unchanged.
 The menu fragment is clipped to its exact native shell at (405, 150), sized
 227.53 × 151.5 with an 8-pixel corner radius. This excludes the original scene's

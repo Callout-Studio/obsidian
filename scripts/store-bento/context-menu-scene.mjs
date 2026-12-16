@@ -21,15 +21,17 @@ export async function mountContextMenu() {
 	const markdown = "> [!idea]+ Idea\n> Give your ideas room to grow. Keep the next steps together.";
 	const metadata = await mountNote(plugin, markdown, {
 		title: "Right-click an Idea block callout",
-		description: "The production reading processor and CSS render the same saved Purple Idea with lightbulb icon used throughout the store screenshots. The real addItems function assembles five actions for its initially expanded block callout. Installed Obsidian CSS supplies the native menu shell, captured entirely offline with synthetic content.",
+		description: "The production reading processor and CSS render the same saved Purple Idea with lightbulb icon used throughout the store screenshots. The real addItems function assembles five actions for its initially expanded block callout in Live Preview. Installed Obsidian CSS supplies the native menu shell, captured entirely offline with synthetic content.",
 	});
 	const panel = document.querySelector(metadata.selector);
 	const targetEl = panel.querySelector('.callout[data-callout="idea"]');
 	if (!targetEl) throw new Error("Context menu scene requires a rendered Idea block");
 	const editor = { getLine: () => markdown.split("\n")[0], lineCount: () => 2 };
 	const menu = new Menu();
+	// Live Preview, as in the guide's and the website's menu pictures: Reading
+	// view leaves out the rows that edit the note (EDITS_NOTE, contextmenu/items.ts).
 	addItems(plugin, menu, {
-		id: "idea", role: "regular", editor, view: null, surface: "reading", targetEl,
+		id: "idea", role: "regular", editor, view: null, surface: "live-preview", targetEl,
 		callout: { id: "idea", headerLine: 0, prefix: "> ", quoteDepth: 1 },
 	});
 	const rect = targetEl.getBoundingClientRect();

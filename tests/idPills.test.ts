@@ -162,6 +162,12 @@ describe("ID pills — what styles.css adds", () => {
 		assert.match(body, /margin-inline-end:\s*var\(--pill-padding-x\)/);
 	});
 
+	it("moves the lock off the text, and leaves the x where Obsidian puts it", () => {
+		const body = ruleBody(".cs-tag-chip-lock") ?? "";
+		assert.match(body, /margin-inline-start:\s*var\(--size-2-1\)/);
+		assert.equal(ruleBody(".cs-tag-chip-remove"), undefined, "the x is Obsidian's own");
+	});
+
 	it("keeps a long ID to one line with an ellipsis", () => {
 		const body = ruleBody(".cs-tag-chip-text") ?? "";
 		assert.match(body, /max-width:\s*140px/);

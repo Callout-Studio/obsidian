@@ -251,7 +251,6 @@ describe("class names in styles.css and src/ agree", () => {
 		"cs-icon-adjust-reset", // finds an icon-adjustment group's ↺ in tests; Obsidian draws the button, cs-reset-idle hides it
 		"cs-group-reset", // finds a settings box's heading ↺ to dim it (declarative/rowParts.ts); Obsidian draws the button
 		"cs-tag-chip-remove", // finds an ID pill's x in tests; Obsidian's .multi-select-pill-remove-button draws it
-		"cs-tag-chip-lock", // finds the pinned ID's lock in tests; it sits in Obsidian's remove-button slot
 		"callout-studio-replace-search", // finds Replace's search box in tests and scenes; Obsidian's .search-input-container rules draw it
 		"cs-quick-insert-search", // finds Quick insert's search box in tests; Obsidian's .search-input-container rules draw it
 		"cs-icon-libraries", // Manage icon libraries' body, a hook for tests and snippets; its groups are Obsidian's SettingGroups
