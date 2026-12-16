@@ -6,6 +6,7 @@ import { resolveCurrentModeColors } from "../src/ui/ColorCircles";
 import { ListboxPopup } from "../src/ui/listboxPopup";
 import { asEl, el, fakeDom } from "./support/fakeDom";
 import type { FakeElement } from "./support/fakeDom";
+import { readRepoFile } from "./support/sourceScan";
 
 const DELETED_LABEL = "Deleted color";
 const FORM_COLORS = { accent: "#a14571", bg: "#f4dae5" };
@@ -320,6 +321,20 @@ describe("PaletteCombobox — the New palette row", () => {
 		assert.strictEqual(h.rows().length, 1);
 		assert.strictEqual(h.menu.querySelector(".callout-studio-suggestion-create-new"), null);
 		assert.strictEqual(h.menu.querySelector(".cs-combobox-separator"), null);
+	});
+});
+
+describe("PaletteCombobox — the circles' distance from the name", () => {
+	it("is the same in the field as in the list under it", () => {
+		const css = readRepoFile("styles.css");
+		const gapOf = (selector: string): string | undefined => {
+			const at = css.indexOf(`\n${selector} {`);
+			assert.ok(at >= 0, `no rule for ${selector}`);
+			return /\bgap:\s*([^;]+);/.exec(css.slice(at, css.indexOf("}", at)))?.[1];
+		};
+		const inList = gapOf(".cs-combobox-option");
+		assert.ok(inList);
+		assert.strictEqual(gapOf(".cs-palette-combobox .cs-dropdown-field.dropdown"), inList);
 	});
 });
 

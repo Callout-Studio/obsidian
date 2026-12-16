@@ -243,7 +243,6 @@ describe("class names in styles.css and src/ agree", () => {
 		"cs-occurrences-location", // per-view hook; shared cs-sidebar-location supplies its typography
 		"cs-combobox-iconless-option", // a test hook for the row with no icon; the shared .cs-combobox-option paints it
 		"cs-combobox-input", // finds a picker's search box in tests; Obsidian's .search-input-container rules draw it
-		"cs-palette-combobox", // finds the Color row's picker in tests; Obsidian's .dropdown draws its field
 		"cs-select-button", // finds a SelectDropdown's icon button in tests; its caller dresses it (.cs-footer-tile, .clickable-icon)
 		"cs-select-value", // an icon button's words, hidden or shown; its caller's tile lays them out
 		"callout-studio-suggestion-create-new", // finds a "Create …" row in tests and scenes; it is drawn like any suggestion row (S10-16)

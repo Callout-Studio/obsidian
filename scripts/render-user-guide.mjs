@@ -126,6 +126,20 @@ async function draw(name, file, css, exportOptions) {
 			if (root.getBoundingClientRect().height > 704) {
 				root.style.maxHeight = "704px"; root.style.overflow = "auto";
 			}
+			// A window that scrolls is cut wherever 704px falls. When that is through a
+			// heading, only the tops of its letters show, which reads as a drawing
+			// fault: end the window just above that heading instead.
+			const scroller = root.querySelector(".modal-content");
+			if (!scroller) return;
+			const edge = scroller.getBoundingClientRect().bottom;
+			for (const name of scroller.querySelectorAll(".setting-item-heading .setting-item-name")) {
+				const { top, bottom } = name.getBoundingClientRect();
+				// The letters fill about the middle half of their line.
+				const letters = (bottom - top) / 4;
+				if (edge <= top + letters || edge >= bottom - letters) continue;
+				root.style.setProperty("max-height", `${Math.floor(root.getBoundingClientRect().height - (edge - top))}px`, "important");
+				break;
+			}
 		}, metadata.selector);
 		await verifyScene(page, name, metadata.selector);
 		let svg = await exportSvg(page, metadata.selector, { ...metadata, ...exportOptions });

@@ -2497,6 +2497,13 @@ body:not(.is-phone) .modal.callout-studio-editor-modal {
 	display: none;
 }
 
+/* The Color row's circles stand as far from the palette's name as they do in
+   the list that opens under the field (`.cs-combobox-option`). The field's own
+   4px gap suits a single icon, and is tight beside a row of circles. */
+.cs-palette-combobox .cs-dropdown-field.dropdown {
+	gap: var(--size-4-2);
+}
+
 /* Sized like `.callout-studio-suggestion-icon`, so the chosen callout's icon is
    the size of the same icon down in the list. */
 .cs-dropdown-field-icon svg {

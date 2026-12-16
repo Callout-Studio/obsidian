@@ -669,7 +669,9 @@ fonts. The committed assets in
 relative image paths. Regenerate them after changing the illustrated components;
 check their vector output visually as well as checking the runner's assertions.
 A picture is at most 704px tall: a window's body scrolls or clips there,
-retaining the production header and footer instead of expanding long forms. Text uses local font fallbacks;
+retaining the production header and footer instead of expanding long forms. When
+that cut would run through the letters of a heading, the runner ends the window
+just above the heading, so the picture comes out a few pixels shorter. Text uses local font fallbacks;
 emoji remain Unicode text and follow the viewer's emoji font. The exporter keeps
 each line in logical text order for bidirectional shaping, preserves uppercase
 transforms and letter spacing, and adjusts spacing without stretching glyphs.

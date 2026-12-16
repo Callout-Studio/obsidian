@@ -3341,7 +3341,10 @@ The Color row uses the same popup through
 [`paletteCombobox.ts`](../../src/settings/paletteCombobox.ts), which adds group
 headings (*Custom* / *Obsidian* / *Presets*, emitted per run so a group filtered
 to nothing leaves no stranded heading). A query with no match offers a
-keyboard-reachable action to create a color under that name.
+keyboard-reachable action to create a color under that name. In the field, the
+color circles stand 8px from the palette's name, as they do in the list's rows
+(`.cs-palette-combobox .cs-dropdown-field.dropdown`); every other field keeps
+the shared 4px beside its single icon.
 Only the *control* moved out of `CalloutEditor`: which palette the form's colours
 resolve to, the "Deleted color" state when they resolve to none, and the
 save-state baseline that feeds all stayed, because they read and write editor
