@@ -47,4 +47,4 @@ Translations other than English were made with AI help, so some phrases may soun
 
 To report one, click **Open an issue** (the bug) at the bottom of the settings. Say which language and which text should change.
 
-See [Privacy & permissions](../internals-docs/27-privacy-and-permissions.md) for how translation files are downloaded and stored.
+See [Privacy](../internals-docs/52-privacy.md) for how translation files are downloaded and stored.

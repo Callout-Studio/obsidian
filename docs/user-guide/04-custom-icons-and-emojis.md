@@ -150,7 +150,7 @@ You can add SVG, PNG, JPEG and WebP files. To delete one, hover over it and clic
 
 An SVG can keep its own colors or take the callout's color. Taking the callout's color suits flat icons and one-color logos. Other formats keep their colors.
 
-Your files stay on your device, with the plugin settings. See [Privacy & permissions](../internals-docs/27-privacy-and-permissions.md).
+Your files stay on your device, with the plugin settings. See [Privacy](../internals-docs/52-privacy.md).
 
 <details>
 <summary>Size limits</summary>

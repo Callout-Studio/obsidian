@@ -21,8 +21,7 @@
  *   inheritance, or through Obsidian's own callout CSS reading it.
  *
  * Each rule is handled inside its own `try`: one unusual rule type throwing
- * must not leave the rest of the sheet as it was (see "A rule walk needs a
- * `try` around every rule" in `docs/internals-docs/18-theme-callout-discovery.md`).
+ * must not leave the rest of the sheet as it was.
  */
 import { isStyleRule } from "./themeClaimRules";
 import { isCalloutVariable, withoutCalloutBranches } from "./themeCalloutRules";

@@ -56,7 +56,7 @@ They write `05-autocomplete.svg`, `05-find.svg`, `05-ribbon.svg`,
 `05-context-menu.svg`, and `05-saved-palettes.svg` in
 `assets/store-screenshots/desktop/components/`. These captures require the same
 installed Obsidian assets and existing Playwright runtime as
-[the user-guide renderer](../../../docs/internals-docs/22-build-test-release.md#user-guide-svg-renders).
+[the user-guide renderer](../../../docs/internals-docs/46-build-and-test.md#pictures).
 `PLAYWRIGHT_MODULE`, `BROWSER_EXECUTABLE`, and the Obsidian asset overrides apply.
 No new dependency is installed and no network requests are permitted.
 

@@ -1,114 +1,58 @@
 # Plugin lifecycle
 
-`src/main.ts` owns lifecycle and wiring. No startup, file-open, note-change,
-settings-display, theme-change, or modal-close hook runs callout discovery.
+What happens when the plugin starts and stops. All of it is in `src/main.ts`. The
+order matters, and this page says why.
 
-## Startup
+## Starting
 
-1. Register the two bundled UI icons and their unload cleanup synchronously.
-   Read `workspace.layoutReady`, create the registry and inject the previous
-   startup CSS snapshot synchronously before the first await.
-2. Create `SettingsWriter`, `DeviceLocalStore`, `ReloadQueue` and the
-   `SettingsRecoveryService` (`plugin.recovery`). Apply history and backup retention
-   before adoption, including existing excess left by older builds. This best-effort
-   cleanup has a bounded wait and does not write settings or the checkpoint.
-   Read and validate `data.json`
-   through `loadSettingsSafely()`; load definitions and ordinary settings. An
-   ordinary launch reads the file once: when it holds what this device last
-   accepted, or when there is no file and no sign there ever was one, the 150 ms
-   settling window is not spent inside `onload`
-   ([which launches wait](08-settings-sync-and-recovery.md#which-launches-wait-for-the-window)).
-   Every other launch settles first. Such a launch also joins nothing with its
-   recovery copy and checks and parses the file once
-   ([what a launch works out once](08-settings-sync-and-recovery.md#what-a-launch-works-out-once)). A
-   legacy `autocomplete.enabled: false` is normalized to `true` and flushed
-   through the ordinary migration-save path. Unreadable, unsupported or
-   unexpectedly missing settings freeze writes, and so does any other error
-   while loading: the built-ins are shown and `onload` continues, so the
-   settings tab stays reachable. A first install stays provisionally frozen
-   until the layout-ready check.
-3. Prepare the saved language, report any palette consolidation, publish the
-   active theme's rendering ownership, and initialize real CSS. Theme inspection
-   only affects appearance and grouping of existing definitions.
-4. Register reading-view and Live Preview renderers, heading spacing, and the
-   startup entrance animation when appropriate. Initialize icons and instantiate
-   `ManualCalloutDiscovery`; constructing it reads no notes and registers no events.
-5. Register Outline integration, custom commands, registry change listeners,
-   the paused-saving indicator and once-a-minute recheck
-   (`registerPausedIndicator`, `registerPausedRecheck`),
-   settings UI, fixed commands, the Quick insert ribbon button,
-   autocomplete, context menu and public API.
-   Register the occurrence ItemView/command and vault/editor invalidations. Index construction
-   reads no notes; its first usage request starts indexing. Subsequent Markdown
-   changes are debounced independently of manual discovery.
-   Missing custom-command targets are paused, never deleted as part of startup.
-6. Begin existing icon/locale preparation. At layout-ready, release the startup
-   migration notices and run `runLaunchSequence`. Every launch that loaded a
-   file and is not paused looks at the file once more here
-   (`confirmLaunchRead`, started beside the sequence and not awaited by it):
-   Obsidian starts watching the configuration folder only after every plugin
-   has loaded, so a file replaced before then is reported to no one
-   ([the look every launch takes](08-settings-sync-and-recovery.md#the-check-at-layout-ready)).
-   For a launch that skipped the settling window this is also the read it
-   skipped, and a provisional fresh install waits the skipped pause before it
-   is confirmed. After confirming whether this
-   is a fresh install, it runs `initializeSidebarTabs` before showing the welcome
-   screen where appropriate. Sidebar initialization detaches any restored
-   **Review conversion** leaf on every launch. It offers **Find callouts** only
-   once on a confirmed first install, recording `occurrencesTabOffered` in the
-   device-local store before adding an inactive, unrevealed tab. Existing welcome
-   markers exclude older untouched installs that have no `data.json`. Existing
-   leaves anywhere in the workspace are preserved; later launches and upgrades
-   leave an absent tab absent. If the local marker cannot be saved, automatic
-   creation is skipped. Neither this offer nor the welcome writes a settings
-   file. The affected-user-only autocomplete notice is released only
-   after the writer proves the normalized settings are durable.
-   A successful settings load or actual write marks the installation initialized.
-   Startup does not scan solely to add the inactive tab; restoring an already
-   open usage view can start the occurrence index.
+`onload()` runs these steps:
 
-The registry change loop remains mutation → CSS/repaint → save. The manual
-scan stages results outside that loop, saves once using `SettingsWriter.commit`,
-and only then adds them in one registry batch. Its notification's ordinary save
-request is deduplicated against the committed file.
+1. **Show the last known style.** The registry and `CSSInjector` are created, and
+   `injectFromCache()` puts the saved stylesheet on the page. Notes look right
+   before anything is read from disk.
+2. **Prepare saving.** The settings writer, the device store and the reload queue
+   are created.
+3. **Load the settings.** This is the first step that waits. See
+   [Loading and migrations](07-loading-and-migrations.md).
+4. **Set the language**, from a file on disk. Nothing is downloaded here.
+5. **Start the stylesheet.** `cssInjector.initialize()` writes the real one.
+6. **Connect to the notes:** Live Preview and Reading view.
+7. **Add the listeners** to the registry.
+8. **Add the screens:** the settings tab, the sidebar panels, the commands, the ribbon
+   button, autocomplete and the right-click menu.
+9. **Start slow work in the background:** saved icons, and a missing translation.
 
-## External settings changes
+Then, when Obsidian says the layout is ready:
 
-Desktop settings events pass through `ReloadQueue`. Foreground checks use the
-same queue on the real plugin, and so does the look a launch takes at
-layout-ready, when it finds the file changed.
-`onExternalSettingsChange` first waits for launch
-to finish loading settings: boot rebuilds the registry under a hold, and an
-adoption started meanwhile would rebuild it again underneath. Calls arriving during an adoption request another
-read after it; calls arriving during a preview or settings write are deferred.
-Closing a modal, clearing a preview, or finishing a write releases a pending reload.
+10. **Look at the settings file again.** Obsidian starts reporting changes to the
+    file only now, so a file that arrived in the meantime would be missed.
+11. **Show one-time messages** and the welcome window, if needed.
 
-Successful adoption refreshes theme appearance, command registration and the
-settings view without re-discovering callouts. The complete read/merge/backup,
-ownership, and missing-file behavior is owned by
-[Settings sync and recovery](08-settings-sync-and-recovery.md#multi-device-sync).
-This chapter describes when those operations are wired into the plugin lifecycle.
+## Why this order
 
-## Unload
+- Colors come before settings, because a delay there is visible as a flash.
+- Settings come before the screens, so no screen shows default values.
+- Icons load last. A missing icon is a small problem, and it appears when it is
+  ready.
+- If loading the settings fails, the plugin still starts, with
+  [saving paused](22-paused-saving.md).
 
-Close the settings writer first (`SettingsWriter.close()`): from that moment it
-reports itself destroyed and refuses new saves, but a write already under way
-finishes and one last pass writes any change made since, before the writer is
-destroyed. Destroying it at once used to cancel the pass carrying a change made a
-moment before closing. Then close the icon/locale services, manual discovery,
-reload queue and CSS injector. Shutdown is terminal: deferred asset reads and
-downloads cannot publish artwork/translations, start cache writes, repaint or
-notify after their service has been destroyed. Already-started adapter writes and
-Obsidian HTTP requests cannot be cancelled; their later results are ignored.
-The CSS injector cannot recreate styles after destruction. Layout-ready callbacks
-check that the plugin remains active before installing decorators or starting work.
-Occurrence-index disposal also clears its debounce, source records and subscribers;
-in-flight reads cannot publish after disposal. Registered event
-and DOM listeners are removed through Obsidian's plugin lifecycle, along with
-the two custom UI icon registrations. There are no
-discovery timers, note watchers, prune queues or rediscovery holds to clean up.
+## Stopping
 
-The startup CSS snapshot is derived presentation state only. Local storage
-holds UI folds, installation markers and the one-time sidebar offer; it never
-restores callout definitions.
-Disabling and re-enabling the plugin follows the same saved-settings load path.
+`onunload()` does not wait for anything, because Obsidian does not wait for it.
+
+- The settings writer finishes its write and takes no new ones.
+- The stylesheet is removed from every window. If the plugin had switched off the
+  theme's callout styles, they come back.
+- Everything registered with `this.register…()` is removed by Obsidian.
+
+## Rules
+
+- **Clean up after yourself.** Use `this.registerEvent()`,
+  `this.registerInterval()` and `this.registerDomEvent()`. A plain
+  `addEventListener` stays after the plugin is turned off.
+- **Do not slow down the start.** Anything that is not visible in the first second
+  belongs in the background or after the layout is ready.
+- **Check that the plugin is still running** after an `await` in background work.
+  The user may have turned it off.
+- **Never download at launch without a reason.** See [Privacy](52-privacy.md).

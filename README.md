@@ -44,7 +44,7 @@ Callout Studio needs Obsidian 1.13.4 or later.
 
 [Obsidian community directory](https://community.obsidian.md/plugins/callout-studio): Find Callout Studio's listing and add it to Obsidian. You can also open **Settings → Community plugins → Browse**, search for **Callout Studio**, and select **Install**, then **Enable**.
 
-[Manual installation](https://callout-studio.github.io/internal-docs/22-build-test-release#manual-installation-from-a-release): Instructions for downloading a release and installing its files in your vault.
+[Manual installation](https://callout-studio.github.io/internal-docs/47-release-and-docs-sites#manual-installation-from-a-release): Instructions for downloading a release and installing its files in your vault.
 
 ## Developers
 
@@ -56,9 +56,9 @@ Callout Studio needs Obsidian 1.13.4 or later.
 
 ## Privacy
 
-[Settings sync and recovery](https://callout-studio.github.io/internal-docs/08-settings-sync-and-recovery): How Callout Studio keeps a local recovery copy of its settings in case sync replaces `data.json` while the plugin is closed, merges valid concurrent edits and recognized conflict copies, and preserves damaged or unsupported data for recovery. For the safest sync setup, install the same up-to-date build on every device.
+[Settings sync and recovery](https://callout-studio.github.io/internal-docs/21-sync): How Callout Studio keeps a local recovery copy of its settings in case sync replaces `data.json` while the plugin is closed, merges valid concurrent edits and recognized conflict copies, and preserves damaged or unsupported data for recovery. For the safest sync setup, install the same up-to-date build on every device.
 
-[Privacy & permissions](https://callout-studio.github.io/internal-docs/27-privacy-and-permissions): A full explanation of every download and where data is stored. Callout Studio never sends your vault content anywhere and collects no telemetry or analytics. It only downloads icon artwork you choose and, when needed, a translation for the plugin interface.
+[Privacy & permissions](https://callout-studio.github.io/internal-docs/52-privacy): A full explanation of every download and where data is stored. Callout Studio never sends your vault content anywhere and collects no telemetry or analytics. It only downloads icon artwork you choose and, when needed, a translation for the plugin interface.
 
 [Convert to standard Markdown](https://callout-studio.github.io/docs/18-danger-zone): A guide to converting heading and inline callouts. The action reads Markdown notes locally for a selectable preview and, after a separate irreversible-action confirmation, rewrites the callout syntax and updates links to changed headings. Back up your vault first.
 

@@ -8,8 +8,8 @@
  * it keeps whatever it escalated, and whatever this plugin never declares — a
  * shadow, a `::before` badge, its padding — stays the theme's, so the callout
  * comes out half one and half the other. That is why "the theme owns what it
- * names" is otherwise absolute (`docs/internals-docs/06-css-generation.md`,
- * "One rule, and why there is no setting"). This setting does not compete: it
+ * names" is otherwise absolute (`docs/internals-docs/13-theme-callouts.md`,
+ * "The rule"). This setting does not compete: it
  * takes the theme's callout rules and `--callout-*` variables out of the
  * browser's parsed copy of the theme (`themeCalloutStrip.ts`). Obsidian's own
  * CSS and this plugin's then draw every callout, and the theme goes on styling

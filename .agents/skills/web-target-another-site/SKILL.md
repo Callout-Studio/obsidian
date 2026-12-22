@@ -209,7 +209,7 @@ case "script":
 It drew its callouts in the browser, so its first note in **Good to know** was
 `web.howBrowser`, and it had a sentence that the file list does not show its files, as Publish does. **Good to
 know** and `web.howBrowser` were removed later the same day (see
-[Declarative settings](../../../docs/internals-docs/20-declarative-settings.md)). A restored target gets
+[Publish to the web](../../../docs/internals-docs/43-publish-to-the-web.md)). A restored target gets
 that sentence under its first step's sentence by itself, as Publish does: `drawWrite` leaves it out only for the garden. The offer at
 the top of the settings never named it: nothing in a vault points at another
 site.

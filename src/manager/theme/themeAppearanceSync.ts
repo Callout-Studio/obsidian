@@ -120,8 +120,7 @@ export interface ThemeSyncHost {
  * Reading view and Live Preview and a 1.2 MB `data.json`, where core alone
  * spends 13 ms on an event: a theme that draws nine of the callouts went from
  * about 320 ms to 19 ms, and Serenity, which owns ninety-five types, from about
- * 540 ms to 73 ms. The full table, and what is left of Serenity's, is in
- * `docs/internals-docs/18-theme-callout-discovery.md`.
+ * 540 ms to 73 ms.
  *
  * ## Why the chain terminates
  *

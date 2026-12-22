@@ -1,0 +1,84 @@
+# Converting to standard Markdown
+
+Block callouts work in Obsidian without the plugin. Heading callouts and pills do not:
+without the plugin, `## [!tip] Title` shows the raw `[!tip]`.
+
+So a user who wants to stop using the plugin can turn them into normal text. The button is
+**Review conversion**, in the *Danger zone* of the settings. It opens a sidebar.
+
+| Before | After |
+| --- | --- |
+| `## [!tip] Title` | `## Title` |
+| `[!tip]{text}` | `text` |
+| `[!tip]` | `tip` |
+| `> [!tip] Title` | Not changed |
+| `> ## [!tip] Title` | `> ## tip Title` |
+
+The last one is a pill, because [heading callouts do not work inside a
+quote](24-render-roles.md#one-parser-for-everything).
+
+This changes the whole vault and has no Undo. That is why most of this chapter is about
+safety.
+
+## The review
+
+The sidebar shows each change with its text before and after. The user can turn a change
+off, or write a different text. No note is touched until the user presses **Convert
+selected** and agrees in a second window.
+
+A custom text must stay on one line and must not change the Markdown around it. For
+example, it cannot turn a heading into a list. `assertPortableCustomStructure` checks this.
+
+If a note changes while the sidebar is open, the list is built again. A choice is kept
+only if the line is the same and in the same place. Other lines come back turned off,
+unless they have a custom text that can still be matched.
+
+## Links to headings
+
+A link points to a heading by its text. When `## [!tip] Title` becomes `## Title`, the link
+`[[Note#[!tip] Title]]` breaks. So links are fixed in the same run, in every note.
+
+Sometimes this is not safe. For example, the new title may already exist in the note, and
+the link would point to the wrong heading. Then the heading is not converted, and its row
+says why.
+
+## Writing the notes
+
+`preparePortableCalloutConversion` reads all the notes and makes a *plan*: the exact old
+and new text of each note. `applyPortableCalloutConversion` writes it.
+
+1. All notes are read again. If one of them is different from the plan, nothing is
+   written.
+2. An open note must have the same text in the editor and on the disk. If not, the user is
+   asked to save it.
+3. The notes are written one by one. Each is compared again just before it is written.
+4. If something goes wrong, the run stops. Notes that were already written stay changed.
+
+After a stop, the rest of the plan is kept in memory, and the button becomes **Finish
+conversion**. This is important for the links: a heading may already be converted, while a
+link to it is still waiting. If Obsidian is closed first, the rest of the plan is lost.
+
+> [!WARNING]
+> A plan can be used once, and only the plan object that was made here is accepted.
+> Never build one by hand, and never write a note that is not exactly as in the plan.
+
+## What is left alone
+
+The converter is careful. It does not change:
+
+- code, math, comments and frontmatter;
+- HTML, and everything inside it;
+- a callout inside a link;
+- a pill that holds another pill, or a pill without a closing `}`.
+
+## Where the code is
+
+| File | What it does |
+| --- | --- |
+| `src/portable/PortableConversionView.ts` | The sidebar |
+| `src/portable/portableConversionCustom.ts` | Custom text |
+| `src/utils/portableCallouts.ts` | Converts the text of one note |
+| `src/utils/portableCalloutExclusions.ts` | Finds what must be left alone |
+| `src/utils/portableHeadingLinks.ts` | Fixes the links |
+| `src/utils/portableCalloutPlan.ts` | Builds the plan |
+| `src/utils/portableCalloutVault.ts` | Reads and writes the notes |

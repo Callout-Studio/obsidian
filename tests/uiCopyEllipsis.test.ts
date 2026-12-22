@@ -8,7 +8,7 @@
  * that asks for something the label does not say, and carried none either. Nothing
  * decided it, so each label got whatever its author felt that day.
  *
- * The rule (docs/internals-docs/16, "Button labels and the ellipsis") is one
+ * The rule (docs/internals-docs/38, "When a button gets …") is one
  * sentence: `…` says *the next step asks for a detail this label does not
  * name* — a source, a format, a file, a replacement, the text itself. A button
  * that acts at once, that only asks "sure?", that opens the form or window its
@@ -172,8 +172,8 @@ describe("every ellipsis in the English strings has a meaning on file", () => {
 			unfiled,
 			[],
 			report(
-				'These strings end in "…" but no meaning is filed for them. Ask the three questions in ' +
-					"docs/internals-docs/16 (Button labels and the ellipsis), then add each key to the " +
+				'These strings end in "…" but no meaning is filed for them. Apply the rule in ' +
+					"docs/internals-docs/38 (When a button gets …), then add each key to the " +
 					"list in tests/uiCopyEllipsis.test.ts that says what its dots mean — or drop the dots:",
 				unfiled,
 			),

@@ -6803,7 +6803,7 @@ body.cs-anim-window .cs-heading-callout:not(.cm-line) {
    frame in Firefly, Ultra Lobster and Minimal Dracula, its title in Notation 2
    and Minimal Dracula, and the inline pill's fill in Brainhack (a pill with
    text carries `.markdown-rendered`, which Brainhack fills). See
-   docs/internals-docs/06-css-generation.md, "!important in styles.css".
+   docs/internals-docs/50-common-pitfalls.md, "CSS".
 
    Scoped to `.cs-welcome-modal` and keyed on the demo id, so it can reach
    nothing else — and that scope is load-bearing here rather than tidiness,

@@ -3,7 +3,7 @@
 # no-deprecated and no-unsupported-api read; stale ones hide deprecations).
 # A new release of either lands here as one PR that lint.yml runs against,
 # so a new finding shows up as a red PR instead of a surprise on the Scorecard.
-# See docs/internals-docs/22-build-test-release.md.
+# See docs/internals-docs/46-build-and-test.md.
 version: 2
 updates:
     - package-ecosystem: npm

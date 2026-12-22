@@ -1,120 +1,76 @@
-# Overview and terminology
+# Overview
 
-Callout Studio is an Obsidian plugin for creating, restyling and managing callout
-types. It bundles `src/main.ts` into `main.js` with esbuild and ships three
-release artifacts: `main.js`, `manifest.json` and `styles.css`.
+Callout Studio lets people create and design callouts in Obsidian. This page is
+about how the code is built. Read it first.
 
-The plugin id is `callout-studio`. That string is the vault folder name and the
-community-plugin registry key, so it can never change - `tests/repoRelease.test.ts`
-pins it.
+## What the plugin does
 
-## What the plugin actually does
+In Obsidian a callout is a quote with a type:
 
-Obsidian has 13 built-in callout types and no UI for changing them. Callout
-Studio adds:
+```markdown
+> [!recipe] Pancakes
+> Mix, wait ten minutes, fry.
+```
 
-- A **registry** of callout definitions - the 13 built-ins plus anything the user
-  creates, imports, or the plugin discovers in the vault.
-- **Generated CSS** derived from that registry, injected at runtime, that restyles
-  Obsidian's own block callouts.
-- **Two render roles Obsidian does not have** - heading callouts and inline
-  callouts - which the plugin parses and renders itself in both Live Preview and
-  Reading view.
-- Editor affordances built on top: autocomplete, a right-click menu, commands,
-  vault-wide replace/convert, import/export.
+Obsidian knows 13 types. The plugin lets the user add more, change the look of all
+of them, and use them in three ways:
 
-## The three render roles
-
-One `CalloutDefinition` can be written in three places, and each place is a
-**render role** (`CalloutRenderRole` in [`src/types.ts`](../../src/types.ts)):
-
-| Role | Markdown | Who renders it |
+| Format | How it is written | Who draws it |
 | --- | --- | --- |
-| `regular` (block callout) | `> [!note] Title` | **Obsidian.** The plugin only supplies CSS. |
-| `heading` (heading callout) | `## [!note] Title` | The plugin, in Live Preview and Reading view. |
-| `inline` (inline callout) | `text [!note] text` | The plugin, in Live Preview and Reading view. |
+| Block | `> [!recipe] Title` | Obsidian draws it. The plugin gives it colors and an icon. |
+| Heading | `## [!recipe] Title` | The plugin |
+| Inline | `Some text [!recipe]` | The plugin |
 
-This split is the single most load-bearing distinction in the codebase, and it
-explains a lot of otherwise surprising behaviour:
+## The main loop
 
-- The block role's DOM belongs to Obsidian. The plugin styles it through
-  `.callout[data-callout="…"]` selectors and repaints its icon, but it never
-  builds the box.
-- The heading and inline roles are the plugin's own invented syntax. Nothing else
-  in the ecosystem understands them, so when a callout is handed to the theme
-  (see **Theme style** below) those two roles render **nothing at all** - the
-  `[!id]` stays as literal text, because there is no external styling for them to
-  fall back to.
-- The CSS snippet export only carries the block role, for the same reason: a
-  stylesheet can style an element, but it cannot create one.
-- The website export is the other half of that sentence. It carries the
-  heading and inline roles to a published site as code, which *can* create
-  the elements - run in the site's own build where the service has one (Quartz,
-  Digital Garden) and in the reader's browser where it does not (Obsidian
-  Publish). For Quartz and Digital Garden that code is a plugin of the site's,
-  released on its own, and the vault is written only the callouts, as a note
-  each. See [Render roles § A published site](09-render-roles.md#published-sites-one-renderer).
-  The block role travels with it as a stylesheet: the site builds that
-  element, but knows only Obsidian's thirteen callouts, so the user's own
-  colours and icons are written for it in each site's terms
-  ([Import and export § Block callouts](15-import-export.md#a-block-stylesheet-per-site)).
+Almost everything follows one path:
 
-The roles also matter to icon artwork: a pack may draw the same icon differently
-per role (Octicons ships 16px and 24px drawings), so the icon cache is keyed per
-role. See [Icons](13-icons.md).
+```mermaid
+flowchart LR
+  A[The user changes something] --> B[CalloutRegistry]
+  B --> C[CSSInjector writes the CSS]
+  B --> D[data.json is saved]
+  C --> E[Open notes show the change]
+```
 
-> [!NOTE]
-> `CALLOUT_RENDER_ROLES` (in `src/types.ts`) exists specifically so code that has
-> to consider all three at once cannot silently handle only the block callout.
-> The icon-cache sweep is the main consumer.
+1. **`CalloutRegistry`** holds every callout and all the settings. It is the only
+   source of truth.
+2. A change in the registry tells the listeners.
+3. **`CSSInjector`** builds the whole stylesheet from the registry again.
+4. **`SettingsWriter`** saves the data.
 
-## Vocabulary used throughout this guide
+So most features only need to change the registry. The rest happens by itself.
 
-These are the project's own terms, taken from the source, the UI strings, the
-README and the video scripts. Use them; don't invent synonyms.
+## The folders
 
-| Term | Meaning |
+| Folder | What is in it |
 | --- | --- |
-| **Callout definition** | One row in the registry - `CalloutDefinition`. The unit the user edits. |
-| **Callout ID** | The token you type: `note` in `> [!note]`. May contain spaces. |
-| **Alias** | An alternative ID resolving to the same definition (`tldr` → `abstract`). |
-| **Built-in** | One of the 13 types Obsidian ships. `builtIn: true`, `source: "builtin"`. |
-| **Fallback row** | A row auto-created by discovery for an ID found in the vault. `source: "fallback"`. |
-| **Default fallback callout** | The definition unknown IDs are styled from - `settings.fallbackCalloutId`. |
-| **Customized** | `customized: true` - the user explicitly created or edited this row. Makes it sticky against pruning. |
-| **Theme-owned** | The active theme names this callout's id, so the theme paints it and the plugin emits nothing aimed at `.callout`. Derived from the theme's stylesheet, never stored - see `manager/theme/ThemeFacts.ts`. |
-| **Callout Studio style** | For a registered, non-theme-owned definition, the plugin owns every property it supports, with `!important` at a weight derived from the active theme. Not persisted. Unknown native Blocks instead receive the weak fallback baseline described in the CSS chapter. |
-| **Render role** | `regular` / `heading` / `inline`, as above. |
-| **Icon source** | A library as the user meets it - one row in the picker's source menu (`IconSourceId`, 8 of them). |
-| **Icon pack** | One body of artwork - one downloaded file, one cache key (`IconPackId`, 11 of them). |
-| **Custom palette** | A user-saved colour set (`CustomPalette`), baked onto callouts when applied. |
-| **Custom command** | A command the user built for one callout + role (`CustomCommand`). |
-| **Your images** | The `image` icon source: pictures the user uploaded, stored in settings. |
+| `src/main.ts` | Starts the plugin and connects the parts |
+| `src/manager/` | The registry, saving and sync, CSS, theme support |
+| `src/editor/` | Live Preview, autocomplete, commands, menus |
+| `src/reading/` | Reading view |
+| `src/outline/` | Callouts in the Outline panel and in link suggestions |
+| `src/usage/` | Finding callouts in the vault |
+| `src/portable/` | Converting callouts to plain Markdown |
+| `src/icons/` | The icon libraries |
+| `src/settings/` | The settings tab and its windows |
+| `src/ui/` | Small shared controls, and the brush mascot |
+| `src/web/`, `src/webPanel/` | Publishing callouts to a website |
+| `src/api/` | The API for other plugins |
+| `src/i18n/` | Texts and translations |
+| `src/utils/` | Helpers: colors, IDs, import checks, and reading or changing many notes. Most do not need Obsidian. |
+| `styles.css` | Fixed styles: the plugin's interface, and the basic shape of heading and inline callouts |
 
-Two terms that appear in older material and mean something else now:
+## Five rules
 
-- **"Popup"** - the pre-1.2.2 name for the context menu. It survives only in
-  `LegacyPopupSettings` and in the settings-merge migration.
-- **"Startup CSS snippet"** - versions ≤ 2.5.0 wrote an auto-enabled snippet into
-  the vault. That is gone; `legacyStartupSnippet.ts` deletes leftovers. The
-  *user-initiated* CSS snippet export is a different, current feature.
-
-## Callout IDs, metadata and the pipe
-
-Obsidian splits a callout header at the **first `|`**: everything before it is the
-type, everything after is `data-callout-metadata`. So `> [!note|purple]` is the
-`note` callout carrying the metadata `purple` - not a callout named `note|purple`.
-
-Every path that turns raw markdown into an ID funnels through
-`normalizeCalloutId` / `splitCalloutMetadata` in
-[`src/utils/calloutId.ts`](../../src/utils/calloutId.ts), which is what makes a piped
-ID structurally unreachable by the registry. Full treatment in
-[Callout IDs and normalization](04-data-model.md#callout-ids-and-the-normalizers).
-
-The metadata is never part of the type, but it is not ignored either: a colour
-word in it paints that one callout (`[!mark|pink]`). The words are read by
-[`src/utils/calloutMetadata.ts`](../../src/utils/calloutMetadata.ts) and painted
-by pure CSS keyed on the attribute - see
-[Metadata colours](06-css-generation.md#metadata-colours-typecolour). The
-dropdown that offers them after `|` is in
-[10-editor-integrations.md](10-editor-integrations.md#metadata-suggestions-after-the-pipe).
+1. **Change callouts only through the registry.** A direct change is not saved and
+   not drawn.
+2. **Never call `saveData()`.** Use `plugin.saveSettings()`. See
+   [Saving settings](20-saving-settings.md).
+3. **Compare IDs with the helpers, never with `===` on raw text.** `My Recipe`,
+   `my recipe` and `my-recipe` are the same callout. See
+   [Callout IDs](05-callout-ids.md).
+4. **Ask `registry.themeOwns(def)` before you draw a callout's icon or color.** The
+   theme may be drawing it. See [Theme callouts](13-theme-callouts.md).
+5. **Put every text the user sees in `t()`.** See
+   [Translations](45-translations.md).

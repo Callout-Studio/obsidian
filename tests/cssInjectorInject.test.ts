@@ -876,8 +876,8 @@ describe("nothing documents a scheduleInject the injector does not have", () => 
 		// loop is documented in internals-docs, not there.
 		const docs = [
 			"docs/internals-docs/03-plugin-lifecycle.md",
-			"docs/internals-docs/06-css-generation.md",
-			"docs/internals-docs/25-common-pitfalls.md",
+			"docs/internals-docs/08-css-generation.md",
+			"docs/internals-docs/50-common-pitfalls.md",
 		].map(readRepoFile);
 		assert.ok(
 			docs.every((doc) => !NAMED_AS_API.test(doc)),

@@ -432,7 +432,7 @@ describe("class names in styles.css and src/ agree", () => {
 /* -------------------------------------------------------------------------- */
 
 describe("modal surfaces use the --cs-surface pair", () => {
-	// docs/internals-docs/16-settings-ui-and-modals.md's rule, and the reason it
+	// docs/internals-docs/35-settings-controls.md's rule, and the reason it
 	// exists is not visible on a desktop:
 	// mobile dark repoints --modal-background onto --background-secondary, so a
 	// band painted --background-primary comes out as a pure-black stripe and a
@@ -519,7 +519,7 @@ describe("styles.css declares nothing !important", () => {
 	// any ordinary theme rule — repeat a class. What it cannot beat, a theme's
 	// own `!important`, it leaves to the theme on purpose: the welcome splash
 	// then shows what the user's callouts look like there
-	// (docs/internals-docs/06-css-generation.md, "!important in styles.css").
+	// (docs/internals-docs/50-common-pitfalls.md, "CSS").
 	// Comments are blanked, so explaining a rule is still allowed.
 	it("has no !important declaration", () => {
 		const hits = [...css.matchAll(/!important/g)].map((m) => `styles.css:${lineOf(cssRaw, m.index ?? 0)}`);

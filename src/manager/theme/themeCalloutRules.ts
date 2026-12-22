@@ -4,8 +4,8 @@
  * theme's callout styling off.
  *
  * Callout Studio cannot take a callout from a callout-heavy theme by weight
- * (see `docs/internals-docs/06-css-generation.md`, "One rule, and why there is
- * no setting"): whatever the theme escalates it keeps, whatever this plugin
+ * (see `docs/internals-docs/09-css-cascade.md`, "Why it must win
+ * completely"): whatever the theme escalates it keeps, whatever this plugin
  * never declares — a shadow, a `::before` badge, the padding — stays the
  * theme's, and the callout comes out half one and half the other. So the
  * setting does not compete with the theme's callout rules at all; it takes

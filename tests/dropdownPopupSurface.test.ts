@@ -15,8 +15,7 @@
  * Why read `styles.css` as text: the cascade itself cannot be observed in the
  * fake DOM these tests run in. So the tests check that the rules name the
  * right tokens. The values were checked against Obsidian 1.14.5's real
- * `app.css` (see `docs/internals-docs/16-settings-ui-and-modals.md`, "A
- * picker's popover").
+ * `app.css`.
  */
 import assert from "node:assert";
 import { describe, it } from "node:test";

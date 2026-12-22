@@ -295,8 +295,8 @@ describe("the ownership line a theme actually feels", () => {
 	 * Block only: the heading-bar / inline-pill rules paint the same background
 	 * on DOM of this plugin's own, where no theme is competing and no
 	 * `!important` is needed (see `generateTokenColorCSS`). Split by band
-	 * because the two answer different questions — see the table in
-	 * `docs/internals-docs/06-css-generation.md`.
+	 * because the two answer different questions — see
+	 * `docs/internals-docs/09-css-cascade.md`.
 	 */
 	function blockBackgrounds(css: string) {
 		const decls = parseRules(css)

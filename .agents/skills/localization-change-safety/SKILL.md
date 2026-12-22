@@ -10,10 +10,9 @@ description: >-
 # Localization change safety
 
 Read
-[`docs/internals-docs/17-i18n.md`](../../../docs/internals-docs/17-i18n.md)
-before changing locale data. For generated files and CI behavior, also read the
-localization and CI sections of
-[`docs/internals-docs/22-build-test-release.md`](../../../docs/internals-docs/22-build-test-release.md).
+[`docs/internals-docs/45-translations.md`](../../../docs/internals-docs/45-translations.md)
+before changing locale data. For the tests and CI behavior, also read
+[`docs/internals-docs/46-build-and-test.md`](../../../docs/internals-docs/46-build-and-test.md).
 
 ## Establish the text contract first
 
