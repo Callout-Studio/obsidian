@@ -20,6 +20,7 @@
  */
 import { tokenEnd, type LineCalloutToken } from "../editor/calloutTokens";
 import type { MarkdownPrefix } from "../editor/markdownContainers";
+import { opensMathBlock, skipLabel } from "../editor/markdownMath";
 
 export interface Edit {
 	from: number;
@@ -47,6 +48,7 @@ export function applyLineEdits(line: string, edits: Edit[]): string {
 
 /** Removing a pill must not turn prose into a heading, list, quote, code or table. */
 export function preserveBlockMeaning(original: string, changed: string, from: number, heading: boolean): string {
+	from = skipLabel(original, from);
 	const before = original.slice(from),
 		after = changed.slice(from);
 	if (heading) {
@@ -70,10 +72,24 @@ export function preserveBlockMeaning(original: string, changed: string, from: nu
 	return changed.slice(0, from + offset) + "\\" + changed.slice(from + offset);
 }
 
-/** Moving a raw tag to the start of a line can make following Markdown part of an HTML block. */
-function exposesHtmlBlock(before: string, after: string, from: number): boolean {
+/** What moves to the start of a line can make the Markdown after it part of an HTML block or of a `$$` block. */
+function exposesBlock(before: string, after: string, from: number): boolean {
 	const tag = /^[ \t]{0,3}<(?:!--|!\[CDATA\[|[!?]|\/?[a-z][a-z\d-]*(?=[\s/>]))/i;
-	return tag.test(after.slice(from)) && !tag.test(before.slice(from));
+	const opens = (line: string): boolean => tag.test(line.slice(from)) || opensMathBlock(line, from);
+	return opens(after) && !opens(before);
+}
+
+/**
+ * What a pill leaves behind can touch a `$` that the pill kept apart. Before a
+ * digit, a `$` ends no formula ("$x$[!tip]{5}"). Before a `$`, it can make a `$$`.
+ */
+function disturbsMath(line: string, visible: string, edits: readonly Edit[]): boolean {
+	const seams = applyLineEdits(
+		// A `$` that is still visible belongs to a price: "$[!sale]{20}" and "[!cur]{US$}20" may become "$20" and "US$20".
+		line.replace(/\$/g, (dollar, at: number) => (visible[at] === dollar ? "\uE000" : dollar)),
+		edits.map((edit) => ({ ...edit, text: `\0${edit.text}${visible[edit.to - 2] === "$" ? "\uE000" : ""}\0` })),
+	);
+	return /\$\0+\d|[$\uE000]\0+[$\uE000]/.test(seams);
 }
 
 function unsupportedTokens(tokens: readonly LineCalloutToken[], visible: string): Set<LineCalloutToken> {
@@ -128,7 +144,7 @@ export interface CalloutLineConversion {
 	count: number;
 	headings: number;
 	inline: number;
-	/** Taken tokens left as written: an ambiguous payload, or a line that would open an HTML block. */
+	/** Taken tokens left as written: an ambiguous payload, or a line that would open a block of HTML or math, or change a formula. */
 	skipped: number;
 }
 
@@ -193,6 +209,7 @@ export function convertCalloutLine(input: CalloutLineInput): CalloutLineConversi
 		else counts.inline++;
 	}
 	const after = preserveBlockMeaning(line, applyLineEdits(line, edits), prefix.from, headingPrefix !== null);
-	if (exposesHtmlBlock(line, after, prefix.from)) return unchanged(skipped + active.length);
+	if (exposesBlock(line, after, prefix.from) || disturbsMath(line, visible, edits))
+		return unchanged(skipped + active.length);
 	return { after, edits, ...counts, skipped };
 }

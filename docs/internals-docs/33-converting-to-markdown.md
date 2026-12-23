@@ -66,11 +66,15 @@ link to it is still waiting. If Obsidian is closed first, the rest of the plan i
 
 The converter is careful. It does not change:
 
-- code, math, comments and frontmatter. It takes more text for math than *Find callouts* does
-  (`maskMath`), for example everything after a `$$` that nothing closes;
+- code, math, comments and frontmatter. They are found [as *Find callouts* finds
+  them](31-finding-callouts.md#one-way-to-read-a-note);
 - HTML, and everything inside it;
 - a callout inside a link;
-- a pill that holds another pill, or a pill without a closing `}`.
+- a pill that holds another pill, or a pill without a closing `}`;
+- a line that would change its meaning without the pill, and that a `\` cannot fix. For example,
+  `$x$[!tip]{5}` would become `$x$5`, which is not a formula any more (`disturbsMath`).
+
+Links and headings are read in the same way, so a link inside a formula is not fixed.
 
 ## Where the code is
 
@@ -79,6 +83,7 @@ The converter is careful. It does not change:
 | `src/portable/PortableConversionView.ts` | The sidebar |
 | `src/portable/portableConversionCustom.ts` | Custom text |
 | `src/utils/portableCallouts.ts` | Converts the text of one note |
+| `src/utils/calloutPlainTextLine.ts` | Converts one line. *Convert uses to plain text* uses it too |
 | `src/utils/portableCalloutExclusions.ts` | Finds what must be left alone |
 | `src/utils/portableHeadingLinks.ts` | Fixes the links |
 | `src/utils/portableCalloutPlan.ts` | Builds the plan |

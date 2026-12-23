@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { convertPortableCallouts } from "../src/utils/portableCallouts";
 import { applyPortableCalloutConversion, preparePortableCalloutConversion } from "../src/utils/portableCalloutVault";
+import { iterateDocumentCallouts } from "../src/editor/documentCallouts";
+import { MATH_NOTES, UNFINISHED_NOTES } from "./support/mathNotes";
 import { portableVault } from "./support/portableVaultHarness";
 
 const conversions: Array<[string, string, string]> = [
@@ -82,6 +84,25 @@ const conversions: Array<[string, string, string]> = [
 	],
 	["list payload cannot create nested heading", "- [!note]{# Title}", "- \\# Title"],
 	["heading payload cannot create closing hashes", "# Title [!note]{###}", "# Title \\###"],
+	["price before a formula in another paragraph", "$5 [!a]\n\n[!b] $x$ [!c]", "$5 a\n\nb $x$ c"],
+	["prices in two table cells", "| a | b |\n| - | - |\n| $5 | [!a] 6$ |", "| a | b |\n| - | - |\n| $5 | a 6$ |"],
+	["display delimiter that nothing closes", "[!a]\n\n$$\n[!b]\n\n[!c]", "a\n\n$$\nb\n\nc"],
+	["payload with a whole formula", "[!note]{$$x$$} [!tip]{$y$}", "$$x$$ $y$"],
+	["footnote text", "a[^1]\n\n[^1]: See [!note]{this}\n    [!tip]", "a[^1]\n\n[^1]: See this\n    tip"],
+	["tag that a blank line cuts off", "a <b\n\n[!note] c</b>", "a <b\n\nnote c</b>"],
+	["price whose number is in the pill", "Only $[!sale]{20} a month, see [!tip]", "Only $20 a month, see tip"],
+	["two prices whose numbers are in pills", "From $[!low]{5} to $[!high]{10}", "From $5 to $10"],
+	[
+		"footnote payload cannot create numbered list",
+		"a[^1]\n\n[^1]: [!b]{2024. Smith}",
+		"a[^1]\n\n[^1]: 2024\\. Smith",
+	],
+	["price sign in the pill", "Now [!cur]{US$}20 a month, see [!tip]", "Now US$20 a month, see tip"],
+	["footnote label without a space", "a[^1]\n\n[^1]:[!b]{2024. Smith}", "a[^1]\n\n[^1]:2024\\. Smith"],
+	["footnote payload cannot create heading", "a[^1]\n\n[^1]: [!b]{# 1}", "a[^1]\n\n[^1]: \\# 1"],
+	["task payload cannot create nested list", "- [ ] [!tip]{1. first}", "- [ ] 1\\. first"],
+	["smaller-than sign inside a formula", "$a<b c$ [!note]", "$a<b c$ note"],
+	["smaller-than sign in the paragraph before", "for i<n we get $a$\n\n[!note]", "for i<n we get $a$\n\nnote"],
 ];
 
 describe("portable callouts: source-preserving conversion", () => {
@@ -148,6 +169,7 @@ const exclusions: Array<[string, string]> = [
 	["inline math", "$x+[!type]$"],
 	["numeric inline math", "$1+[!type]$"],
 	["multiline inline math", "$x+\n[!type]\n+y$"],
+	["price that the end of a formula closes", "costs $5 [!type] and $x$"],
 	["display math", "$$[!type]$$"],
 	["multiline display math", "$$\n[!type]\n$$"],
 	["wikilink", "[[#[!type] Title]] [[file#[!type]|alias]]"],
@@ -193,6 +215,42 @@ describe("portable callouts: protected contexts", () => {
 			convertPortableCallouts("`$$ <div>` %% $$ <div> %% [!note]").content,
 			"`$$ <div>` %% $$ <div> %% note",
 		);
+	});
+	it("math is read as Find callouts reads it", () => {
+		for (const [name, source] of [...MATH_NOTES, ...UNFINISHED_NOTES]) {
+			// What stands inside raw HTML is counted, but not converted.
+			if (source.includes("<")) continue;
+			const own = Array.from(iterateDocumentCallouts(source)).filter(({ token }) => token.role !== "regular");
+			const { content, count } = convertPortableCallouts(source);
+			assert.equal(count, own.length, name);
+			assert.equal(content.split("[!fake]").length, source.split("[!fake]").length, name);
+		}
+	});
+	it("leaves a pill whose removal would change a formula", () => {
+		for (const [name, source] of [
+			["a digit after the closing dollar", "$x$[!tip]{5 apples}"],
+			["a digit in the type", "$x$[!5]"],
+			["a digit after an empty payload", "$x$[!tip]{}5"],
+			["two pills", "[!tip]{$x$}[!tip]{5}"],
+			["a formula from the line before", "a $x\ny$[!tip]{5}"],
+			["two dollars that meet", "5$[!tip]{$5}"],
+			["a new block", "[!tip]{$$}\n\nThis remains text"],
+			["a new block with text", "- [!tip]{}$$ x"],
+			["a new block after a space", "[!tip]{ $$ x}\n\nThis remains text"],
+			["a new block after an empty pill", "[!tip]{} $$ x\n\nThis remains text"],
+			["a new block in a footnote without a space", "a[^1]\n\n[^1]:[!tip]{$$ x}\n    This remains text"],
+			["a new block in a task", "- [ ] [!tip]{$$ x}\n  This remains text"],
+			["a new block in a footnote", "a[^1]\n\n[^1]: [!tip]{$$ x}\n    This remains text"],
+		] as const) {
+			const { content, count, skipped } = convertPortableCallouts(source);
+			assert.equal(content, source, name);
+			assert.equal(count, 0, name);
+			assert.ok(skipped > 0, name);
+		}
+	});
+	it("a smaller-than sign that opens no tag remains bounded", () => {
+		const source = "i<n and\n\n".repeat(16000) + "[!note]";
+		assert.equal(convertPortableCallouts(source).count, 1);
 	});
 	it("unclosed raw HTML scanning remains bounded", () => {
 		const source = "<span>".repeat(16000) + " [!note]";

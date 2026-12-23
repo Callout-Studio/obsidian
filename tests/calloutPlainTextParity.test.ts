@@ -31,6 +31,8 @@ const lines: Array<[string, string]> = [
 	["quoted body pill", "> Text [!inline]{body} and [!bare]"],
 	["pill inside a payload stays", "[!a]{outer [!b]{inner}}"],
 	["unclosed payload stays", "[!safe] [!open]{unfinished"],
+	["price whose number is in the pill", "Only $[!sale]{20} a month"],
+	["a digit after a formula stays", "$x$[!tip]{5 apples}"],
 ];
 
 describe("Convert uses to plain text matches Review conversion", () => {

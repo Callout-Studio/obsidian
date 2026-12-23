@@ -42,6 +42,8 @@ export interface MathSourceLine extends MarkdownSourceLine {
 	 */
 	startsInMath: boolean;
 	endsInMath: boolean;
+	/** Whether the line belongs to a `$$` block, `$$` lines included. */
+	mathBlock: boolean;
 }
 
 /** What a line can be in: a quote, or a list item, whose text needs this much indentation. */
@@ -72,13 +74,13 @@ interface Piece {
 /** More containers on one line than any note has. It keeps the search linear. */
 const MAX_CONTAINERS = 64;
 const LIST_MARK = /(?:[-+*]|(\d{1,9})[.)])(?=[ \t\r]|$)/y;
-const TASK_BOX = /^\[[^\]]\][ \t]+/u;
+const LABEL = /^(?:\[(?:[^\]]\][ \t]|\^[^\]\s]+\]:)[ \t]*)?/u;
 const RULE = /([-*_])(?:[ \t]*\1){2,}[ \t]*\r?$/y;
 const HEADING_OR_FENCE = /(?:#{1,6}(?=[ \t\r]|$)|`{3}|~{3})/y;
 const FENCE = /`{3}|~{3}/y;
 const FOOTNOTE = /^\[\^[^\]\s]+\]:/;
 const TABLE_RULE = /^\|?[ \t]*:?-+:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)*\|?$/;
-const BLOCK_START = /^(\${2,})[^$]*$/;
+const BLOCK_START = /^ *(\${2,})[^$]*$/;
 const BLOCK_END = /^[^$]*(\${2,})\s*$/;
 /** The line under a heading. One with a space before it or after it is only text. */
 const UNDERLINE = /^(?:=+|-{2,})\r?$/;
@@ -103,6 +105,17 @@ const startsTable = (paragraph: readonly Piece[], line: string, from: number, in
 	return text.includes("|") && rowStart(text, head.from, head.indent) === rowStart(line, from, indent);
 };
 
+/** Where the text of a line starts, after the box of a task or the `[^1]:` of a footnote. */
+export const skipLabel = (line: string, from: number): number => from + LABEL.exec(line.slice(from))![0].length;
+
+/**
+ * Whether the text of a line, from `from` on, opens a `$$` block. The reader
+ * below takes one that is never closed for text, but Obsidian draws all that
+ * follows it as a formula. So a change to a note must not write a new one.
+ */
+export const opensMathBlock = (line: string, from: number): boolean =>
+	BLOCK_START.test(line.slice(skipLabel(line, from)));
+
 /** Whether a line without its `>` ends the quote before it, instead of going on in it. */
 function endsQuote(line: string, at: number): boolean {
 	const mark = matchAt(LIST_MARK, line, at);
@@ -111,7 +124,7 @@ function endsQuote(line: string, at: number): boolean {
 		(mark !== null && Number(mark[1] ?? 1) === 1) ||
 		matchAt(RULE, line, at) !== null ||
 		matchAt(HEADING_OR_FENCE, line, at) !== null ||
-		BLOCK_START.test(text.trimEnd()) ||
+		BLOCK_START.test(text) ||
 		text.startsWith("<!--") ||
 		htmlBlockEnd(text, false) !== null
 	);
@@ -205,12 +218,14 @@ const asIs = (line: MarkdownSourceLine): MathSourceLine => ({
 	withoutMath: line.visible,
 	startsInMath: false,
 	endsInMath: false,
+	mathBlock: false,
 });
 const hideAll = (line: MarkdownSourceLine): MathSourceLine => ({
 	...line,
 	withoutMath: "\0".repeat(line.visible.length),
 	startsInMath: true,
 	endsInMath: true,
+	mathBlock: true,
 });
 
 /** The lines of a paragraph, read as one text. */
@@ -225,7 +240,7 @@ function hideInParagraph(pieces: readonly Piece[]): MathSourceLine[] {
 	return lines.map(({ line, from }) => {
 		const end = start + line.visible.length - from;
 		const hidden = {
-			...line,
+			...asIs(line),
 			withoutMath: line.visible.slice(0, from) + text.slice(start, end),
 			startsInMath: text[start - 1] === "\0",
 			endsInMath: text[end] === "\0",
@@ -367,9 +382,8 @@ class MathReader {
 			return;
 		}
 		const innermost = opened[opened.length - 1];
-		const box = typeof innermost === "number" ? (TASK_BOX.exec(text)?.[0].length ?? 0) : 0;
-		const piece: Piece = { line, from: from + box, indent };
-		const opener = mayOpenBlock && indent < 4 ? BLOCK_START.exec(visible.slice(piece.from).trimEnd()) : null;
+		const piece: Piece = { line, from: typeof innermost === "number" ? skipLabel(lineText, from) : from, indent };
+		const opener = mayOpenBlock && indent < 4 ? BLOCK_START.exec(visible.slice(piece.from)) : null;
 		if (opener) this.block = { opener: piece, width: opener[1]!.length, lines: [] };
 		else yield* this.readText(piece, innermost === "quote" && text.startsWith("[!"));
 	}

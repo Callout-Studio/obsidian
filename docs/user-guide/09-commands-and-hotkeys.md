@@ -117,7 +117,7 @@ Without text of their own, `[!example]` becomes `example`, and `## [!example]` b
 
 A block callout's title stays as a line of its own. A blank line is added if text sat right above it. A callout indented under a list item stays in that item.
 
-An inline callout that holds another, or whose `{` never closes, is left as it is, and a message says so.
+An inline callout that holds another, or whose `{` never closes, is left as it is, and a message says so. So is one whose removal would change a formula, such as `$x$[!example]{5}`.
 
 </details>
 

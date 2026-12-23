@@ -1,26 +1,31 @@
 import { isMarkdownEscaped, type MarkdownSourceLine } from "../editor/markdownExclusions";
+import type { MathSourceLine } from "../editor/markdownMath";
 import { stripWikilinks } from "../editor/calloutTokens";
 
 type Range = { from: number; to: number };
 
-function mask(source: string, ranges: Range[], character = "\0"): string {
+function mask(source: string, ranges: Range[]): string {
 	const pieces: string[] = [];
 	let at = 0;
 	for (const { from, to } of ranges.sort((a, b) => a.from - b.from)) {
 		if (to <= at) continue;
 		pieces.push(
 			source.slice(at, Math.max(at, from)),
-			source.slice(Math.max(at, from), to).replace(/[^\r\n]/g, character),
+			source.slice(Math.max(at, from), to).replace(/[^\r\n]/g, "\0"),
 		);
 		at = to;
 	}
 	return pieces.join("") + source.slice(at);
 }
 
+/** The end of a tag. None runs over an empty line, so the `<` of "i<n" hides at most the text up to the next one. */
 function tagEnd(source: string, from: number): number {
+	const blank = /\n[ \t\r]*\n/y;
 	let quote = "";
 	for (let at = from; at < source.length; at++) {
 		const ch = source[at]!;
+		blank.lastIndex = at;
+		if (ch === "\n" && blank.test(source)) return at;
 		if (quote) {
 			if (ch === quote) quote = "";
 		} else if (ch === '"' || ch === "'") quote = ch;
@@ -56,7 +61,8 @@ function maskHtml(source: string): string {
 			} else {
 				const name = tag[1]!;
 				at = tagEnd(source, at + tag[0].length);
-				if (source[start + 1] !== "/" && !voidTags.test(name) && !/\/\s*>$/.test(source.slice(start, at))) {
+				// Only a tag that ends, and not with `/>`, has contents.
+				if (source[start + 1] !== "/" && !voidTags.test(name) && /[^/\s]\s*>$/.test(source.slice(start, at))) {
 					let depth = 1,
 						next = at;
 					while ((next = source.indexOf("<", next)) >= 0) {
@@ -108,7 +114,8 @@ function maskLinks(source: string, lines: readonly MarkdownSourceLine[]): string
 	let continuation = false;
 	for (const line of lines) {
 		const text = source.slice(line.lineOffset, line.lineOffset + line.lineText.length);
-		const definition = /^\[([^\]\n]+)\]:/.exec(text.slice(line.prefix.from));
+		// A footnote's text is not a destination.
+		const definition = /^\[(?!\^)([^\]\n]+)\]:/.exec(text.slice(line.prefix.from));
 		if (definition) {
 			references.add(normalizeReference(definition[1]!));
 			ranges.push({ from: line.lineOffset, to: line.lineOffset + text.length });
@@ -174,52 +181,24 @@ function maskLinks(source: string, lines: readonly MarkdownSourceLine[]): string
 }
 
 /**
- * Math delimiters inside existing excluded contexts cannot begin another mask.
- * Only the conversion uses this search. It hides more than markdownMath.ts: it
- * crosses paragraphs, and a `$$` that nothing closes hides the rest of the note.
+ * What a callout may not be converted in, on top of what every search of a note
+ * leaves alone (code, comments, frontmatter and math): raw HTML and links.
  */
-function maskMath(source: string, preserveInlineContent = false): string {
-	const ranges: Range[] = [],
-		inline: Range[] = [];
-	for (let at = 0; at < source.length; at++) {
-		if (source[at] !== "$" || isMarkdownEscaped(source, at)) continue;
-		const start = at,
-			display = source[at + 1] === "$",
-			width = display ? 2 : 1;
-		if (!display && /[\s\0]/.test(source[at + 1] ?? " ")) continue;
-		let end = at + width,
-			found = false;
-		while ((end = source.indexOf(display ? "$$" : "$", end)) >= 0) {
-			if (
-				!isMarkdownEscaped(source, end) &&
-				(display || (!/[\s$]/.test(source[end - 1] ?? " ") && !/[\d$]/.test(source[end + 1] ?? "")))
-			) {
-				end += width;
-				found = true;
-				break;
-			}
-			end += width;
-		}
-		if (!found) {
-			// A lone price/currency marker must not suppress the rest of a note.
-			if (!display) continue;
-			end = source.length;
-		}
-		(preserveInlineContent && !display ? inline : ranges).push({ from: start, to: end });
-		at = end - 1;
-	}
-	return mask(mask(source, ranges), inline, "\u0002");
+export function portableCalloutMasks(lines: readonly MathSourceLine[]): string[] {
+	const source = lines.map((line) => stripWikilinks(line.withoutMath)).join("\n");
+	return maskLinks(maskHtml(source), lines).split("\n");
 }
 
-/** Extra-conservative export exclusions layered on the shared document lexer. */
-export function portableCalloutMasks(lines: readonly MarkdownSourceLine[]): string[] {
-	const source = lines.map((line) => stripWikilinks(line.visible)).join("\n");
-	return maskMath(maskLinks(maskHtml(source), lines)).split("\n");
+/** A line with its `$$` blocks hidden. A formula in a paragraph is a part of its text, so only its characters are. */
+function withFormulaText({ visible, withoutMath, mathBlock }: MathSourceLine): string {
+	return mathBlock
+		? withoutMath
+		: withoutMath.replace(/\0/g, (hidden, at: number) => (visible[at] === hidden ? hidden : "\u0002"));
 }
 
 /** Link repair scans destinations, while preserving code, comments, HTML and math. */
-export function portableHeadingLinkMask(lines: readonly MarkdownSourceLine[], preserveInlineMath = false): string {
-	const source = lines.map((line) => line.visible).join("\n");
+export function portableHeadingLinkMask(lines: readonly MathSourceLine[], formulasAreText = false): string {
+	const source = lines.map((line) => (formulasAreText ? withFormulaText(line) : line.withoutMath)).join("\n");
 	// Angle-delimited Markdown destinations are not HTML elements/autolinks.
 	const angles: number[] = [];
 	const protectedAngles = source.replace(
@@ -229,7 +208,7 @@ export function portableHeadingLinkMask(lines: readonly MarkdownSourceLine[], pr
 			return `${prefix}\u0001${body}\u0001`;
 		},
 	);
-	const visible = maskMath(maskHtml(protectedAngles), preserveInlineMath).split("");
+	const visible = maskHtml(protectedAngles).split("");
 	for (const at of angles) if (visible[at] === "\u0001") visible[at] = source[at]!;
 	return visible.join("");
 }

@@ -83,6 +83,25 @@ describe("custom portable replacements remain approved source-unit edits", () =>
 			);
 		}
 	});
+	it("allows a price, but no text that makes a formula with its neighbours", async () => {
+		const choose = async (source: string, text: string): Promise<string | undefined> => {
+			const h = portableVault({ "a.md": source });
+			const base = await prepare(h.app);
+			const plan = select(h.app, base, new Set(base.selectedIds), new Map([[base.changes[0]!.id, text]]));
+			assert.equal((await apply(h.app, plan)).status, "complete");
+			return h.contents.get("a.md");
+		};
+		assert.equal(await choose("[!note] now\n\nand $x$", "$5"), "$5 now\n\nand $x$");
+		assert.equal(await choose("$$ [!note]", "x"), "$$ x");
+		for (const [source, text] of [
+			["[!note] or 6$", "$5"],
+			["[!note]\nor 6$", "$5"],
+			["- a\n- [!note]\n\n  b", "$$"],
+			["a\n\n[!note]", "$$ x"],
+			["- [ ] [!note]\n  b", "$$"],
+		] as const)
+			await assert.rejects(choose(source, text), PortableCustomReplacementError, source);
+	});
 	it("does not allow adding, removing or changing the level of headings", async () => {
 		for (const [source, text] of [
 			["# [!note] Title", "plain"],

@@ -210,7 +210,8 @@ export async function countCalloutUsagesMap(
  * The id is written as the note spells it, never the display name, and the
  * heading and inline rules are the ones Review conversion uses (see
  * calloutPlainTextLine.ts). A token whose payload is ambiguous — another pill
- * inside it, or braces that never close — is left as it is.
+ * inside it, or braces that never close — is left as it is. So is a line that
+ * would open a block of HTML or math, or change a formula.
  *
  * Returns `{ files, blocks }`: how many files were modified and how many
  * usages were converted in total.

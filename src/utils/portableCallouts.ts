@@ -8,7 +8,7 @@ export interface PortableCalloutConversion {
 	count: number;
 	headings: number;
 	inline: number;
-	/** Recognized tokens in unsupported open/nested payloads, left untouched. */
+	/** Recognized tokens left untouched. See `skipped` in calloutPlainTextLine.ts. */
 	skipped: number;
 }
 

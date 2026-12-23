@@ -52,7 +52,9 @@ changes each ID, in blocks, headings and pills.
 | `[!tip]{text}` | `text` |
 | `[!tip]` | `tip` |
 
-A pill that holds another pill is not changed, because there is no safe way to do it.
+Some pills are not changed, because there is no safe way to do it. For example, a pill that holds
+another pill, or one whose removal [would change a
+formula](33-converting-to-markdown.md#what-is-left-alone).
 
 ## Changing many notes
 

@@ -1,4 +1,5 @@
-import { iterateMarkdownSourceLines } from "../editor/markdownExclusions";
+import { iterateDocumentCalloutLines } from "../editor/documentCallouts";
+import { opensMathBlock } from "../editor/markdownMath";
 import { portableCalloutMasks } from "./portableCalloutExclusions";
 import { portableHeadings } from "./portableHeadingLinksHeadings";
 
@@ -44,17 +45,18 @@ export function assertPortableCustomStructure(
 	ranges?: readonly { before: { from: number; to: number }; after: { from: number; to: number } }[],
 ): void {
 	if (before === after) return;
-	const source = [...iterateMarkdownSourceLines(before)],
-		proposed = [...iterateMarkdownSourceLines(after)];
+	const source = [...iterateDocumentCalloutLines(before)],
+		proposed = [...iterateDocumentCalloutLines(after)];
 	if (source.length !== proposed.length) throw new PortableCustomReplacementError();
 	// A token-level text override must not make its untouched neighbours part of
-	// a quote, list, nested container or indented code block.
+	// a quote, list, nested container, indented code block or `$$` block.
 	const container = (line: (typeof source)[number]): string =>
 		JSON.stringify([
 			line.prefix.quoteDepth,
 			line.prefix.lastContainer,
 			line.prefix.listIndent,
 			line.prefix.indent >= 4,
+			opensMathBlock(line.visible, line.prefix.from),
 		]);
 	for (let index = 0; index < source.length; index++) {
 		if (container(source[index]!) !== container(proposed[index]!)) throw new PortableCustomReplacementError();

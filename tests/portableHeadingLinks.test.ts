@@ -3,7 +3,9 @@ import { test } from "node:test";
 import { TFile, type App } from "obsidian";
 import { convertPortableCallouts } from "../src/utils/portableCallouts";
 import { planPortableHeadingLinks, PortableHeadingLinkCache } from "../src/utils/portableHeadingLinks";
+import { portableHeadings } from "../src/utils/portableHeadingLinksHeadings";
 import { portableHeadingDestinations } from "../src/utils/portableHeadingLinksScan";
+import { MATH_NOTES, UNFINISHED_NOTES } from "./support/mathNotes";
 
 function prepare(notes: Record<string, string>, selected: string[] = Object.keys(notes)) {
 	const originals = Object.entries(notes).map(([path, content]) => ({ path, content }));
@@ -300,6 +302,44 @@ test("fenced code and display math followed by dashes do not become setext targe
 		"Note.md": "# Formula [!note]\n\n```\nFormula\n```\n------\n\n$$\nFormula\n$$\n------",
 	});
 	assert.deepEqual(plan.issues, []);
+});
+
+test("a price before a formula hides neither a heading nor a link", () => {
+	const { plan, outputs } = prepare({
+		"Note.md": "costs $5\n\n# Report [!note]\n\nand $x$",
+		"Index.md": "costs $5 [[Note#Report note]] and\n\n[read](Note.md#Report%20note) $x$ [[Note#Report note]]",
+	});
+	assert.deepEqual(plan.issues, []);
+	assert.equal(outputs.get("Note.md"), "costs $5\n\n# Report\n\nand $x$");
+	assert.equal(outputs.get("Index.md"), "costs $5 [[Note#Report]] and\n\n[read](Note.md#Report) $x$ [[Note#Report]]");
+});
+
+test("links are found where a callout in the same place would be", () => {
+	for (const [name, note] of [...MATH_NOTES, ...UNFINISHED_NOTES]) {
+		if (note.includes("<")) continue;
+		// The `[!…]` that makes a quote a callout stays, because the text after it depends on it.
+		const source = note.replace(/(^[> \t]*)?\[!(real|fake)\]/gm, (mark: string, quote: string, kind: string) =>
+			quote?.includes(">") ? mark : `${quote ?? ""}[[${kind}]]`,
+		);
+		const found = portableHeadingDestinations(source).filter(({ from, to }) =>
+			/^(?:real|fake)$/.test(source.slice(from, to)),
+		);
+		assert.deepEqual(
+			found.map(({ from, to }) => source.slice(from, to)),
+			Array.from(source.matchAll(/\[\[real\]\]/g), () => "real"),
+			name,
+		);
+	}
+});
+
+test("a formula is text in a heading, and a block of math is not", () => {
+	const lines = (source: string): number[] => portableHeadings(source).map(({ line }) => line);
+	assert.deepEqual(lines("$x$\n---"), [1]);
+	assert.deepEqual(lines("$$x$$\n---"), [1]);
+	assert.deepEqual(lines("text\n$$\nx\n$$\n---"), []);
+	assert.deepEqual(lines("$$\n# A\n$$\n# B"), [4]);
+	assert.deepEqual(lines("$a\n# B\nc$"), [2]);
+	assert.deepEqual(lines("$a<b c$ grows\n# Two"), [2]);
 });
 
 test("session cache reuses exact parses, bounds variants and releases closed paths", () => {

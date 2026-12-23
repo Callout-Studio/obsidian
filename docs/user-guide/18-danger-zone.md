@@ -55,9 +55,7 @@ Only complete inline callouts that stand on their own are converted. These stay,
 - A `{` that never closes on its line: `[!example]{unfinished`.
 - An inline callout inside another: `[!example]{outer [!example]{inner}}`. Both stay.
 - A type broken by a bracket: `[!broken[!inner]]`.
-- A line where removing the token would start a raw HTML block. The whole line stays.
-- A callout, or a link to a heading, between a price and a later formula, such as between `$5` and `$x$`.
-- Everything after a `$$` that is never closed.
+- A line where removing the token would start a raw HTML block, or would change a formula, such as `$x$[!example]{5}`. The whole line stays.
 
 Other complete callouts on the same line are still converted. Fix these by hand, before or after.
 

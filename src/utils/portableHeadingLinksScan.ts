@@ -1,4 +1,5 @@
-import { isMarkdownEscaped, iterateMarkdownSourceLines } from "../editor/markdownExclusions";
+import { iterateDocumentCalloutLines } from "../editor/documentCallouts";
+import { isMarkdownEscaped } from "../editor/markdownExclusions";
 import { portableHeadingLinkMask } from "./portableCalloutExclusions";
 
 export interface PortableHeadingDestination {
@@ -104,7 +105,7 @@ function referenceEnd(source: string, from: number): number | null {
 
 /** Parse only actual internal-link destinations; no replacements inside prose labels. */
 export function portableHeadingDestinations(content: string): PortableHeadingDestination[] {
-	const lines = [...iterateMarkdownSourceLines(content)];
+	const lines = [...iterateDocumentCalloutLines(content)];
 	const visible = portableHeadingLinkMask(lines);
 	const destinations: PortableHeadingDestination[] = [];
 	const labels: { from: number; to: number }[] = [];

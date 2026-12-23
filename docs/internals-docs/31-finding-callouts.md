@@ -56,6 +56,9 @@ In the last row the plugin does not follow Obsidian on purpose. Obsidian draws t
 the note, the quote or the list item as a formula. But a formula that somebody is still
 writing must not make callouts disappear from the list.
 
+So never write a line that opens a new `$$` block into a note: the plugin would still show the
+callouts after it, but Obsidian would not. `opensMathBlock` checks a line for this.
+
 `tests/support/mathNotes.ts` has an example of each case. If Obsidian changes how it reads
 math, change the examples first.
 

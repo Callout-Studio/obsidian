@@ -1,5 +1,5 @@
 import { stripHeading } from "obsidian";
-import { iterateMarkdownSourceLines } from "../editor/markdownExclusions";
+import { iterateDocumentCalloutLines } from "../editor/documentCallouts";
 import { portableHeadingLinkMask } from "./portableCalloutExclusions";
 
 export interface PortableHeading {
@@ -14,7 +14,7 @@ export const portableHeadingKey = (title: string): string => stripHeading(title)
 
 /** Obsidian indexes only document-root ATX/setext headings, excluding containers. */
 export function portableHeadings(content: string): PortableHeading[] {
-	const lines = [...iterateMarkdownSourceLines(content)];
+	const lines = [...iterateDocumentCalloutLines(content)];
 	const masks = portableHeadingLinkMask(lines, true).split("\n");
 	const result: PortableHeading[] = [];
 	let paragraph: number | null = null;
