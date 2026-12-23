@@ -166,14 +166,14 @@ export class CalloutRegistry {
 	/**
 	 * The callout ID currently occupied by the transient settings-preview
 	 * definition (see {@link setPreviewDefinition}), or null when no preview is
-	 * active. The preview registers under the *real* ID being edited so the live
-	 * preview renders `> [!<real-id>]` with the in-progress style.
+	 * active. The callout editor's draft takes a reserved ID, so notes that use
+	 * the real one keep the saved style until Save.
 	 */
 	private previewActiveId: string | null = null;
 	/**
-	 * When the preview ID collides with an existing real callout (editing an
-	 * existing type), the original definition we shadowed — restored when the
-	 * preview clears so the real callout is never lost.
+	 * When the preview ID is that of a real callout, the original definition we
+	 * shadowed — restored when the preview clears so the real callout is never
+	 * lost.
 	 */
 	private previewShadowedDef: CalloutDefinition | null = null;
 	/**

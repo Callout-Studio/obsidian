@@ -1237,7 +1237,7 @@ export class CalloutEditor extends Modal {
 
 	/**
 	 * One role's icon-adjustment group (an Obsidian `SettingGroup`). The
-	 * controls themselves live in `editor/iconAdjustGroup.ts`; this only hands
+	 * controls themselves live in `settings/editor/iconAdjustGroup.ts`; this only hands
 	 * them the role's slice of the form state and, for a built-in, its defaults.
 	 *
 	 * Returns the group so the caller can hide it when the callout draws no icon.

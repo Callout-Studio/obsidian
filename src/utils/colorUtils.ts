@@ -300,9 +300,8 @@ export function tintColorAt(opaque: string, isDark: boolean, alpha: number): str
  * construction. Safe on every supported build: `color-mix` shipped in
  * Chromium 111, and Obsidian has run on 122 or newer since 1.6.6.
  *
- * `color` may be a hex or a `var()` reference, but never a bare RGB triplet —
- * see {@link calloutAccentValue} for why `--callout-color` cannot be used here
- * directly.
+ * `color` may be a hex or a `var()` reference, but never a bare RGB triplet:
+ * `--callout-color` may hold one, so it cannot be used here directly.
  */
 export function tintCss(color: string, alpha: number): string {
 	// `toFixed` then strip trailing zeros: 0.18 → "18", 0.185 → "18.5".

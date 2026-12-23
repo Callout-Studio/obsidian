@@ -109,9 +109,3 @@ export function mergeVersions(sources: readonly RecoverySource[]): SetupVersion[
 			),
 		);
 }
-
-/** Underlying storage kinds, independent of the version's presentation category. */
-export function versionPlaces(version: SetupVersion): RecoverySourceKind[] {
-	const kinds = new Set(version.copies.map((copy) => copy.kind));
-	return (Object.keys(KIND_ORDER) as RecoverySourceKind[]).filter((kind) => kinds.has(kind));
-}

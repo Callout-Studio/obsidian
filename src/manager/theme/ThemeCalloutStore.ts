@@ -8,7 +8,7 @@
  *   the theme's own stylesheet only. A callout listed under *Callouts from your
  *   theme* has to actually come from the theme; a snippet the user wrote is
  *   their own work and belongs in their own list.
- * - **"How hard do I have to push to win?"** ({@link maxClaimClasses}) — theme
+ * - **"How hard do I have to push to win?"** ({@link maxImportantClasses}) — theme
  *   **and** every enabled snippet, because studio mode has to outrank whatever
  *   is actually on the page, whoever wrote it.
  *

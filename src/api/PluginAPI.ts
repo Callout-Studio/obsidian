@@ -63,8 +63,8 @@ export class CalloutStudioAPI implements CalloutStudioApi {
 		if (!resolved) return undefined;
 		// Re-find it in the published list rather than returning `resolved`
 		// directly. That list is the one filtered view: it hides the transient
-		// live-preview row and unused discovered callouts, and where a preview
-		// shadows a real callout it substitutes the committed one back. Matching
+		// live-preview row, and where a preview shadows a real callout it
+		// substitutes the committed one back. Matching
 		// by id rather than by identity is what makes that substitution work —
 		// `resolved` here is often the preview stand-in itself.
 		const published = usableDefinitions(this.#plugin).find((def) => def.id === resolved.id);
@@ -92,13 +92,7 @@ export class CalloutStudioAPI implements CalloutStudioApi {
  * seeded into the registry on every load, so all of Obsidian's own types are
  * here whether or not the user has ever touched them.
  *
- * Auto-discovered rows are then dropped unless they are customized or still
- * used somewhere in the vault. Discovery creates one for every `[!id]` it
- * has ever seen, so without this a consumer building a command per callout
- * would offer a list full of ids the user deleted from their notes hours
- * ago. Same predicate the autocomplete dropdown uses, for the same reason.
- *
- * Every row is then read through `getReal`, which is what makes the list
+ * Every row is read through `getReal`, which is what makes the list
  * *committed* state. The registry's list view hides a preview that occupies a
  * fresh id, but a preview standing in for a callout the user already has passes
  * through as-is — deliberately, because the settings rows are supposed to track
@@ -115,8 +109,7 @@ export class CalloutStudioAPI implements CalloutStudioApi {
 const usableDefinitions = (plugin: CalloutStudioPlugin): CalloutDefinition[] => {
 	const { registry } = plugin;
 	const committed = committedDefinitions(registry).map((def) => registry.getReal(def.id) ?? def);
-	const defs = committed;
-	return sortCalloutsByDisplayName(defs, getLocale());
+	return sortCalloutsByDisplayName(committed, getLocale());
 };
 
 /** Whether the window is currently showing the dark theme. */
