@@ -54,6 +54,12 @@ export interface ValidationResult {
 	settings?: PluginSettings;
 }
 
+/** A callout that can be imported, and its place in the file, which the report groups by. */
+interface ImportedCallout {
+	def: CalloutDefinition;
+	index: number;
+}
+
 const HEX_COLOR_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 // IDs may contain normal spaces (multi-word labels). Still reject pipes,
 // brackets, and non-space whitespace (tabs / line breaks).
@@ -497,7 +503,7 @@ export async function validateImportPayload(raw: unknown, registry: CalloutRegis
 		const calloutsRaw = raw.callouts;
 		const base = Array.isArray(calloutsRaw)
 			? validateCalloutArray(calloutsRaw, registry)
-			: { validDefs: [], issues: [] };
+			: { callouts: [], issues: [] };
 		const settingsResult = sanitizeImportedSettings(raw.settings);
 		const incomingImages = settingsResult.settings?.userImages ?? [];
 		if (
@@ -519,12 +525,12 @@ export async function validateImportPayload(raw: unknown, registry: CalloutRegis
 			};
 		}
 		return {
-			validDefs: base.validDefs,
+			validDefs: base.callouts.map(({ def }) => def),
 			issues: [
 				...base.issues,
 				...settingsResult.issues,
-				...missingImageIssues(base.validDefs, settingsResult.settings, registry),
-				...(await unknownIconNameIssues(base.validDefs)),
+				...missingImageIssues(base.callouts, settingsResult.settings, registry),
+				...(await unknownIconNameIssues(base.callouts)),
 			],
 			fatal: false,
 			settings: settingsResult.settings ?? undefined,
@@ -549,11 +555,11 @@ export async function validateImportPayload(raw: unknown, registry: CalloutRegis
 
 	const base = validateCalloutArray(raw, registry);
 	return {
-		...base,
+		validDefs: base.callouts.map(({ def }) => def),
 		issues: [
 			...base.issues,
-			...missingImageIssues(base.validDefs, undefined, registry),
-			...(await unknownIconNameIssues(base.validDefs)),
+			...missingImageIssues(base.callouts, undefined, registry),
+			...(await unknownIconNameIssues(base.callouts)),
 		],
 		fatal: false,
 	};
@@ -571,12 +577,12 @@ export async function validateImportPayload(raw: unknown, registry: CalloutRegis
  * Mutates the already-sanitized defs in place; they exist only to be handed to
  * the registry, and the modal that shows these issues can still cancel.
  */
-async function unknownIconNameIssues(defs: CalloutDefinition[]): Promise<ValidationIssue[]> {
-	if (defs.length === 0) return [];
-	const nameExists = await createIconNameCheck(defs.map((def) => def.icon));
+async function unknownIconNameIssues(callouts: readonly ImportedCallout[]): Promise<ValidationIssue[]> {
+	if (callouts.length === 0) return [];
+	const nameExists = await createIconNameCheck(callouts.map(({ def }) => def.icon));
 
 	const issues: ValidationIssue[] = [];
-	defs.forEach((def, index) => {
+	callouts.forEach(({ def, index }) => {
 		if (nameExists(def.icon)) return;
 		issues.push({
 			index,
@@ -604,7 +610,7 @@ async function unknownIconNameIssues(defs: CalloutDefinition[]): Promise<Validat
  * ordinary case.
  */
 function missingImageIssues(
-	defs: readonly CalloutDefinition[],
+	callouts: readonly ImportedCallout[],
 	imported: PluginSettings | null | undefined,
 	registry: CalloutRegistry,
 ): ValidationIssue[] {
@@ -614,7 +620,7 @@ function missingImageIssues(
 	]);
 
 	const issues: ValidationIssue[] = [];
-	defs.forEach((def, index) => {
+	callouts.forEach(({ def, index }) => {
 		if (def.icon.type !== "image") return;
 		if (available.has(def.icon.value)) return;
 		issues.push({
@@ -636,9 +642,9 @@ function missingImageIssues(
 function validateCalloutArray(
 	raw: unknown[],
 	registry: CalloutRegistry,
-): { validDefs: CalloutDefinition[]; issues: ValidationIssue[] } {
+): { callouts: ImportedCallout[]; issues: ValidationIssue[] } {
 	const issues: ValidationIssue[] = [];
-	const validDefs: CalloutDefinition[] = [];
+	const callouts: ImportedCallout[] = [];
 
 	// Track ids/aliases declared inside the file (case-insensitive).
 	const seenInFile = new Map<string, number>();
@@ -1075,9 +1081,9 @@ function validateCalloutArray(
 					),
 				);
 			}
-			validDefs.push(def);
+			callouts.push({ def, index });
 		}
 	});
 
-	return { validDefs, issues };
+	return { callouts, issues };
 }
