@@ -18,7 +18,7 @@ import { Modal, SettingGroup } from "obsidian";
 import type { App, Setting } from "obsidian";
 import { t } from "../i18n";
 import { explainIfBlocked, paintBlocked } from "../ui/blockedButton";
-import type { ValidationIssue } from "../utils/importValidator";
+import type { ValidationIssue } from "../utils/importIssue";
 import { addCancelButton, applyModalChrome } from "./modalChrome";
 
 export type ImportReportChoice = "cancel" | "importValid";

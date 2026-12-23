@@ -15,7 +15,7 @@
  * every window to the shared chrome.
  */
 import { normalizePath, type App } from "obsidian";
-import type { ValidationIssue } from "../../utils/importValidator";
+import type { ValidationIssue } from "../../utils/importIssue";
 import { assertImportSize, parseImportJson } from "../../utils/importLimits";
 import type { SettingsContext } from "../sections/types";
 

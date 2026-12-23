@@ -9,7 +9,7 @@
  */
 import type { PluginSettings } from "../types";
 import { mergeSavedSettings } from "./settingsMerge";
-import type { ValidationIssue } from "./importValidator";
+import type { ValidationIssue } from "./importIssue";
 
 export interface SettingsValidationResult {
 	/** Fully-formed settings ready to apply, or null when none were present. */

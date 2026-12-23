@@ -25,13 +25,13 @@
  */
 import type { CalloutIcon } from "../types";
 import type { CalloutRegistry } from "../manager/CalloutRegistry";
-import type { ValidationIssue } from "./importValidator";
+import type { ValidationIssue } from "./importIssue";
 import type { CalloutManagerNote, CalloutManagerRaw } from "./calloutManagerFormat";
 import { createLucideNameCheck } from "../icons/nameCheck";
 import { calloutIdentity, normalizeCalloutId } from "./calloutId";
 import { parseCssColorToHex } from "./colorUtils";
 import { parseIconDecl } from "./calloutCssParse";
-import { validateIdString } from "./importValidator";
+import { validateIdString } from "./importFieldChecks";
 
 /**
  * The colour a callout gets when the source declares it but never styled it.

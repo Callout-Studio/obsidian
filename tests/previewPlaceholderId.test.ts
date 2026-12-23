@@ -44,7 +44,7 @@ import { DEFAULT_CALLOUTS, PREVIEW_PLACEHOLDER_ID, RESERVED_DEMO_IDS, STYLE_DEMO
 import { buildKnownCalloutIds } from "../src/manager/knownCalloutIds";
 import { scanStringForUnknownCallouts } from "../src/utils/vaultCalloutScanner";
 import { suggestableCallouts } from "../src/utils/usableCallouts";
-import { validateIdString } from "../src/utils/importValidator";
+import { validateIdString } from "../src/utils/importFieldChecks";
 import { sanitizeCalloutIdInput } from "../src/utils/calloutId";
 import { readRepoFile } from "./support/sourceScan";
 import type { CalloutDefinition } from "../src/types";

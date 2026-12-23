@@ -22,7 +22,7 @@ import assert from "node:assert";
 import { describe, it } from "node:test";
 import { planAdmonitionImport } from "../src/utils/admonitionImport";
 import type { AdmonitionRaw } from "../src/utils/admonitionFormat";
-import { MAX_DISPLAY_NAME } from "../src/utils/importValidator";
+import { MAX_DISPLAY_NAME } from "../src/utils/importEntry";
 import type { CalloutDefinition } from "../src/types";
 import type { CalloutRegistry } from "../src/manager/CalloutRegistry";
 

@@ -20,9 +20,10 @@
 import type { CalloutIcon, UserImageIcon } from "../types";
 import type { CalloutRegistry } from "../manager/CalloutRegistry";
 import type { AdmonitionRaw } from "./admonitionFormat";
-import type { ValidationIssue } from "./importValidator";
+import type { ValidationIssue } from "./importIssue";
 import { MAX_TAG_LENGTH } from "../constants";
-import { MAX_DISPLAY_NAME, validateIdString } from "./importValidator";
+import { MAX_DISPLAY_NAME } from "./importEntry";
+import { validateIdString } from "./importFieldChecks";
 import { createIconNameCheck } from "../icons/nameCheck";
 import {
 	convertAdmonitionImage,

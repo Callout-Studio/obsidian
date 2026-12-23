@@ -96,10 +96,10 @@ import would then repaint the real Note callout.
 
 1. Add it to `KNOWN_FIELD_MAP` in `importFields.ts`. TypeScript gives an error until you
    do.
-2. In `importValidator.ts`, check its value and copy it into the new callout. A field
+2. In `importEntry.ts`, check its value and copy it into the new callout. A field
    that is not copied there is lost.
-3. If it is optional, add it to the list in `replaceSavedCallout()`
-   (`importedCallout.ts`). There a missing value clears the old one.
+3. If it is optional, add it to `calloutFields.ts`. There a missing value clears the old
+   one. TypeScript gives an error until you do.
 
 `tests/exportRoundTrip.test.ts` exports a vault, imports it into an empty one, and
 compares the two.
@@ -112,7 +112,8 @@ compares the two.
 | `src/settings/ImportSourceModal.ts` | The import window |
 | `src/settings/sections/backupImport.ts` | Importing a backup, start to end |
 | `src/utils/importLimits.ts` | The size limits |
-| `src/utils/importValidator.ts`, `importFields.ts` | Checking the content |
+| `src/utils/importValidator.ts` | Checking a file |
+| `src/utils/importEntry.ts`, `importFieldChecks.ts`, `importFields.ts` | Checking one callout of it |
 | `src/settings/ImportReportModal.ts` | The report of problems |
 | `src/utils/importedCallout.ts` | Adding or replacing one callout |
 | `src/utils/mergeById.ts`, `mergePalettes.ts` | Merging lists |

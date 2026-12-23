@@ -14,7 +14,7 @@
  */
 import { parseCssColorToHex } from "./colorUtils";
 import { calloutIdentity, normalizeCalloutId } from "./calloutId";
-import { validateIdString } from "./importValidator";
+import { validateIdString } from "./importFieldChecks";
 import { assertImportTextSize, ImportLimitError, MAX_IMPORT_COLLECTION, MAX_IMPORT_VALUES } from "./importLimits";
 import type { CalloutIcon } from "../types";
 import type { CalloutManagerEntry } from "./calloutManagerImport";

@@ -16,12 +16,10 @@
  */
 import assert from "node:assert";
 import { describe, it } from "node:test";
-import {
-	MAX_DISPLAY_NAME,
-	type ValidationIssue,
-	validateIdString,
-	validateImportPayload,
-} from "../src/utils/importValidator";
+import { MAX_DISPLAY_NAME } from "../src/utils/importEntry";
+import { type ValidationIssue } from "../src/utils/importIssue";
+import { validateIdString } from "../src/utils/importFieldChecks";
+import { validateImportPayload } from "../src/utils/importValidator";
 import { MAX_TAG_LENGTH } from "../src/constants";
 import { normalizeCalloutId } from "../src/utils/calloutId";
 import type { CalloutRegistry } from "../src/manager/CalloutRegistry";
