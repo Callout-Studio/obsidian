@@ -32,6 +32,9 @@ export interface EditorWindowInput {
 	/** The callout to edit; left out for a new one. */
 	edit?: string;
 	options?: CalloutEditorOptions;
+	/** The IDs the theme's text names. */
+	themeIds?: string[];
+	/** The IDs the theme really draws. */
 	themeClaims?: string[];
 }
 
@@ -60,10 +63,11 @@ export function openEditor(input: EditorWindowInput = {}) {
 	if (input.themeClaims) registry.setThemeOwnedIds(new Set(input.themeClaims));
 
 	/** Every draft the preview was told to draw, the newest last. */
-	const drafts: Array<{ definition: CalloutDefinition | null; draft: unknown }> = [];
+	const drafts: Array<{ definition: CalloutDefinition | null; rest: unknown[] }> = [];
 	const setPreview = registry.setPreviewDefinition.bind(registry);
 	registry.setPreviewDefinition = (...args: Parameters<typeof setPreview>) => {
-		drafts.push({ definition: args[0], draft: args[3] ?? null });
+		const [definition, ...rest] = args;
+		drafts.push({ definition, rest });
 		setPreview(...args);
 	};
 
@@ -75,6 +79,8 @@ export function openEditor(input: EditorWindowInput = {}) {
 		workspace: { iterateAllLeaves: () => {}, getLeavesOfType: () => [] },
 	} as unknown as App;
 	let settingsWrites = 0;
+	/** What the editor asked of the stylesheet, in order. */
+	const painted: string[] = [];
 	const plugin = {
 		app,
 		registry,
@@ -92,9 +98,9 @@ export function openEditor(input: EditorWindowInput = {}) {
 		icons: { packs: {}, deleteLibrary: () => Promise.resolve() },
 		customCommands: { migrateCalloutId: () => {} },
 		cssInjector: {
-			repaintPreview: () => {},
-			releasePreview: () => {},
-			themeCallouts: () => ({ themeDefinedIds: () => new Set<string>(), patternClaims: () => [] }),
+			repaintPreview: () => void painted.push("repaintPreview"),
+			releasePreview: () => void painted.push("releasePreview"),
+			themeCallouts: () => ({ themeDefinedIds: () => new Set(input.themeIds), patternClaims: () => [] }),
 		},
 	} as unknown as CalloutEditorPlugin;
 
@@ -170,6 +176,9 @@ export function openEditor(input: EditorWindowInput = {}) {
 		if (!found) throw new Error(`the editor has no row called ${name}`);
 		return found;
 	};
+	/** The boxes beside the preview: heading, inline, block, then the picture's. */
+	const boxes = (): FakeElement[] =>
+		one(".callout-studio-adjust-col").children.filter((el) => el.hasClass("setting-group"));
 	const type = (inputEl: FakeElement, value: string): void => {
 		(inputEl as unknown as { value: string }).value = value;
 		inputEl.fire("input", { type: "input", target: inputEl });
@@ -192,11 +201,13 @@ export function openEditor(input: EditorWindowInput = {}) {
 		contentEl,
 		modalEl,
 		rows,
+		boxes,
 		row,
 		sliders: createdSliders,
 		toggles: createdToggles,
 		settingsWrites: () => settingsWrites,
 		drafts,
+		painted,
 		/** The draft on screen now. */
 		draft: () => drafts.at(-1)?.definition ?? null,
 		/** Type in the Display name field. */
@@ -216,7 +227,11 @@ export function openEditor(input: EditorWindowInput = {}) {
 			modalEl
 				.querySelectorAll(".cs-tag-chip")
 				.map((el) => `${el.hasClass("is-pinned") ? "*" : ""}${el.dataset.tag}`),
-		idMessage: () => [one(".cs-tag-message").textContent, one(".cs-tag-note").firstElementChild?.textContent],
+		/** Under the IDs: the problem, then the note. */
+		idMessage: (): [string, string] => [
+			one(".cs-tag-message").textContent,
+			one(".cs-tag-note").firstElementChild!.textContent,
+		],
 		/** Press the ↺ of a row, if it shows. */
 		revert: (name: string) => {
 			const button = row(name).querySelector(".clickable-icon");

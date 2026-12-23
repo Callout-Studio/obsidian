@@ -147,7 +147,7 @@ describe("New callout — the row under the full list", () => {
 			addCallout(h.registry);
 			const seeds: string[] = [];
 			test.mock.method(CalloutEditor.prototype, "openAndWait", async function (this: unknown) {
-				seeds.push((this as { displayName: string }).displayName);
+				seeds.push((this as { form: { displayName: string } }).form.displayName);
 				return h.registry.get("quiet")!;
 			});
 			const ed = await chooseNewCallout(h, source!);

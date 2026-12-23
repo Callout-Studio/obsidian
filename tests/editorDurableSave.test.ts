@@ -10,7 +10,7 @@ import { SettingsWriter } from "../src/manager/SettingsWriter";
 import { saveSettingsWithFeedback } from "../src/manager/settingsSaveFeedback";
 import { EditorSaveSession } from "../src/settings/editor/EditorSaveSession";
 import { performCalloutEditorSave } from "../src/settings/editor/CalloutEditorSave";
-import type { CalloutEditorSaveState } from "../src/settings/editor/CalloutEditorSave";
+import type { CalloutEditorSaveState } from "../src/settings/editor/editorForm";
 import { LEAVE_NOTES } from "../src/settings/editor/noteChanges";
 import type { CalloutEditorPlugin } from "../src/settings/editor/types";
 import type { CalloutDefinition, PluginData } from "../src/types";

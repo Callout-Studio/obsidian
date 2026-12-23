@@ -6,8 +6,8 @@
  * then the note changes the user agreed to — ids rewritten, titles renamed,
  * fold marks updated. Which of those run is
  * the caller's to say (`noteChoices`): this file never decides on its own to
- * touch a note. See ./noteChanges for the rule. Separated from CalloutEditor.ts
- * to keep the modal class focused on UI state.
+ * touch a note. See ./noteChanges for the rule. What is here is told apart from
+ * the window (CalloutEditor.ts), so it can be tested without one.
  */
 import { t } from "../../i18n";
 import type { App } from "obsidian";
@@ -17,41 +17,12 @@ import { calloutIdentity } from "../../utils/calloutId";
 import type { NoteRewriteJournal } from "../../utils/noteRewriteUndo";
 import { authoredCustomizedFlag, hasAuthoredBackground, hasAuthoredTextColors } from "./authoredStyle";
 import { definitionIconAdjustFields } from "./definitionIconAdjust";
+import type { CalloutEditorSaveState } from "./editorForm";
 import type { CalloutEditorPlugin } from "./types";
 import { createCalloutVaultSavePlan, stageRenameAliases, type CalloutVaultSavePlan } from "./calloutVaultSavePlan";
 import { formsEndingHere, noteRewritesFor, pendingNoteChangesFor, type NoteChoices } from "./noteChanges";
 import { takeMovedIds, type IdMove } from "./idMoves";
 import { showNotice } from "../../ui/mascot/mascotNotices";
-
-export type CalloutEditorSaveState = {
-	displayName: string;
-	calloutId: string;
-	icon: CalloutDefinition["icon"];
-	hideIcon: boolean;
-	colorLight: string;
-	colorDark: string;
-	bgColorLight: string;
-	bgColorDark: string;
-	bgGradient?: CalloutDefinition["bgGradient"];
-	/**
-	 * Paint no background at all. A plain boolean here (the form needs an off
-	 * position) but `?: true` on the saved definition, so the off case must drop
-	 * the key rather than write `false` — see `CalloutDefinition.transparentBg`.
-	 */
-	transparentBg: boolean;
-	textColorLight: string;
-	textColorDark: string;
-	foldable: boolean;
-	defaultFolded: boolean;
-	/** Per-role icon adjustment; see `CalloutDefinition.iconAdjust`. */
-	iconAdjust?: CalloutDefinition["iconAdjust"];
-	iconOffsetX: number;
-	iconOffsetY: number;
-	iconSize: number;
-	aliases: string[];
-	/** Id of the custom/preset palette these colors were applied from, if any. */
-	paletteId?: string;
-};
 
 export type CalloutEditorSaveInput = {
 	app: App;

@@ -44,7 +44,7 @@ both ask it, so they always agree.
 
 > [!WARNING]
 > A new field that the form must fill in needs a function there too, used in both
-> `performCalloutEditorSave()` and `buildPreviewDefinition()`.
+> `performCalloutEditorSave()` and `draftDefinition()`.
 
 ## A new callout
 
@@ -58,7 +58,7 @@ Only the preview shows the draft. The user's notes and the lists change after Sa
 [Previews](12-previews.md) explains how.
 
 When the pointer is over a palette in the list, the preview shows it, but the form
-does not change. Those colors are kept apart, in `previewColorOverride`, so they can
+does not change. Those colors are kept apart, in `ColorRow.hovered`, so they can
 never be saved by mistake.
 
 ## Save
@@ -121,20 +121,31 @@ ID just get this callout's style.
 
 ## Adding a field to the editor
 
-1. Add it to the class, and give it a value in the constructor.
-2. Add it to `stateSnapshot()`. If it changes how the callout looks, add it to
-   `styleSnapshot()` too. If you forget, **Save** stays disabled when only this
-   field changes.
-3. Add it to `buildPreviewDefinition()`.
-4. Add it to `save()` and to `performCalloutEditorSave()`.
-5. If a missing value has a meaning, add a function to `authoredStyle.ts`.
+The whole form is one object, `EditorForm` in `editorForm.ts`. The rows write into it.
+
+1. Add the field to `EditorForm`, and give it a value in `createEditorForm()`.
+2. Add it to `draftDefinition()`, so the preview draws it.
+3. Add it to `performCalloutEditorSave()`, so it is saved.
+4. If a missing value has a meaning, add a function to `authoredStyle.ts`.
+5. If it has nothing to do with how the callout looks, clear it in `styleStateOf()`.
+
+**Save** wakes up when the field changes, with nothing to add for it.
+
+To change the window itself, open the file of the row. When something in a row
+changes, it writes into the form and calls `host.formChanged()`.
 
 ## Where the code is
 
 | File | What it does |
 | --- | --- |
-| `src/settings/CalloutEditor.ts` | The window |
-| `src/settings/editor/CalloutEditorValidation.ts` | Is the form valid? Did it change? |
+| `src/settings/CalloutEditor.ts` | The window: its rows, its preview, Save and closing |
+| `src/settings/editor/editorForm.ts` | The form, and everything that is made from it |
+| `src/settings/editor/nameAndIdRows.ts` | The **Display name** and **Callout IDs** rows |
+| `src/settings/editor/colorRow.ts` | The **Color** row |
+| `src/settings/editor/iconRow.ts` | The **Icon** row |
+| `src/settings/editor/adjustColumn.ts` | The boxes beside the preview |
+| `src/settings/editor/editorIds.ts` | May this callout have these IDs? What does the window say? |
+| `src/settings/editor/CalloutEditorValidation.ts` | The rules for a valid form |
 | `src/settings/editor/CalloutEditorSave.ts` | Save, steps 3 to 6 |
 | `src/settings/editor/EditorSaveSession.ts` | One save at a time, and what to do when it fails |
 | `src/settings/editor/authoredStyle.ts` | What the user really chose |

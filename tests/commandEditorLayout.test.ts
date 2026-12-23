@@ -174,7 +174,7 @@ describe("custom dropdown overflow", () => {
 	});
 
 	it("leaves no hand-built dropdown: the callout editor's fold state is a plain choice", () => {
-		const editor = readRepoFile("src/settings/CalloutEditor.ts");
+		const editor = readRepoFile("src/settings/editor/adjustColumn.ts");
 		assert.doesNotMatch(editor, /cs-palette-menu|cs-fold-menu|cs-palette-trigger/);
 		assert.match(editor, /new SelectDropdown\(foldControl,/);
 	});
