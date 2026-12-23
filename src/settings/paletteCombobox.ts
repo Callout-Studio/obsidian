@@ -5,21 +5,14 @@
  * swatches, grouped and named — and its worst in another: it was a button, so
  * the only way to reach a palette was to scroll to it. This is the same list on
  * the shared {@link ListboxPopup}, so it can be typed into like every other
- * callout picker, and it lives here rather than inline in `CalloutEditor.ts`
- * because that file is at its size ceiling.
+ * callout picker.
  *
- * ## What stays behind in the editor, and why
- *
- * Only the *control* moved. The editor keeps everything that decides what the
- * control should say: which palette the form's colours resolve to, the
- * "Deleted color" state when they resolve to none, reviving that palette, and
- * the save-state baseline that the resolution feeds. Those all read and write
- * editor state, and pulling them here would have meant handing this module the
- * editor — which is not an extraction, only a longer argument list.
- *
- * So the editor drives this through {@link PaletteCombobox.setSelection} and
- * {@link PaletteCombobox.renderLead} and is told about choices through the
- * callbacks. It never has to know the popup exists.
+ * This is the *control* alone. What it should say — which palette the form's
+ * colours resolve to, "Deleted color" when they resolve to none, naming a new
+ * one — is settings/editor/colorRow.ts, which drives this through
+ * {@link PaletteCombobox.setSelection} and {@link PaletteCombobox.renderLead}
+ * and is told about choices through the callbacks. It never has to know the
+ * popup exists.
  */
 import { t } from "../i18n";
 import { renderColorCircles, resolveCurrentModeColors } from "../ui/ColorCircles";

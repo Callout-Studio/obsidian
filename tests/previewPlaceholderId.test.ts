@@ -376,7 +376,7 @@ describe("no comment still says a shipped callout is the placeholder", () => {
 			since: "no reserved demo id is a built-in id any more",
 		},
 		{
-			file: "src/settings/CalloutEditor.ts",
+			file: "src/settings/editor/editorForm.ts",
 			phrase: "a readable placeholder",
 			since: "it is reserved rather than readable — see constants.ts",
 		},
@@ -392,6 +392,6 @@ describe("no comment still says a shipped callout is the placeholder", () => {
 		// A rename would otherwise make every assertion above pass by reading a
 		// file that no longer contains the subject at all.
 		assert.match(readRepoFile("src/manager/CalloutRegistry.ts"), /setPreviewDefinition\(/);
-		assert.match(readRepoFile("src/settings/CalloutEditor.ts"), /PREVIEW_PLACEHOLDER_ID/);
+		assert.match(readRepoFile("src/settings/editor/editorForm.ts"), /PREVIEW_PLACEHOLDER_ID/);
 	});
 });

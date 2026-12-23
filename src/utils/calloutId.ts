@@ -86,7 +86,7 @@ export const normalizeCalloutId = (raw: string): string =>
  *
  * Deliberately does NOT split on `|`, unlike normalizeCalloutId: nothing that
  * reaches here is a `[!…]` token body. Its callers are the editor deriving an
- * ID from a *display name* (CalloutEditor.generateId) and alias entry
+ * ID from a *display name* (`idFromName`) and alias entry
  * (TagInput) — in both, a pipe is a character the user typed in a name, not a
  * metadata separator, so splitting would silently throw away the second half of
  * it (`Q|A` → `q` rather than `qa`). The pipe still falls out below as a

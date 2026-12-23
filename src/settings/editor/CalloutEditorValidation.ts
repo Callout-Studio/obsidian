@@ -4,9 +4,10 @@
  * Pure functions that check whether the current editor state is valid:
  * ID availability, alias conflicts, and whether saving would overwrite an
  * auto-generated fallback row. Also builds a state snapshot string used to
- * detect unsaved changes. Used exclusively by CalloutEditor.ts.
+ * detect unsaved changes.
  */
 import type { CalloutDefinition } from "../../types";
+import type { CalloutEditorSaveState } from "./editorForm";
 
 type ValidationLookup = {
 	getById: (id: string) => CalloutDefinition | undefined;
@@ -27,55 +28,9 @@ export type ValidationStateInput = ValidationBaseInput &
 		aliases: string[];
 	};
 
-export type SnapshotInput = {
-	displayName: string;
-	calloutId: string;
-	icon: unknown;
-	/**
-	 * Part of the dirty check for the same reason `transparentBg` is: removing
-	 * the icon changes nothing else in the form — `icon` deliberately keeps
-	 * holding the drawing it would have shown — so leaving it out left Save
-	 * disabled on the one edit the user had come to make.
-	 */
-	hideIcon: boolean;
-	colorLight: string;
-	colorDark: string;
-	bgColorLight: string;
-	bgColorDark: string;
-	bgGradient?: CalloutDefinition["bgGradient"];
-	/**
-	 * Part of the dirty check because it is part of what gets saved, and because
-	 * it is an axis of its own: switching a callout between "None" and Solid
-	 * changes nothing else in the form, so leaving it out left Save disabled on
-	 * the one edit the user had come to make.
-	 */
-	transparentBg: boolean;
-	textColorLight: string;
-	textColorDark: string;
-	foldable: boolean;
-	defaultFolded: boolean;
-	/** Per-role icon adjustment; see `CalloutDefinition.iconAdjust`. */
-	iconAdjust?: CalloutDefinition["iconAdjust"];
-	iconOffsetX: number;
-	iconOffsetY: number;
-	iconSize: number;
-	aliases: string[];
-	/**
-	 * Which palette the row is linked to — part of the dirty check because it
-	 * is part of what gets saved, and because re-pointing a callout at another
-	 * palette is a real change even when the two carry identical colours (the
-	 * link is what decides whose later edits cascade onto this callout).
-	 * Omitted by `styleSnapshot`, which compares appearance only.
-	 */
-	paletteId?: string;
-};
-
-export function buildStateSnapshot(input: SnapshotInput): string {
-	return JSON.stringify(input);
-}
-
-export function hasStateChanges(initialSnapshot: string, currentSnapshot: string): boolean {
-	return currentSnapshot !== initialSnapshot;
+/** The form as one string, to compare with another. */
+export function buildStateSnapshot(state: CalloutEditorSaveState): string {
+	return JSON.stringify(state);
 }
 
 export function shouldSaveNewTokenCalloutAsFallback(

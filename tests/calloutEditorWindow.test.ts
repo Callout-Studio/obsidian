@@ -120,10 +120,10 @@ describe("the name and the IDs", () => {
 		const h = openEditor({ data: { callouts: [...mine().callouts, other] }, edit: "quiet" });
 		h.addId("shout");
 		assert.deepEqual(h.ids(), ["*quiet", "hush"]);
-		assert.match(h.idMessage()[0] ?? "", /shout.*Loud/);
+		assert.match(h.idMessage()[0], /shout.*Loud/);
 		h.button(t("editor.idMoveHere")).fire("click", h.press);
 		assert.deepEqual(h.ids(), ["*quiet", "hush", "shout"]);
-		assert.match(h.idMessage()[1] ?? "", /shout.*Loud/, "a note says where it comes from");
+		assert.match(h.idMessage()[1], /shout.*Loud/, "a note says where it comes from");
 		await h.save();
 		assert.deepEqual(h.registry.get("quiet")?.aliases, ["hush", "shout"]);
 		assert.equal(h.registry.get("loud")?.aliases, undefined);
@@ -175,8 +175,8 @@ describe("the icon", () => {
 		h.removeIcon();
 		assert.equal(h.draft()?.hideIcon, true);
 		assert.match(h.row(icon).textContent, new RegExp(t("editor.noIcon")));
-		const sliders = h.contentEl.querySelectorAll(".callout-studio-adjust-col > .setting-group");
-		assert.ok(sliders.every((group) => group.hasClass("cs-hidden")));
+		const hidden = () => h.boxes().map((box) => box.hasClass("cs-hidden"));
+		assert.deepEqual(hidden(), [true, true, true, true], "nothing to move or size");
 
 		await h.pickIcon(null);
 		assert.equal(h.draft()?.hideIcon, true, "closing the picker changes nothing");
@@ -184,6 +184,7 @@ describe("the icon", () => {
 
 		assert.equal(h.revert(icon), true);
 		assert.equal(h.draft()?.hideIcon, undefined);
+		assert.deepEqual(hidden(), [false, false, false, true], "all but the picture's own box");
 		assert.equal(h.canRevert(icon), false);
 		assert.equal(h.canSave(), false);
 	});

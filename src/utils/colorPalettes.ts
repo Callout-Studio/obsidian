@@ -27,7 +27,7 @@ export interface ColorPalette {
 	 * "violet" for what is now "purple"). Checked before hex-matching so a
 	 * callout saved under the old id still resolves to this preset by name
 	 * instead of falling through as an unmatched/"deleted" color — see
-	 * {@link findPresetByPaletteId} and CalloutEditor.ts's dropdown lookup.
+	 * {@link findPresetByPaletteId} and the callout editor's Color row.
 	 * Never metadata words: themes use some of them (`info`, `warning`) as
 	 * metadata of their own.
 	 */

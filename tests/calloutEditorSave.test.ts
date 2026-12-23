@@ -34,7 +34,8 @@
 import assert from "node:assert";
 import { describe, it } from "node:test";
 import { performCalloutEditorSave } from "../src/settings/editor/CalloutEditorSave";
-import type { CalloutEditorSaveInput, CalloutEditorSaveState } from "../src/settings/editor/CalloutEditorSave";
+import type { CalloutEditorSaveInput } from "../src/settings/editor/CalloutEditorSave";
+import type { CalloutEditorSaveState } from "../src/settings/editor/editorForm";
 import { LEAVE_NOTES, pendingNoteChanges, type NoteChoices } from "../src/settings/editor/noteChanges";
 import type { CalloutEditorPlugin } from "../src/settings/editor/types";
 import { CalloutRegistry } from "../src/manager/CalloutRegistry";

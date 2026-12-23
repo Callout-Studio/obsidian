@@ -2,7 +2,7 @@
  * settings/paletteEntryResolution.ts — which palette a callout's colour reads
  * as in the editor's Color row, and which id it keeps.
  *
- * Pure, and outside `CalloutEditor.ts`, so the rules can be tested without
+ * Pure, and outside `settings/editor/colorRow.ts`, so the rules can be tested without
  * building the editor:
  *
  * - The stored `paletteId` wins: by the entry's own id, or by an id the preset

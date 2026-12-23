@@ -148,11 +148,11 @@ describe("adaptive create/edit context-menu action", () => {
 			assert.equal(opened.length, 1);
 			const editor = opened[0] as unknown as {
 				existingId: string | null;
-				calloutId: string;
+				form: { calloutId: string };
 				createFromToken: boolean;
 			};
 			assert.equal(editor.existingId, null);
-			assert.equal(editor.calloutId, "missing_name-with-dash");
+			assert.equal(editor.form.calloutId, "missing_name-with-dash");
 			assert.equal(editor.createFromToken, true);
 		});
 	});

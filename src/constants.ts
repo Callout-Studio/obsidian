@@ -88,7 +88,7 @@ export const HELP_ICON_ID = "help-circle";
  * the `isDemo` flag only keeps the row out of the settings lists — it never
  * reaches the injector. So this id is globally restyled for as long as the
  * modal sits in its empty state, which is why it must be one nothing here ships
- * and `generateId` would not plausibly produce. It used to be `example`, a
+ * and `idFromName` would not plausibly produce. It used to be `example`, a
  * built-in every vault has, so every real `[!example]` note repainted behind
  * the modal. The name the user actually sees is `editor.untitledCallout`, so
  * the id itself is all but invisible.

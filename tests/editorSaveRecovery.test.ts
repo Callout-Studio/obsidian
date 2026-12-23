@@ -8,7 +8,8 @@ import { CalloutEditor } from "../src/settings/CalloutEditor";
 import { EditorSaveSession } from "../src/settings/editor/EditorSaveSession";
 import { stageRenameAliases } from "../src/settings/editor/calloutVaultSavePlan";
 import { pendingNoteChangesFor, type NoteChoices, type PendingNoteChanges } from "../src/settings/editor/noteChanges";
-import { performCalloutEditorSave, type CalloutEditorSaveState } from "../src/settings/editor/CalloutEditorSave";
+import { performCalloutEditorSave } from "../src/settings/editor/CalloutEditorSave";
+import type { CalloutEditorSaveState } from "../src/settings/editor/editorForm";
 import type { CalloutEditorPlugin } from "../src/settings/editor/types";
 import type { PluginData } from "../src/types";
 import { calloutIdentity } from "../src/utils/calloutId";
@@ -286,14 +287,13 @@ describe("editor rename work survives failed saves and partial note rewrites", (
 		Object.assign(editor, {
 			app: h.app,
 			editorOpen: true,
-			calloutId: "new",
-			displayName: "New",
 			saveSession: h.session,
 			contentEl: { empty: () => undefined },
 			modalEl: shell,
 			containerEl: shell,
 			askNoteChanges: () => Promise.resolve(followRename),
 		});
+		Object.assign((editor as unknown as { form: object }).form, { calloutId: "new", displayName: "New" });
 		const saving = (editor as unknown as { save(): Promise<void> }).save();
 		await started.promise;
 		editor.onClose();

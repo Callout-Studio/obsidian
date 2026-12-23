@@ -101,8 +101,8 @@ export type RegistryChangeCallback = (change: RegistryChange) => void;
  * currently looks.
  *
  * The settings editor builds its preview from form state alone
- * (`CalloutEditor.buildPreviewDefinition`), so it fabricates the ownership
- * fields — always `builtIn: false`, `source: "user"`, no aliases. Those values
+ * (settings/editor/editorForm.ts), so it fabricates the ownership fields —
+ * always `builtIn: false`, `source: "user"`, no aliases. Those values
  * are right for a brand-new draft (which shadows nothing) but wrong the moment
  * the preview stands in for an existing callout in the map: the settings lists
  * partition on `builtIn`, so a built-in row would re-home itself into "My
@@ -798,8 +798,8 @@ export class CalloutRegistry {
 	 * it stands in for disagreed about the link.
 	 *
 	 * It used to walk the raw map and claim a preview could not skew it. That
-	 * held only because `CalloutEditor.buildPreviewDefinition` happens to build
-	 * without a `paletteId`: nothing enforced it, and {@link withIdentityOf} —
+	 * held only because the editor's `draftDefinition` happens to build without
+	 * a `paletteId`: nothing enforced it, and {@link withIdentityOf} —
 	 * which does re-stamp the ownership fields — leaves the field alone.
 	 *
 	 * {@link relinkPalette} still walks the raw map, which it must: the preview

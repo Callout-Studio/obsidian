@@ -26,7 +26,7 @@
  * else. `example` is refused because it is one of the 13 built-ins and so is
  * taken, not because it is special — and `PREVIEW_PLACEHOLDER_ID`
  * (`new-callout-preview`, and NOT `cs-preview`) is kept safe by being a string
- * nothing ships and `generateId` would not plausibly produce, not by a check.
+ * nothing ships and `idFromName` would not plausibly produce, not by a check.
  * Both are pinned below so a future reservation is a deliberate change.
  */
 import assert from "node:assert";
@@ -35,13 +35,12 @@ import {
 	buildStateSnapshot,
 	canUseCalloutId,
 	findAttrIdCollision,
-	hasStateChanges,
 	isOverwritingAutoFallbackRow,
 	isStateValid,
 	shouldSaveNewTokenCalloutAsFallback,
-	type SnapshotInput,
 	type ValidationStateInput,
 } from "../src/settings/editor/CalloutEditorValidation";
+import type { CalloutEditorSaveState } from "../src/settings/editor/editorForm";
 import { CalloutRegistry } from "../src/manager/CalloutRegistry";
 import { DEFAULT_CALLOUTS, PREVIEW_PLACEHOLDER_ID } from "../src/constants";
 import type { CalloutDefinition } from "../src/types";
@@ -71,7 +70,7 @@ function def(over: Partial<CalloutDefinition> = {}): CalloutDefinition {
  * so key ORDER stays identical between the two, which matters (see the last
  * test in this block).
  */
-const baseSnapshot: SnapshotInput = {
+const baseSnapshot: CalloutEditorSaveState = {
 	displayName: "Warning",
 	calloutId: "warning",
 	icon: { type: "lucide", value: "triangle-alert" },
@@ -95,10 +94,10 @@ const baseSnapshot: SnapshotInput = {
 };
 
 /** Did the form change, as the modal asks it: snapshot on open vs. snapshot now. */
-const dirty = (change: Partial<SnapshotInput>): boolean =>
-	hasStateChanges(buildStateSnapshot(baseSnapshot), buildStateSnapshot({ ...baseSnapshot, ...change }));
+const dirty = (change: Partial<CalloutEditorSaveState>): boolean =>
+	buildStateSnapshot(baseSnapshot) !== buildStateSnapshot({ ...baseSnapshot, ...change });
 
-describe("buildStateSnapshot / hasStateChanges — the baseline", () => {
+describe("buildStateSnapshot — the baseline", () => {
 	it("reports no change for a form nobody touched", () => {
 		assert.strictEqual(dirty({}), false);
 	});
@@ -108,19 +107,12 @@ describe("buildStateSnapshot / hasStateChanges — the baseline", () => {
 		// every keystroke; two builds of the same state must not drift.
 		assert.strictEqual(buildStateSnapshot(baseSnapshot), buildStateSnapshot({ ...baseSnapshot }));
 	});
-
-	it("is a plain string comparison, with no notion of what changed", () => {
-		assert.strictEqual(hasStateChanges("a", "a"), false);
-		assert.strictEqual(hasStateChanges("a", "b"), true);
-		// Not a diff: swapping the arguments is the same answer.
-		assert.strictEqual(hasStateChanges("b", "a"), true);
-	});
 });
 
 describe("buildStateSnapshot — every field the editor can change", () => {
-	// One case per key. A field dropped from SnapshotInput fails here rather
+	// One case per key. A field dropped from the state fails here rather
 	// than silently disabling Save on the edit that touches it.
-	const changes: Array<[string, Partial<SnapshotInput>]> = [
+	const changes: Array<[string, Partial<CalloutEditorSaveState>]> = [
 		["displayName", { displayName: "Caution" }],
 		["calloutId", { calloutId: "caution" }],
 		["icon", { icon: { type: "lucide", value: "flame" } }],
@@ -187,11 +179,11 @@ describe("buildStateSnapshot — how the JSON shape behaves", () => {
 		// `JSON.stringify` drops both, which is what keeps the two spellings of
 		// "no gradient" from reading as an edit when nothing happened.
 		const { bgGradient: _dropped, ...withoutKey } = baseSnapshot;
-		assert.strictEqual(buildStateSnapshot(withoutKey as SnapshotInput), buildStateSnapshot(baseSnapshot));
+		assert.strictEqual(buildStateSnapshot(withoutKey as CalloutEditorSaveState), buildStateSnapshot(baseSnapshot));
 	});
 
 	it("compares nested values structurally, not by identity", () => {
-		const sameIcon = { ...(baseSnapshot.icon as Record<string, unknown>) };
+		const sameIcon = { ...baseSnapshot.icon };
 		assert.notStrictEqual(sameIcon, baseSnapshot.icon);
 		assert.strictEqual(dirty({ icon: sameIcon }), false);
 	});
@@ -207,13 +199,13 @@ describe("buildStateSnapshot — how the JSON shape behaves", () => {
 			...baseSnapshot,
 			aliases: ["b", "a"],
 		});
-		assert.strictEqual(hasStateChanges(before, after), true);
+		assert.notStrictEqual(before, after);
 	});
 
 	it("is a snapshot of ONE builder, and only comparable with itself", () => {
 		// `JSON.stringify` follows insertion order, so the same values entered in
 		// a different order stringify differently. Harmless — both snapshots come
-		// from the same literal in CalloutEditor — but it is the reason this is a
+		// from the same function, `saveStateOf` — but it is the reason this is a
 		// dirty *flag* and never a diff, and the reason nothing may persist one.
 		// Destructured rather than written as two keys ahead of a spread of the
 		// whole thing: that form names `calloutId`/`displayName` twice, and the

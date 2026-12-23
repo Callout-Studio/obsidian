@@ -406,13 +406,15 @@ describe("Pick an icon — what it tells the Icon libraries window about the edi
 	});
 
 	it("is told by the callout editor, which opens the picker with its own name and id", () => {
-		// The editor's picker call is a closure inside its render, out of reach
-		// of a unit test, so the wiring is pinned in the source: drop the third
-		// argument and a freshly picked library deletes without a word again.
-		const code = blankLiterals(readRepoFile("src/settings/CalloutEditor.ts"));
+		// Drop the third argument and a freshly picked library deletes without a
+		// word again.
+		const code = blankLiterals(readRepoFile("src/settings/editor/iconRow.ts"));
 		const call = code.match(/new IconPicker\(([\s\S]*?)\);/);
 		assert.ok(call, "the editor opens the picker");
-		assert.match(call[1]!, /this\.plugin,\s*this\.icon,\s*\{[\s\S]*\bid:\s*this\.existingId\b[\s\S]*\bname\b/);
+		assert.match(
+			call[1]!,
+			/plugin,\s*form\.icon,\s*\{[\s\S]*\bid:\s*this\.host\.existingId\(\)[\s\S]*\bname:\s*shownName\(form\)/,
+		);
 	});
 });
 
