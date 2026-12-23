@@ -251,14 +251,24 @@ jobs:
             # nested lists and HTML the way Obsidian does (editor/markdownMath.ts,
             # inlineMath.ts, htmlTags.ts), which had brought the build to 39 bytes
             # under the limit: 2,469,423 bytes, about 4.5 KiB under.
+            #
+            # styles.css has a limit of its own. The build writes the copy that
+            # is released, dist/styles.css, without the source's comments.
             - name: Check bundle size
               run: |
                   limit=2473984  # 2 MiB + 368 KiB
+                  styles_limit=126976  # 124 KiB
                   size=$(wc -c < main.js)
                   printf 'main.js is %s bytes (%.2f MiB), limit %s bytes.\n' \
                       "$size" "$(echo "scale=2; $size/1048576" | bc)" "$limit"
                   if [ "$size" -gt "$limit" ]; then
                       echo "::error::main.js exceeds the $limit byte budget."
+                      exit 1
+                  fi
+                  styles_size=$(wc -c < dist/styles.css)
+                  printf 'styles.css is %s bytes, limit %s bytes.\n' "$styles_size" "$styles_limit"
+                  if [ "$styles_size" -gt "$styles_limit" ]; then
+                      echo "::error::styles.css exceeds the $styles_limit byte budget."
                       exit 1
                   fi
 
@@ -270,7 +280,7 @@ jobs:
             - name: Attest styles.css
               uses: actions/attest-build-provenance@v2
               with:
-                  subject-path: styles.css
+                  subject-path: dist/styles.css
 
             # GitHub's tag-push webhook can fire before the tag is visible to
             # the REST API. If action-gh-release runs into that gap, it can't
@@ -305,5 +315,5 @@ jobs:
                   fail_on_unmatched_files: true
                   files: |
                       main.js
-                      styles.css
+                      dist/styles.css
                       manifest.json
