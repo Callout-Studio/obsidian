@@ -13,7 +13,7 @@ The picker can offer eight libraries, besides your own pictures: Lucide, Tabler 
 Not all of them are on your device at first:
 
 - **Lucide and Emoji** work right away.
-- **Material Symbols** downloads each icon only when you select it, to keep storage small.
+- **Material Symbols** downloads only the icons you use, one at a time, to keep storage small.
 - **The others** need one quick download. After that they work offline.
 
 ### The source menu
@@ -93,7 +93,7 @@ Each row has one button:
 - **Download or trash:** for libraries you download. The row shows the number of icons and the size.
 - **Hide or show:** for **Lucide**, **Material**, **Emoji** and **Custom Icons**. They come with the plugin and can't be deleted.
 
-Hiding **Material** also stops the picker from loading its preview font from Google.
+Hiding **Material** also stops the picker from loading its preview font from Google, unless the callout you are editing has a Material icon.
 
 A downloaded library takes its place in your order rather than jumping to the end. The last available library can't be removed.
 

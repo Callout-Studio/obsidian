@@ -554,19 +554,25 @@ describe("the plugin lifecycle entry point", () => {
 
 describe("the network surface is exactly what the README discloses", () => {
 	/**
-	 * Every file allowed to reach the network, and what it is for.
+	 * Every file allowed to reach the network, and the words that tell the
+	 * reader of the README's Privacy section about it.
 	 *
-	 * This is the *implementation* of the README's "Network usage and privacy"
-	 * section, and the list is shorter than it looks: two of the four are the
-	 * same feature. Note that the fetching for Material Symbols lives in
-	 * `icons/packs/`, not in `IconFetchManager` — the manager owns the queue and
-	 * the cache, and the pack owns the request.
+	 * The list is shorter than it looks: two of the four are the same feature.
+	 * Note that the fetching for Material Symbols lives in `icons/packs/`, not in
+	 * `IconFetchManager` — the manager owns the queue and the cache, and the pack
+	 * owns the request.
 	 */
-	const ALLOWED_REQUEST_URL: Record<string, string> = {
-		"src/icons/PackDataStore.ts": "whole icon packs, SHA-256 verified against packManifest.ts",
-		"src/icons/packs/material.ts": "one Material Symbols drawing, on demand from the picker",
-		"src/icons/packs/materialFontDownload.ts": "the Material Symbols webfont, for the picker grid",
-		"src/i18n/LocaleStore.ts": "the user's UI language — the one background fetch, argued for in AGENTS.md",
+	const ALLOWED_REQUEST_URL: Record<string, RegExp[]> = {
+		// Whole icon packs, SHA-256 verified against packManifest.ts. On demand,
+		// and again for an icon in use whose drawing is gone (after an import, or
+		// at launch).
+		"src/icons/PackDataStore.ts": [/icon libraries and icons you choose/i, /icon library that is missing/i],
+		// One Material Symbols drawing, at the same two times.
+		"src/icons/packs/material.ts": [/icons you choose/i, /the icon or .* that is missing/i],
+		// The Material Symbols webfont, for the picker grid.
+		"src/icons/packs/materialFontDownload.ts": [/Google font/i],
+		// The user's UI language, after launch.
+		"src/i18n/LocaleStore.ts": [/translation/i],
 	};
 
 	it("only the disclosed files call requestUrl", () => {
@@ -581,8 +587,24 @@ describe("the network surface is exactly what the README discloses", () => {
 		assert.deepStrictEqual(
 			callers,
 			Object.keys(ALLOWED_REQUEST_URL).sort(),
-			"the set of files that reach the network changed. Every addition needs a line in the README's 'Network usage and privacy' section and an entry here — and per AGENTS.md, must be triggered by an explicit user action with an offline fallback.",
+			"the set of files that reach the network changed. Every addition needs a line in the README's Privacy section and an entry here — and per AGENTS.md, must be triggered by an explicit user action with an offline fallback.",
 		);
+	});
+
+	it("the README tells about every one of them", () => {
+		// The README says "only", so its list must be complete. The Google font is
+		// easy to forget: it is downloaded as soon as the picker shows Material icons.
+		const privacy = /^## Privacy$([\s\S]*?)^## /m.exec(readRepoFile("README.md"))?.[1] ?? "";
+		const downloads = privacy
+			.split(/[.!?](?:\s+|$)/)
+			.filter((sentence) => /\bdownloads?\b/.test(sentence))
+			.join(". ");
+		assert.ok(downloads, "the README's Privacy section does not list the downloads");
+		for (const [file, words] of Object.entries(ALLOWED_REQUEST_URL)) {
+			for (const word of words) {
+				assert.match(downloads, word, `the README's Privacy section does not say what ${file} downloads`);
+			}
+		}
 	});
 
 	it("nothing uses a network primitive that bypasses requestUrl", () => {

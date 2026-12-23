@@ -58,7 +58,7 @@ Callout Studio needs Obsidian 1.13.4 or later.
 
 [Settings sync and recovery](https://callout-studio.github.io/internal-docs/21-sync): How Callout Studio keeps a local recovery copy of its settings in case sync replaces `data.json` while the plugin is closed, merges valid concurrent edits and recognized conflict copies, and preserves damaged or unsupported data for recovery. For the safest sync setup, install the same up-to-date build on every device.
 
-[Privacy & permissions](https://callout-studio.github.io/internal-docs/52-privacy): A full explanation of every download and where data is stored. Callout Studio never sends your vault content anywhere and collects no telemetry or analytics. It only downloads icon artwork you choose and, when needed, a translation for the plugin interface.
+[Privacy & permissions](https://callout-studio.github.io/internal-docs/52-privacy): A full explanation of every download and where data is stored. Callout Studio never sends your vault content anywhere and collects no telemetry or analytics. It downloads only a translation of its interface, the icon libraries and icons you choose, the icon or icon library that is missing for an icon you already use, and a Google font that shows the Material icons in the icon picker.
 
 [Convert to standard Markdown](https://callout-studio.github.io/docs/18-danger-zone): A guide to converting heading and inline callouts. The action reads Markdown notes locally for a selectable preview and, after a separate irreversible-action confirmation, rewrites the callout syntax and updates links to changed headings. Back up your vault first.
 

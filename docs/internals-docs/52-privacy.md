@@ -9,8 +9,8 @@ changes and keeps.
 | File | When | From | Size |
 | --- | --- | --- | --- |
 | A translation of the interface | After launch, if your language is missing or old. Also when you choose another language. | The plugin's GitHub repository | 90–175 KB |
-| An icon library | When you press **Download**, or choose an icon from a library that is not here yet | The plugin's GitHub repository | See below |
-| One Material icon | When you choose it | Google Fonts | Very small |
+| An icon library | When you press **Download**, or choose an icon from a library that is not here yet. Also at launch or after an import, when a callout uses an icon from it and the drawing is missing. | The plugin's GitHub repository | See below |
+| One Material icon | When you choose it. Also at launch or after an import, when its drawing is missing. | Google Fonts | Very small |
 | A font that shows the Material icons | When the icon picker shows them, once for each style | Google Fonts | 1–1.5 MB |
 
 | Icon library | Size |

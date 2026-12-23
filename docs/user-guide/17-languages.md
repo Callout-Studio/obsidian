@@ -27,7 +27,7 @@ Obsidian's language is set on each device. Your choice here syncs with the rest 
 
 ## Download once, use offline
 
-A language that isn't on your device yet is downloaded the first time you choose it. You need to be online for a moment. After that, it works offline.
+A language that isn't on your device yet is downloaded when you choose it, or after Obsidian starts. After an update of the plugin, a newer translation may be downloaded too. You need to be online for a moment. After that, it works offline.
 
 While it downloads, **Downloading translation…** appears in the corner. When the language arrives, Callout Studio switches to it and tells you.
 
