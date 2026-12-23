@@ -46,6 +46,9 @@ plugin runs.
 
 - **The code does not know if it is a development or a production build.** All `console`
   lines stay in. See [Logging](51-logging.md).
+- **`styles.css` is released without its comments.** They are most of the file. The
+  production build writes that copy to `dist/styles.css`, and `release.yml` uploads it. For
+  your own vault, the one in the repository works the same.
 - **The website renderer** is built first, and placed in `main.js` as text. The *Publish to
   the web* panel writes it into the user's files.
 - **Do not raise `@codemirror/view` or `@codemirror/state` by hand.** They must fit the
@@ -84,6 +87,7 @@ Some tests read the source files. When one fails, its message says what to do.
 | --- | --- |
 | `repoSourceRules` | No English text in the code, no `any`, every listener is removed on unload, only four files use the network, and the [file size](#source-file-size) |
 | `repoStyles` | No `!important` and no `:has()` in `styles.css`. Every class there is used, and every class in use is there. |
+| `releaseStyles` | The released `styles.css` has no comments, says the same as the source, and is under its limit |
 | `repoGenerated` | Generated files are up to date |
 | `repoRelease` | The version files agree, and no command ID has changed. After a build, also the size of `main.js`. |
 | `i18nDynamicKeys`, `localeContent`, `uiCopyEllipsis` | The [texts](45-translations.md) |

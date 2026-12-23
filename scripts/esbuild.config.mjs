@@ -3,6 +3,7 @@ import process from "process";
 import path from "node:path";
 import { builtinModules } from 'node:module';
 import { fileURLToPath } from "node:url";
+import { writeReleaseStyles } from "./lib/css.mjs";
 import { webAssetsPlugin } from "./lib/webAssets.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -58,6 +59,7 @@ const context = await esbuild.context({
 
 if (prod) {
 	await context.rebuild();
+	writeReleaseStyles(root);
 	process.exit(0);
 } else {
 	await context.watch();

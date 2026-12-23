@@ -41,6 +41,7 @@
 import { build } from "esbuild";
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { stripCssComments } from "./css.mjs";
 
 /** The specifier `src/` imports. */
 export const WEB_ASSETS_MODULE = "virtual:callout-studio-web-assets";
@@ -61,8 +62,7 @@ const END_MARKER = "/* @cs-web:end */";
 
 /**
  * The rules between the two markers in `styles.css`, comments and blank lines
- * removed. The comments there explain Obsidian's cascade to the next person to
- * edit that file; on a published page they are only bytes.
+ * removed.
  */
 export function extractWebCss(stylesCss) {
 	const start = stylesCss.indexOf(START_MARKER);
@@ -72,13 +72,7 @@ export function extractWebCss(stylesCss) {
 			`styles.css must contain "${START_MARKER}" followed by "${END_MARKER}" around the heading and inline callout rules`,
 		);
 	}
-	return stylesCss
-		.slice(start + START_MARKER.length, end)
-		.replace(/\/\*[\s\S]*?\*\//g, "")
-		.split("\n")
-		.map((line) => line.replace(/\s+$/, ""))
-		.filter((line) => line.trim() !== "")
-		.join("\n");
+	return stripCssComments(stylesCss.slice(start + START_MARKER.length, end)).trim();
 }
 
 /**

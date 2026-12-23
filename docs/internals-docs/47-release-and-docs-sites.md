@@ -32,8 +32,8 @@ The tag starts `release.yml`. It builds everything again from the tag, and stops
 - the build, the lint or a test fails
 - the language files are not up to date. They are downloaded from the tag, so they must be
   exactly the ones that this build expects.
-- `main.js` is larger than its limit. The limit is close to the real size on purpose, so
-  that a large import is noticed. Raise it only when a feature is worth it.
+- `main.js` or `styles.css` is larger than its limit. The limits are close to the real size on
+  purpose, so that a large import is noticed. Raise one only when a feature is worth it.
 
 ## The lowest Obsidian version
 
