@@ -1030,22 +1030,6 @@ function validateCalloutArray(
 				builtIn: isBuiltIn,
 				source: isBuiltIn ? "builtin" : "user",
 			};
-			// The whole background block is spelled out — `undefined` included —
-			// rather than attached only when the file carries a value. An import
-			// onto an id that already exists lands through
-			// `registry.update(def.id, def)` (see backupImport), which
-			// merges `{ ...existing, ...partial }`, and a key that isn't there
-			// clears nothing. Attaching conditionally meant importing a
-			// transparent callout over a coloured one left the old hexes
-			// standing beside the new flag — the same contradictory row
-			// `CalloutRegistry.dropStaleTransparencyFlags` exists to repair, and
-			// one where the flag is the NEWER intent, so that pass would have
-			// undone the import on the next launch.
-			//
-			// Safe for the built-in concern below: `isModified` compares
-			// `JSON.stringify(value ?? null)`, so an explicit `undefined` still
-			// reads as equal to an absent key and cannot make a built-in nobody
-			// edited look customized, and `JSON.stringify` drops it on save.
 			const bgGradientClean = sanitizeBgGradient(entry.bgGradient);
 			// Transparency short-circuits the background here exactly as it does
 			// in `performCalloutEditorSave` and `bakePaletteColors`: the flag IS
@@ -1063,12 +1047,9 @@ function validateCalloutArray(
 			// Only `true` survives: the field is `?: true` on a definition, where
 			// "off" is an absent key rather than `false` (an explicit `false`
 			// would read as a difference in `CalloutRegistry.isModified` and
-			// persist a built-in nobody edited). `undefined` is not `false` — it
-			// is what lets the merge above clear a flag the target row still has.
+			// persist a built-in nobody edited).
 			def.transparentBg = importTransparent ? true : undefined;
-			// Same `true`-only rule, and `undefined` for the same reason: it is
-			// what lets an import that turns the icon back on clear the flag on a
-			// row that still has it.
+			// Same `true`-only rule.
 			def.hideIcon = entry.hideIcon === true ? true : undefined;
 			if (typeof entry.textColorLight === "string") def.textColorLight = entry.textColorLight;
 			if (typeof entry.textColorDark === "string") def.textColorDark = entry.textColorDark;

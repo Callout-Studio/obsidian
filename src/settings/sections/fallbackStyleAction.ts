@@ -44,13 +44,7 @@ export async function restoreOwnStyle(ctx: SettingsContext, previous: CalloutDef
 		registry.settings.fallbackCalloutId === previous.id
 	)
 		return;
-	const restored: Partial<CalloutDefinition> = structuredClone(previous);
-	// `update` merges, so a field the fallback brought and the callout never
-	// had, such as a gradient or a text colour, has to be cleared by name.
-	for (const key of Object.keys(current) as (keyof CalloutDefinition)[]) {
-		if (!(key in previous)) restored[key] = undefined;
-	}
-	if (!registry.update(previous.id, restored)) return;
+	if (!registry.replace(previous.id, structuredClone(previous))) return;
 	await ctx.plugin.saveSettings();
 	ctx.plugin.refreshCallouts();
 	ctx.redraw();

@@ -33,6 +33,7 @@ import { COLOUR_NEUTRAL_FIELDS, isCalloutModified } from "./calloutCompare";
 import { migrateStyleModes } from "./styleModeMigration";
 import { withoutExternalStyle, retiredExternalCssState } from "./externalCssRetirement";
 import { reconcileIdCollisions } from "./idCollisionMigration";
+import { replacedDefinition } from "./calloutFields";
 import { findAttrIdConflict, vaultIdFormsFor } from "./calloutIdForms";
 import { syncThemeOverlayRows } from "./theme/themeOverlayRows";
 import { addImportedCallout } from "../utils/importedCallout";
@@ -623,47 +624,50 @@ export class CalloutRegistry {
 		return true;
 	}
 
+	/** Change the fields that `partial` has. The others stay as they are. */
 	update(id: string, partial: Partial<CalloutDefinition>): boolean {
 		const existing = this.callouts.get(id);
-		if (!existing) return false;
+		return !!existing && this.write(id, existing, { ...existing, ...partial, id: partial.id || id });
+	}
 
-		const newId = partial.id && partial.id !== id ? partial.id : id;
+	/** Put `def` in the place of a callout: an optional field that it leaves out is cleared. */
+	replace(id: string, def: CalloutDefinition): boolean {
+		const existing = this.callouts.get(id);
+		return !!existing && this.write(id, existing, replacedDefinition(existing, def));
+	}
 
-		// If the id is being changed, remove old and re-add
-		if (partial.id && partial.id !== id) {
-			if (this.callouts.has(partial.id)) return false;
-			// An id another definition already answers to is taken, whether it
-			// owns it outright or as an alias — {@link add} refuses both, and a
-			// rename that refused only the first left one raw id resolving
-			// through two definitions (`[!summary]` reaching the new row here
-			// and the built-in `abstract` through its alias). Skipping the row
-			// being renamed is what still lets it take one of its own aliases.
-			const aliasOwner = this.findByAlias(partial.id);
-			if (aliasOwner && aliasOwner.id !== id) return false;
-			// And the dash/space identity rule {@link add} enforces: a rename is
-			// just as able to create the second spelling as a create is.
-			// `excludeId` is what still lets a row rename onto one of its own
-			// aliases.
-			if (this.findAttrIdConflict(partial.id, id)) return false;
-		}
+	/** Store `next` over `existing`, under its new ID if it has one. False when another callout has an ID it takes. */
+	private write(id: string, existing: CalloutDefinition, next: CalloutDefinition): boolean {
+		// A preview counts too: taking it down deletes whatever stands on its ID.
+		if (next.id !== id && this.callouts.has(next.id)) return false;
+		if (this.takesAnothersId(id, existing, next)) return false;
 
 		// Batched because the mirror pass below announces itself: see the note
 		// on {@link mirrorFallbackRowsFor}.
 		this.batch(() => {
-			if (partial.id && partial.id !== id) {
-				this.callouts.delete(id);
-				this.setCallout(partial.id, { ...existing, ...partial });
-			} else {
-				this.setCallout(id, { ...existing, ...partial });
-			}
+			if (next.id !== id) this.callouts.delete(id);
+			this.setCallout(next.id, next);
 
 			// If the user just edited the active fallback callout's appearance,
 			// re-mirror it onto every uncustomized fallback-source row so the
 			// change is visible immediately in settings and in the vault.
-			this.mirrorFallbackRowsFor(newId);
+			this.mirrorFallbackRowsFor(next.id);
 			this.notifyChange();
 		});
 		return true;
+	}
+
+	/**
+	 * Whether `next` takes an ID or an alias that another callout answers to, in
+	 * any spelling: the rule {@link add} has for a new callout. An alias that
+	 * `existing` already has is not asked about, because an old file may hold a
+	 * clash, and its callout must stay editable.
+	 */
+	private takesAnothersId(id: string, existing: CalloutDefinition, next: CalloutDefinition): boolean {
+		const held = new Set(existing.aliases?.map(calloutIdentity));
+		const taken = (next.aliases ?? []).filter((alias) => !held.has(calloutIdentity(alias)));
+		if (next.id !== id) taken.push(next.id);
+		return taken.some((form) => this.findAttrIdConflict(form, id));
 	}
 
 	/**

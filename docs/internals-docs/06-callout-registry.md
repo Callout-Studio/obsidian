@@ -24,7 +24,8 @@ create or rename something. The second one ignores previews.
 | Method | What it does |
 | --- | --- |
 | `add(def)` | Adds a callout. Refuses if the ID is taken. |
-| `update(id, changes)` | Changes only the fields you pass |
+| `update(id, changes)` | Changes only the fields you pass. Refuses an ID or a new alias that is taken. |
+| `replace(id, def)` | Puts a whole new definition in its place. A field that you leave out goes back to its default. |
 | `remove(id)` | Deletes a callout. Not for built-in ones. |
 | `resetBuiltIn(id)` | Brings back Obsidian's version |
 | `addPalette()`, `updatePalette()`, `removePalette()` | Saved palettes |
@@ -35,7 +36,7 @@ themselves.
 
 > [!WARNING]
 > Do not change an object you got from the registry. Nothing will notice, and the
-> change can be lost. Use `update()`.
+> change can be lost. Use `update()` or `replace()`.
 
 ## Several changes at once
 

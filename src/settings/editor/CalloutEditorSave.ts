@@ -211,14 +211,6 @@ export async function performCalloutEditorSave(input: CalloutEditorSaveInput): P
 		// editor already does, and this covers a gradient reaching us from data
 		// the editor never wrote.
 		bgGradient: transparent ? undefined : fallbackBase ? fallbackBase.bgGradient : state.bgGradient,
-		// Spelled out rather than omitted, for the same reason `bakePaletteColors`
-		// spells it out: `registry.update()` merges this over the existing
-		// definition, and a key that isn't there clears nothing. Omitting it made
-		// transparency a one-way door — a callout switched to "None" once kept
-		// `transparentBg: true` through every later save, while the background
-		// hexes beside it (always written, `undefined` included) went on
-		// updating. `CSSInjector` checks the flag first, so such a row rendered
-		// with no background while the settings swatch drew the stale hexes.
 		transparentBg: transparent ? true : undefined,
 		textColorLight: fallbackBase ? fallbackBase.textColorLight : authoredText ? state.textColorLight : undefined,
 		textColorDark: fallbackBase ? fallbackBase.textColorDark : authoredText ? state.textColorDark : undefined,
@@ -274,9 +266,9 @@ export async function performCalloutEditorSave(input: CalloutEditorSaveInput): P
 				}
 			}
 		} else if (existingId) {
-			applied = registry.update(existingId, mutationDef);
+			applied = registry.replace(existingId, mutationDef);
 		} else if (overwriteAutoFallback) {
-			applied = registry.update(state.calloutId, mutationDef);
+			applied = registry.replace(state.calloutId, mutationDef);
 		} else {
 			applied = registry.add(mutationDef);
 		}

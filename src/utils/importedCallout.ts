@@ -35,25 +35,6 @@ function writeImportedCallout(registry: CalloutRegistry, def: CalloutDefinition,
 }
 
 function replaceSavedCallout(registry: CalloutRegistry, def: CalloutDefinition, existing: CalloutDefinition): boolean {
-	// A backup describes a whole appearance. Omitted optional values mean the
-	// default/inherited value, not whatever was changed after the backup.
-	const replacement: CalloutDefinition = {
-		bgColorLight: undefined,
-		bgColorDark: undefined,
-		bgGradient: undefined,
-		transparentBg: undefined,
-		hideIcon: undefined,
-		textColorLight: undefined,
-		textColorDark: undefined,
-		iconAdjust: undefined,
-		iconOffsetX: undefined,
-		iconOffsetY: undefined,
-		iconSize: undefined,
-		paletteId: undefined,
-		customized: undefined,
-		metadata: undefined,
-		...def,
-	};
 	// Importing a backup does not rewrite notes. Keep every previously accepted
 	// spelling until an explicit editor rename/removal can rewrite its usages.
 	const seen = new Set([calloutIdentity(def.id)]);
@@ -63,6 +44,5 @@ function replaceSavedCallout(registry: CalloutRegistry, def: CalloutDefinition, 
 		seen.add(identity);
 		return true;
 	});
-	replacement.aliases = aliases.length ? aliases : undefined;
-	return registry.update(def.id, replacement);
+	return registry.replace(def.id, { ...def, aliases: aliases.length ? aliases : undefined });
 }
