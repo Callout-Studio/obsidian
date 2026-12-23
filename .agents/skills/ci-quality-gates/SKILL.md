@@ -42,7 +42,7 @@ npm test
 The generated-locale diff is a real gate, not bookkeeping: `build` runs
 `i18n:generate`, and a resulting diff means the source translations and shipped
 downloads/checksums were not committed together. CI repeats the sequence on
-Node 20 and Node 22, so keep version-dependent failures in mind even when one
+Node 22 and Node 24, so keep version-dependent failures in mind even when one
 local Node version passes.
 
 ## Harden the path before push

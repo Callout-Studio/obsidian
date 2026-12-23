@@ -53,10 +53,8 @@ const SANDBOX = join(REPO_ROOT, ".test-out", "generator-sandbox");
 /**
  * Built once, on the first test that needs it.
  *
- * A lazy function rather than a `before` hook because this project pins
- * `@types/node` at 16, whose `node:test` typings predate the hook exports —
- * and the runtime is Node 20+, so the hook would work and the typecheck in
- * `npm run build` would not.
+ * A lazy function rather than a `before` hook, so a run that skips these tests
+ * does not build it.
  */
 let sandboxError: string | null = null;
 let sandboxBuilt = false;

@@ -62,7 +62,7 @@ await build({
 	bundle: true,
 	platform: "node",
 	format: "esm",
-	target: "node20",
+	target: "node22",
 	sourcemap: "inline",
 	logLevel: "warning",
 	alias: { obsidian: obsidianStub },
@@ -74,8 +74,7 @@ await build({
 // Explicit file list rather than `--test <dir>` or a glob. The directory form
 // silently refuses this output: Node's test walker skips dot-prefixed
 // directories, then falls back to treating `.test-out` as a single test *file*
-// and fails to require it. Glob arguments only landed in Node 22, and CI also
-// builds on 20. Naming every file avoids all three.
+// and fails to require it. Naming every file avoids both.
 const bundled = entryPoints.map((f) =>
 	path.join(outDir, path.basename(f).replace(/\.ts$/, ".js")),
 );

@@ -114,7 +114,7 @@ it by itself. For your own `git blame`, run this once:
 
 ## On GitHub
 
-`lint.yml` runs on every push to `master` and on every pull request, with Node 20 and 22:
+`lint.yml` runs on every push to `master` and on every pull request, with Node 22 and 24:
 build, check that the language files are up to date, lint, formatting, tests.
 
 Once a week, Dependabot opens a pull request if there is a new version of `obsidian` or
