@@ -1110,6 +1110,8 @@ export class CalloutRegistry {
 	 * user added — has to be named too, or it would be left unstyled.
 	 */
 	themeOwns(def: CalloutDefinition): boolean {
+		// Nearly always the answer, and the rest reads every other callout.
+		if (!this.themeFacts.claims(def.id)) return false;
 		const stock = def.builtIn ? (this.builtInDefaults.get(def.id)?.aliases ?? []) : [];
 		return this.themeFacts.owns(
 			def,

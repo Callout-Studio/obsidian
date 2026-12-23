@@ -99,6 +99,22 @@ describe("themeOwns — derived from the theme, never stored", () => {
 		assert.strictEqual(registry.themeOwns(registry.get("my note")!), true);
 	});
 
+	it("does not read the other callouts when the theme does not name this one", () => {
+		// Asked for every callout on every redraw of a note and every stylesheet,
+		// so reading them all each time grows with the square of their number.
+		const { registry } = harness();
+		registry.add(definition({ id: "my note" }));
+		const [mine, other] = [registry.get("my note")!, registry.get("tip")!];
+		let reads = 0;
+		Object.defineProperty(other, "id", { get: () => (reads++, "tip") });
+
+		assert.strictEqual(registry.themeOwns(mine), false);
+		registry.setThemeOwnedIds(new Set(["note"]));
+		reads = 0;
+		assert.strictEqual(registry.themeOwns(mine), false);
+		assert.strictEqual(reads, 0);
+	});
+
 	it("gives the callout back the moment the theme stops naming it", () => {
 		// The whole benefit of deriving: switching theme restores the user's
 		// saved appearance with nothing to migrate, because nothing was written.
