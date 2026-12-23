@@ -94,6 +94,34 @@ describe("filterIcons — one word", () => {
 	});
 });
 
+describe("filterIcons — typing on", () => {
+	it("does not read an icon's words again on every key", () => {
+		// "All sources" is 16,000 icons with half a million words, and each key
+		// pressed searches all of them.
+		let reads = 0;
+		const counted: IconEntry = {
+			name: "note",
+			categories: [],
+			get keywords() {
+				reads++;
+				return ["Memo"];
+			},
+		};
+		const index: IconIndex = { entries: [counted], categories: [] };
+		for (const query of ["m", "me", "mem", "memo"])
+			assert.deepStrictEqual(names(filterIcons(index, query)), ["note"]);
+		assert.strictEqual(reads, 1);
+	});
+
+	it("does not find a word that starts in one field and ends in the next", () => {
+		const index: IconIndex = {
+			entries: [entry({ name: "ab", label: "cd", keywords: ["ef", "gh"] })],
+			categories: [],
+		};
+		for (const query of ["bc", "de", "fg"]) assert.deepStrictEqual(names(filterIcons(index, query)), [], query);
+	});
+});
+
 describe("filterIcons — separators are spaces", () => {
 	it("matches an underscore name typed with a space", () => {
 		assert.deepStrictEqual(names(filterIcons(INDEX, "arrow right")), ["arrow_right"]);
