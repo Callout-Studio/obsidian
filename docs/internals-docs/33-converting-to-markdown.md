@@ -26,6 +26,10 @@ The sidebar shows each change with its text before and after. The user can turn 
 off, or write a different text. No note is touched until the user presses **Convert
 selected** and agrees in a second window.
 
+A line can have more than one change, and the user may choose only some of them. So the line is
+written again from the chosen ones. Never read such a line alone: a tab before a `-` can be a
+nested list or code, and only the whole note can tell. Use the `prefix` of the change.
+
 A custom text must stay on one line and must not change the Markdown around it. For
 example, it cannot turn a heading into a list. `assertPortableCustomStructure` checks this.
 
@@ -83,6 +87,7 @@ Links and headings are read in the same way, so a link inside a formula is not f
 | `src/portable/PortableConversionView.ts` | The sidebar |
 | `src/portable/portableConversionCustom.ts` | Custom text |
 | `src/utils/portableCallouts.ts` | Converts the text of one note |
+| `src/utils/portableCalloutUnits.ts` | Splits a line into its changes, and writes the chosen ones |
 | `src/utils/calloutPlainTextLine.ts` | Converts one line. *Convert uses to plain text* uses it too |
 | `src/utils/portableCalloutExclusions.ts` | Finds what must be left alone |
 | `src/utils/portableHeadingLinks.ts` | Fixes the links |

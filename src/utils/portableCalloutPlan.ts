@@ -44,6 +44,7 @@ export interface PortableCalloutConversionChange extends PortableCalloutConversi
 	readonly from: number;
 	readonly to: number;
 	readonly headingLine: boolean;
+	readonly prefix: PortableCalloutLineChange["prefix"];
 	readonly contentFingerprint: string;
 	/** Source replacement before dependent heading-link repairs. */
 	readonly replacement: string;

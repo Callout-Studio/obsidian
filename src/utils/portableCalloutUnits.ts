@@ -1,4 +1,3 @@
-import { markdownPrefix } from "../editor/markdownContainers";
 import { applyLineEdits, preserveBlockMeaning } from "./calloutPlainTextLine";
 import type { PortableCalloutLineChange } from "./portableCallouts";
 import { createPortableCustomFields, composePortableCustomFields } from "./portableCalloutSegments";
@@ -22,8 +21,8 @@ export const portableUnitId = (path: string, unit: PortableCalloutUnit): string 
 export function portableCalloutUnits(changes: readonly PortableCalloutLineChange[]): PortableCalloutUnit[] {
 	return changes.flatMap<PortableCalloutUnit>((change) => {
 		const sourceLine = display(change.before),
-			after = display(change.after);
-		const prefix = markdownPrefix(sourceLine);
+			after = display(change.after),
+			prefix = change.prefix;
 		const headingLine = prefix.quoteDepth === 0 && /^#{1,6}[ \t]+/.test(sourceLine.slice(prefix.from));
 		if (headingLine)
 			return [{ ...change, before: sourceLine, after, sourceLine, from: 0, to: sourceLine.length, headingLine }];
@@ -37,6 +36,7 @@ export function portableCalloutUnits(changes: readonly PortableCalloutLineChange
 			headingLine,
 			before: field.source,
 			after: field.value,
+			prefix,
 			count: 1,
 			headings: 0,
 			inline: 1,
@@ -79,7 +79,7 @@ export function selectedPortableContent(
 			const defaults = preserveBlockMeaning(
 				source,
 				applyLineEdits(source, [...edits]),
-				markdownPrefix(source).from,
+				chosen[0]!.prefix.from,
 				false,
 			);
 			const model = createPortableCustomFields(source, defaults, edits);

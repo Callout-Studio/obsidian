@@ -1,6 +1,6 @@
 import { scanLineForCalloutTokens, tokenEnd, type LineCalloutToken } from "../editor/calloutTokens";
 import { iterateDocumentCalloutLines } from "../editor/documentCallouts";
-import { convertCalloutLine, type Edit } from "./calloutPlainTextLine";
+import { convertCalloutLine, type CalloutLineInput, type Edit } from "./calloutPlainTextLine";
 import { portableCalloutMasks } from "./portableCalloutExclusions";
 
 export interface PortableCalloutConversion {
@@ -17,6 +17,8 @@ export interface PortableCalloutLineChange {
 	line: number;
 	before: string;
 	after: string;
+	/** Where the text of the line starts. Only the whole note can tell it: a tab before a `-` can be a nested list or code. */
+	prefix: CalloutLineInput["prefix"];
 	count: number;
 	headings: number;
 	inline: number;
@@ -81,6 +83,7 @@ export function convertPortableCallouts(
 			line: lineIndex + 1,
 			before: line,
 			after,
+			prefix,
 			count,
 			headings,
 			inline,

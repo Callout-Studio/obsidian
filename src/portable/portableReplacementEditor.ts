@@ -1,4 +1,3 @@
-import { markdownPrefix } from "../editor/markdownContainers";
 import {
 	assertPortableCustomLine,
 	PortableCustomReplacementError,
@@ -27,7 +26,7 @@ export function createPortableReplacementEditor(
 	custom?: PortableReplacement,
 ): PortableReplacementEditor | undefined {
 	if (base.headingLine) {
-		const start = markdownPrefix(base.replacement).from;
+		const start = base.prefix.from;
 		const marker = /^#{1,6}[ \t]+/.exec(base.replacement.slice(start));
 		if (!marker) return undefined;
 		const prefix = base.replacement.slice(0, start + marker[0].length);

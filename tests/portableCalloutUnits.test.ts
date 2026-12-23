@@ -7,6 +7,7 @@ import {
 	retainPortableCalloutReplacements as retain,
 } from "../src/utils/portableCalloutVault";
 import { PortableCustomReplacementError } from "../src/utils/portableCalloutCustom";
+import { convertPortableCallouts } from "../src/utils/portableCallouts";
 import { portableVault } from "./support/portableVaultHarness";
 import { createPortableReplacementEditor } from "../src/portable/portableReplacementEditor";
 
@@ -63,6 +64,31 @@ describe("independent inline review units", () => {
 			await apply(h.app, plan);
 			assert.equal(h.contents.get("a.md"), expected);
 		}
+	});
+	it("escapes a payload in a nested list the way the whole conversion does", async () => {
+		const list =
+			"- Shopping\n\t- [!tip]{- 5 degrees} outside\n    - [!tip]{1. first}\n  \t- [!tip]{# title} [!note]\n";
+		const expected = "- Shopping\n\t- \\- 5 degrees outside\n    - 1\\. first\n  \t- \\# title note\n";
+		for (const [source, wanted] of [
+			[list, expected],
+			[list.replace(/\n/g, "\r\n"), expected.replace(/\n/g, "\r\n")],
+			["1. a\n\n\t- [!tip]{> b}", "1. a\n\n\t- \\> b"],
+		] as const) {
+			assert.equal(convertPortableCallouts(source).content, wanted);
+			const h = portableVault({ "a.md": source });
+			await apply(h.app, await prepare(h.app));
+			assert.equal(h.contents.get("a.md"), wanted);
+		}
+	});
+	it("keeps a heading in a nested list together, and edits only its title", async () => {
+		const h = portableVault({ "a.md": "- a\n\t- ## Title [!tip]" }),
+			base = await prepare(h.app),
+			row = base.changes[0]!;
+		assert.equal(row.headingLine, true);
+		assert.equal(row.after, "\t- ## Title");
+		const editor = createPortableReplacementEditor(row, row)!;
+		assert.equal(editor.fields[0]!.value, "Title");
+		assert.equal(editor.compose(["Other"]), "\t- ## Other");
 	});
 	it("edits the actual subset replacement and treats saving it unchanged as the default", async () => {
 		const h = portableVault({ "a.md": "[!a]{}[!b]{# Heading}" }),
