@@ -71,7 +71,7 @@ export const unwrapCalloutAtCursor = (editor: Editor): boolean => {
 	const target = lexed ? pickToken(lexed.tokens, from, to) : null;
 	if (!lexed || !target) return unwrapCalloutAtSelection(editor);
 
-	const { lineText: line, tokens, visible, prefix } = lexed;
+	const { lineText: line, tokens, withoutMath: visible, prefix } = lexed;
 	const result = convertCalloutLine({ line, tokens, visible, prefix, take: (token) => token === target });
 	if (result.count === 0) {
 		showNotice("problem", t("notice.unwrapLeftAsIs"));

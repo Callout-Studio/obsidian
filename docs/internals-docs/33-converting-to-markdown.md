@@ -66,7 +66,8 @@ link to it is still waiting. If Obsidian is closed first, the rest of the plan i
 
 The converter is careful. It does not change:
 
-- code, math, comments and frontmatter;
+- code, math, comments and frontmatter. It takes more text for math than *Find callouts* does
+  (`maskMath`), for example everything after a `$$` that nothing closes;
 - HTML, and everything inside it;
 - a callout inside a link;
 - a pill that holds another pill, or a pill without a closing `}`.

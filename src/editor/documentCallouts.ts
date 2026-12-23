@@ -1,8 +1,9 @@
 /** Read-only source occurrences. Registration/settings are deliberately absent. */
 import { scanLineForCalloutTokens, type LineCalloutToken, type ScanLineOptions } from "./calloutTokens";
-import { iterateMarkdownSourceSteps, type MarkdownSourceLine } from "./markdownExclusions";
+import { iterateMathSourceSteps, type MathSourceLine } from "./markdownMath";
 
-export interface DocumentCalloutLine extends MarkdownSourceLine {
+/** To scan the text of such a line again, pass `withoutMath` as `visibleLine`, and `mathHidden`. */
+export interface DocumentCalloutLine extends MathSourceLine {
 	tokens: LineCalloutToken[];
 }
 
@@ -17,15 +18,16 @@ export function* iterateDocumentCalloutSteps(
 	content: string,
 	options: ScanLineOptions = {},
 ): Generator<DocumentCalloutLine | null> {
-	for (const line of iterateMarkdownSourceSteps(content)) {
+	for (const line of iterateMathSourceSteps(content)) {
 		if (!line) {
 			yield null;
 			continue;
 		}
-		const tokens = line.visible.includes("[!")
+		const tokens = line.withoutMath.includes("[!")
 			? scanLineForCalloutTokens(line.lineText, {
 					...options,
-					visibleLine: line.visible,
+					visibleLine: line.withoutMath,
+					mathHidden: true,
 					contentFrom: line.prefix.from,
 					blockQuote: line.prefix.lastContainer === "quote",
 				})

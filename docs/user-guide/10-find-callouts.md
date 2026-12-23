@@ -117,13 +117,14 @@ On a large vault the number may fade in a moment after the menu opens. An incomp
 
 ## Scanning behavior and exclusions
 
-Nothing is scanned at startup. The first time you open Find callouts, it reads your notes. After that it follows your changes by itself, including unsaved edits. Nothing is uploaded or saved to your settings.
+Nothing is scanned at startup, unless you left the Find callouts sidebar open. The first time you open Find callouts, it reads your notes. After that it follows your changes by itself, including unsaved edits. Nothing is uploaded or saved to your settings.
 
 Not counted as uses:
 
 - Code blocks and inline code.
 - Note properties (YAML frontmatter).
 - `%%` comments.
+- Math, such as `$[!tip]$`. A price, such as `$5`, is not math, unless Obsidian draws it as part of a formula.
 - Escaped tokens, link labels that look like callouts, and wikilinks.
 
 <details>

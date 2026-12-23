@@ -19,7 +19,10 @@ import { convertCalloutLine, plainTextLabel, type CalloutLineInput } from "./cal
  * as written when it had no title. Native header scanning never looked inside
  * the title, so what is left is scanned again, as prose.
  */
-function withoutHeader({ lineText, visible, prefix, tokens }: DocumentCalloutLine, outer: boolean): CalloutLineInput {
+function withoutHeader(
+	{ lineText, withoutMath, prefix, tokens }: DocumentCalloutLine,
+	outer: boolean,
+): CalloutLineInput {
 	const header = tokens[0]!;
 	const { foldMark, title } = splitFoldMark(lineText.slice(header.to), header.role);
 	const gap = title.length - title.replace(/^[ \t]+/, "").length;
@@ -27,11 +30,16 @@ function withoutHeader({ lineText, visible, prefix, tokens }: DocumentCalloutLin
 		to = header.to + foldMark.length + gap;
 	const label = outer || title.trim() ? "" : plainTextLabel(header.rawId);
 	const line = lineText.slice(0, from) + label + lineText.slice(to);
-	const shown = visible.slice(0, from) + label + visible.slice(to);
+	const shown = withoutMath.slice(0, from) + label + withoutMath.slice(to);
 	return {
 		line,
 		visible: shown,
-		tokens: scanLineForCalloutTokens(line, { visibleLine: shown, contentFrom: from, blockQuote: false }),
+		tokens: scanLineForCalloutTokens(line, {
+			visibleLine: shown,
+			mathHidden: true,
+			contentFrom: from,
+			blockQuote: false,
+		}),
 		prefix: { from, quoteDepth: outer ? 0 : prefix.quoteDepth },
 	};
 }
@@ -53,7 +61,7 @@ export function calloutsToPlainText(
 		);
 	};
 	const converted = lines.map((source, index) => {
-		const { lineText, tokens, visible, prefix } = source;
+		const { lineText, tokens, withoutMath, prefix } = source;
 		if (!/^[ \t]*>/.test(lineText)) unwrapping = false;
 		const header = tokens[0]?.role === "regular" && take(tokens[0]) ? tokens[0] : undefined;
 		const outer =
@@ -61,7 +69,7 @@ export function calloutsToPlainText(
 		if (outer) unwrapping = true;
 		if (header) count++;
 		const result = convertCalloutLine({
-			...(header ? withoutHeader(source, outer) : { line: lineText, tokens, visible, prefix }),
+			...(header ? withoutHeader(source, outer) : { line: lineText, tokens, visible: withoutMath, prefix }),
 			take,
 		});
 		count += result.count;

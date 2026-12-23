@@ -398,6 +398,8 @@ export interface ScanLineOptions {
 	inlineContent?: boolean;
 	/** Document lexer mask, preserving offsets; never independently re-lex it. */
 	visibleLine?: string;
+	/** The formulas are hidden in `visibleLine` already, so a `$` left in it is a price. */
+	mathHidden?: boolean;
 	/** Content start after Markdown container prefixes and allowed indentation. */
 	contentFrom?: number;
 	/** Whether the innermost container is a blockquote. */
@@ -407,8 +409,10 @@ export interface ScanLineOptions {
 /**
  * Scans one raw markdown line and returns every callout token on it, already
  * classified by role. Cheap for the common case: bails immediately when the
- * line contains no `[!`. Code and comments contained in this input are ignored. Whole-document
- * consumers use documentCallouts to preserve context across lines.
+ * line contains no `[!`. Code and comments contained in this input are ignored.
+ * Formulas are not: one line cannot tell where a formula begins, so the `[!id]`
+ * in `$[!id]$` is returned too. Whole-document consumers use documentCallouts,
+ * which hides formulas and preserves context across lines.
  */
 export function scanLineForCalloutTokens(rawLine: string, options: ScanLineOptions = {}): LineCalloutToken[] {
 	if (rawLine.indexOf("[!") === -1) return [];
@@ -444,15 +448,15 @@ export function scanVisibleLineForCalloutTokens(
 	const intact = (from: number, to: number): boolean => line.slice(from, to) === rawLine.slice(from, to);
 	const parseContent = options.inlineContent !== false;
 	/**
-	 * The line the `{…}` matcher runs on. Math is blanked here and ONLY here:
-	 * reading view renders `$…$` into a `.math` element whose text the DOM walk
-	 * skips, so a brace inside math must not count on this side either. Widening
-	 * the token scan itself would change which `[!id]` tokens exist, which is
-	 * settled behavior. Built lazily — most lines have no `{` at all.
+	 * The line the `{…}` matcher runs on. Reading view renders `$…$` into a
+	 * `.math` element whose text the DOM walk skips, so a brace inside math must
+	 * not count on this side either. With `mathHidden` the caller hid the formulas
+	 * already, and a second search would take two prices for one more formula.
+	 * Built lazily — most lines have no `{` at all.
 	 */
 	let contentLine: string | null = null;
 	const contentScanLine = (): string => {
-		contentLine ??= blankInlineMath(line);
+		contentLine ??= options.mathHidden ? line : blankInlineMath(line);
 		return contentLine;
 	};
 

@@ -173,7 +173,11 @@ function maskLinks(source: string, lines: readonly MarkdownSourceLine[]): string
 	return mask(source, ranges);
 }
 
-/** Math delimiters inside existing excluded contexts cannot begin another mask. */
+/**
+ * Math delimiters inside existing excluded contexts cannot begin another mask.
+ * Only the conversion uses this search. It hides more than markdownMath.ts: it
+ * crosses paragraphs, and a `$$` that nothing closes hides the rest of the note.
+ */
 function maskMath(source: string, preserveInlineContent = false): string {
 	const ranges: Range[] = [],
 		inline: Range[] = [];

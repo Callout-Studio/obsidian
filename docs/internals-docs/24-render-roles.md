@@ -45,9 +45,11 @@ to know asks `isBlockHeaderLine` in `calloutExtent.ts`.
 
 ### Reading a whole note
 
-One line is not enough to know if it sits inside a code block. For a whole note, use
-`iterateDocumentCallouts(text)` from `documentCallouts.ts`. It skips the frontmatter,
-code blocks and comments.
+One line is not enough to know if it is code or part of a formula. In `$[!tip]$`, for
+example, the parser finds a callout. For a whole note, use
+`iterateDocumentCallouts(text)` from `documentCallouts.ts`. It skips the frontmatter, code,
+comments and math. How it reads a note is in
+[Finding callouts](31-finding-callouts.md#one-way-to-read-a-note).
 
 ### Where a token ends
 
@@ -108,6 +110,7 @@ respect them.
 | `src/editor/calloutTokens.ts` | The parser |
 | `src/editor/documentCallouts.ts` | Callouts of a whole note |
 | `src/editor/markdownExclusions.ts` | Finds code, comments and frontmatter |
+| `src/editor/markdownMath.ts`, `inlineMath.ts` | Find math, for a whole note |
 | `src/editor/inlineContent.ts` | The `{…}` rules |
 | `src/editor/renderShared.ts` | Shared DOM building |
 | `src/editor/roleIcon.ts` | Draws the icon for each role |

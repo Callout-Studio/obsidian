@@ -15,8 +15,8 @@
  * ids must not be counted twice, which a bare per-id number cannot avoid.
  *
  * The grammar is the one every writer uses (editor/documentCallouts), so a
- * count here is exactly what the matching rewrite would touch: fenced code,
- * frontmatter and escaped tokens never count.
+ * count here is exactly what the matching rewrite would touch: code, comments,
+ * math, frontmatter and escaped tokens never count.
  */
 import type { App } from "obsidian";
 import { calloutIdentity } from "./calloutId";

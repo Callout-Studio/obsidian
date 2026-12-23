@@ -42,6 +42,7 @@ export function convertPortableCallouts(
 		const visible = masks[lineIndex]!;
 		const rescanned = scanLineForCalloutTokens(line, {
 			visibleLine: visible,
+			mathHidden: true,
 			contentFrom: prefix.from,
 			blockQuote: prefix.lastContainer === "quote",
 		});

@@ -13,8 +13,8 @@
  * shared tokenizer in editor/calloutTokens, so they all see the
  * same three render roles — block (`> [!id]`), heading (`## [!id]`), and
  * inline (`[!id]` mid-line) — and all agree on which occurrences are real:
- * escapes, markdown links, wikilink contents, inline code, fenced code blocks
- * and YAML frontmatter are excluded once, in one place. Keeping the writers on
+ * escapes, markdown links, wikilink contents, code, comments, math and YAML
+ * frontmatter are excluded once, in one place. Keeping the writers on
  * the same grammar as the counters is what stops the menu from promising "3
  * uses in 2 files" and the rewrite from reporting 0.
  *

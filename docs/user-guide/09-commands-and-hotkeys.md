@@ -21,7 +21,9 @@ The cursor's position decides the format:
 <details>
 <summary>When you get a block callout instead</summary>
 
-You get a block callout on a new line below when an inline one can't go there: in code, at the start of a quoted line, on a block callout's first line, or right before `{`. The same happens while inline callouts are turned off.
+You get a block callout on a new line below when an inline one can't go there: in code or math, at the start of a quoted line, on a block callout's first line, or right before `{`. The same happens while inline callouts are turned off.
+
+Inside a code block or a `$$` block, the new callout becomes part of that block. Move the cursor out first.
 
 On a heading that is already a heading callout, a message says so and nothing changes.
 
@@ -44,7 +46,7 @@ If you close the list without choosing, an unfinished `[!]` stays. **Undo** once
 <details>
 <summary>When a selection becomes a block callout instead</summary>
 
-An inline callout is written only where it works. These get a block callout: text in code or a link, the start of a quoted line, a block callout's first line, a `{` or `}` without its partner, a `|` between table cells, or part of another inline callout.
+An inline callout is written only where it works. These get a block callout: text in code, math or a link, a `$` that would turn the callout into math (such as `$PATH` after `$HOME`), the start of a quoted line, a block callout's first line, a `{` or `}` without its partner, a `|` between table cells, or part of another inline callout.
 
 The same happens while inline callouts, or their text, are turned off. While heading callouts are off, a heading is treated like any line. On a heading that is already a heading callout, nothing changes.
 

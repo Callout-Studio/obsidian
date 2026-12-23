@@ -2,6 +2,7 @@
 import { foldable } from "@codemirror/language";
 import type { EditorView } from "@codemirror/view";
 import type { Editor } from "obsidian";
+import { htmlBlockEnd } from "../htmlBlock";
 import { isMarkdownEscaped } from "../markdownExclusions";
 import { createDocumentLineFilter, stripInlineCode } from "../calloutTokens";
 
@@ -128,23 +129,6 @@ export function sectionEndLine(editor: Editor, headingLine: number, level: numbe
 		} else if (paragraphStart === null) paragraphStart = line;
 	}
 	return editor.lineCount();
-}
-
-/** Raw HTML blocks do not contain Markdown headings. */
-function htmlBlockEnd(text: string, betweenParagraphs: boolean): RegExp | "blank" | null {
-	const raw = /^ {0,3}<(script|pre|style|textarea)(?:\s|>|$)/i.exec(text);
-	if (raw?.[1]) return new RegExp(`</${raw[1]}\\s*>`, "i");
-	if (/^ {0,3}<\?/.test(text)) return /\?>/;
-	if (/^ {0,3}<!\[CDATA\[/.test(text)) return /\]\]>/;
-	if (/^ {0,3}<![A-Z]/.test(text)) return />/;
-	if (
-		/^ {0,3}<\/?(?:address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul)(?:\s|\/?>|$)/i.test(
-			text,
-		)
-	)
-		return "blank";
-	if (betweenParagraphs && /^ {0,3}<\/?[A-Za-z][A-Za-z0-9-]*(?:\s+[^<>]*)?\s*\/?>\s*$/.test(text)) return "blank";
-	return null;
 }
 
 function nativeSectionEnd(editor: Editor, headingLine: number): number | null {

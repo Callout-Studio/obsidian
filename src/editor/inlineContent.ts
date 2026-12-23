@@ -34,16 +34,18 @@ export type InlineContentMatch = { kind: "none" } | { kind: "open" } | { kind: "
  * Blanks out `$inline math$` spans with spaces, preserving string length so
  * offsets computed on the result stay valid in the original line.
  *
- * Used ONLY by the content matcher, never by the token scan. LaTeX is full of
- * braces (`$x_{1}$`), and reading view renders math into a `.math` element whose
- * text the DOM-side walk skips — so a brace inside math must not count on the
- * Live Preview side either, or the two surfaces would close a payload at
- * different places. Deliberately not folded into `stripInlineCode`: widening
- * what the *token* scan ignores would change which `[!id]` tokens exist, and
- * that is settled behavior.
+ * For the content matcher. LaTeX is full of braces (`$x_{1}$`), and reading view
+ * renders math into a `.math` element whose text the DOM-side walk skips — so a
+ * brace inside math must not count on the Live Preview side either, or the two
+ * surfaces would close a payload at different places. `inlineEscapePlan.ts` uses
+ * it too, to compare the source with that rendered text.
  *
- * Conservative by design: only single-`$` spans on one line, no `$` adjacent to
- * a digit (so "$5 and $10" is left alone), and an unclosed `$` matches nothing.
+ * This does not decide which callouts are inside a formula. Live Preview asks the
+ * editor's syntax tree, and a scan of a whole note asks `markdownMath.ts`.
+ *
+ * Conservative by design: only single-`$` spans on one line, no digit right after
+ * the closing `$` (so "$5 and $10" is left alone), and an unclosed `$` matches
+ * nothing.
  */
 export function blankInlineMath(line: string): string {
 	if (!line.includes("$")) return line;

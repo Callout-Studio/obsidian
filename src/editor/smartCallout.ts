@@ -11,15 +11,15 @@
  * The heading and inline forms leave the type unfinished (`[!]`) with the
  * cursor inside it, for the autocomplete to finish — the same way the block
  * form leaves `> [!`. A pill is only written where it will read back as one,
- * which `pillFits` checks by scanning the line it would produce: the shape
- * that parses is the shape that renders.
+ * which `pillFits` checks by reading the whole note with the pill in it: the
+ * shape that parses is the shape that renders.
  */
 import { type Editor } from "obsidian";
 import { t } from "../i18n";
 import type { PluginSettings } from "../types";
 import { insertEmptyCallout, wrapSelectionInCallout } from "./CalloutBlockTools";
 import { readCalloutTrigger } from "./calloutTriggerContext";
-import { scanLineForCalloutTokens, tokenEnd } from "./calloutTokens";
+import { tokenEnd } from "./calloutTokens";
 import { documentCalloutLineAt, type DocumentCalloutLine } from "./documentCallouts";
 import { normalizeSelection } from "./wrapRange";
 import { showNotice } from "../ui/mascot/mascotNotices";
@@ -54,7 +54,7 @@ interface HeadingLine {
 
 /** The line as a heading, or null when it is not one a heading callout can be. */
 const readHeading = (lexed: DocumentCalloutLine): HeadingLine | null => {
-	const { lineText: line, visible, prefix } = lexed;
+	const { lineText: line, withoutMath: visible, prefix } = lexed;
 	if (prefix.quoteDepth !== 0 || prefix.from !== 0 || visible[0] !== "#") return null;
 	const start = HEADING_START_RE.exec(line);
 	if (!start) return null;
@@ -81,33 +81,42 @@ const contentRange = (lexed: DocumentCalloutLine): [number, number] => {
  * Whether a pill — `[!]{text}` over `from`–`to`, or a bare `[!]` at `from` —
  * would be a pill there, and one the autocomplete would finish as a pill.
  */
-const pillFits = (lexed: DocumentCalloutLine, from: number, to: number, settings: FormSettings): boolean => {
-	const { lineText: line, visible, prefix, tokens } = lexed;
+const pillFits = (
+	editor: Editor,
+	lexed: DocumentCalloutLine,
+	from: number,
+	to: number,
+	settings: FormSettings,
+): boolean => {
+	const { lineText: line, withoutMath: visible, tokens } = lexed;
 	// Not in the `>`, the list marker or a task's checkbox, which it would break.
-	if (from < contentRange(lexed)[0]) return false;
-	// Code, a comment, the properties: a line the lexer masked whole, or an
-	// end inside a masked span. An end with only one masked neighbour is at the
-	// span's edge, so a pill can go right after a code span — or around it.
-	const masked = (at: number): boolean => at >= 0 && at < line.length && visible[at] === "\0";
-	const inside = (at: number): boolean => masked(at - 1) && masked(at);
-	if (line.length > 0 && !/[^\0]/.test(visible)) return false;
+	const [start] = contentRange(lexed);
+	if (from < start) return false;
+	// Code, a comment, the properties: a line the lexer masked whole. A line that
+	// is one formula is not refused here, because a pill can go right beside it.
+	if (line.length > 0 && !/[^\0]/.test(lexed.visible)) return false;
+	// An end inside a masked span, which a formula is too. An end with only one
+	// masked neighbour is at the span's edge, so a pill can go right after a code
+	// span — or around it.
+	const maskedBefore = (at: number): boolean => visible[at - 1] === "\0" || (at === start && lexed.startsInMath);
+	const maskedAfter = (at: number): boolean => visible[at] === "\0" || (at === line.length && lexed.endsInMath);
+	const inside = (at: number): boolean => maskedBefore(at) && maskedAfter(at);
 	if (inside(from) || inside(to)) return false;
 	if (tokens.some((token) => token.role === "regular")) return false;
 	// Over a pill, or inside one: nesting is not a syntax.
-	const overlaps = (start: number, end: number): boolean =>
-		from === to ? start < from && from < end : from < end && start < to;
+	const overlaps = (tokenFrom: number, tokenTo: number): boolean =>
+		from === to ? tokenFrom < from && from < tokenTo : from < tokenTo && tokenFrom < to;
 	if (tokens.some((token) => overlaps(token.from, tokenEnd(token)))) return false;
 	const selected = line.slice(from, to);
 	// A `|` would split the table cell the pill sits in.
 	if (selected.includes("|") && (line.slice(0, from) + line.slice(to)).includes("|")) return false;
 
-	const pill = from === to ? "[!x]" : `[!x]{${selected}}`;
-	const candidate = line.slice(0, from) + pill + line.slice(to);
-	const found = scanLineForCalloutTokens(candidate, {
-		visibleLine: visible.slice(0, from) + pill + visible.slice(to),
-		contentFrom: prefix.from,
-		blockQuote: prefix.lastContainer === "quote",
-	}).find((token) => token.from === from);
+	// Read back from the whole note: next to a `$`, the pill's own `{` can make a
+	// formula that was not there before, also with a `$` on another line.
+	const lines = editor.getValue().split("\n");
+	lines[lexed.lineIndex] = line.slice(0, from) + (from === to ? "[!x]" : `[!x]{${selected}}`) + line.slice(to);
+	const written = documentCalloutLineAt(lines.join("\n"), lexed.lineIndex);
+	const found = written?.tokens.find((token) => token.from === from);
 	if (found?.role !== "inline") return false;
 	if (from === to ? found.content || found.contentOpen : found.content?.text !== selected) return false;
 	// The popover reads the role from the text before `[!`, not from the
@@ -145,7 +154,7 @@ export const chooseWrapForm = (editor: Editor, settings: FormSettings): CalloutF
 		// Its hashes, its token, or every word of it: the heading itself.
 		const whole =
 			start === end || start < heading.markupEnd || (start <= heading.titleStart && end >= heading.titleEnd);
-		if (!whole && contentPills(settings) && pillFits(lexed, start, end, settings)) {
+		if (!whole && contentPills(settings) && pillFits(editor, lexed, start, end, settings)) {
 			return { kind: "inline", line: from.line, from: start, to: end };
 		}
 		return headingForm(from.line, heading);
@@ -154,7 +163,7 @@ export const chooseWrapForm = (editor: Editor, settings: FormSettings): CalloutF
 	if (start === end) return BLOCK;
 	const [contentStart, contentEnd] = contentRange(lexed);
 	if (start <= contentStart && end >= contentEnd) return BLOCK;
-	return contentPills(settings) && pillFits(lexed, start, end, settings)
+	return contentPills(settings) && pillFits(editor, lexed, start, end, settings)
 		? { kind: "inline", line: from.line, from: start, to: end }
 		: BLOCK;
 };
@@ -168,7 +177,7 @@ export const chooseInsertForm = (editor: Editor, settings: FormSettings): Callou
 
 	const heading = settings.headingCallouts.enabled ? readHeading(lexed) : null;
 	if (heading && head.ch <= heading.markupEnd) return headingForm(head.line, heading);
-	if (settings.inlineCallouts.enabled && pillFits(lexed, head.ch, head.ch, settings)) {
+	if (settings.inlineCallouts.enabled && pillFits(editor, lexed, head.ch, head.ch, settings)) {
 		return { kind: "inline", line: head.line, from: head.ch, to: head.ch };
 	}
 	return BLOCK;

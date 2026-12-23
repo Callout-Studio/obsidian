@@ -143,7 +143,7 @@ Use this when every use of one type should become another.
 
 ![Choosing the replacement in the Replace in vault window](../../assets/user-guide/replace-callout.svg)
 
-Block, Heading and Inline uses all change, and their content stays. This edits your notes, so only the **Replace** button starts it, never **Enter**.
+Block, Heading and Inline uses all change, and their content stays. Callouts in code or math don't change, because they are [not counted as uses](10-find-callouts.md#scanning-behavior-and-exclusions). This edits your notes, so only the **Replace** button starts it, never **Enter**.
 
 The notice offers **Undo** for a few seconds. It restores every changed note you haven't edited since. Only the latest replacement or conversion can be undone, until Obsidian closes.
 
@@ -182,7 +182,7 @@ To remove a callout from your notes but keep the text, choose **Convert uses to 
 
 A **block** callout loses its `[!type]` marker. Its title stays as a line above the content. A blank line is added if text sat right above it.
 
-Heading and inline callouts follow the same rules as **Convert to standard Markdown** in the [Danger zone](18-danger-zone.md). An inline callout that can't be read safely, such as one with another inside its `{…}`, is left as it is.
+Heading and inline callouts become the same text as with **Convert to standard Markdown** in the [Danger zone](18-danger-zone.md). An inline callout that can't be read safely, such as one with another inside its `{…}`, is left as it is. So is anything that is [not counted as a use](10-find-callouts.md#scanning-behavior-and-exclusions), such as a callout in code or math.
 
 The callout type stays in your list. You can delete it afterwards.
 

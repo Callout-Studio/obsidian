@@ -12,14 +12,46 @@ The sidebar reads the notes each time it opens, also at startup if it was left o
 ## One way to read a note
 
 `iterateDocumentCalloutLines` (`src/editor/documentCallouts.ts`) goes over a note and
-returns its callouts. It skips code, comments and frontmatter, but not math.
+returns its callouts. It skips code, comments, frontmatter and math.
 
-Everything that reads or changes notes uses it. So the number in a menu, the rows in the
-sidebar and the changes made by *Replace in vault* always agree.
+Everything that counts or changes callouts in notes uses it. So the number in a menu, the rows
+in the sidebar and the changes made by *Replace in vault* always agree. Drawing does not use
+it: Live Preview asks the editor's syntax tree, and Reading view starts from the finished HTML.
 
 > [!WARNING]
 > Do not search notes with your own regular expression. It will count a callout inside a
 > code block, and the numbers will no longer match.
+
+### Math and prices
+
+Math is found by `src/editor/markdownMath.ts`. It follows Reading view, so a callout is
+skipped only when Obsidian draws it as part of a formula. Prices are the hard part:
+
+| In the note | The callout |
+| --- | --- |
+| `$[!tip]$` | Skipped. It is part of a formula. |
+| `costs $5 [!tip] and $10` | Counted. These are prices. |
+| `from $5 [!tip] to 10$` | Skipped. Obsidian draws this as a formula too. |
+| `$$` at the start of a line, and nothing closes it | The callouts after it are counted |
+
+In the last row the plugin does not follow Obsidian on purpose. Obsidian draws the rest of
+the note, the quote or the list item as a formula. But a formula that somebody is still
+writing must not make callouts disappear from the list.
+
+`tests/support/mathNotes.ts` has an example of each case. If Obsidian changes how it reads
+math, change the examples first.
+
+### Scanning a line again
+
+Each line from `iterateDocumentCalloutLines` has two copies of its text. Hidden characters are
+replaced one by one, so every position stays the same:
+
+- `visible` hides code, comments and frontmatter.
+- `withoutMath` hides the formulas too.
+
+If you scan a line again, for example after you changed it, use `withoutMath` and pass
+`mathHidden: true`. Without it, two prices can look like a formula, and the pill between them
+loses its `{…}`.
 
 ## The index
 
@@ -93,6 +125,10 @@ nothing half done.
 | File | What it does |
 | --- | --- |
 | `src/editor/documentCallouts.ts` | Reads the callouts of one note |
+| `src/editor/markdownExclusions.ts` | Finds code, comments and frontmatter |
+| `src/editor/htmlBlock.ts` | Finds raw HTML, which holds no math. The menu of a heading section uses it too. |
+| `src/editor/markdownMath.ts` | Finds the math in a note |
+| `src/editor/inlineMath.ts` | Finds the math in the text of one paragraph |
 | `src/usage/CalloutOccurrenceIndex.ts` | The index |
 | `src/usage/registerOccurrenceIndex.ts` | Keeps the index up to date |
 | `src/usage/CalloutOccurrencesView.ts` | The sidebar |

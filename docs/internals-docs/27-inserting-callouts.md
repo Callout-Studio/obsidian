@@ -43,7 +43,12 @@ They write a callout without an ID, like `> [!` or `[!]{words}`, and then open t
 so the user picks the callout.
 
 If a role is turned off, or the pill would break the Markdown around it, they use a
-block.
+block. In code and in math they use a block too. In a heading, **Wrap in callout** makes a
+heading callout instead.
+
+To know if a pill works, `pillFits` puts it into a copy of the note and reads the whole copy.
+The line alone is not enough: next to a `$`, a pill can turn two prices into a formula, and
+the other `$` can be on another line.
 
 ### What gets wrapped
 
