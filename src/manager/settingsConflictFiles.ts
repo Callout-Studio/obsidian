@@ -4,6 +4,7 @@ import type { SettingsFileHost } from "./settingsFile";
 import type { PluginData } from "../types";
 import { hasSafeSettingsFileShape } from "./settingsFileShape";
 import { canonical, SYNC_KEY } from "./syncTree";
+import { pluginPath } from "../utils/pluginPath";
 
 export function isSettingsConflictFile(name: string): boolean {
 	return (
@@ -13,7 +14,7 @@ export function isSettingsConflictFile(name: string): boolean {
 }
 
 export async function readSettingsConflictFiles(host: SettingsFileHost): Promise<Partial<PluginData>[]> {
-	const dir = normalizePath(host.manifest.dir ?? `${host.app.vault.configDir}/plugins/${host.manifest.id}`);
+	const dir = pluginPath(host);
 	const adapter = host.app.vault.adapter;
 	// Small test/embed hosts may not expose directory reads. Production
 	// adapters do; operational errors propagate so adoption is deferred.

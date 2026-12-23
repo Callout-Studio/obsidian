@@ -24,14 +24,13 @@ import type { IconPackId } from "../types";
 import { t } from "../i18n";
 import { PACK_MANIFEST, packUrls, type PackManifestEntry } from "./data/packManifest";
 import { forgetPackData, isPackLoaded, setPackData } from "./packData";
-import { parseVerifiedPack, verifyPackText } from "./packValidation";
-import { IconTaskScope } from "./IconTaskScope";
+import { parseVerifiedPack } from "./packValidation";
 import { showNotice } from "../ui/mascot/mascotNotices";
+import { PluginCacheFolder } from "../utils/PluginCacheFolder";
+import { TaskScope } from "../utils/TaskScope";
+import { downloadVerified, isExactText } from "../utils/verifiedDownload";
 
-/**
- * `requestUrl` cannot be aborted and reports no progress, so a hung connection
- * would otherwise leave the picker spinning forever. This is the only stop.
- */
+/** A hung connection would otherwise leave the picker spinning forever. */
 const DOWNLOAD_TIMEOUT_MS = 30_000;
 
 export type PackLoadState = "unavailable" | "loading" | "ready" | "failed";
@@ -52,7 +51,7 @@ export type PackDiskResult = "ready" | "missing" | "corrupt";
 type DiskPresence = "present" | "absent" | "bad";
 
 export class PackDataStore {
-	private readonly work = new IconTaskScope();
+	private readonly work = new TaskScope();
 	destroy(): void {
 		this.work.destroy();
 		this.listeners.clear();
@@ -64,8 +63,7 @@ export class PackDataStore {
 	/** De-duplicates concurrent requests for the same pack. */
 	private readonly inFlight = new Map<IconPackId, Promise<boolean>>();
 	private readonly listeners = new Set<() => void>();
-	/** Set once a write has failed, so the user is only told the once. */
-	private diskWriteBroken = false;
+	private readonly cache: PluginCacheFolder;
 	/** Each pack file's presence on disk, as far as the session knows (`isOnDevice`). */
 	private readonly onDisk = new Map<IconPackId, DiskPresence>();
 	/** Whether a look at the folder has finished this session; until then presence is unknown. */
@@ -81,8 +79,12 @@ export class PackDataStore {
 
 	constructor(
 		private readonly app: App,
-		private readonly manifest: PluginManifest,
-	) {}
+		manifest: PluginManifest,
+	) {
+		this.cache = new PluginCacheFolder({ app, manifest }, "icon-packs", this.work, () =>
+			showNotice("problem", t("iconPack.diskWriteFailed")),
+		);
+	}
 
 	onChange(cb: () => void): () => void {
 		if (this.work.destroyed) return () => {};
@@ -117,15 +119,6 @@ export class PackDataStore {
 	// ── Disk ────────────────────────────────────────────────────────────
 
 	/**
-	 * The plugin's own folder, so uninstalling takes the packs with it.
-	 * `manifest.dir` is typed optional, hence the reconstruction fallback.
-	 */
-	private packDir(): string {
-		const base = this.manifest.dir ?? `${this.app.vault.configDir}/plugins/${this.manifest.id}`;
-		return normalizePath(`${base}/icon-packs`);
-	}
-
-	/**
 	 * Where a pack file lives once downloaded.
 	 *
 	 * Dropping a file here by hand also works — it is read on the next launch
@@ -135,7 +128,7 @@ export class PackDataStore {
 	 * not an option worth putting in front of everyone downloading an icon set.
 	 */
 	packPath(id: IconPackId): string {
-		return normalizePath(`${this.packDir()}/${id}.json`);
+		return this.cache.path(`${id}.json`);
 	}
 
 	/**
@@ -163,7 +156,10 @@ export class PackDataStore {
 			}
 			const text = await this.work.wait(adapter.read(path));
 			if (this.work.destroyed) return "missing";
-			if (expected && !(await verifyPackText(text, expected, path, () => !this.work.destroyed))) {
+			const exact = !expected || (await isExactText(text, expected));
+			if (this.work.destroyed) return "missing";
+			if (!exact) {
+				console.warn(`[CalloutStudio] pack "${id}" from disk (${path}) is not the expected file`);
 				return this.learned(id, "bad", "corrupt");
 			}
 			return this.accept(id, text, `disk (${path})`)
@@ -212,7 +208,7 @@ export class PackDataStore {
 	private async runLook(): Promise<void> {
 		this.learnedDuringLook.clear();
 		const adapter = this.app.vault.adapter;
-		const dir = this.packDir();
+		const dir = this.cache.path();
 		let listed: Set<string>;
 		try {
 			const exists = await this.work.wait(adapter.exists(dir));
@@ -278,33 +274,6 @@ export class PackDataStore {
 	}
 
 	/**
-	 * Persist a pack so later launches skip the network. Best-effort by design:
-	 * a read-only vault or a suspended mobile app must not cost the user the
-	 * download they just did, so failure only downgrades this to session-only.
-	 */
-	private async persist(id: IconPackId, text: string): Promise<void> {
-		if (this.work.destroyed) return;
-		const adapter = this.app.vault.adapter;
-		const dir = this.packDir();
-		try {
-			const exists = await this.work.wait(adapter.exists(dir));
-			if (this.work.destroyed) return;
-			if (!exists) await this.work.wait(adapter.mkdir(dir));
-			if (this.work.destroyed) return;
-			await this.work.wait(adapter.write(this.packPath(id), text));
-			if (this.work.destroyed) return;
-			this.learned(id, "present", undefined);
-		} catch (e) {
-			if (this.work.destroyed) return;
-			console.warn(`[CalloutStudio] could not cache pack "${id}" to disk`, e);
-			if (!this.diskWriteBroken) {
-				this.diskWriteBroken = true;
-				showNotice("problem", t("iconPack.diskWriteFailed"));
-			}
-		}
-	}
-
-	/**
 	 * Delete a pack's file and forget its artwork for this session — the
 	 * **Delete** button in the Icon libraries window. Resolves to whether the
 	 * pack is gone.
@@ -361,45 +330,24 @@ export class PackDataStore {
 		this.states.set(id, "loading");
 		this.notify();
 
-		let lastError: unknown;
-		for (const url of packUrls(id)) {
-			if (this.work.destroyed) return false;
-			try {
-				const text = await this.fetchWithTimeout(url);
-				if (this.work.destroyed) return false;
-				if (!(await verifyPackText(text, expected, url, () => !this.work.destroyed))) continue;
-				if (!this.accept(id, text, url)) continue;
-				await this.persist(id, text);
-				if (this.work.destroyed) return false;
-				this.notify();
-				return true;
-			} catch (e) {
-				if (this.work.destroyed) return false;
-				lastError = e;
-			}
-		}
-
-		if (this.work.destroyed) return false;
-		this.states.set(id, "failed");
-		this.notify();
-		console.warn(`[CalloutStudio] pack "${id}" download failed`, lastError);
-		return false;
-	}
-
-	private async fetchWithTimeout(url: string): Promise<string> {
-		let timer = 0;
-		const timeout = new Promise<never>((_, reject) => {
-			timer = window.setTimeout(
-				() => reject(new Error(`timed out after ${DOWNLOAD_TIMEOUT_MS}ms`)),
-				DOWNLOAD_TIMEOUT_MS,
-			);
+		const text = await downloadVerified(this.work, {
+			label: `pack "${id}"`,
+			urls: packUrls(id),
+			expected,
+			timeoutMs: DOWNLOAD_TIMEOUT_MS,
+			request: async (url) => requestUrl({ url }),
+			accept: (candidate, url) => this.accept(id, candidate, url),
 		});
-		try {
-			const response = await this.work.wait(Promise.race([requestUrl({ url }), timeout]));
-			return response.text;
-		} finally {
-			window.clearTimeout(timer);
+		if (this.work.destroyed) return false;
+		if (text === null) {
+			this.states.set(id, "failed");
+			this.notify();
+			return false;
 		}
+		if (await this.cache.write(`${id}.json`, text)) this.learned(id, "present", undefined);
+		if (this.work.destroyed) return false;
+		this.notify();
+		return true;
 	}
 
 	private accept(id: IconPackId, text: string, source: string): boolean {

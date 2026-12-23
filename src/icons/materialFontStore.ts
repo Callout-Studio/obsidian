@@ -24,6 +24,7 @@
  */
 import { normalizePath } from "obsidian";
 import type { App, PluginManifest } from "obsidian";
+import { pluginPath } from "../utils/pluginPath";
 
 /**
  * woff2's magic number, "wOF2". Not a checksum — nothing here can know the
@@ -56,14 +57,8 @@ class MaterialFontStore {
 		return this.destroyed;
 	}
 
-	/**
-	 * The plugin's own folder, so uninstalling takes the fonts with it.
-	 * `manifest.dir` is typed optional, hence the reconstruction fallback —
-	 * the same shape `PackDataStore.packDir()` uses.
-	 */
 	private dir(): string {
-		const base = this.manifest.dir ?? `${this.app.vault.configDir}/plugins/${this.manifest.id}`;
-		return normalizePath(`${base}/icon-fonts`);
+		return pluginPath({ app: this.app, manifest: this.manifest }, "icon-fonts");
 	}
 
 	/** `"Material Symbols Outlined"` → `…/icon-fonts/material-symbols-outlined.woff2`. */

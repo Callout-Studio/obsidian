@@ -39,6 +39,7 @@ import { normalizePath } from "obsidian";
 import type { App, DataAdapter, PluginManifest } from "obsidian";
 import { canonical, content } from "./syncTree";
 import { hash64 } from "./syncFingerprint";
+import { pluginPath } from "../utils/pluginPath";
 import { forgetBackupReasons, recordBackupReason } from "./versionLabels";
 
 /**
@@ -109,10 +110,8 @@ interface BackupFile {
 	hash: string;
 }
 
-/** The plugin's own folder. @see manager/settingsFile.ts for the same fallback. */
 function backupDir(host: SettingsBackupHost): string {
-	const base = host.manifest.dir ?? `${host.app.vault.configDir}/plugins/${host.manifest.id}`;
-	return normalizePath(`${base}/${FOLDER}`);
+	return pluginPath(host, FOLDER);
 }
 
 /** The folder the backups, and their labels, live in. */

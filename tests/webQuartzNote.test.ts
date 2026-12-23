@@ -32,7 +32,7 @@ import { installFakeDomParser } from "./support/fakeDomParser";
 import type { App } from "obsidian";
 import { CSSInjector } from "../src/manager/CSSInjector";
 import type { CalloutRegistry } from "../src/manager/CalloutRegistry";
-import { sha256 } from "../src/manager/cssSnippetFile";
+import { sha256Hex } from "../src/utils/sha256Hex";
 import { WebAutoUpdate } from "../src/manager/web/autoUpdate";
 import { QUARTZ_NOTE_NAME, WEB_TARGET_IDS, type WebTargetId } from "../src/manager/web/targets";
 import type { WebExportPlugin } from "../src/manager/web/webData";
@@ -206,7 +206,7 @@ describe("the words of the Quartz note", () => {
 		await writeByHand(d);
 		const note = parts(noteAt(d));
 		assert.ok(saysNow(noteAt(d)));
-		assert.strictEqual(note.fingerprint, await sha256(note.json));
+		assert.strictEqual(note.fingerprint, await sha256Hex(note.json));
 	});
 });
 

@@ -38,7 +38,7 @@ import { installFakeDomParser } from "./support/fakeDomParser";
 import type { App } from "obsidian";
 import { CSSInjector } from "../src/manager/CSSInjector";
 import type { CalloutRegistry } from "../src/manager/CalloutRegistry";
-import { sha256 } from "../src/manager/cssSnippetFile";
+import { sha256Hex } from "../src/utils/sha256Hex";
 import { WebAutoUpdate } from "../src/manager/web/autoUpdate";
 import type { WebFileMemory } from "../src/manager/web/fileMemory";
 import {
@@ -528,7 +528,7 @@ describe("the Digital Garden note on two devices", () => {
 		a.disk.set(GARDEN_NOTE_PATH, reworded);
 		// As after an update of the plugin: the words on disk are the ones this
 		// device wrote, with a build that worded the note differently.
-		a.plugin.webFiles?.setWebFile(GARDEN_NOTE_SLOT, await sha256(splitFrontmatter(reworded).body));
+		a.plugin.webFiles?.setWebFile(GARDEN_NOTE_SLOT, await sha256Hex(splitFrontmatter(reworded).body));
 		assert.strictEqual(await gardenStatus(a), "stale");
 		assert.deepStrictEqual(await refresh(a), [GARDEN_NOTE_PATH]);
 		assert.strictEqual(await gardenStatus(a), "current");

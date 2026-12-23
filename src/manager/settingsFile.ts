@@ -26,11 +26,11 @@
  * module asks the question that *is* stable — does the file exist? — of the
  * adapter, and takes the disagreement between the two answers as the signal.
  */
-import { normalizePath } from "obsidian";
 import type { App, PluginManifest } from "obsidian";
 import type { PluginData } from "../types";
 import { hasSafeSettingsFileShape } from "./settingsFileShape";
 import { isNewerSettingsFormat } from "./foreignFields";
+import { pluginPath } from "../utils/pluginPath";
 import { withTimeout } from "../utils/withTimeout";
 
 /** How long a read or write of `data.json` may take before it counts as unavailable. */
@@ -81,13 +81,9 @@ export function isCheckedRead(read: SettingsRead): boolean {
 	return read.kind === "loaded" && checkedReads.get(read) === read.json;
 }
 
-/**
- * Where `data.json` lives. `manifest.dir` is typed optional, hence the
- * reconstruction fallback — the same one `PackDataStore` and `LocaleStore` use.
- */
+/** Where `data.json` lives. */
 export function settingsDataPath(host: Pick<SettingsFileHost, "app" | "manifest">): string {
-	const base = host.manifest.dir ?? `${host.app.vault.configDir}/plugins/${host.manifest.id}`;
-	return normalizePath(`${base}/data.json`);
+	return pluginPath(host, "data.json");
 }
 
 /**

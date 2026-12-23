@@ -49,7 +49,7 @@
 import { normalizePath } from "obsidian";
 import type { App } from "obsidian";
 import { buildNoteBody, noteFormat, readNoteBody, splitFrontmatter } from "../../web/static/webNote";
-import { sha256 } from "../cssSnippetFile";
+import { sha256Hex } from "../../utils/sha256Hex";
 import { claimsOf, type WebFileClaims } from "./fileMemory";
 import { buildBlock, findBlock, spliceBlock } from "./managedBlock";
 import {
@@ -165,7 +165,7 @@ async function planBlock(file: TargetFile, path: string, read: Read): Promise<Pl
 async function planNote(file: TargetFile, path: string, read: Read): Promise<Planned | null> {
 	const { note } = file;
 	if (!note) return null;
-	const fingerprint = await sha256(file.body);
+	const fingerprint = await sha256Hex(file.body);
 	const body = buildNoteBody(note.kind, fingerprint, file.body);
 	const fresh: Planned = {
 		path,
@@ -191,7 +191,7 @@ async function planNote(file: TargetFile, path: string, read: Read): Promise<Pla
 /** The fingerprint of the data a note's body carries, or `null` when it carries none its own fingerprint vouches for. */
 async function noteData(key: string, body: string): Promise<string | null> {
 	const block = readNoteBody(key, body);
-	return block !== null && (await sha256(block.json)) === block.fingerprint ? block.fingerprint : null;
+	return block !== null && (await sha256Hex(block.json)) === block.fingerprint ? block.fingerprint : null;
 }
 
 /** Decide one file — `null` when it must not be touched at all. */
@@ -276,9 +276,9 @@ async function refreshVerdict(planned: Planned, claims: WebFileClaims): Promise<
 	if (data) {
 		if (data.was === null) return claims.holds(dataSlot(slot)) ? "write" : "leave";
 		if (data.was !== data.next) return claims.recognises(dataSlot(slot), data.was) ? "write" : "elsewhere";
-		return claims.recognises(slot, await sha256(planned.was)) ? "write" : "same";
+		return claims.recognises(slot, await sha256Hex(planned.was)) ? "write" : "same";
 	}
-	return claims.recognises(slot, await sha256(planned.was)) ? "write" : "elsewhere";
+	return claims.recognises(slot, await sha256Hex(planned.was)) ? "write" : "elsewhere";
 }
 
 /** `planned` as an automatic refresh carries it out: written only on a `write`. */
@@ -292,7 +292,7 @@ async function refreshOnly(planned: Planned, claims: WebFileClaims): Promise<Pla
 			return settled(planned, "skipped");
 		case "elsewhere":
 			if (planned.data) claims.passed(dataSlot(planned.slot), planned.data.next);
-			claims.passed(planned.slot, await sha256(planned.ours));
+			claims.passed(planned.slot, await sha256Hex(planned.ours));
 			return settled(planned, "skipped");
 	}
 }
@@ -300,7 +300,7 @@ async function refreshOnly(planned: Planned, claims: WebFileClaims): Promise<Pla
 /** What `planned` leaves on disk is this device's: it answers for the file from now on. */
 async function agree(planned: Planned, claims: WebFileClaims): Promise<void> {
 	if (planned.data) claims.agreed(dataSlot(planned.slot), planned.data.next);
-	if (!planned.dataOnly) claims.agreed(planned.slot, await sha256(planned.ours));
+	if (!planned.dataOnly) claims.agreed(planned.slot, await sha256Hex(planned.ours));
 }
 
 async function ensureFolder(app: App, path: string): Promise<void> {
