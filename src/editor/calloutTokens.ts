@@ -29,7 +29,6 @@ import { splitCalloutMetadata, type CalloutIdParts } from "../utils/calloutId";
 import { blankInlineMath, matchInlineContent } from "./inlineContent";
 import { markdownPrefix } from "./markdownContainers";
 import { isMarkdownEscaped, iterateMarkdownSourceLines, maskInlineCode } from "./markdownExclusions";
-import { iterateDocumentCallouts } from "./documentCallouts";
 
 /**
  * Heading callout header: 1–6 hashes, at least one space/tab, then the token
@@ -42,19 +41,6 @@ import { iterateDocumentCallouts } from "./documentCallouts";
  * shows the spaces you write instead of swallowing them.
  */
 export const HEADING_CALLOUT_RE = /^(#{1,6})[ \t]+\[!([^\]\n\r]+)\][ \t]?(.*)$/;
-
-/**
- * Native block callout header prefix (any nesting depth). Lines matching
- * this belong to Obsidian's own callout rendering — the heading/inline logic
- * must leave them alone. Captures: 1=quote prefix.
- */
-export const BLOCKQUOTE_CALLOUT_PREFIX_RE = /^([ \t]*(?:>[ \t]*)+)\[!/;
-
-/**
- * Full block callout header including the id.
- * Captures: 1=quote prefix, 2=raw id.
- */
-export const BLOCKQUOTE_CALLOUT_HEADER_RE = /^([ \t]*(?:>[ \t]*)+)\[!([^\]\n\r]+)\]/;
 
 /**
  * Matches the token at the start of a reading-view heading's rendered text
@@ -638,16 +624,6 @@ export function createDocumentLineFilter(): (line: string, index: number) => boo
 
 		return true;
 	};
-}
-
-/** Compatibility callback over the complete document lexer. */
-export function forEachCalloutToken(
-	content: string,
-	cb: (rawId: string, role: CalloutRenderRole, lineIndex: number) => void,
-): void {
-	for (const { token, lineIndex } of iterateDocumentCallouts(content)) {
-		cb(token.rawId, token.role, lineIndex);
-	}
 }
 
 /**

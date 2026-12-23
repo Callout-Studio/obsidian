@@ -15,7 +15,7 @@ import { t } from "../../i18n";
 import { fixedCommandIdsHere, isFixedCommandEnabled, type FixedCommandId } from "../../editor/commands";
 import type { CustomCommandManager } from "../../editor/CustomCommandManager";
 import type { CalloutDefinition, CustomCommand } from "../../types";
-import { ConfirmModal } from "../../utils/ConfirmModal";
+import { ConfirmModal } from "../ConfirmModal";
 import { commandSignature, describeCommand } from "../../utils/customCommands";
 import { CommandEditorModal } from "../CommandEditorModal";
 import type { CalloutEditorPlugin } from "../editor/types";

@@ -3,7 +3,7 @@ import { setTimeout as scheduleTimer, clearTimeout as cancelTimer } from "node:t
 import { MarkdownView, type EditorPosition, type TFile, type WorkspaceLeaf } from "obsidian";
 import { PortableConversionView } from "../../src/portable/PortableConversionView";
 import { notifySidebarEditorSelection } from "../../src/ui/sidebarSelection";
-import { ConfirmModal } from "../../src/utils/ConfirmModal";
+import { ConfirmModal } from "../../src/settings/ConfirmModal";
 import { FakeElement, installFakeDom } from "./fakeDom";
 import { portableVault } from "./portableVaultHarness";
 

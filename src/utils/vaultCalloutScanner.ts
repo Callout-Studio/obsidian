@@ -24,8 +24,7 @@ import { calloutIdentity, mergeDashSpaceVariants, normalizeCalloutId } from "./c
 import { rewriteVaultFiles, scanVaultFiles } from "./vaultRewrite";
 import type { NoteRewriteJournal } from "./noteRewriteUndo";
 import type { LineCalloutToken } from "../editor/calloutTokens";
-import { forEachCalloutToken } from "../editor/calloutTokens";
-import { iterateDocumentCalloutLines, iterateDocumentCallouts } from "../editor/documentCallouts";
+import { forEachCalloutToken, iterateDocumentCalloutLines, iterateDocumentCallouts } from "../editor/documentCallouts";
 import { splitCalloutMetadata } from "./calloutId";
 import { foldMetadataCase, metadataWords } from "./calloutMetadata";
 import { splitFoldMark } from "../editor/calloutWriter";

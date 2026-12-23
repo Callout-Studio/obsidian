@@ -113,6 +113,6 @@ compares the two.
 | `src/settings/sections/backupImport.ts` | Importing a backup, start to end |
 | `src/utils/importLimits.ts` | The size limits |
 | `src/utils/importValidator.ts`, `importFields.ts` | Checking the content |
-| `src/utils/ImportReportModal.ts` | The report of problems |
+| `src/settings/ImportReportModal.ts` | The report of problems |
 | `src/utils/importedCallout.ts` | Adding or replacing one callout |
 | `src/utils/mergeById.ts`, `mergePalettes.ts` | Merging lists |

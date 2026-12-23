@@ -30,7 +30,7 @@ import { PersistentParts } from "../src/settings/declarative/persistentParts";
 import { RowRegistry } from "../src/settings/declarative/rowRegistry";
 import { toObsidianItems, type TreeContext } from "../src/settings/declarative/types";
 import type { IconPackId, IconSourceId } from "../src/types";
-import { ConfirmModal } from "../src/utils/ConfirmModal";
+import { ConfirmModal } from "../src/settings/ConfirmModal";
 import { DeclarativeHarness, searchSettings } from "./support/declarativeRenderer";
 import { installFakeDom, type FakeElement } from "./support/fakeDom";
 import { stubSourceIndexes } from "./support/iconLibrariesDoors";

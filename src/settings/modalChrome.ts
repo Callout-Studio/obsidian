@@ -33,7 +33,7 @@
  * its buttons in the bar it returns, and makes its Cancel with
  * {@link addCancelButton}. This module also owns the window's keyboard scope,
  * so an open dropdown gets the first Escape (`ui/menuEscape.ts`). The one
- * exception is the yes/no question (`utils/ConfirmModal.ts`), which is
+ * exception is the yes/no question (`settings/ConfirmModal.ts`), which is
  * Obsidian's own `ConfirmationModal` with its own shell; it still takes the
  * stacking mark from {@link markStackedWindow}, and a long one scrolls through
  * {@link scrollBodyOnly}.
@@ -108,7 +108,7 @@ export function markStackedWindow(modal: Modal): void {
 /**
  * Give a dialog that does not wear the shell above Obsidian's long-dialog
  * layout anyway: only the body scrolls, under a title and a button bar that
- * stay put. The yes/no question (`utils/ConfirmModal.ts`) uses it for Reset
+ * stay put. The yes/no question (`settings/ConfirmModal.ts`) uses it for Reset
  * everything, whose message lists everything that goes.
  */
 export function scrollBodyOnly(modal: Modal): void {

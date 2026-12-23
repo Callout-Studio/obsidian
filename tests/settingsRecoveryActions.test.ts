@@ -1,4 +1,4 @@
-import { ConfirmModal } from "../src/utils/ConfirmModal";
+import { ConfirmModal } from "../src/settings/ConfirmModal";
 import { confirmFreshStart, offerFreshStart } from "../src/manager/settingsNotices";
 import type { Notice } from "obsidian";
 // The value, not the type: `last` is the stub's own, and esbuild aliases both

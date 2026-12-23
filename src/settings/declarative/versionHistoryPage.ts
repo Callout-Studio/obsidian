@@ -37,7 +37,7 @@ import { NO_RESULTS_MOOD, type MascotAnimationName } from "../../ui/mascot/masco
 import { showNotice } from "../../ui/mascot/mascotNotices";
 import { addMascot } from "../../ui/mascot/mascotPlaces";
 import { appendLines } from "../../ui/textLines";
-import { ConfirmModal } from "../../utils/ConfirmModal";
+import { ConfirmModal } from "../ConfirmModal";
 import { blockedWhilePaused } from "../pausedGuard";
 import { SettingsRecoveryDetailsModal } from "../SettingsRecoveryDetailsModal";
 import {

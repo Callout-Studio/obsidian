@@ -25,7 +25,7 @@ import assert from "node:assert/strict";
 import { setImmediate } from "node:timers/promises";
 import type { App } from "obsidian";
 import { t } from "../../src/i18n";
-import { ImportReportModal } from "../../src/utils/ImportReportModal";
+import { ImportReportModal } from "../../src/settings/ImportReportModal";
 import { PluginImportModal } from "../../src/settings/pluginImport/PluginImportModal";
 import { ADMONITION_IMPORT } from "../../src/settings/pluginImport/admonitionImportSource";
 import { CALLOUT_MANAGER_IMPORT } from "../../src/settings/pluginImport/calloutManagerImportSource";

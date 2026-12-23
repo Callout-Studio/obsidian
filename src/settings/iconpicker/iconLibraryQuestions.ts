@@ -15,7 +15,7 @@ import type { App } from "obsidian";
 import type { IconSourceId } from "../../types";
 import { getSource } from "../../icons/registry";
 import { t } from "../../i18n";
-import { ConfirmModal } from "../../utils/ConfirmModal";
+import { ConfirmModal } from "../ConfirmModal";
 
 /** Names listed in the delete question before the rest are summed up as "and N more". */
 const MAX_LISTED_CALLOUTS = 10;

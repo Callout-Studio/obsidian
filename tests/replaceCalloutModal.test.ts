@@ -10,7 +10,7 @@ import { setImmediate } from "node:timers/promises";
 import type { App } from "obsidian";
 import { t } from "../src/i18n";
 import { CalloutRegistry } from "../src/manager/CalloutRegistry";
-import { ReplaceCalloutModal, type ReplaceChoice } from "../src/utils/ReplaceCalloutModal";
+import { ReplaceCalloutModal, type ReplaceChoice } from "../src/settings/ReplaceCalloutModal";
 import { fakeDom, type FakeElement } from "./support/fakeDom";
 import { TestKeymap, TestScope } from "./support/fakeKeymap";
 import { Notice } from "./support/obsidianStub";

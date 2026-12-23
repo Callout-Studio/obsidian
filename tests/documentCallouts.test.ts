@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { iterateDocumentCalloutLines, iterateDocumentCallouts } from "../src/editor/documentCallouts";
-import { forEachCalloutToken, scanLineForCalloutTokens } from "../src/editor/calloutTokens";
+import {
+	forEachCalloutToken,
+	iterateDocumentCalloutLines,
+	iterateDocumentCallouts,
+} from "../src/editor/documentCallouts";
+import { scanLineForCalloutTokens } from "../src/editor/calloutTokens";
 import { isCalloutTokenInCode } from "../src/editor/calloutCodeContext";
 import { calloutIdentity } from "../src/utils/calloutId";
 import { scanStringForUnknownCallouts } from "../src/utils/vaultCalloutScanner";

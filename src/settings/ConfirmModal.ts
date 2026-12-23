@@ -1,5 +1,5 @@
 /**
- * utils/ConfirmModal.ts — the plugin's yes/no question.
+ * settings/ConfirmModal.ts — the plugin's yes/no question.
  *
  * Who calls it. Every place that asks before doing something: deleting a
  * library or a palette, a vault-wide replacement, restoring a version, Reset
@@ -44,7 +44,7 @@
 import { ConfirmationModal, Platform } from "obsidian";
 import type { App } from "obsidian";
 import { t } from "../i18n";
-import { markStackedWindow, scrollBodyOnly } from "../settings/modalChrome";
+import { markStackedWindow, scrollBodyOnly } from "./modalChrome";
 import { addConfirmMascot } from "../ui/mascot/mascotPlaces";
 
 export type ConfirmKind = "destructive" | "cta";

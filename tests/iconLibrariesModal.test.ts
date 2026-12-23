@@ -30,7 +30,7 @@ import type { PackDataStore } from "../src/icons/PackDataStore";
 import { libraryFiles, type EditedCallout } from "../src/icons/iconLibraries";
 import { IconLibrariesModal } from "../src/settings/iconpicker/IconLibrariesModal";
 import type { IconLibrariesHost } from "../src/settings/iconpicker/IconLibrariesView";
-import { ConfirmModal } from "../src/utils/ConfirmModal";
+import { ConfirmModal } from "../src/settings/ConfirmModal";
 import type { CalloutDefinition, CalloutIcon, IconPackId, IconSourceId } from "../src/types";
 import { parseRules } from "./support/cssInjectorHarness";
 import { asEl, el, FakeElement, installFakeDom } from "./support/fakeDom";
