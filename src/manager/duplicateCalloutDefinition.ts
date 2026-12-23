@@ -1,7 +1,7 @@
 import { MAX_TAG_LENGTH, RESERVED_DEMO_IDS } from "../constants";
 import type { CalloutDefinition } from "../types";
 import { calloutIdentity, sanitizeCalloutIdInput } from "../utils/calloutId";
-import { MAX_DISPLAY_NAME } from "../utils/importValidator";
+import { MAX_DISPLAY_NAME } from "../utils/importEntry";
 
 /** Truncate by UTF-16 length, as the validators do, without splitting a code point. */
 function truncate(value: string, maxLength: number): string {

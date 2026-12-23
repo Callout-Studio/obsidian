@@ -4,7 +4,7 @@ import { MAX_TAG_LENGTH } from "../src/constants";
 import { createDuplicateCalloutDefinition } from "../src/manager/duplicateCalloutDefinition";
 import type { CalloutDefinition } from "../src/types";
 import { calloutIdentity, sanitizeCalloutIdInput } from "../src/utils/calloutId";
-import { MAX_DISPLAY_NAME } from "../src/utils/importValidator";
+import { MAX_DISPLAY_NAME } from "../src/utils/importEntry";
 
 function definition(id = "my style", changes: Partial<CalloutDefinition> = {}): CalloutDefinition {
 	return {
