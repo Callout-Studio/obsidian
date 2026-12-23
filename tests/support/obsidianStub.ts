@@ -638,6 +638,35 @@ export class SearchComponent {
 	}
 }
 
+/** Obsidian's one-line text field: typing reports through `onChange`, `setValue` does not. */
+export class TextComponent {
+	readonly inputEl: HTMLInputElement;
+
+	constructor(containerEl: HTMLElement) {
+		this.inputEl = containerEl.createEl("input", { type: "text" });
+	}
+
+	setPlaceholder(text: string): this {
+		this.inputEl.setAttribute("placeholder", text);
+		return this;
+	}
+
+	setValue(value: string): this {
+		this.inputEl.value = value;
+		return this;
+	}
+
+	setDisabled(disabled: boolean): this {
+		this.inputEl.disabled = disabled;
+		return this;
+	}
+
+	onChange(cb: (value: string) => unknown): this {
+		this.inputEl.addEventListener("input", () => void cb(this.inputEl.value));
+		return this;
+	}
+}
+
 /** Settings reset tests need the displayed value as well as the change event. */
 export class ToggleComponent {
 	readonly toggleEl: ElementLike;
@@ -1069,6 +1098,13 @@ export class Setting {
 		this.extraButtons.push(button);
 		this.components.push(button);
 		cb(button);
+		return this;
+	}
+
+	addText(cb: (text: TextComponent) => unknown): this {
+		const text = new TextComponent(this.controlEl as unknown as HTMLElement);
+		this.components.push(text);
+		cb(text);
 		return this;
 	}
 
