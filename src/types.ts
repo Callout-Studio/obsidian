@@ -362,9 +362,7 @@ export interface CustomPalette {
 	 * never picked, collapsing the dark accent and draining the hue out of both
 	 * backgrounds. Storing the pick keeps the slider a slider.
 	 *
-	 * Absent on palettes saved before this field existed, and on a seed built by
-	 * `paletteSeedFromDefinition` (a baked callout carries no record of a base).
-	 * Both fall back to `colorLight`, which is the old behaviour and the best
+	 * Absent on palettes saved before this field existed. They fall back to `colorLight`, which is the old behaviour and the best
 	 * guess available — the correction is not invertible.
 	 */
 	baseColor?: string;

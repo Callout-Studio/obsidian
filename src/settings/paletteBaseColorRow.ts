@@ -41,8 +41,7 @@ import { t } from "../i18n";
  * step. Preferring the stored pick is what keeps the slider a slider.
  *
  * The fallback is still `colorLight` because a palette saved before the field
- * existed, or a seed built by `paletteSeedFromDefinition` from a baked callout,
- * has nothing better to offer — the correction is not invertible.
+ * existed has nothing better to offer — the correction is not invertible.
  */
 export function seedBaseColor(base: Pick<CustomPalette, "baseColor" | "colorLight"> | null, fallback: string): string {
 	if (base?.baseColor && isValidHexColor(base.baseColor)) return base.baseColor;

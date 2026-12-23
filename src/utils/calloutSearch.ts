@@ -4,7 +4,7 @@
  * Two surfaces let the user narrow a callout list by typing: the `[!` popover
  * in the editor and the quick-insert window. They must agree about what "warn
  * matches" means, so the predicate lives here rather than inline in either —
- * the same reason {@link filterUsableCallouts} lives next door.
+ * the same reason `usableCallouts.ts` stands next door.
  *
  * Deliberately free of `obsidian` imports, so it can be tested without a DOM.
  *

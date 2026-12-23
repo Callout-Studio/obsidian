@@ -7,7 +7,7 @@
  * the callout editor's icon adjustments and the Icon libraries window.
  * (The arrows that sit beside a field which grows into their place, such as the
  * Language row's, leave the layout instead: `cs-hidden`, set by
- * editor/fieldResetButton.ts.)
+ * settings/editor/fieldResetButton.ts.)
  *
  * The main idea. One rule for every ↺ in the plugin: it is there only while
  * something differs from the default. It is never dimmed (a grey arrow says

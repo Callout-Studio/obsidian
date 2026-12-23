@@ -326,36 +326,6 @@ export function findPaletteWithSameColors(
 	return palettes.find((p) => p.id !== exceptId && palettesVisuallyEqual(customPaletteToColorPalette(p), candidate));
 }
 
-/**
- * A saved callout's appearance as a palette seed — everything a `CustomPalette`
- * needs except the identity the user is about to give it. Used to rebuild a
- * palette that was deleted out from under a group of callouts, from any one
- * member of that group.
- *
- * The optional fields fall back exactly the way the renderer resolves them, so
- * the seed describes what the callout actually looks like rather than what it
- * happens to store. `transparentBg` is carried on its own axis, leaving all six
- * colors valid beside it — which is what `sanitizeCustomPalettes` requires, and
- * what a switch back to Solid inside the palette editor restores.
- *
- * `colorMode: "advanced"` is deliberate: nothing guarantees a real callout's six
- * colors are derivable from one base color, and the simple control's Intensity
- * slider would re-derive (and so discard) them on a single drag.
- */
-export function paletteSeedFromDefinition(def: CalloutDefinition): Omit<CustomPalette, "id" | "name"> {
-	return {
-		colorLight: def.colorLight,
-		colorDark: def.colorDark,
-		bgColorLight: def.bgColorLight ?? bgTintFor(def.colorLight, false),
-		bgColorDark: def.bgColorDark ?? bgTintFor(def.colorDark, true),
-		textColorLight: def.textColorLight ?? DEFAULT_TEXT_COLOR_LIGHT,
-		textColorDark: def.textColorDark ?? DEFAULT_TEXT_COLOR_DARK,
-		bgGradient: def.bgGradient ? { ...def.bgGradient } : undefined,
-		...(def.transparentBg === true ? { transparentBg: true as const } : {}),
-		colorMode: "advanced",
-	};
-}
-
 export interface PaletteConsolidation {
 	/** The surviving palettes, in their original relative order. */
 	palettes: CustomPalette[];

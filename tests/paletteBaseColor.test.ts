@@ -140,9 +140,7 @@ describe("seedBaseColor", () => {
 		assert.equal(seedBaseColor({ colorLight: YELLOW_FIXED }, FALLBACK), YELLOW_FIXED);
 	});
 
-	it("falls back for a seed built from a baked callout", () => {
-		// paletteSeedFromDefinition reads a CalloutDefinition, which carries no
-		// record of a base color at all.
+	it("falls back for a palette with no record of a base color", () => {
 		assert.equal(seedBaseColor({ colorLight: "#e93147" }, FALLBACK), "#e93147");
 	});
 

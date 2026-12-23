@@ -61,7 +61,7 @@
  * from the row: what the theme was measured drawing, never what the row stores.
  */
 import type { Setting } from "obsidian";
-import { getLocale, t } from "../../i18n";
+import { t } from "../../i18n";
 import { renderColorCircles, resolveCurrentModeColors, type SwatchColors } from "../../ui/ColorCircles";
 import type { CalloutDefinition } from "../../types";
 import { iconRenderKey, renderIconInto, renderNoIcon } from "../../icons/renderIcon";

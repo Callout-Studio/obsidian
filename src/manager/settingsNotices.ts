@@ -168,14 +168,3 @@ export async function confirmFreshStart(
 		return false;
 	}
 }
-
-/**
- * A `data.json` written by a newer version of this plugin.
- *
- * No escape hatch, for the same reason `warnSettingsUnreadable` has none: the
- * file is intact and the fix is to update the plugin, not to overwrite it with
- * an older build's understanding of it.
- */
-export function warnSettingsFromNewerVersion(writer?: SettingsWriter): void {
-	reportSettingsSaveFailure(writer ?? {}, undefined, settingsSaveMessage("newer-version"));
-}

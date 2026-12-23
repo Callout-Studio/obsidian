@@ -85,7 +85,7 @@ Some tests read the source files. When one fails, its message says what to do.
 
 | Test | What it checks |
 | --- | --- |
-| `repoSourceRules` | No English text in the code, no `any`, every listener is removed on unload, only four files use the network, and the [file size](#source-file-size) |
+| `repoSourceRules` | No English text in the code, no `any`, every listener is removed on unload, only four files use the network, and the [file size](#source-file-size). Also: no import circles, no export that nobody uses, and no comment that names a file or a function that is gone. |
 | `repoStyles` | No `!important` and no `:has()` in `styles.css`. Every class there is used, and every class in use is there. |
 | `releaseStyles` | The released `styles.css` has no comments, says the same as the source, and is under its limit |
 | `repoGenerated` | Generated files are up to date |

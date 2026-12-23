@@ -62,8 +62,10 @@ import {
 	pluginSourceFiles,
 	readRepoFile,
 	readRepoJson,
+	repoFileExists,
 	report,
 	scanIsBalanced,
+	testSourceFiles,
 	type SourceFile,
 } from "./support/sourceScan";
 
@@ -804,6 +806,69 @@ describe("files import each other in one direction", () => {
 		);
 		assert.deepStrictEqual(cyclesOf({ "src/a.ts": 'import type { B } from "./b";', "src/b.ts": b }), []);
 		assert.deepStrictEqual(cyclesOf({ "src/a.ts": 'import { type B } from "./b";', "src/b.ts": b }), []);
+	});
+});
+
+/* -------------------------------------------------------------------------- */
+/* Dead code                                                                  */
+/* -------------------------------------------------------------------------- */
+
+describe("nothing is exported for nobody", () => {
+	it("every exported name is used somewhere", () => {
+		// The linter reports an unused name only inside its own file, so an
+		// export that lost its last reader stays, and keeps being maintained.
+		const EXPORT_RE =
+			/^export\s+(?:abstract\s+|async\s+)*(?:const|let|function\*?|class|interface|type|enum)\s+([\w$]+)/gm;
+		const uses = new Map<string, number>();
+		for (const file of [...allSourceFiles(), ...testSourceFiles()]) {
+			for (const [word] of blankLiterals(file.text).matchAll(/[\w$]+/g))
+				uses.set(word, (uses.get(word) ?? 0) + 1);
+		}
+		const unused = files.flatMap((file) =>
+			[...file.text.matchAll(EXPORT_RE)]
+				.filter(([, name]) => (uses.get(name!) ?? 0) < 2)
+				.map(([, name]) => `${file.path}  ${name}`),
+		);
+		assert.deepStrictEqual(unused, [], report("Delete these, or stop exporting them:", unused));
+	});
+});
+
+/* -------------------------------------------------------------------------- */
+/* What the comments point at                                                 */
+/* -------------------------------------------------------------------------- */
+
+describe("comments point at code that exists", () => {
+	const styles = { path: "styles.css", text: readRepoFile("styles.css") };
+
+	it("every file they name is there", () => {
+		const folders = [...new Set(files.map((file) => file.path.split("/")[1]!))].filter(
+			(name) => !name.includes("."),
+		);
+		const pathRe = new RegExp(`(?<![\\w./-])(?:src/)?((?:${folders.join("|")})/[\\w./-]+\\.ts)\\b`, "g");
+		const missing = [...files, styles].flatMap((file) =>
+			[...file.text.matchAll(pathRe)]
+				.filter(([, path]) => !repoFileExists(`src/${path}`))
+				.map((match) => `${file.path}:${lineOf(file.text, match.index)}  ${match[0]}`),
+		);
+		assert.deepStrictEqual(
+			missing,
+			[],
+			report("These files are gone. Point at the new place, or cut the sentence:", missing),
+		);
+	});
+
+	it("every {@link} names something in the source", () => {
+		const names = new Set(allSourceFiles().flatMap((file) => blankLiterals(file.text).match(/[\w$]+/g) ?? []));
+		const missing = files.flatMap((file) =>
+			[...file.text.matchAll(/\{@link\s+([\w$.#]+)/g)]
+				.filter(([, target]) => !names.has(target!.split(/[.#]/).pop()!))
+				.map((match) => `${file.path}:${lineOf(file.text, match.index)}  ${match[1]}`),
+		);
+		assert.deepStrictEqual(
+			missing,
+			[],
+			report("These names are gone. Point at the new one, or cut the sentence:", missing),
+		);
 	});
 });
 
