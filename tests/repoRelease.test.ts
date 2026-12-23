@@ -334,6 +334,33 @@ describe("main.js stays inside its budget", () => {
 });
 
 /* -------------------------------------------------------------------------- */
+/* What the docs say about pushing a tag                                      */
+/* -------------------------------------------------------------------------- */
+
+describe("CONTRIBUTING describes the release that release.yml makes", () => {
+	// Pushing a tag does not publish the release. The workflow makes a draft, and
+	// nobody gets the version until the maintainer publishes it.
+	it("a pushed tag makes a draft release, and the maintainer publishes it", () => {
+		assert.match(
+			readRepoFile(".github/workflows/release.yml"),
+			/^\s+draft: true$/m,
+			"release.yml no longer makes a draft: say in docs/CONTRIBUTING.md what it does now",
+		);
+		const versioning = /^## Versioning$([\s\S]*?)^## /m.exec(readRepoFile("docs/CONTRIBUTING.md"))?.[1] ?? "";
+		assert.match(
+			versioning,
+			/draft release\b[^.]*\.?[^.]*\bmaintainer\b[^.]*\bpublish/,
+			"CONTRIBUTING does not say that the release is a draft, which the maintainer publishes",
+		);
+		assert.doesNotMatch(
+			versioning,
+			/(GitHub Actions|\btag\b)(?:(?!maintainer)[^.])*\bpublish(es)?\b/,
+			"CONTRIBUTING says that a tag publishes the release, and it only makes a draft",
+		);
+	});
+});
+
+/* -------------------------------------------------------------------------- */
 /* 159 — frozen command ids                                                   */
 /* -------------------------------------------------------------------------- */
 
