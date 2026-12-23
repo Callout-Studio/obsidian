@@ -5,10 +5,11 @@
  * ever downloads that one file, so the indexes ship in a packed textual form
  * rather than as object literals. Three things make the difference:
  *
- * - keywords are stored once in a dictionary and referenced by fixed-width
- *   base36 codes, instead of repeating every string on every icon that uses it
- * - the dictionary is front-coded, so each sorted entry only carries the part
- *   that differs from the one before it
+ * - keywords are stored once in a dictionary, and an icon refers to each by its
+ *   distance from the one before it. Most distances fit in one or two
+ *   characters, where the place in the dictionary needs three
+ * - names and the dictionary are front-coded, so each sorted entry only carries
+ *   the part that differs from the one before it
  * - the whole index is a handful of string constants, which the JS engine keeps
  *   as inert bytes until something actually calls decodeIndex()
  *
@@ -19,32 +20,50 @@
 import type { IconEntry, IconIndex } from "../types";
 
 export interface EncodedIndex {
-	/** "\n"-joined icon names. */
+	/** Front-coded, "\n"-joined icon names. */
 	n: string;
 	/** "\n"-joined labels, positionally aligned with `n`. Omitted when every
 	 *  label is just its name. */
 	l?: string;
 	/** Front-coded, "\n"-joined sorted keyword dictionary. */
 	k: string;
-	/** Width, in base36 characters, of one keyword reference. */
-	kw: number;
-	/** One line per icon; each line is that icon's refs, concatenated. */
+	/** One line per icon: its keywords' places in `k`. See {@link decodeRefs}. */
 	kr: string;
 	/** "\n"-joined category names. Omitted for packs with no taxonomy. */
 	c?: string;
-	/** Width, in base36 characters, of one category reference. */
-	cw?: number;
-	/** One line per icon; each line is that icon's category refs, concatenated. */
+	/** One line per icon: its categories' places in `c`. */
 	cr?: string;
 }
 
-/** Split a run of concatenated fixed-width base36 codes back into numbers. */
-function unpackRefs(line: string, width: number): number[] {
-	const out: number[] = [];
-	for (let i = 0; i + width <= line.length; i += width) {
-		out.push(parseInt(line.slice(i, i + width), 36));
+/**
+ * The digits of a reference: the ASCII characters that no kind of string has to
+ * escape. A digit under {@link LAST} ends a number, and any other says that more
+ * follow. The encoder has the same two constants.
+ */
+const DIGITS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#%&'()*+,-./:;<=>?@[]^_{|}~";
+const LAST = 60;
+
+const DIGIT_OF = new Uint8Array(128);
+for (let i = 0; i < DIGITS.length; i++) DIGIT_OF[DIGITS.charCodeAt(i)] = i;
+
+/** Read one icon's line of references: ascending, each stored as the gap after the one before it. */
+export function decodeRefs(line: string): number[] {
+	const refs: number[] = [];
+	const more = DIGITS.length - LAST;
+	let next = 0;
+	let gap = 0;
+	for (let i = 0; i < line.length; i++) {
+		const digit = DIGIT_OF[line.charCodeAt(i)] ?? 0;
+		if (digit >= LAST) {
+			gap = gap * more + (digit - LAST) + 1;
+			continue;
+		}
+		next += gap * LAST + digit;
+		refs.push(next);
+		next++;
+		gap = 0;
 	}
-	return out;
+	return refs;
 }
 
 /**
@@ -66,7 +85,7 @@ export function decodeFrontCoded(blob: string): string[] {
 
 /** Expand a packed index into the entry list the picker searches. */
 export function decodeIndex(enc: EncodedIndex): IconIndex {
-	const names = enc.n.length === 0 ? [] : enc.n.split("\n");
+	const names = decodeFrontCoded(enc.n);
 	const labels = enc.l ? enc.l.split("\n") : null;
 	const keywords = decodeFrontCoded(enc.k);
 	const categories = enc.c && enc.c.length > 0 ? enc.c.split("\n") : [];
@@ -81,8 +100,8 @@ export function decodeIndex(enc: EncodedIndex): IconIndex {
 		const catLine = categoryLines[i] ?? "";
 		const entry: IconEntry = {
 			name,
-			categories: enc.cw && catLine ? unpackRefs(catLine, enc.cw).map((r) => categories[r] ?? "") : [],
-			keywords: kwLine ? unpackRefs(kwLine, enc.kw).map((r) => keywords[r] ?? "") : [],
+			categories: decodeRefs(catLine).map((r) => categories[r] ?? ""),
+			keywords: decodeRefs(kwLine).map((r) => keywords[r] ?? ""),
 		};
 		const label = labels?.[i];
 		if (label) entry.label = label;

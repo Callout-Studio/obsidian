@@ -6,24 +6,45 @@
  * reproduces the input exactly, so the two halves cannot drift apart.
  *
  * Format notes live in the decoder; the short version is that keywords are
- * pooled into a front-coded dictionary and referenced by fixed-width base36
- * codes, one line of codes per icon.
+ * pooled into a front-coded dictionary and referenced by the distance from the
+ * reference before them, one line of references per icon.
  */
 
-/** Smallest base36 width that can address `count` distinct values. */
-export function refWidth(count) {
-	let width = 1;
-	while (Math.pow(36, width) < Math.max(count, 1)) width++;
-	return width;
+/** The decoder's `DIGITS` and `LAST`. */
+const DIGITS =
+	"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#%&'()*+,-./:;<=>?@[]^_{|}~";
+const LAST = 60;
+
+/** Write one icon's references, which must ascend: each is the gap after the one before it. */
+export function encodeRefs(refs) {
+	const more = DIGITS.length - LAST;
+	let line = "";
+	let next = 0;
+	for (const ref of refs) {
+		if (ref < next) throw new Error(`references must be ascending: ${refs.join(", ")}`);
+		const gap = ref - next;
+		let code = DIGITS[gap % LAST];
+		for (let rest = Math.floor(gap / LAST); rest > 0; rest = Math.floor((rest - 1) / more)) {
+			code = DIGITS[LAST + ((rest - 1) % more)] + code;
+		}
+		line += code;
+		next = ref + 1;
+	}
+	return line;
 }
 
-function encodeRef(index, width) {
-	return index.toString(36).padStart(width, "0");
+/** One line per entry: where each of its `terms` stands in `list`. */
+function encodeRefLines(entries, terms, list) {
+	const indexOf = new Map(list.map((term, i) => [term, i]));
+	return entries
+		.map((e) => encodeRefs([...new Set(terms(e))].map((term) => indexOf.get(term)).sort((a, b) => a - b)))
+		.join("\n");
 }
 
 /**
  * Front-code a sorted list: each entry becomes one base36 digit for the number
- * of leading characters shared with its predecessor, then the remainder.
+ * of leading characters shared with its predecessor, then the remainder. A list
+ * that is not sorted comes back right too, and only saves less.
  *
  * The shared prefix is capped at 35 because it has to fit in a single base36
  * digit; longer real prefixes simply encode less of the saving, never wrongly.
@@ -62,21 +83,10 @@ export function encodeIndex(entries) {
 		...new Set(entries.flatMap((e) => e.categories)),
 	].sort();
 
-	const keywordIndex = new Map(keywordDict.map((k, i) => [k, i]));
-	const categoryIndex = new Map(categoryList.map((c, i) => [c, i]));
-
-	const kw = refWidth(keywordDict.length);
-	const cw = refWidth(categoryList.length);
-
 	const encoded = {
-		n: entries.map((e) => e.name).join("\n"),
+		n: encodeFrontCoded(entries.map((e) => e.name)),
 		k: encodeFrontCoded(keywordDict),
-		kw,
-		kr: entries
-			.map((e) =>
-				e.keywords.map((k) => encodeRef(keywordIndex.get(k), kw)).join(""),
-			)
-			.join("\n"),
+		kr: encodeRefLines(entries, (e) => e.keywords, keywordDict),
 	};
 
 	// Labels only earn their bytes when at least one differs from its name, and
@@ -93,14 +103,7 @@ export function encodeIndex(entries) {
 
 	if (categoryList.length > 0) {
 		encoded.c = categoryList.join("\n");
-		encoded.cw = cw;
-		encoded.cr = entries
-			.map((e) =>
-				e.categories
-					.map((c) => encodeRef(categoryIndex.get(c), cw))
-					.join(""),
-			)
-			.join("\n");
+		encoded.cr = encodeRefLines(entries, (e) => e.categories, categoryList);
 	}
 
 	return encoded;
@@ -108,10 +111,6 @@ export function encodeIndex(entries) {
 
 /** Render an encoded index as a TypeScript module body. */
 export function encodedIndexLiteral(encoded) {
-	const parts = Object.entries(encoded).map(([key, value]) =>
-		typeof value === "number"
-			? `\t${key}: ${value},`
-			: `\t${key}: ${JSON.stringify(value)},`,
-	);
+	const parts = Object.entries(encoded).map(([key, value]) => `\t${key}: ${JSON.stringify(value)},`);
 	return `{\n${parts.join("\n")}\n}`;
 }

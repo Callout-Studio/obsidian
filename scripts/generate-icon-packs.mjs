@@ -1195,7 +1195,8 @@ async function assertRoundTrip(entries, encoded) {
 
 	const decoded = decodeIndex(encoded);
 	// A label identical to its name is dropped on the way in, deliberately —
-	// see encodeIndex. Normalising both sides the same way keeps that from
+	// see encodeIndex. Keywords and categories come back sorted, because their
+	// order says nothing. Normalising both sides the same way keeps that from
 	// reading as the encoder and decoder disagreeing, without excusing any
 	// other difference.
 	const normalize = (list) =>
@@ -1203,8 +1204,8 @@ async function assertRoundTrip(entries, encoded) {
 			list.map((e) => ({
 				name: e.name,
 				label: e.label && e.label !== e.name ? e.label : undefined,
-				categories: [...e.categories],
-				keywords: [...e.keywords],
+				categories: [...e.categories].sort(),
+				keywords: [...e.keywords].sort(),
 			})),
 		);
 	if (normalize(decoded.entries) !== normalize(entries)) {

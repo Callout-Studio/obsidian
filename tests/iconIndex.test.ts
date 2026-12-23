@@ -4,8 +4,8 @@
  *
  * Icon metadata is the largest thing in `main.js`, so it ships as a handful of
  * string constants rather than object literals: keywords pooled into a
- * front-coded dictionary and referenced by fixed-width base36 codes, one line of
- * codes per icon. That buys a lot of bytes and costs one property — the data is
+ * front-coded dictionary and referenced by their distance from the reference
+ * before them, one line of references per icon. That buys a lot of bytes and costs one property — the data is
  * no longer readable, so a decoder that is subtly wrong produces *plausible*
  * icons rather than a crash. `material.index.ts` is 617 KB of text nobody will
  * ever proofread; a keyword shifted by one dictionary slot would show up as an
@@ -26,8 +26,8 @@
  */
 import assert from "node:assert";
 import { describe, it } from "node:test";
-import { encodeFrontCoded, encodeIndex } from "../scripts/lib/encodeIndex.mjs";
-import { decodeFrontCoded, decodeIndex, memoizeIndex, type EncodedIndex } from "../src/icons/data/codec";
+import { encodeFrontCoded, encodeIndex, encodeRefs } from "../scripts/lib/encodeIndex.mjs";
+import { decodeFrontCoded, decodeIndex, decodeRefs, memoizeIndex, type EncodedIndex } from "../src/icons/data/codec";
 import type { IconIndex } from "../src/icons/types";
 import type { IconPackId } from "../src/types";
 import { PACK_MANIFEST } from "../src/icons/data/packManifest";
@@ -58,24 +58,6 @@ const INDEXES: ReadonlyArray<[IconPackId, EncodedIndex, number]> = [
 	["tabler-filled", TABLER_FILLED_INDEX, 1054],
 	["simple-icons", SIMPLE_ICONS_INDEX, 3376],
 ];
-
-/**
- * Every fixed-width base36 code in a `kr`/`cr` blob, as numbers.
- *
- * A local re-implementation of the decoder's private `unpackRefs`, on purpose:
- * the point of the checks below is that a *code* addresses a slot that exists,
- * and asking the decoder to prove that about its own output would only ever
- * confirm it agrees with itself.
- */
-function allRefs(blob: string, width: number): number[] {
-	const out: number[] = [];
-	for (const line of blob.split("\n")) {
-		for (let i = 0; i + width <= line.length; i += width) {
-			out.push(parseInt(line.slice(i, i + width), 36));
-		}
-	}
-	return out;
-}
 
 /* ------------------------------------------------------------------ *
  * decodeFrontCoded
@@ -127,6 +109,49 @@ describe("decodeFrontCoded", () => {
 });
 
 /* ------------------------------------------------------------------ *
+ * decodeRefs
+ * ------------------------------------------------------------------ */
+
+describe("decodeRefs", () => {
+	it("reads an empty line as no references", () => {
+		assert.deepStrictEqual(decodeRefs(""), []);
+	});
+
+	it("round-trips the first and last value of every length a code can have", () => {
+		// 60 codes take one character, 1,800 take two and 54,000 take three. An
+		// error of one at a border resolves to the keyword next door, and nothing
+		// fails loudly.
+		for (const ref of [0, 1, 58, 59, 60, 61, 1858, 1859, 1860, 1861, 55858, 55859, 55860, 55861, 2_000_000]) {
+			assert.deepStrictEqual(decodeRefs(encodeRefs([ref])), [ref]);
+			assert.deepStrictEqual(decodeRefs(encodeRefs([0, ref + 1])), [0, ref + 1]);
+		}
+	});
+
+	it("round-trips every single value up to the size of a large dictionary", () => {
+		const refs = Array.from({ length: 60_000 }, (_, i) => i);
+		assert.deepStrictEqual(decodeRefs(encodeRefs(refs)), refs);
+		for (const ref of refs) assert.equal(decodeRefs(encodeRefs([ref]))[0], ref);
+	});
+
+	it("spends one character on a reference close to the one before it", () => {
+		assert.equal(encodeRefs([5, 6, 65, 125]).length, 4);
+	});
+
+	it("writes only characters that need no escape in any kind of string", () => {
+		// A minifier may pick any of the three quotes, and a `$` before a `{`
+		// opens a hole in a template.
+		const written = encodeRefs(Array.from({ length: 4000 }, (_, i) => i * i));
+		assert.match(written, /^[!-~]+$/);
+		assert.doesNotMatch(written, /["`$\\]/);
+	});
+
+	it("refuses references that are not in ascending order", () => {
+		assert.throws(() => encodeRefs([3, 2]), /ascending/);
+		assert.throws(() => encodeRefs([3, 3]), /ascending/);
+	});
+});
+
+/* ------------------------------------------------------------------ *
  * decodeIndex
  * ------------------------------------------------------------------ */
 
@@ -147,12 +172,14 @@ describe("decodeIndex — the shape it produces", () => {
 			{ name: "b", categories: [], keywords: [] },
 			{ name: "c", categories: [], keywords: ["two", "three"] },
 		]);
+		// Keywords come back sorted. The search asks whether any of them
+		// matches, so their order says nothing.
 		assert.deepStrictEqual(
 			index.entries.map((e) => [e.name, [...e.keywords]]),
 			[
 				["a", ["one"]],
 				["b", []],
-				["c", ["two", "three"]],
+				["c", ["three", "two"]],
 			],
 		);
 	});
@@ -234,15 +261,22 @@ describe("decodeIndex — the shape it produces", () => {
 		assert.deepStrictEqual([...index.categories].sort(), ["Alerts", "Nav"]);
 	});
 
-	it("survives a dictionary big enough to need two base36 characters", () => {
-		// 36 keywords is exactly where the reference width has to grow; a decoder
-		// that kept reading one character would resolve every code past the 36th
-		// to the wrong keyword and never fail loudly.
-		const keywords = Array.from({ length: 40 }, (_, i) => `kw${i}`);
+	it("survives a dictionary too big for references of one character", () => {
+		const keywords = Array.from({ length: 4000 }, (_, i) => `kw${i}`);
 		const index = build(keywords.map((kw, i) => ({ name: `i${i}`, categories: [], keywords: [kw] })));
 		assert.deepStrictEqual(
 			index.entries.map((e) => e.keywords[0]),
 			keywords,
+		);
+	});
+
+	it("does not repeat the start that a name shares with the one before it", () => {
+		const names = ["arrow-down", "arrow-left", "arrow-right"];
+		const encoded: EncodedIndex = encodeIndex(names.map((name) => ({ name, categories: [], keywords: [] })));
+		assert.equal(encoded.n.split("arrow").length, 2);
+		assert.deepStrictEqual(
+			decodeIndex(encoded).entries.map((e) => e.name),
+			names,
 		);
 	});
 
@@ -349,15 +383,15 @@ describe("the bundled indexes decode to the libraries they claim", () => {
 			// or dictionary bug would decode as a keyword that is merely empty
 			// and never fail loudly.
 			const dictSize = decodeFrontCoded(encoded.k).length;
-			for (const ref of allRefs(encoded.kr, encoded.kw)) {
+			for (const ref of encoded.kr.split("\n").flatMap(decodeRefs)) {
 				assert.ok(ref < dictSize, `a keyword code addresses slot ${ref} of a ${dictSize}-entry dictionary`);
 			}
 		});
 
 		it(`${id} points every category code at a slot the list has`, () => {
-			if (!encoded.c || !encoded.cw || !encoded.cr) return;
+			if (!encoded.c || !encoded.cr) return;
 			const listSize = encoded.c.split("\n").length;
-			for (const ref of allRefs(encoded.cr, encoded.cw)) {
+			for (const ref of encoded.cr.split("\n").flatMap(decodeRefs)) {
 				assert.ok(ref < listSize, `a category code addresses slot ${ref} of a ${listSize}-entry list`);
 			}
 		});
@@ -368,9 +402,6 @@ describe("the bundled indexes decode to the libraries they claim", () => {
 			// shift every icon after the gap.
 			const lines = encoded.kr.length === 0 ? [] : encoded.kr.split("\n");
 			assert.equal(lines.length, index.entries.length);
-			for (const line of lines) {
-				assert.equal(line.length % encoded.kw, 0, "a partial code would decode to NaN");
-			}
 		});
 
 		it(`${id} resolves every category to one it declares`, () => {
