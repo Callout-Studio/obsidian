@@ -44,6 +44,8 @@ export interface MathSourceLine extends MarkdownSourceLine {
 	endsInMath: boolean;
 	/** Whether the line belongs to a `$$` block, `$$` lines included. */
 	mathBlock: boolean;
+	/** What ends the block of raw HTML that the line is in (see `htmlBlockEnd`), or null outside of one. */
+	html: RegExp | "blank" | null;
 }
 
 /** What a line can be in: a quote, or a list item, whose text needs this much indentation. */
@@ -219,6 +221,7 @@ const asIs = (line: MarkdownSourceLine): MathSourceLine => ({
 	startsInMath: false,
 	endsInMath: false,
 	mathBlock: false,
+	html: null,
 });
 const hideAll = (line: MarkdownSourceLine): MathSourceLine => ({
 	...line,
@@ -226,6 +229,7 @@ const hideAll = (line: MarkdownSourceLine): MathSourceLine => ({
 	startsInMath: true,
 	endsInMath: true,
 	mathBlock: true,
+	html: null,
 });
 
 /** The lines of a paragraph, read as one text. */
@@ -353,9 +357,9 @@ class MathReader {
 		const blank = isBlank(lineText, from);
 		const left = kept < this.containers.length;
 		if (this.html && !left && !(blank && this.html === "blank")) {
+			yield { ...asIs(line), html: this.html };
 			if (this.html !== "blank" && this.html.test(lineText)) this.html = null;
 			this.setAfterBlank(blank);
-			yield asIs(line);
 			return;
 		}
 		this.html = null;
@@ -373,7 +377,7 @@ class MathReader {
 		if (html) {
 			yield* this.endParagraph();
 			if (html === "blank" || !html.test(text)) this.html = html;
-			yield asIs(line);
+			yield { ...asIs(line), html };
 			return;
 		}
 		this.indented = (left || this.indented) && indent >= 4 && !this.paragraph.length && !this.table;
@@ -420,7 +424,8 @@ class MathReader {
  */
 export function* iterateMathSourceSteps(content: string): Generator<MathSourceLine | null> {
 	const steps = iterateMarkdownSourceSteps(content);
-	if (!content.includes("$")) {
+	// Without a `$` or a `<` there is no math and no HTML to find.
+	if (!/[$<]/.test(content)) {
 		for (const line of steps) yield line && asIs(line);
 		return;
 	}

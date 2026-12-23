@@ -149,6 +149,7 @@ nothing half done.
 | `src/editor/markdownContainers.ts` | Reads the `>`, the bullets and the spaces at the start of a line |
 | `src/editor/markdownExclusions.ts` | Finds code, comments and frontmatter |
 | `src/editor/htmlBlock.ts` | Finds raw HTML, which holds no math. The menu of a heading section uses it too. |
+| `src/editor/htmlTags.ts` | Finds a tag or a comment inside a paragraph |
 | `src/editor/markdownMath.ts` | Finds the math in a note |
 | `src/editor/inlineMath.ts` | Finds the math in the text of one paragraph |
 | `src/usage/CalloutOccurrenceIndex.ts` | The index |

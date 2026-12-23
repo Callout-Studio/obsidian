@@ -10,6 +10,8 @@
  * then reads the rest of that code as text, where one more formula can begin.
  */
 
+import { HTML_TAG, SPECIAL_TAGS } from "./htmlTags";
+
 /** Text between two marks: brackets, or the stars of a bold text. */
 interface Group {
 	end: number;
@@ -31,16 +33,6 @@ const MAX_ADDRESS = 2000;
 const MANY_STARS = /([*_])\1{63,}/y;
 /** What a backslash turns into ordinary text. */
 const ESCAPED = /[!-/:-@[-`{-~]/;
-/** What holds no attributes, and how it ends. */
-const SPECIAL_TAGS = [
-	["<!--", "-->"],
-	["<![CDATA[", "]]>"],
-	["<!", ">"],
-	["<?", "?>"],
-] as const;
-/** A tag, or `<https://…>`. In "i<n" there is none. */
-const HTML_TAG =
-	/<(?:[a-z][a-z\d-]*(?:\s+[a-z_:][\w.:-]*(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*\s*\/?|\/[a-z][a-z\d-]*\s*|[^\s<>@:]*(?:@|:\/)[^\s<>]*)>/iy;
 const WEB_ADDRESS = /(?:[Hh][Tt]{2}[Pp][Ss]?:\/\/|www\.)[A-Za-z\d-]+\.(?!\.)/y;
 const ADDRESS_END = /[\s<]/g;
 const LINK_ADDRESS =

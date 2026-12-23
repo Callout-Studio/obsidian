@@ -1,4 +1,5 @@
 import { isMarkdownEscaped, type MarkdownSourceLine } from "../editor/markdownExclusions";
+import { htmlTagEnd } from "../editor/htmlTags";
 import type { MathSourceLine } from "../editor/markdownMath";
 import { stripWikilinks } from "../editor/calloutTokens";
 
@@ -18,87 +19,49 @@ function mask(source: string, ranges: Range[]): string {
 	return pieces.join("") + source.slice(at);
 }
 
-/** The end of a tag. None runs over an empty line, so the `<` of "i<n" hides at most the text up to the next one. */
-function tagEnd(source: string, from: number): number {
-	const blank = /\n[ \t\r]*\n/y;
-	let quote = "";
-	for (let at = from; at < source.length; at++) {
-		const ch = source[at]!;
-		blank.lastIndex = at;
-		if (ch === "\n" && blank.test(source)) return at;
-		if (quote) {
-			if (ch === quote) quote = "";
-		} else if (ch === '"' || ch === "'") quote = ch;
-		else if (ch === ">") return at + 1;
-	}
-	return source.length;
-}
-
-/** Preserve raw HTML and its contents; Markdown inside HTML is deliberately not guessed. */
-function maskHtml(source: string): string {
+/**
+ * Hide raw HTML: the tags, the comments and the like. A callout inside an element
+ * stays as well, so for callouts its text is hidden too. A link there works, but
+ * not in an HTML block, so for links the lines of all blocks are hidden.
+ */
+function maskHtml(source: string, lines: readonly MathSourceLine[], forLinks = false): string {
 	const ranges: Range[] = [];
+	for (const { html, lineOffset: from, lineText } of lines) {
+		if (!html || (!forLinks && html === "blank")) continue;
+		// A callout after the mark that ends the block is outside of it, as in "<!-- a --> [!tip]". A link there does not work.
+		const end = forLinks || html === "blank" ? null : html.exec(lineText);
+		ranges.push({ from, to: from + (end ? end.index + end[0].length : lineText.length) });
+	}
 	const voidTags = /^(?:area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)$/i;
 	for (let at = 0; at < source.length; at++) {
 		if (source[at] !== "<" || isMarkdownEscaped(source, at)) continue;
-		const start = at;
-		const terminator = source.startsWith("<!--", at)
-			? "-->"
-			: source.startsWith("<![CDATA[", at)
-				? "]]>"
-				: source.startsWith("<?", at)
-					? "?>"
-					: null;
-		if (terminator) {
-			const end = source.indexOf(terminator, at + 2);
-			at = end < 0 ? source.length : end + terminator.length;
-		} else {
-			const tag = /^<\/?([a-z][a-z\d-]*)(?=[\s/>])/i.exec(source.slice(at));
-			if (!tag) {
-				const auto = /^<(?:[a-z][a-z\d+.-]*:[^\s<>]*|[^\s<>]+@[^\s<>]+)>/i.exec(source.slice(at));
-				if (auto) at += auto[0].length;
-				else if (/^<![A-Z]/.test(source.slice(at))) at = tagEnd(source, at + 2);
-				else continue;
-			} else {
-				const name = tag[1]!;
-				at = tagEnd(source, at + tag[0].length);
-				// Only a tag that ends, and not with `/>`, has contents.
-				if (source[start + 1] !== "/" && !voidTags.test(name) && /[^/\s]\s*>$/.test(source.slice(start, at))) {
-					let depth = 1,
-						next = at;
-					while ((next = source.indexOf("<", next)) >= 0) {
-						if (source.startsWith("<!--", next)) {
-							const end = source.indexOf("-->", next + 4);
-							next = end < 0 ? source.length : end + 3;
-							continue;
-						}
-						const nested = /^<(\/?)([a-z][a-z\d-]*)(?=[\s/>])/i.exec(source.slice(next));
-						if (!nested) {
-							next++;
-							continue;
-						}
-						const end = tagEnd(source, next + nested[0].length);
-						if (nested[2]!.toLowerCase() === name.toLowerCase()) {
-							if (nested[1]) depth--;
-							else if (!/\/\s*>$/.test(source.slice(next, end))) depth++;
-						}
-						next = end;
-						if (!depth) {
-							at = end;
-							break;
-						}
-					}
-					if (depth) {
-						const blank = /\r?\n[ \t]*\r?\n/g;
-						blank.lastIndex = at;
-						at = /^(?:pre|script|style|textarea)$/i.test(name)
-							? source.length
-							: (blank.exec(source)?.index ?? source.length);
-					}
+		const from = at;
+		let to = htmlTagEnd(source, at);
+		// In "i<n" there is no tag.
+		if (to < 0) continue;
+		const name = /^<([a-z][a-z\d-]*)(?=[\s>])/i.exec(source.slice(from, to))?.[1]?.toLowerCase();
+		if (!forLinks && name && !voidTags.test(name) && !/\/\s*>$/.test(source.slice(from, to))) {
+			let depth = 1,
+				next = to;
+			while (depth && (next = source.indexOf("<", next)) >= 0) {
+				const end = htmlTagEnd(source, next);
+				const tag = source.slice(next, Math.max(end, next));
+				const nested = /^<(\/?)([a-z][a-z\d-]*)(?=[\s/>])/i.exec(tag);
+				if (nested?.[2]!.toLowerCase() === name) {
+					if (nested[1]) depth--;
+					else if (!/\/\s*>$/.test(tag)) depth++;
 				}
+				next = Math.max(end, next + 1);
 			}
+			if (depth) {
+				const blank = /\r?\n[ \t]*\r?\n/g;
+				blank.lastIndex = to;
+				next = blank.exec(source)?.index ?? source.length;
+			}
+			to = next;
 		}
-		ranges.push({ from: start, to: at });
-		at--;
+		ranges.push({ from, to });
+		at = to - 1;
 	}
 	return mask(source, ranges);
 }
@@ -186,7 +149,7 @@ function maskLinks(source: string, lines: readonly MarkdownSourceLine[]): string
  */
 export function portableCalloutMasks(lines: readonly MathSourceLine[]): string[] {
 	const source = lines.map((line) => stripWikilinks(line.withoutMath)).join("\n");
-	return maskLinks(maskHtml(source), lines).split("\n");
+	return maskLinks(maskHtml(source, lines), lines).split("\n");
 }
 
 /** A line with its `$$` blocks hidden. A formula in a paragraph is a part of its text, so only its characters are. */
@@ -199,16 +162,5 @@ function withFormulaText({ visible, withoutMath, mathBlock }: MathSourceLine): s
 /** Link repair scans destinations, while preserving code, comments, HTML and math. */
 export function portableHeadingLinkMask(lines: readonly MathSourceLine[], formulasAreText = false): string {
 	const source = lines.map((line) => (formulasAreText ? withFormulaText(line) : line.withoutMath)).join("\n");
-	// Angle-delimited Markdown destinations are not HTML elements/autolinks.
-	const angles: number[] = [];
-	const protectedAngles = source.replace(
-		/(\]\([ \t]*(?:\r?\n[ \t]*)?|\]:[ \t]*(?:\r?\n[ \t]*)?)<([^>\n]*)>/g,
-		(match: string, prefix: string, body: string, offset: number) => {
-			angles.push(offset + prefix.length, offset + match.length - 1);
-			return `${prefix}\u0001${body}\u0001`;
-		},
-	);
-	const visible = maskHtml(protectedAngles).split("");
-	for (const at of angles) if (visible[at] === "\u0001") visible[at] = source[at]!;
-	return visible.join("");
+	return maskHtml(source, lines, true);
 }

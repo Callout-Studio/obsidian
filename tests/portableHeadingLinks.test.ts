@@ -403,6 +403,74 @@ test("reference destinations may start on the next line but not beyond a blank l
 	assert.equal(outputs.get("Index.md"), "[r]:\n  Note.md#Report\n\n[[Note#Report]]");
 });
 
+test("a link is read as written once it starts, code and HTML included", () => {
+	const found = (note: string): string[] =>
+		portableHeadingDestinations(note).map(({ from, to }) => note.slice(from, to));
+	for (const [note, ...expected] of [
+		["[[Note#Use `npm` tip]] and [[Note#Use `b` tip|the `x`]]", "Note#Use `npm` tip", "Note#Use `b` tip"],
+		["[[Note#`npm`]] ![[Note#Use ``a ` b`` tip]]", "Note#`npm`", "Note#Use ``a ` b`` tip"],
+		// A `]]` or a `|` in the code still ends the link or its name.
+		["[[Note#Use `a]]b` tip]]", "Note#Use `a"],
+		["[[Note#Use `a|b` tip]]", "Note#Use `a"],
+		["[[Note#Area $x$ tip]] [[Note#Area %%x%% tip]]", "Note#Area $x$ tip", "Note#Area %%x%% tip"],
+		["[[Note#Area <b>x</b> tip]]", "Note#Area <b>x</b> tip"],
+		["[x](Note.md#Use%20`npm`) [x](<Note.md#Use `npm`>)", "Note.md#Use%20`npm`", "Note.md#Use `npm`"],
+		// What starts before the link still hides it.
+		["a `x [[Note#b` c]] end"],
+		["a `[x](Note.md#a`b) end"],
+		["See $a [[Note#Area tip]] b$ end"],
+		// Of two that open, the last one is the link.
+		["[[ $x$ [[Note#a]]", "Note#a"],
+	] as const)
+		assert.deepEqual(found(note), expected, note);
+});
+
+test("only real HTML hides a link: a block, a tag or a comment", () => {
+	const link = "[[Note#a]]";
+	for (const [note, count] of [
+		[`for i<n see ${link}`, 1],
+		[`for i <n see\n${link} and j>k`, 1],
+		[`k<p see ${link}`, 1],
+		[`<n see ${link}`, 1],
+		[`a <!-- ${link}\n\n${link}`, 2],
+		[`a <span title="${link}`, 1],
+		[`if a<b> then ${link}`, 1],
+		[`a <b>${link}</b> <a href="x">${link}</a>`, 2],
+		[`<div>\n\n${link}\n\n</div>`, 1],
+		[`a <span title="${link}">x</span>`, 0],
+		[`a <b\nc="${link}">x`, 0],
+		[`a <!-- ${link} --> <?x ${link} ?>`, 0],
+		[`<!-- ${link}\n\n${link}\n-->\n${link}`, 1],
+		[`<div see, ${link}`, 0],
+		[`- <p align="center">\n  ${link}\n  </p>`, 0],
+		[`<br>\n${link}`, 0],
+		[`> <div>\n> ${link}\n> </div>\n\n${link}`, 1],
+	] as const)
+		assert.equal(portableHeadingDestinations(note).length, count, note);
+});
+
+test("a link to a changed heading is repaired with code in its name, and after a smaller-than sign", () => {
+	const { plan, outputs } = prepare({
+		"Note.md": "costs $5\n\n## Use `npm` [!tip]\n\n$x$",
+		"Index.md":
+			"for i<n see [[Note#Use `npm` tip]]\nand [[Note#Use `npm` !tip|here]], [x](Note.md#Use%20`npm`%20tip) or <b>[[Note#Use npm tip]]</b>",
+	});
+	assert.deepEqual(plan.issues, []);
+	assert.equal(
+		outputs.get("Index.md"),
+		"for i<n see [[Note#Use `npm`]]\nand [[Note#Use `npm`|here]], [x](Note.md#Use%20%60npm%60) or <b>[[Note#Use `npm`]]</b>",
+	);
+});
+
+test("headings after an unfinished tag are found, and those in an HTML block are not", () => {
+	const lines = (note: string): number[] => portableHeadings(note).map((heading) => heading.line);
+	assert.deepEqual(lines("for i<n do\n# One"), [2]);
+	assert.deepEqual(lines("x <b>y\n# One"), [2]);
+	assert.deepEqual(lines("a <!-- b\n# One\n\nx --> c"), [2]);
+	assert.deepEqual(lines("<div>\n# No\n</div>\n\n# One"), [5]);
+	assert.deepEqual(lines("<div>\n\n# One\n\n</div>"), [3]);
+});
+
 test("next-line angle destinations with folders are links rather than raw HTML", () => {
 	const { outputs } = prepare({
 		"Folder/Note.md": "# Report [!note]",

@@ -72,13 +72,19 @@ The converter is careful. It does not change:
 
 - code, math, comments and frontmatter. They are found [as *Find callouts* finds
   them](31-finding-callouts.md#one-way-to-read-a-note);
-- HTML, and everything inside it;
+- HTML, and everything inside it. A `<` that starts no real tag, as in `i<n`, is only text;
 - a callout inside a link;
 - a pill that holds another pill, or a pill without a closing `}`;
 - a line that would change its meaning without the pill, and that a `\` cannot fix. For example,
   `$x$[!tip]{5}` would become `$x$5`, which is not a formula any more (`disturbsMath`).
 
-Links and headings are read in the same way, so a link inside a formula is not fixed.
+Links and headings are read in the same way, so a link inside a formula is not fixed. There are
+two differences, because Obsidian reads links like this:
+
+- A link inside `<b>…</b>` works, so it is fixed. A link in an HTML block, such as `<div>`, does
+  not work, so it is not.
+- After its `[[`, a link is read as written, also when there is code in it:
+  ``[[Note#Use `npm`]]`` is fixed.
 
 ## Where the code is
 

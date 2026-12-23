@@ -246,10 +246,14 @@ jobs:
             # 5.4 KiB under. Not lowered on 2026-11-17, when Quartz's host left
             # main.js for the Callout Studio Quartz plugin, released on its own
             # like the garden plugin, with a file of data written in the vault
-            # in its place: 2,444,128 bytes, about 25.2 KiB under.
+            # in its place: 2,444,128 bytes, about 25.2 KiB under. Raised by
+            # 4 KiB on 2026-12-23, when the searches of a note came to read math,
+            # nested lists and HTML the way Obsidian does (editor/markdownMath.ts,
+            # inlineMath.ts, htmlTags.ts), which had brought the build to 39 bytes
+            # under the limit: 2,469,423 bytes, about 4.5 KiB under.
             - name: Check bundle size
               run: |
-                  limit=2469888  # 2 MiB + 364 KiB
+                  limit=2473984  # 2 MiB + 368 KiB
                   size=$(wc -c < main.js)
                   printf 'main.js is %s bytes (%.2f MiB), limit %s bytes.\n' \
                       "$size" "$(echo "scale=2; $size/1048576" | bc)" "$limit"

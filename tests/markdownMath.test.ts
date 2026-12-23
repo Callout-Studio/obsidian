@@ -239,7 +239,15 @@ describe("the search for formulas", () => {
 		for (const [name, source] of NOTES) {
 			const lines = Array.from(
 				iterateDocumentCalloutLines(source),
-				({ tokens: _tokens, withoutMath, startsInMath: _s, endsInMath: _e, mathBlock: _b, ...line }) => {
+				({
+					tokens: _tokens,
+					withoutMath,
+					startsInMath: _s,
+					endsInMath: _e,
+					mathBlock: _b,
+					html: _h,
+					...line
+				}) => {
 					assert.equal(withoutMath.length, line.visible.length, name);
 					return line;
 				},

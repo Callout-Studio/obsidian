@@ -23,7 +23,7 @@ function markdownDestination(source: string, from: number, definition: boolean):
 	}
 	if (source[from] === "<") {
 		for (let at = from + 1; at < source.length; at++) {
-			if (source[at] === "\n" || source[at] === "\0") return null;
+			if (source[at] === "\n") return null;
 			if (source[at] === "<" && !isMarkdownEscaped(source, at)) return null;
 			if (source[at] === ">" && !isMarkdownEscaped(source, at)) return { from: from + 1, to: at, end: at + 1 };
 		}
@@ -32,7 +32,6 @@ function markdownDestination(source: string, from: number, definition: boolean):
 	let depth = 0;
 	for (let at = from; at <= source.length; at++) {
 		const ch = source[at];
-		if (ch === "\0") return null;
 		if (ch === undefined || (!isMarkdownEscaped(source, at) && /\s/.test(ch))) {
 			return depth === 0 && at > from ? { from, to: at, end: at } : null;
 		}
@@ -60,7 +59,7 @@ function linkEnd(source: string, from: number): number | null {
 	if (quote !== '"' && quote !== "'" && quote !== "(") return null;
 	const close = quote === "(" ? ")" : quote;
 	for (at++; at < source.length; at++) {
-		if (source[at] === "\0" || (source[at] === "\n" && /^\n[ \t\r]*\n/.test(source.slice(at)))) return null;
+		if (source[at] === "\n" && /^\n[ \t\r]*\n/.test(source.slice(at))) return null;
 		if (quote === "(" && source[at] === "(" && !isMarkdownEscaped(source, at)) return null;
 		if (source[at] === close && !isMarkdownEscaped(source, at)) {
 			at++;
@@ -90,7 +89,7 @@ function referenceEnd(source: string, from: number): number | null {
 		close = quote === "(" ? ")" : quote;
 	if (quote !== '"' && quote !== "'" && quote !== "(") return nextLine ? destinationEnd : null;
 	for (at++; at < source.length; at++) {
-		if (source[at] === "\0" || (source[at] === "\n" && /^\n[ \t\r]*\n/.test(source.slice(at)))) break;
+		if (source[at] === "\n" && /^\n[ \t\r]*\n/.test(source.slice(at))) break;
 		if (isMarkdownEscaped(source, at)) continue;
 		if (quote === "(" && source[at] === "(") break;
 		if (source[at] !== close) continue;
@@ -103,7 +102,11 @@ function referenceEnd(source: string, from: number): number | null {
 	return nextLine ? destinationEnd : null;
 }
 
-/** Parse only actual internal-link destinations; no replacements inside prose labels. */
+/**
+ * Parse only actual internal-link destinations; no replacements inside prose labels.
+ * A link may not start in code, math or HTML, but once it starts, Obsidian reads
+ * the rest of it as written: "[[Note#Use `npm`]]" is a link.
+ */
 export function portableHeadingDestinations(content: string): PortableHeadingDestination[] {
 	const lines = [...iterateDocumentCalloutLines(content)];
 	const visible = portableHeadingLinkMask(lines);
@@ -117,8 +120,8 @@ export function portableHeadingDestinations(content: string): PortableHeadingDes
 		const match = /^\[(?!\^)(?:\\.|[^\]\n])+\]:[ \t]*/.exec(text);
 		if (!match) continue;
 		const start = line.lineOffset + line.prefix.from;
-		const destination = markdownDestination(visible, start + match[0].length, true);
-		const end = destination ? referenceEnd(visible, destination.end) : null;
+		const destination = markdownDestination(content, start + match[0].length, true);
+		const end = destination ? referenceEnd(content, destination.end) : null;
 		if (destination && end !== null) {
 			destinations.push({ from: destination.from, to: destination.to, wiki: false });
 			definitions.set(start, end);
@@ -134,23 +137,23 @@ export function portableHeadingDestinations(content: string): PortableHeadingDes
 			continue;
 		}
 		if (visible.startsWith("[[", at)) {
-			let end = visible.indexOf("]]", at + 2);
+			let end = content.indexOf("]]", at + 2);
 			if (end < 0) continue;
 			// A heading may itself end in a single bracket, e.g. [[Note#[!note]]].
 			let brackets = 0;
 			for (let inside = at + 2; inside < end; inside++) {
-				if (visible[inside] === "[") brackets++;
-				else if (visible[inside] === "]") brackets--;
+				if (content[inside] === "[") brackets++;
+				else if (content[inside] === "]") brackets--;
 			}
-			while (brackets > 0 && visible[end + 2] === "]") {
+			while (brackets > 0 && content[end + 2] === "]") {
 				end++;
 				brackets--;
 			}
-			const inside = visible.slice(at + 2, end);
-			if (/[\n\0]/.test(inside)) continue;
+			const inside = content.slice(at + 2, end);
+			if (/\n|\[\[/.test(inside)) continue;
 			const alias = inside.indexOf("|");
 			let to = alias < 0 ? end : at + 2 + alias;
-			if (alias >= 0 && visible[to - 1] === "\\") to--;
+			if (alias >= 0 && content[to - 1] === "\\") to--;
 			destinations.push({ from: at + 2, to, wiki: true });
 			at = end + 1;
 			continue;
@@ -162,9 +165,9 @@ export function portableHeadingDestinations(content: string): PortableHeadingDes
 		if (visible[at] !== "]") continue;
 		const labelStart = opens.pop();
 		if (labelStart === undefined || visible[at + 1] !== "(") continue;
-		const destination = markdownDestination(visible, at + 2, false);
+		const destination = markdownDestination(content, at + 2, false);
 		if (!destination) continue;
-		const end = linkEnd(visible, destination.end);
+		const end = linkEnd(content, destination.end);
 		if (end === null) continue;
 		labels.push({ from: labelStart, to: at + 1 });
 		destinations.push({ from: destination.from, to: destination.to, wiki: false });
