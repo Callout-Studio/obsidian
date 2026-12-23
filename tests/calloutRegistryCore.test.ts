@@ -481,6 +481,112 @@ describe("update()", () => {
 		assert.strictEqual(registry.update("mine", { id: "mine-alt" }), true);
 		assert.ok(registry.has("mine-alt"));
 	});
+
+	it("refuses a new alias that another callout has, as an id, an alias or another spelling", () => {
+		const { registry, events } = loaded(null);
+		registry.add(def({ id: "mine", aliases: ["kept"] }));
+		registry.add(def({ id: "my note" }));
+		const before = events();
+
+		for (const taken of ["note", "summary", "my note", "my-note", "TLDR"]) {
+			assert.strictEqual(registry.update("mine", { aliases: ["kept", taken] }), false, taken);
+		}
+		assert.deepStrictEqual(registry.get("mine")?.aliases, ["kept"], "a refusal changes nothing");
+		assert.strictEqual(events(), before, "a refusal announces nothing");
+
+		assert.strictEqual(registry.update("mine", { id: "renamed", aliases: ["note"] }), false);
+		assert.ok(registry.has("mine"));
+	});
+
+	it("refuses a rename onto the ID that a preview stands on", () => {
+		// Taking the preview down deletes what stands on its ID.
+		const { registry } = loaded(null);
+		registry.add(def({ id: "mine" }));
+		registry.setPreviewDefinition(def({ id: "demo" }), true);
+
+		assert.strictEqual(registry.update("mine", { id: "demo" }), false);
+		registry.setPreviewDefinition(null);
+		assert.ok(registry.has("mine"));
+	});
+
+	it("accepts a new alias that is free, or another spelling of its own", () => {
+		const { registry } = loaded(null);
+		registry.add(def({ id: "my note", aliases: ["kept"] }));
+
+		assert.strictEqual(registry.update("my note", { aliases: ["kept", "my-note", "free"] }), true);
+		assert.deepStrictEqual(registry.get("my note")?.aliases, ["kept", "my-note", "free"]);
+	});
+
+	it("still saves a callout whose aliases already clash in the saved file", () => {
+		// An older version could write such a file. Refusing every later edit of
+		// that callout would lock its owner out over something they did not do now.
+		const { registry } = loaded(null);
+		registry.add(def({ id: "one", aliases: ["shared"] }));
+		registry.add(def({ id: "two" }));
+		registry.get("two")!.aliases = ["shared"];
+
+		assert.strictEqual(registry.update("two", { colorLight: "#ff0000" }), true);
+		assert.strictEqual(registry.update("two", { aliases: ["shared", "free"] }), true);
+		assert.strictEqual(registry.update("two", { aliases: ["shared", "free", "one"] }), false);
+	});
+});
+
+describe("replace()", () => {
+	/** Every optional field a definition can have, so none can be forgotten below. */
+	const full = (): Required<CalloutDefinition> => ({
+		...def({ id: "mine" }),
+		hideIcon: true,
+		iconAdjust: { heading: { size: 1.2 } },
+		iconOffsetX: 4,
+		iconOffsetY: 2,
+		iconSize: 1.5,
+		bgColorLight: "#111111",
+		bgColorDark: "#222222",
+		bgGradient: { angle: 90, light: ["#111111", "#222222"], dark: ["#333333", "#444444"] } as never,
+		transparentBg: true,
+		textColorLight: "#ff0000",
+		textColorDark: "#00ff00",
+		aliases: ["other"],
+		paletteId: "palette",
+		customized: true,
+		metadata: { key: "value" },
+	});
+
+	it("drops every optional field that the new definition leaves out", () => {
+		const { registry } = loaded(null);
+		registry.add(full());
+
+		assert.strictEqual(registry.replace("mine", def({ id: "mine" })), true);
+		assert.deepStrictEqual(
+			JSON.parse(JSON.stringify(registry.get("mine"))),
+			JSON.parse(JSON.stringify(def({ id: "mine" }))),
+		);
+	});
+
+	it("keeps a field that only a newer version of the plugin knows", () => {
+		const { registry } = loaded(null);
+		registry.add({ ...full(), fromTheFuture: 7 } as CalloutDefinition);
+
+		registry.replace("mine", def({ id: "mine" }));
+		assert.strictEqual((registry.get("mine") as { fromTheFuture?: number }).fromTheFuture, 7);
+	});
+
+	it("renames, announces once, and refuses what update() refuses", () => {
+		const { registry, events } = loaded(null);
+		registry.add(def({ id: "mine", paletteId: "palette" }));
+		const before = events();
+
+		assert.strictEqual(registry.replace("nope", def({ id: "nope" })), false);
+		assert.strictEqual(registry.replace("mine", def({ id: "note" })), false);
+		assert.strictEqual(registry.replace("mine", def({ id: "mine", aliases: ["summary"] })), false);
+		assert.strictEqual(registry.get("mine")?.paletteId, "palette");
+		assert.strictEqual(events(), before);
+
+		assert.strictEqual(registry.replace("mine", def({ id: "yours" })), true);
+		assert.strictEqual(registry.has("mine"), false);
+		assert.strictEqual(registry.get("yours")?.paletteId, undefined);
+		assert.strictEqual(events(), before + 1);
+	});
 });
 
 describe("remove()", () => {
