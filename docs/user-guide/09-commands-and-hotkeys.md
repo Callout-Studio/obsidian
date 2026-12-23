@@ -69,7 +69,7 @@ You don't have to add every `>` yourself, even around tables and code.
 - **On an empty line:** an empty callout, ready to type into.
 - The note's properties are never wrapped.
 
-Code and math blocks, tables, HTML blocks, callouts, and a list item with its sub-items are always wrapped whole.
+Code and math blocks, tables, HTML blocks, callouts, and a list item with its sub-items are always wrapped whole. Sub-items after a blank line are left out, unless you select them too.
 
 A blank line is added when the new callout would touch other text, so Obsidian doesn't merge them.
 

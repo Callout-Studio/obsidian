@@ -418,7 +418,7 @@ export function scanLineForCalloutTokens(rawLine: string, options: ScanLineOptio
 	if (rawLine.indexOf("[!") === -1) return [];
 	const visible =
 		options.visibleLine ??
-		Array.from(iterateMarkdownSourceLines(rawLine))
+		Array.from(iterateMarkdownSourceLines(rawLine, true))
 			.map((part) => part.visible)
 			.join("\n");
 	return scanVisibleLineForCalloutTokens(rawLine, visible, options);

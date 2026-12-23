@@ -122,7 +122,7 @@ function endsQuote(line: string, at: number): boolean {
  *
  * A line often leaves them out and still belongs to the quote or the list item
  * before it, so what a line is in depends on the lines above. The lexer's
- * `markdownPrefix` is not enough here: it does not follow a paragraph into such a
+ * `notePrefix` is not enough here: it does not follow a paragraph into such a
  * line, and it knows no tables.
  */
 function placeOf(
@@ -259,7 +259,7 @@ class MathReader {
 	private paragraph: Piece[] = [];
 	/** The table that the reader is in. */
 	private table: Table | null = null;
-	/** In indented code that the lexer took for text, in a quote or right after one. */
+	/** In indented code that the lexer took for text, right after a quote or a list. */
 	private indented = false;
 	/** What ends the raw HTML that the reader is in. */
 	private html: RegExp | "blank" | null = null;
@@ -361,8 +361,7 @@ class MathReader {
 			yield asIs(line);
 			return;
 		}
-		const beside = left || this.indented || this.containers.includes("quote");
-		this.indented = beside && indent >= 4 && !this.paragraph.length && !this.table;
+		this.indented = (left || this.indented) && indent >= 4 && !this.paragraph.length && !this.table;
 		if (this.indented) {
 			yield asIs(line);
 			return;

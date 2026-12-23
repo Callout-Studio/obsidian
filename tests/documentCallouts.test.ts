@@ -74,14 +74,104 @@ const exclusions: Array<[string, string, string[]]> = [
 	],
 ];
 
+/** What is in a list and what is code beside it, as Obsidian's Reading view draws these notes. */
+const lists: typeof exclusions = [
+	// A blank line does not end a list, and an item may go back to an outer one.
+	["loose nested items with tabs", "- a\n\n\t- b [!one]\n\n\t- c [!two]\n\n\t- d [!three]", ["one", "two", "three"]],
+	["loose nested items with four spaces", "- a\n\n    - b [!one]\n\n    - c [!two]", ["one", "two"]],
+	["loose nested items with numbers", "1. a\n\n    1. b [!one]\n\n    2. c [!two]", ["one", "two"]],
+	["loose nested items with numbers and tabs", "10. a\n\n\t1. b [!one]\n\n\t2. c [!two]", ["one", "two"]],
+	["loose nested tasks", "- [ ] a\n\n\t- [ ] b [!one]\n\n\t- [x] c [!two]", ["one", "two"]],
+	["one blank line, before the second nested item", "- a\n\t- b [!one]\n\n\t- c [!two]", ["one", "two"]],
+	["several blank lines, some with spaces in them", "- a\n\n \n\t- b [!one]\n\t\n\n\t- c [!two]", ["one", "two"]],
+	[
+		"loose items on three levels",
+		"- a\n\t- b\n\t\t- c\n\n\t- d [!one]\n\n\t\t- e [!two]\n\n\t\t- f [!three]\n\n- g [!four]",
+		["one", "two", "three", "four"],
+	],
+	["text of an outer item after a nested one", "- a\n\n\t- b\n\n    [!one]\n\n\t- c [!two]", ["one", "two"]],
+	["callout blocks between nested items", "- a\n\n\t> [!one]\n\n\t- b\n\n\t> [!two]", ["one", "two"]],
+	["loose nested items in a quote", "> - a\n>\n>     - b [!one]\n>\n>     - c [!two]", ["one", "two"]],
+	["loose nested items in a quote, with tabs", "> - a\n>\n> \t- b [!one]\n>\n> \t- c [!two]", ["one", "two"]],
+	[
+		"loose nested items in a callout",
+		"> [!note]\n> 1. a\n>\n>     1. b [!one]\n>\n>     2. c [!two]",
+		["note", "one", "two"],
+	],
+	[
+		"loose nested items in a callout in a list",
+		"- a\n\n\t> [!note]\n\t> - b\n\t>\n\t>     - c [!one]\n\t>\n\t>     - d [!two]\n\n\t- e [!three]",
+		["note", "one", "two", "three"],
+	],
+	["a list goes on after a line that is not indented", "- a\nb\n\n\t- c [!one]\n\n\t- d [!two]", ["one", "two"]],
+	[
+		"the next item of a list may stand further to the right",
+		"- a\n\n     - b\n\n      - c [!one]\n\n\n   1. d\n\n    2. e [!two]",
+		["one", "two"],
+	],
+
+	// Code is still code, in every item.
+	["code in a nested item", "- a\n\n\t- b\n\n\t\t\t[!fake]\n\n\t- c [!real]", ["real"]],
+	["code in an outer item after a nested one", "- a\n\n  - b\n\n  c\n\n      [!fake]\n\n  - d [!real]", ["real"]],
+	["code in an item in a quote", "> - a\n>\n>       [!fake]\n>\n>     - b [!real]", ["real"]],
+	["code after the end of a list", "- a\n\n\t- b\n\nc\n\n    [!fake]\n\n\t- [!fake]\n\n[!real]", ["real"]],
+	["another kind of mark further to the right", "- a\n\n     - b\n\n      * [!fake]\n\n[!real]", ["real"]],
+	["code after a heading that ends a list", "- a\n## b\n\n    [!fake]\n\n[!real]", ["real"]],
+	["code after a line of stars", "- a\n\n* * *\n\n    [!fake]\n\n- - -\n\n    [!fake]\n\n[!real]", ["real"]],
+	["code after a quote with a list in it", "> - a\n\n    [!fake]\n\n    - [!fake]\n\n[!real]", ["real"]],
+	["a fence with a blank line in a list", "- ```\n  a\n\n  [!fake]\n  ```\n- [!real]", ["real"]],
+	[
+		"fences with blank lines in nested items",
+		"- a\n\n\t- b\n\n\t  ```\n\t  c\n\n\t  [!fake]\n\t  ```\n\n\t```\n\n\t- [!fake]\n\t```\n\n\t- d [!real]",
+		["real"],
+	],
+	["a fence in a list in a quote", "> - ```\n>   a\n>\n>   [!fake]\n>   ```\n> - [!real]", ["real"]],
+	["an unclosed fence ends with its nested item", "- a\n\n\t- ```\n\n\t  [!fake]\n\n\t- [!real]", ["real"]],
+	["a fence with a list in a quote in it", "- ```\n  > - [!fake]\n  [!fake]\n  ```\n- [!real]", ["real"]],
+	["a fence with a list in it and an indented end", "```yaml\n- a\n  ```\n\n[!real]", ["real"]],
+	["text under a bullet with nothing beside it", "-\n  a\n\n      [!fake]\n\n\t- [!real]", ["real"]],
+
+	// Right after a `>`, a tab is worth four columns, wherever the quote stands.
+	["a tab in a quote", "> \t[!fake]\n\n>\t[!fake]\n\n> [!real]", ["real"]],
+	["a tab in a callout", "> [!note]\n> \t[!fake]\n>\n> a\n>\n>\t[!fake]\n> [!real]", ["note", "real"]],
+	["a bullet and a quote after a tab in a quote", "> \t- [!fake]\n> \t> [!fake]\n\n> [!real]", ["real"]],
+	["a tab in a quote in a list", "- a\n\n\t> \t[!fake]\n\n\t> [!real]", ["real"]],
+	["a tab in a quote in a quote", "> >\t[!fake]\n\n> > [!real]", ["real"]],
+	["a tab in a quote after the end of a list", "> - a\n>\n> b\n>\n> \t- [!fake]\n>\n> [!real]", ["real"]],
+	["two tabs in a list in a quote", "> 1. a\n>\n> \t[!one]\n>\n> \t\t[!fake]\n>\n> \t- [!two]", ["one", "two"]],
+	["a tab inside a paragraph in a quote", "> a\n> \t[!one]\n> \t- [!two]", ["one", "two"]],
+	[
+		"a callout in a list in a callout, with tabs",
+		"> [!note]\n> - a\n> \t> [!one]\n> \t> b [!two]\n>\n> \t> [!three]",
+		["note", "one", "two", "three"],
+	],
+
+	// Outside of a list, only four spaces or a tab come before code.
+	[
+		"a space before a tab",
+		" \t[!one]\n\n>  \t[!two]\n\n>   \t- [!three]\n\n \t\t[!four]",
+		["one", "two", "three", "four"],
+	],
+	["a space before a tab in a list", "1. a\n\n \t\t[!fake]\n\n   \t[!real]", ["real"]],
+	[
+		"a quote goes on wherever its next mark stands",
+		"> a\n\t> [!one]\n\n> > a\n> \t> [!two]\n\n\t> [!fake]",
+		["one", "two"],
+	],
+	["a tab right after a quote in a quote", "> > a\n> \t[!fake]\n\n> [!real]", ["real"]],
+	["a line with only a tab does not end a paragraph", "a\n\t\n\t[!one]\n\n> a\n> \t\n> \t[!two]", ["one", "two"]],
+	["a line with only spaces ends a paragraph", "a\n    \n\t[!fake]\n\n> a\n>   \n> \t[!fake]\n\n[!real]", ["real"]],
+	["a line with only a tab, in a list", "- a\n\t\n\t    [!fake]\n\t\n\t- [!real]", ["real"]],
+];
+
 describe("document callouts: context exclusions", () => {
-	for (const [name, source, expected] of exclusions) {
+	for (const [name, source, expected] of [...exclusions, ...lists]) {
 		it(name, () => assert.deepEqual(ids(source), expected));
 		it(`${name} (CRLF)`, () => assert.deepEqual(ids(source.replaceAll("\n", "\r\n")), expected));
 	}
 
 	it("every existing whole-document callback uses the same exclusions", () => {
-		for (const [, source, expected] of exclusions) {
+		for (const [, source, expected] of [...exclusions, ...lists]) {
 			const found: string[] = [];
 			forEachCalloutToken(source, (rawId) => found.push(rawId));
 			assert.deepEqual(found, expected, source);
@@ -121,6 +211,16 @@ describe("document callouts: source roles, syntax and positions", () => {
 			"- item\n    > [!note]",
 		]) {
 			assert.deepEqual(roles(source), [["note", "regular"]], source);
+		}
+	});
+
+	it("reads the block callouts of every nested item, also right under each other", () => {
+		for (const between of ["\n", "\n\n"]) {
+			const source = ["- a", "\t- > [!one]", "\t- > [!two]", "\t- > [!three]"].join(between);
+			assert.deepEqual(
+				roles(source),
+				["one", "two", "three"].map((id) => [id, "regular"]),
+			);
 		}
 	});
 
@@ -200,8 +300,30 @@ describe("document callouts: source roles, syntax and positions", () => {
 		}
 	});
 
+	it("finds a callout after a tab in a quote, when the line is read alone", () => {
+		// The tab may be the indentation of a list that this line does not show.
+		for (const [line, role] of [
+			["> \t- a [!note]", "inline"],
+			[">\t- a [!note]", "inline"],
+			["> \t> [!note]", "regular"],
+			["> \t[!note]", "regular"],
+		] as const) {
+			assert.deepEqual(
+				scanLineForCalloutTokens(line).map((token) => [token.rawId, token.role]),
+				[["note", role]],
+				line,
+			);
+		}
+	});
+
 	it("handles deeply malformed token openings without repeated suffix scans", () => {
 		assert.deepEqual(ids("[!".repeat(20000) + "valid]"), ["valid"]);
+	});
+
+	it("reads a line of thousands of bullets only once", () => {
+		const started = performance.now();
+		assert.deepEqual(ids("- ".repeat(50000) + "[!valid]" + "\n".repeat(50000)), ["valid"]);
+		assert.ok(performance.now() - started < 5000, "it took too long");
 	});
 
 	it("yields empty and excluded lines for cooperative scans and keeps generators independent", () => {
@@ -236,4 +358,5 @@ describe("autocomplete context uses document exclusions even for unfinished toke
 		assert.equal(hidden("text ``\n[!unclosed\n``", 1), true));
 	it("rejects top-level indented code", () => assert.equal(hidden("    [!unclosed", 0), true));
 	it("accepts list continuation indentation", () => assert.equal(hidden("- item\n    [!unclosed", 1), false));
+	it("accepts a second loose nested item", () => assert.equal(hidden("- a\n\n\t- b\n\n\t- [!unclosed", 4), false));
 });

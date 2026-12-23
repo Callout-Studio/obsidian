@@ -1,4 +1,4 @@
-import { markdownPrefix, type MarkdownPrefix } from "./markdownContainers";
+import { markdownPrefix, notePrefix, type MarkdownPrefix, type OpenListItem } from "./markdownContainers";
 
 export interface MarkdownSourceLine {
 	lineIndex: number;
@@ -32,20 +32,25 @@ function backtickPairs(source: string): Map<number, number> {
 	return pairs;
 }
 
-/** A code span cannot consume another block or pass a blank paragraph boundary. */
+/** A heading, a fence or a rule, which end a paragraph with no blank line before them. */
+const BLOCK_START = /^(?:#{1,6}(?:[ \t]|$)|`{3,}|~{3,}|(?:[-*_][ \t]*){3,}$)/;
+
+/**
+ * A code span cannot consume another block or pass a blank paragraph boundary.
+ * These limits are needed before the lists of the note are known, so each line
+ * is read alone here, with `markdownPrefix`.
+ */
 function inlineBoundary(line: string): boolean {
 	const p = markdownPrefix(line);
 	const text = line.slice(p.from).replace(/\r$/, "");
-	return (
-		!text.trim() ||
-		p.indent >= 4 ||
-		p.lastContainer === "list" ||
-		/^(?:#{1,6}(?:[ \t]|$)|`{3,}|~{3,}|(?:[-*_][ \t]*){3,}$)/.test(text)
-	);
+	return !text.trim() || p.indent >= 4 || p.lastContainer === "list" || BLOCK_START.test(text);
 }
 
-/** Stateful Markdown exclusions with null preparation checkpoints for large files. */
-export function* iterateMarkdownSourceSteps(content: string): Generator<MarkdownSourceLine | null> {
+/**
+ * Stateful Markdown exclusions with null preparation checkpoints for large files.
+ * `alone` says that the content is one line of a note, without the lines above it.
+ */
+export function* iterateMarkdownSourceSteps(content: string, alone = false): Generator<MarkdownSourceLine | null> {
 	const lines = content.split("\n"),
 		offsets: number[] = [],
 		quoteDepths: number[] = [];
@@ -85,27 +90,30 @@ export function* iterateMarkdownSourceSteps(content: string): Generator<Markdown
 	let frontmatter = /^\uFEFF?---[ \t\r]*$/.test(lines[0] ?? "");
 	let comment = false,
 		codeEnd = -1,
-		listIndent = 0,
 		previousQuote = 0;
 	let paragraph = false,
 		indented = false;
+	let items: readonly OpenListItem[] = [];
 	let fence: { marker: string; quoteDepth: number; listIndent: number } | null = null;
 	for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
 		const lineText = lines[lineIndex]!,
 			lineOffset = offsets[lineIndex]!;
-		const prefix = markdownPrefix(lineText, listIndent);
+		const prefix = alone ? { ...markdownPrefix(lineText), items } : notePrefix(lineText, items, previousQuote);
+		const text = lineText.slice(prefix.from).replace(/\r$/, "");
+		// A paragraph in a list item can go on in a line without the indentation or the `>`.
+		const left = prefix.lastContainer === "list" || !text.trim() ? undefined : items[prefix.items.length];
+		const lazy = paragraph && left && left.quoteDepth >= prefix.quoteDepth && !BLOCK_START.test(text);
 		if (prefix.quoteDepth !== previousQuote) {
 			paragraph = false;
 			indented = false;
 		}
 		previousQuote = prefix.quoteDepth;
-		if (lineText.trim() && !fence && !comment && codeEnd <= lineOffset) listIndent = prefix.listIndent;
+		if (!lazy && !fence && !comment && codeEnd <= lineOffset) items = prefix.items;
 		let whole = false;
 		if (frontmatter) {
 			if (lineIndex > 0 && /^(?:---|\.\.\.)[ \t\r]*$/.test(lineText)) frontmatter = false;
 			whole = true;
 		} else if (!comment && codeEnd <= lineOffset) {
-			const text = lineText.slice(prefix.from).replace(/\r$/, "");
 			if (
 				fence &&
 				(prefix.quoteDepth < fence.quoteDepth ||
@@ -113,7 +121,7 @@ export function* iterateMarkdownSourceSteps(content: string): Generator<Markdown
 					(prefix.lastContainer === "list" && prefix.listIndent <= fence.listIndent))
 			) {
 				fence = null;
-				listIndent = prefix.listIndent;
+				items = prefix.items;
 			}
 			const marker = prefix.indent < 4 ? /^(`{3,}|~{3,})(.*)$/.exec(text) : null;
 			if (fence) {
@@ -202,19 +210,23 @@ export function* iterateMarkdownSourceSteps(content: string): Generator<Markdown
 				at++;
 			}
 			visible = parts.join("");
-			const text = visible.slice(prefix.from);
-			paragraph =
-				Boolean(visible.replace(/\0/g, "").trim()) &&
-				!/^#{1,6}(?:[ \t]|$)/.test(text) &&
-				!(prefix.lastContainer === "quote" && /^\[!/.test(text));
+			const shown = visible.slice(prefix.from);
+			// A line with only a tab does not end a paragraph, unless it is in a list.
+			const inItem = items[items.length - 1]?.quoteDepth === prefix.quoteDepth;
+			const goesOn: boolean = paragraph && !inItem && !text.trim() && /\t[ \r]*$/.test(lineText);
+			// A heading and a callout's title do not go on in the next line.
+			const title =
+				prefix.indent < 4 &&
+				(/^#{1,6}(?:[ \t]|$)/.test(shown) || (prefix.lastContainer === "quote" && shown.startsWith("[!")));
+			paragraph = goesOn || (!title && Boolean(shown.replace(/\0/g, "").trim()));
 		}
 		yield { lineIndex, lineOffset, lineText, visible, prefix, hasInlineCode };
 	}
 }
 
 /** Synchronous callers receive source lines only. */
-export function* iterateMarkdownSourceLines(content: string): Generator<MarkdownSourceLine> {
-	for (const line of iterateMarkdownSourceSteps(content)) if (line) yield line;
+export function* iterateMarkdownSourceLines(content: string, alone = false): Generator<MarkdownSourceLine> {
+	for (const line of iterateMarkdownSourceSteps(content, alone)) if (line) yield line;
 }
 
 /** Line-only helper; document consumers must use iterateMarkdownSourceLines. */

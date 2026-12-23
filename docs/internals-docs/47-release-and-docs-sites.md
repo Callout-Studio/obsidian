@@ -67,7 +67,8 @@ Published versions also link to `LICENSE`, `docs/THIRD-PARTY-NOTICES.md` and
 
 The Quartz plugin and the Digital Garden plugin are released from
 [their own repositories](44-web-targets.md#the-two-site-plugins). Release them when the
-renderer (`src/web/`) or the format of the note changes.
+format of the note changes, or what the renderer draws. The renderer is `src/web/` and the
+[code it shares with the editor](44-web-targets.md#one-renderer-three-places).
 
 | Step | Quartz | Digital Garden |
 | --- | --- | --- |

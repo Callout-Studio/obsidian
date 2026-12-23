@@ -84,7 +84,7 @@ Actions that read or change many notes.
 
 | File | What it covers |
 | --- | --- |
-| [31-finding-callouts.md](31-finding-callouts.md) | The index, the sidebar, and **Scan for callouts** |
+| [31-finding-callouts.md](31-finding-callouts.md) | How a note is read (code, lists, math), the index, the sidebar, and **Scan for callouts** |
 | [32-replacing-and-deleting.md](32-replacing-and-deleting.md) | Delete, Replace, Convert uses to plain text, and Undo |
 | [33-converting-to-markdown.md](33-converting-to-markdown.md) | Leaving the plugin: turning its formats into standard Markdown |
 

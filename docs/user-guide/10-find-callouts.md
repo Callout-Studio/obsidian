@@ -121,7 +121,7 @@ Nothing is scanned at startup, unless you left the Find callouts sidebar open. T
 
 Not counted as uses:
 
-- Code blocks and inline code.
+- Code blocks and inline code. For Obsidian, a paragraph that starts with four spaces or a tab is code too, except in a list.
 - Note properties (YAML frontmatter).
 - `%%` comments.
 - Math, such as `$[!tip]$`. A price, such as `$5`, is not math, unless Obsidian draws it as part of a formula.

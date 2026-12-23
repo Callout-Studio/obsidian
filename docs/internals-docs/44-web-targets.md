@@ -21,6 +21,7 @@ without JavaScript get them too.
 `core.ts` does not know Obsidian, and must never import it. It shares with the editor:
 
 - the code that finds tokens (`editor/calloutTokens.ts`)
+- the code that reads the start of a line (`markdownPrefix` in `editor/markdownContainers.ts`)
 - the code that finds the end of `{…}` (`editor/inlineContent.ts`)
 - the rules for IDs and labels (`utils/calloutId.ts`)
 - the CSS class names (`editor/tokenClasses.ts`)

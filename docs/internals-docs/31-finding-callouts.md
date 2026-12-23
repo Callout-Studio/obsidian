@@ -22,6 +22,24 @@ it: Live Preview asks the editor's syntax tree, and Reading view starts from the
 > Do not search notes with your own regular expression. It will count a callout inside a
 > code block, and the numbers will no longer match.
 
+### Lists, quotes and code
+
+A line that starts with a tab or four spaces can be code, or an item of the list above it.
+The line alone cannot tell. So `src/editor/markdownContainers.ts` has two functions that read
+the `>`, the bullets and the spaces at the start of a line:
+
+| Function | Used for | How it reads the line |
+| --- | --- | --- |
+| `notePrefix` | A whole note | It knows which list items are open above the line. A blank line does not close them. |
+| `markdownPrefix` | One line alone, as in Live Preview and on websites | It has to guess. A bullet after `>` and a tab is a list item, because there may be a list above. |
+
+`markdownExclusions.ts` uses `notePrefix` to find the code. `markdownMath.ts` reads quotes and
+lists with its own code (`placeOf`). If you change a rule for lists, check both.
+
+The examples are in `tests/documentCallouts.test.ts`, under `lists`. If Obsidian reads a note
+in another way, look at the note in Reading view, add it to the examples, and then change the
+code.
+
 ### Math and prices
 
 Math is found by `src/editor/markdownMath.ts`. It follows Reading view, so a callout is
@@ -125,6 +143,7 @@ nothing half done.
 | File | What it does |
 | --- | --- |
 | `src/editor/documentCallouts.ts` | Reads the callouts of one note |
+| `src/editor/markdownContainers.ts` | Reads the `>`, the bullets and the spaces at the start of a line |
 | `src/editor/markdownExclusions.ts` | Finds code, comments and frontmatter |
 | `src/editor/htmlBlock.ts` | Finds raw HTML, which holds no math. The menu of a heading section uses it too. |
 | `src/editor/markdownMath.ts` | Finds the math in a note |
