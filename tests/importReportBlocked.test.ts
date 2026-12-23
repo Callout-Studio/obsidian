@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 import { setImmediate } from "node:timers/promises";
 import type { App } from "obsidian";
 import { t } from "../src/i18n";
-import { ImportReportModal, type ImportReportChoice } from "../src/utils/ImportReportModal";
+import { ImportReportModal, type ImportReportChoice } from "../src/settings/ImportReportModal";
 import type { ValidationIssue } from "../src/utils/importValidator";
 import { fakeDom } from "./support/fakeDom";
 import { TestKeymap, TestScope } from "./support/fakeKeymap";

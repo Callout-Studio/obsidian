@@ -54,7 +54,7 @@ describe("the plugin's search field", () => {
 	it("is what the four search boxes are built with", () => {
 		for (const file of [
 			"src/settings/quickInsertToolbar.ts",
-			"src/utils/ReplaceCalloutModal.ts",
+			"src/settings/ReplaceCalloutModal.ts",
 			"src/settings/iconpicker/PackPanel.ts",
 			"src/settings/iconpicker/ImagePanel.ts",
 		]) {

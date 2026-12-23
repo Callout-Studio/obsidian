@@ -62,7 +62,6 @@
  */
 import type { Setting } from "obsidian";
 import { getLocale, t } from "../../i18n";
-import { getSortedCalloutIds } from "../../utils/sorting";
 import { renderColorCircles, resolveCurrentModeColors, type SwatchColors } from "../../ui/ColorCircles";
 import type { CalloutDefinition } from "../../types";
 import { iconRenderKey, renderIconInto, renderNoIcon } from "../../icons/renderIcon";
@@ -75,6 +74,7 @@ import { addThemeRowControls, openThemeRowMenu } from "./themeRowActions";
 import { addRowMenuButton, type RowMenuTrigger } from "./calloutRowMenu";
 import { renderThemeIconInto, themeIconKey } from "../../manager/theme/renderThemeIcon";
 import { addBlockableIconButton } from "../../ui/blockedButton";
+import { renderIdLine } from "./idsLine";
 import { fitIdsLine } from "./idsLineFit";
 
 /** What a row's buttons do; the lists pass these in. */
@@ -205,22 +205,6 @@ function rowTag(ctx: SettingsContext, def: CalloutDefinition, fromTheme: boolean
 	if (def.id === ctx.plugin.settings.fallbackCalloutId) return t("settings.fallbackTag");
 	if (def.source === "fallback" && def.customized !== true) return t("settings.fallbackTagAuto");
 	return null;
-}
-
-/**
- * The row's description: every spelling of the callout, `[!id]`, as code.
- *
- * One line: each id is one unbreakable box, and a space separates them, so the
- * line reads (and copies) as words. A row with more ids than fit shows the ones
- * that fit and a `+N` for the rest, with the hidden ids in the line's tooltip
- * ({@link fitIdsLine}); the browser's own "…" would say neither.
- */
-export function renderIdLine(descEl: HTMLElement, def: CalloutDefinition): void {
-	const ids = getSortedCalloutIds(def, getLocale());
-	ids.forEach((id, index) => {
-		if (index > 0) descEl.appendText(" ");
-		descEl.createEl("code", { cls: "callout-studio-row-syntax", text: `[!${id}]` });
-	});
 }
 
 /**

@@ -17,7 +17,7 @@ import {
 	handleClearCalloutUsages,
 } from "../src/settings/sections/calloutVaultActions";
 import type { SettingsContext } from "../src/settings/sections/types";
-import { ReplaceCalloutModal } from "../src/utils/ReplaceCalloutModal";
+import { ReplaceCalloutModal } from "../src/settings/ReplaceCalloutModal";
 import { canUndo, keepForUndo, NoteRewriteJournal, undoNoteRewrite } from "../src/utils/noteRewriteUndo";
 import { en } from "../src/i18n/en";
 import { Notice } from "./support/obsidianStub";

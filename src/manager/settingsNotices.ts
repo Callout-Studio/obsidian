@@ -17,7 +17,7 @@ import { settingsSaveMessage } from "./settingsSaveMessage";
 import { reportSettingsSaveFailure } from "./settingsSaveReporter";
 import type { SettingsWriter } from "./SettingsWriter";
 import type { SettingsSaveStatus } from "./settingsSaveStatus";
-import { ConfirmModal } from "../utils/ConfirmModal";
+import { ConfirmModal } from "../settings/ConfirmModal";
 import { showActionNotice } from "../ui/noticeAction";
 import { showNotice } from "../ui/mascot/mascotNotices";
 

@@ -6,7 +6,7 @@ import { en } from "../src/i18n/en";
 import { confirmFreshStart } from "../src/manager/settingsNotices";
 import { SettingsSaveStatus } from "../src/manager/settingsSaveStatus";
 import { renderSaveStatusBanner } from "../src/settings/saveStatusBanner";
-import { ConfirmModal } from "../src/utils/ConfirmModal";
+import { ConfirmModal } from "../src/settings/ConfirmModal";
 import { installFakeDom } from "./support/fakeDom";
 import { recoveryActionHarness } from "./support/recoveryActionHarness";
 import { definition } from "./support/discoveryHarness";

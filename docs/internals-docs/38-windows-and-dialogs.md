@@ -133,7 +133,7 @@ libraries themselves, so a new library appears there without extra work.
 | File | What it does |
 | --- | --- |
 | `src/settings/modalChrome.ts` | The shell |
-| `src/utils/ConfirmModal.ts` | The plain question |
+| `src/settings/ConfirmModal.ts` | The plain question |
 | `src/settings/modalAutofocus.ts` | Focus, on a computer only |
 | `src/ui/menuEscape.ts` | Which part gets the Escape key |
 | `src/settings/CommandEditorModal.ts`, `src/settings/command/` | The command window |

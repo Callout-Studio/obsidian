@@ -24,8 +24,8 @@
  * the three keeps the type, and never implies anything of the theme's was
  * touched.
  */
-import { ConfirmModal } from "../../utils/ConfirmModal";
-import { ReplaceCalloutModal } from "../../utils/ReplaceCalloutModal";
+import { ConfirmModal } from "../ConfirmModal";
+import { ReplaceCalloutModal } from "../ReplaceCalloutModal";
 import {
 	convertCalloutsToPlainTextInVault,
 	countCalloutUsages,

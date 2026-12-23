@@ -89,7 +89,7 @@ After a change in the notes, the notice has an **Undo** button (`noteRewriteUndo
 | `src/settings/sections/CalloutRowActions.ts` | Decides which items a menu has |
 | `src/settings/sections/calloutVaultActions.ts` | Delete, Replace and Convert |
 | `src/settings/sections/builtInResetAction.ts` | Reset to default |
-| `src/utils/ReplaceCalloutModal.ts` | The window for picking another callout |
+| `src/settings/ReplaceCalloutModal.ts` | The window for picking another callout |
 | `src/utils/vaultCalloutScanner.ts` | Counts and changes callouts in notes |
 | `src/utils/calloutPlainText.ts` | Turns a callout into text |
 | `src/utils/vaultRewrite.ts` | Changes many notes |

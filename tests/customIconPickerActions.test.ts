@@ -7,7 +7,7 @@ import type { PackDataStore } from "../src/icons/PackDataStore";
 import { ImagePanel, type ImagePanelHost } from "../src/settings/iconpicker/ImagePanel";
 import { IconPicker, type IconPickerPlugin } from "../src/settings/iconpicker/IconPickerModal";
 import type { CalloutIcon, UserImageIcon } from "../src/types";
-import { ConfirmModal } from "../src/utils/ConfirmModal";
+import { ConfirmModal } from "../src/settings/ConfirmModal";
 import { asEl, fakeDom, type FakeElement } from "./support/fakeDom";
 import { Notice } from "./support/obsidianStub";
 

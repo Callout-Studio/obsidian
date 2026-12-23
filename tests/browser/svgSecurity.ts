@@ -4,7 +4,7 @@ import { planAdmonitionImport } from "../../src/utils/admonitionImport";
 import { ADMONITION_IMPORT } from "../../src/settings/pluginImport/admonitionImportSource";
 import { processImportedJSON } from "../../src/settings/sections/backupImport";
 import type { SettingsContext } from "../../src/settings/sections/types";
-import { ImportReportModal } from "../../src/utils/ImportReportModal";
+import { ImportReportModal } from "../../src/settings/ImportReportModal";
 import { ImportLimitError } from "../../src/utils/importLimits";
 import type { UserImageIcon } from "../../src/types";
 import { isolateSvgCopy } from "../../src/icons/isolateSvg";

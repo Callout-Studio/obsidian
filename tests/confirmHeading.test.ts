@@ -1,6 +1,6 @@
 /**
  * tests/confirmHeading.test.ts — a confirmation's two-line heading
- * (utils/ConfirmModal.ts, `withMascot(subtitle)`, and the heading rules in styles.css).
+ * (settings/ConfirmModal.ts, `withMascot(subtitle)`, and the heading rules in styles.css).
  *
  * The title, and under it the subtitle; the brush mascot beside both, except on a
  * phone; the message below, at the window's full width. How that looks is CSS, so
@@ -12,7 +12,7 @@ import { fakeDom, type FakeElement } from "./support/fakeDom";
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import { Platform, type App } from "obsidian";
-import { ConfirmModal } from "../src/utils/ConfirmModal";
+import { ConfirmModal } from "../src/settings/ConfirmModal";
 import { TestKeymap, TestScope } from "./support/fakeKeymap";
 
 const globals = globalThis as Record<string, unknown>;

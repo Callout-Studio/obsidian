@@ -1,7 +1,7 @@
 /** Management illustrations: production components, synthetic offline data. */
 import { Menu } from "obsidian";
 import { CalloutEditor } from "../../src/settings/CalloutEditor.ts";
-import { ReplaceCalloutModal } from "../../src/utils/ReplaceCalloutModal.ts";
+import { ReplaceCalloutModal } from "../../src/settings/ReplaceCalloutModal.ts";
 import { NoteChangesModal } from "../../src/settings/editor/NoteChangesModal.ts";
 import { pendingNoteChangesFor } from "../../src/settings/editor/noteChanges.ts";
 import { noteChangeQuestion } from "../../src/settings/editor/noteChangeQuestion.ts";

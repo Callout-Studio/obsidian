@@ -7,7 +7,7 @@
  * each step answered; these are the answers.
  */
 import type { App } from "obsidian";
-import { ConfirmModal } from "../../src/utils/ConfirmModal";
+import { ConfirmModal } from "../../src/settings/ConfirmModal";
 
 /**
  * Answer every confirmation with `answer`, recording each dialog's title,

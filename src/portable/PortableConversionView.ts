@@ -2,7 +2,7 @@ import { ItemView, type WorkspaceLeaf } from "obsidian";
 import { t } from "../i18n";
 import { PORTABLE_CONVERSION_ICON_ID } from "../icons/uiIcons";
 import { explainIfBlocked, paintBlocked } from "../ui/blockedButton";
-import { ConfirmModal } from "../utils/ConfirmModal";
+import { ConfirmModal } from "../settings/ConfirmModal";
 import { KeptMascot } from "../ui/mascot/mascotPlaces";
 import {
 	applyPortableCalloutConversion,

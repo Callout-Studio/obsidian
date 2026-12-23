@@ -381,7 +381,7 @@ describe("ConfirmModal's title is compiler-enforced", () => {
 	// would quietly let the next caller ship a headerless dialog. A required
 	// parameter is what keeps the invariant above true going forward, and it is
 	// the reason the rule needs no runtime check on this window.
-	const text = readFileSync(join(SRC, "utils", "ConfirmModal.ts"), "utf8");
+	const text = readFileSync(join(SRC, "settings", "ConfirmModal.ts"), "utf8");
 	const ctor = /constructor\(([\s\S]*?)\)\s*\{/.exec(text)?.[1] ?? "";
 
 	it("takes a title in the constructor", () => {

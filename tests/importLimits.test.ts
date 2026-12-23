@@ -16,7 +16,7 @@ import { probeVault } from "../src/settings/pluginImport/pluginImportSource";
 import { processImportedJSON } from "../src/settings/sections/backupImport";
 import type { SettingsContext } from "../src/settings/sections/types";
 import { t } from "../src/i18n";
-import { ImportReportModal } from "../src/utils/ImportReportModal";
+import { ImportReportModal } from "../src/settings/ImportReportModal";
 import {
 	fileInput,
 	harness,

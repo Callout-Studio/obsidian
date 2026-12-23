@@ -1,5 +1,5 @@
 /**
- * utils/ImportReportModal.ts — Validation issue report shown before import.
+ * settings/ImportReportModal.ts — Validation issue report shown before import.
  *
  * Displayed after importValidator finds errors or warnings in the user's
  * JSON file. Groups issues per entry, shows a count of valid vs. total, and
@@ -18,8 +18,8 @@ import { Modal, SettingGroup } from "obsidian";
 import type { App, Setting } from "obsidian";
 import { t } from "../i18n";
 import { explainIfBlocked, paintBlocked } from "../ui/blockedButton";
-import type { ValidationIssue } from "./importValidator";
-import { addCancelButton, applyModalChrome } from "../settings/modalChrome";
+import type { ValidationIssue } from "../utils/importValidator";
+import { addCancelButton, applyModalChrome } from "./modalChrome";
 
 export type ImportReportChoice = "cancel" | "importValid";
 

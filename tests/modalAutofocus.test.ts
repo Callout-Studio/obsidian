@@ -150,7 +150,7 @@ const CREATE_ONLY: Array<{
  */
 const SEARCH_SURFACES: string[] = [
 	"src/settings/QuickInsertModal.ts",
-	"src/utils/ReplaceCalloutModal.ts",
+	"src/settings/ReplaceCalloutModal.ts",
 	"src/settings/iconpicker/PackPanel.ts",
 	"src/settings/iconpicker/ImagePanel.ts",
 	"src/settings/hotkeyLink.ts",

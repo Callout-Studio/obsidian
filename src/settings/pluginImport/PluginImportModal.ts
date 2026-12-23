@@ -33,7 +33,7 @@
  */
 import { Modal } from "obsidian";
 import { t } from "../../i18n";
-import { ImportReportModal } from "../../utils/ImportReportModal";
+import { ImportReportModal } from "../ImportReportModal";
 import { assertImportSize, assertImportTextSize, ImportLimitError } from "../../utils/importLimits";
 import { markCompetitorImportBannerHandled } from "../competitorImportState";
 import { addCancelButton, applyModalChrome, removeModalChrome } from "../modalChrome";

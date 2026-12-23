@@ -20,7 +20,7 @@ import type { SettingsContext, SettingsTabPlugin } from "./types";
 import { generatePaletteId } from "../../utils/colorPalettes";
 import { renderColorCircles, resolveCurrentModeColors } from "../../ui/ColorCircles";
 import { PaletteEditorModal } from "../PaletteEditorModal";
-import { ConfirmModal } from "../../utils/ConfirmModal";
+import { ConfirmModal } from "../ConfirmModal";
 import {
 	applyMetadataRename,
 	askMetadataRename,

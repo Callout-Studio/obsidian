@@ -28,13 +28,17 @@
  *   explicitly in scripts/source-size-exceptions.json. Comments and blank
  *   lines do not count; exceptions have no individual size limits.
  *
- * A seventh suite turns the document around and checks *it* instead: AGENTS.md
+ * - **Files import each other in one direction** — and the helpers in
+ *   `src/utils` do not need a window. A circle works until one of its files uses
+ *   another while it loads.
+ *
+ * One more suite turns the document around and checks *it* instead: AGENTS.md
  * spent a long release cycle stating that this repository has no automated
  * tests, while `npm test` was the thing every one of the rules above ran under.
  * A stale sentence there is worse than no sentence, because it is read as the
  * instruction — a contributor who believes it writes no test at all.
  *
- * The other six read the source as text, through `tests/support/sourceScan.ts`,
+ * The others read the source as text, through `tests/support/sourceScan.ts`,
  * which blanks comments and string bodies first. That is not a detail — every
  * one of these checks has an obvious grep-shaped version, and every such version
  * is wrong. `src/utils/iconAdjust.ts` has a local variable called `any`;
@@ -46,6 +50,7 @@
 import assert from "node:assert";
 import { describe, it } from "node:test";
 import { NOTICE_MOODS } from "../src/ui/mascot/mascotNotices";
+import { importCycles, importGraph } from "./support/importGraph";
 import {
 	allSourceFiles,
 	argSpan,
@@ -757,6 +762,48 @@ describe("source files stay within the 500-line limit unless explicitly exempt",
 		const other = { path: "src/other/example.ts", text: "run();\n".repeat(501) };
 		assert.deepStrictEqual(oversized([other], [path]), [`${other.path}  (501 code lines)`]);
 		assert.deepStrictEqual(oversized([other], ["example.ts", "src/**/*.ts"]), [`${other.path}  (501 code lines)`]);
+	});
+});
+
+/* -------------------------------------------------------------------------- */
+/* What may import what                                                       */
+/* -------------------------------------------------------------------------- */
+
+describe("files import each other in one direction", () => {
+	const graph = importGraph(files);
+
+	it("no file ends up importing itself", () => {
+		// In a circle, one file runs before the file it needs. It works until
+		// somebody uses that import at the top level, and then the plugin does
+		// not load.
+		const cycles = importCycles(graph).map((cycle) => cycle.join("\n      → "));
+		assert.deepStrictEqual(cycles, [], report("Move what these files share into a file of its own:", cycles));
+	});
+
+	it("src/utils does not need the settings screens", () => {
+		// A window belongs beside the other windows, in src/settings.
+		const bad = [...graph].flatMap(([file, imports]) =>
+			file.startsWith("src/utils/")
+				? imports.filter((path) => path.startsWith("src/settings/")).map((path) => `${file} → ${path}`)
+				: [],
+		);
+		assert.deepStrictEqual(bad, [], report("These helpers import a part of the settings:", bad));
+	});
+
+	it("the check sees a circle, and is not misled by imports of types", () => {
+		const cyclesOf = (sources: Record<string, string>): string[][] =>
+			importCycles(importGraph(Object.entries(sources).map(([path, text]) => ({ path, text }))));
+		const b = 'import { a } from "./a";';
+		assert.deepStrictEqual(
+			cyclesOf({ "src/a.ts": 'export * from "./b/index";', "src/b/index.ts": 'import "../a";' }),
+			[["src/a.ts", "src/b/index.ts", "src/a.ts"]],
+		);
+		assert.deepStrictEqual(
+			cyclesOf({ "src/a.ts": 'import {\n\ttype B,\n\tb,\n} from "./b";', "src/b.ts": b }).length,
+			1,
+		);
+		assert.deepStrictEqual(cyclesOf({ "src/a.ts": 'import type { B } from "./b";', "src/b.ts": b }), []);
+		assert.deepStrictEqual(cyclesOf({ "src/a.ts": 'import { type B } from "./b";', "src/b.ts": b }), []);
 	});
 });
 

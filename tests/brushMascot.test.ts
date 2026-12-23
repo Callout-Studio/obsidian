@@ -32,7 +32,7 @@ import {
 	watchEmptyListMascots,
 } from "../src/ui/mascot/mascotPlaces";
 import { buildOfferBanner } from "../src/settings/offerBanner";
-import { ConfirmModal } from "../src/utils/ConfirmModal";
+import { ConfirmModal } from "../src/settings/ConfirmModal";
 import { TestKeymap, TestScope } from "./support/fakeKeymap";
 
 const globals = globalThis as Record<string, unknown>;

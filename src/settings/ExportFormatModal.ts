@@ -22,7 +22,7 @@
  */
 import { Modal, SettingGroup } from "obsidian";
 import { t } from "../i18n";
-import { ConfirmModal } from "../utils/ConfirmModal";
+import { ConfirmModal } from "./ConfirmModal";
 import { exportCssSnippet, isSnippetEnabled, type SnippetExportOutcome } from "../manager/cssSnippetExport";
 import { applyModalChrome } from "./modalChrome";
 import { addChoiceRow, type ChoiceRowSpec } from "./choiceRow";

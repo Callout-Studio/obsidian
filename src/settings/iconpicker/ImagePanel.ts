@@ -16,7 +16,7 @@ import { renderIconInto } from "../../icons/renderIcon";
 import { userImagesPack } from "../../icons/packs/userImages";
 import { USER_IMAGE_ACCEPT, importImageFile } from "../../icons/userImageImport";
 import { normalizeUserImageName, takenUserImageNames, userImageNameFromFilename } from "../../utils/userImages";
-import { ConfirmModal } from "../../utils/ConfirmModal";
+import { ConfirmModal } from "../ConfirmModal";
 import { IconGrid } from "./IconGrid";
 import { t } from "../../i18n";
 import { autofocusOnDesktop } from "../modalAutofocus";

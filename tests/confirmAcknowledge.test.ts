@@ -1,6 +1,6 @@
 /**
  * tests/confirmAcknowledge.test.ts — the plugin's yes/no question
- * (`utils/ConfirmModal.ts`), Obsidian's own `ConfirmationModal` (S9-06).
+ * (`settings/ConfirmModal.ts`), Obsidian's own `ConfirmationModal` (S9-06).
  *
  * Cancel, then the confirm button, in Obsidian's button bar, the confirm one
  * focused on open with a keyboard. A confirmation that cannot be taken back
@@ -11,7 +11,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { App } from "obsidian";
-import { ConfirmModal, type ConfirmKind } from "../src/utils/ConfirmModal";
+import { ConfirmModal, type ConfirmKind } from "../src/settings/ConfirmModal";
 import { en } from "../src/i18n/en";
 import { fakeDom, type FakeElement } from "./support/fakeDom";
 import { TestKeymap, TestScope } from "./support/fakeKeymap";

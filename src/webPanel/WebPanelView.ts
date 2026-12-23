@@ -140,7 +140,7 @@ import {
 } from "../manager/web/writeTarget";
 import { showNotice } from "../ui/mascot/mascotNotices";
 import { SelectDropdown } from "../ui/selectDropdown";
-import { ConfirmModal } from "../utils/ConfirmModal";
+import { ConfirmModal } from "../settings/ConfirmModal";
 import { drawChooseService } from "./chooseServicePage";
 import { openWebNote } from "./openWebNote";
 import { actionsHere, onCorePluginsChange, runAction, type PanelAction } from "./siteActions";

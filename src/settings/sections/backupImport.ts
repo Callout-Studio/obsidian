@@ -11,8 +11,8 @@
  * backup of it is written.
  */
 import { t } from "../../i18n";
-import { ConfirmModal } from "../../utils/ConfirmModal";
-import { ImportReportModal } from "../../utils/ImportReportModal";
+import { ConfirmModal } from "../ConfirmModal";
+import { ImportReportModal } from "../ImportReportModal";
 import { validateImportPayload } from "../../utils/importValidator";
 import { assertImportSize, ImportLimitError, parseImportJson } from "../../utils/importLimits";
 import { mergeById } from "../../utils/mergeById";

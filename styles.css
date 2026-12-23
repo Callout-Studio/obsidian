@@ -5149,7 +5149,7 @@ body:not(.is-phone) .cs-choice-row {
 }
 
 /* The "I have read and understood" tick of an irreversible confirmation
-   (utils/ConfirmModal.ts): Obsidian's own checkbox in the dialog's button bar
+   (settings/ConfirmModal.ts): Obsidian's own checkbox in the dialog's button bar
    (`ConfirmationModal.addCheckbox`, finding S9-07), where Obsidian puts
    "Don't ask again", drawn by app.css. The confirm button stays locked until
    it is ticked; pressing it early makes the tick shake and its text turn red,
@@ -8533,7 +8533,7 @@ body.cs-anim-window .cs-heading-callout:not(.cm-line) {
 	margin-inline-start: calc(var(--cs-mascot-size) / -12);
 }
 
-/* A confirmation's heading (utils/ConfirmModal.ts, `withMascot(subtitle)`): the
+/* A confirmation's heading (settings/ConfirmModal.ts, `withMascot(subtitle)`): the
    title, and under it one muted line that says which one it is or what it costs.
    Obsidian centres `.modal-title` with automatic side margins (and on a phone
    with `text-align: center` and a one-line ellipsis), which would leave the words

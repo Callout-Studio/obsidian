@@ -21,7 +21,7 @@ import type { SettingsDiagnosis } from "../manager/settingsDiagnosis";
 import type { SettingsWriter } from "../manager/SettingsWriter";
 import { DESTRUCTIVE_BUTTON_CLASSES } from "../ui/destructiveButton";
 import { KeptMascot } from "../ui/mascot/mascotPlaces";
-import { ConfirmModal } from "../utils/ConfirmModal";
+import { ConfirmModal } from "./ConfirmModal";
 import { createBanner } from "./bannerBox";
 import { diagnosisKey, pausedCopy, type PausedButtons } from "./saveStatusCopy";
 import type { SettingsTabPlugin } from "./sections/types";

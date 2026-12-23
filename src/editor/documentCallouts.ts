@@ -1,4 +1,5 @@
 /** Read-only source occurrences. Registration/settings are deliberately absent. */
+import type { CalloutRenderRole } from "../types";
 import { scanLineForCalloutTokens, type LineCalloutToken, type ScanLineOptions } from "./calloutTokens";
 import { iterateMathSourceSteps, type MathSourceLine } from "./markdownMath";
 
@@ -63,5 +64,15 @@ export function documentCalloutLineAt(
 export function* iterateDocumentCallouts(content: string, options: ScanLineOptions = {}): Generator<DocumentCallout> {
 	for (const { tokens, lineIndex, lineOffset } of iterateDocumentCalloutLines(content, options)) {
 		for (const token of tokens) yield { token, lineIndex, lineOffset };
+	}
+}
+
+/** Each callout of the document, for a caller that needs only its ID and form. */
+export function forEachCalloutToken(
+	content: string,
+	cb: (rawId: string, role: CalloutRenderRole, lineIndex: number) => void,
+): void {
+	for (const { token, lineIndex } of iterateDocumentCallouts(content)) {
+		cb(token.rawId, token.role, lineIndex);
 	}
 }

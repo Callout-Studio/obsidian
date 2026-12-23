@@ -1,5 +1,5 @@
 /**
- * utils/ReplaceCalloutModal.ts — Pick-a-replacement callout modal.
+ * settings/ReplaceCalloutModal.ts — Pick-a-replacement callout modal.
  *
  * Shown by a callout row's **Replace in vault…**. A search field over a list of
  * the other callouts, each drawn as one of the rows of the settings' *Built-in
@@ -14,14 +14,14 @@ import type { CalloutDefinition } from "../types";
 import type { CalloutRegistry } from "../manager/CalloutRegistry";
 import { paintCalloutListIcon } from "../manager/theme/calloutListIcon";
 import { renderColorCircles, resolveCurrentModeColors, type SwatchColors } from "../ui/ColorCircles";
-import { renderIdLine } from "../settings/sections/CalloutRowRenderer";
-import { fitIdsLine } from "../settings/sections/idsLineFit";
+import { renderIdLine } from "./sections/idsLine";
+import { fitIdsLine } from "./sections/idsLineFit";
 import { getLocale, t } from "../i18n";
 import { explainIfBlocked, paintBlocked } from "../ui/blockedButton";
 import { DESTRUCTIVE_BUTTON_CLASSES } from "../ui/destructiveButton";
-import { filterCalloutList } from "./calloutSearch";
-import { applyModalChrome } from "../settings/modalChrome";
-import { autofocusOnDesktop } from "../settings/modalAutofocus";
+import { filterCalloutList } from "../utils/calloutSearch";
+import { applyModalChrome } from "./modalChrome";
+import { autofocusOnDesktop } from "./modalAutofocus";
 import { createSearchField } from "../ui/searchField";
 import { SearchMascot } from "../ui/mascot/mascotPlaces";
 

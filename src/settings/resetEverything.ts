@@ -13,7 +13,7 @@
  * be saved would only look done.
  */
 import { t } from "../i18n";
-import { ConfirmModal } from "../utils/ConfirmModal";
+import { ConfirmModal } from "./ConfirmModal";
 import { countCalloutUsages } from "../utils/vaultCalloutScanner";
 import { writeSettingsBackup } from "../manager/settingsBackup";
 import { blockedWhilePaused } from "./pausedGuard";
