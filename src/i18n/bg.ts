@@ -255,7 +255,8 @@ export const bg: Record<string, string> = {
 	"notice.headingAlreadyCallout": "Това заглавие вече е callout.",
 	"notice.unwrapLeftAsIs": "Този callout не можа да бъде премахнат безопасно, затова остана както е.",
 	"notice.autocompleteTargetMoved": "Нищо не беше вмъкнато — редът се промени, докато редакторът беше отворен.",
-	"notice.autocompleteAlwaysEnabled": "Автодовършването вече е основна функция и винаги е включено.",
+	"notice.autocompleteOnAgain":
+		"Автодовършването отново е включено. За да го изключите, отворете Настройки → Callout Studio → {{page}} и изключете „{{setting}}“.",
 	"notice.openHotkeysFailed": "Не може да се отворят настройките за клавишни комбинации на Obsidian.",
 	"notice.filterHotkeysFailed":
 		"Клавишните комбинации на Obsidian са отворени, но не може да се приложи филтърът на Callout Studio.",

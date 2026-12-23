@@ -263,7 +263,8 @@ export const ar: Record<string, string> = {
 	"notice.headingAlreadyCallout": "هذا العنوان هو callout بالفعل.",
 	"notice.unwrapLeftAsIs": "تعذّرت إزالة هذا الـ callout بأمان، لذا تُرك كما هو.",
 	"notice.autocompleteTargetMoved": "لم يُدرج أي شيء — تغيّر السطر أثناء فتح المحرّر.",
-	"notice.autocompleteAlwaysEnabled": "أصبح الإكمال التلقائي الآن ميزة أساسية وهو مفعّل دائمًا.",
+	"notice.autocompleteOnAgain":
+		'الإكمال التلقائي مفعّل من جديد. لإيقافه، افتح الإعدادات ← Callout Studio ← {{page}} وأوقف "{{setting}}".',
 	"notice.openHotkeysFailed": "تعذّر فتح إعدادات الاختصارات في Obsidian.",
 	"notice.filterHotkeysFailed": "تم فتح اختصارات Obsidian، لكن تعذّر تطبيق مرشح Callout Studio.",
 

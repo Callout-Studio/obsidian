@@ -337,8 +337,8 @@ export const pt: Record<string, string> = {
 	"notice.headingAlreadyCallout": "Este título já é um callout.",
 	"notice.unwrapLeftAsIs": "Não foi possível remover este callout com segurança, então ele foi deixado como está.",
 	"notice.autocompleteTargetMoved": "Nada foi inserido: a linha mudou enquanto o editor estava aberto.",
-	"notice.autocompleteAlwaysEnabled":
-		"O preenchimento automático agora é um recurso principal e está sempre ativado.",
+	"notice.autocompleteOnAgain":
+		"O preenchimento automático está ativado novamente. Para desativá-lo, abra Configurações → Callout Studio → {{page}} e desative “{{setting}}”.",
 	"notice.openHotkeysFailed": "Não foi possível abrir as configurações de atalhos do Obsidian.",
 	"notice.filterHotkeysFailed":
 		"Atalhos do Obsidian abertos, mas não foi possível aplicar o filtro do Callout Studio.",

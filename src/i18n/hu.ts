@@ -269,7 +269,8 @@ export const hu: Record<string, string> = {
 	"notice.headingAlreadyCallout": "Ez a címsor már callout.",
 	"notice.unwrapLeftAsIs": "Ezt a callout-ot nem sikerült biztonságosan eltávolítani, ezért változatlanul maradt.",
 	"notice.autocompleteTargetMoved": "Semmi nem lett beszúrva — a sor megváltozott, amíg a szerkesztő nyitva volt.",
-	"notice.autocompleteAlwaysEnabled": "Az automatikus kiegészítés mostantól alapfunkció, és mindig be van kapcsolva.",
+	"notice.autocompleteOnAgain":
+		"Az automatikus kiegészítés újra be van kapcsolva. A kikapcsolásához nyisd meg a Beállítások → Callout Studio → {{page}} oldalt, és kapcsold ki a következőt: „{{setting}}”.",
 	"notice.openHotkeysFailed": "Az Obsidian billentyűparancs-beállításai nem nyithatók meg.",
 	"notice.filterHotkeysFailed":
 		"Az Obsidian billentyűparancsai megnyíltak, de a Callout Studio szűrő nem alkalmazható.",

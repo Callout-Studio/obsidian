@@ -266,7 +266,8 @@ export const id: Record<string, string> = {
 	"notice.headingAlreadyCallout": "Heading ini sudah berupa callout.",
 	"notice.unwrapLeftAsIs": "Callout ini tidak dapat dihapus dengan aman, jadi dibiarkan apa adanya.",
 	"notice.autocompleteTargetMoved": "Tidak ada yang disisipkan — baris berubah saat editor terbuka.",
-	"notice.autocompleteAlwaysEnabled": "Pelengkapan otomatis sekarang menjadi fitur inti dan selalu aktif.",
+	"notice.autocompleteOnAgain":
+		'Pelengkapan otomatis aktif lagi. Untuk menonaktifkannya, buka Pengaturan → Callout Studio → {{page}} lalu nonaktifkan "{{setting}}".',
 	"notice.openHotkeysFailed": "Tidak dapat membuka pengaturan pintasan Obsidian.",
 	"notice.filterHotkeysFailed": "Pintasan Obsidian dibuka, tetapi filter Callout Studio tidak dapat diterapkan.",
 

@@ -268,7 +268,8 @@ export const ja: Record<string, string> = {
 	"notice.headingAlreadyCallout": "この見出しはすでにcalloutです。",
 	"notice.unwrapLeftAsIs": "このcalloutは安全に解除できなかったため、そのままにしました。",
 	"notice.autocompleteTargetMoved": "何も挿入されませんでした — エディタを開いている間に行が変更されました。",
-	"notice.autocompleteAlwaysEnabled": "オートコンプリートはコア機能になり、常に有効です。",
+	"notice.autocompleteOnAgain":
+		"オートコンプリートが再びオンになりました。オフにするには、設定 → Callout Studio → {{page}} を開いて「{{setting}}」をオフにしてください。",
 	"notice.openHotkeysFailed": "Obsidianのホットキー設定を開けませんでした。",
 	"notice.filterHotkeysFailed":
 		"Obsidianのホットキーを開きましたが、Callout Studioフィルターを適用できませんでした。",

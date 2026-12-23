@@ -275,8 +275,8 @@ export const fr: Record<string, string> = {
 	"notice.headingAlreadyCallout": "Ce titre est déjà un callout.",
 	"notice.unwrapLeftAsIs": "Ce callout n'a pas pu être retiré sans risque ; il a donc été laissé tel quel.",
 	"notice.autocompleteTargetMoved": "Rien n'a été inséré : la ligne a changé pendant que l'éditeur était ouvert.",
-	"notice.autocompleteAlwaysEnabled":
-		"L’autocomplétion est désormais une fonction principale et elle est toujours activée.",
+	"notice.autocompleteOnAgain":
+		"La saisie semi-automatique est de nouveau activée. Pour la désactiver, ouvrez Paramètres → Callout Studio → {{page}} et désactivez « {{setting}} ».",
 	"notice.openHotkeysFailed": "Impossible d'ouvrir les paramètres de raccourcis d'Obsidian.",
 	"notice.filterHotkeysFailed":
 		"Les raccourcis Obsidian ont été ouverts, mais le filtre Callout Studio n'a pas pu être appliqué.",

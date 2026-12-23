@@ -793,7 +793,8 @@ export const en: Record<string, string> = {
 	"notice.headingAlreadyCallout": "This heading is already a callout.",
 	"notice.unwrapLeftAsIs": "This callout could not be unwrapped safely, so it was left as it is.",
 	"notice.autocompleteTargetMoved": "Nothing was inserted — the line changed while the editor was open.",
-	"notice.autocompleteAlwaysEnabled": "Autocomplete is now a core feature and is always enabled.",
+	"notice.autocompleteOnAgain":
+		'Autocomplete is on again. To turn it off, open Settings → Callout Studio → {{page}} and turn off "{{setting}}".',
 	"notice.openHotkeysFailed": "Could not open Obsidian hotkeys settings.",
 	"notice.filterHotkeysFailed": "Opened Obsidian hotkeys, but could not apply the Callout Studio filter.",
 

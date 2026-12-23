@@ -332,7 +332,8 @@ export const tr: Record<string, string> = {
 	"notice.headingAlreadyCallout": "Bu başlık zaten bir callout.",
 	"notice.unwrapLeftAsIs": "Bu callout güvenli bir şekilde kaldırılamadı, bu yüzden olduğu gibi bırakıldı.",
 	"notice.autocompleteTargetMoved": "Hiçbir şey eklenmedi — düzenleyici açıkken satır değişti.",
-	"notice.autocompleteAlwaysEnabled": "Otomatik tamamlama artık temel bir özelliktir ve her zaman etkindir.",
+	"notice.autocompleteOnAgain":
+		'Otomatik tamamlama yeniden açık. Kapatmak için Ayarlar → Callout Studio → {{page}} sayfasını açın ve "{{setting}}" seçeneğini kapatın.',
 	"notice.openHotkeysFailed": "Obsidian kısayol ayarları açılamadı.",
 	"notice.filterHotkeysFailed": "Obsidian kısayolları açıldı, ancak Callout Studio filtresi uygulanamadı.",
 

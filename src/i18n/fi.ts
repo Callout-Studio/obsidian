@@ -261,7 +261,8 @@ export const fi: Record<string, string> = {
 	"notice.headingAlreadyCallout": "Tämä otsikko on jo callout.",
 	"notice.unwrapLeftAsIs": "Tätä calloutia ei voitu poistaa turvallisesti, joten se jätettiin ennalleen.",
 	"notice.autocompleteTargetMoved": "Mitään ei lisätty — rivi muuttui, kun editori oli auki.",
-	"notice.autocompleteAlwaysEnabled": "Automaattinen täydennys on nyt ydintoiminto ja aina käytössä.",
+	"notice.autocompleteOnAgain":
+		"Automaattinen täydennys on taas käytössä. Jos haluat poistaa sen käytöstä, avaa Asetukset → Callout Studio → {{page}} ja poista ”{{setting}}” käytöstä.",
 	"notice.openHotkeysFailed": "Obsidianin oikotieasetuksia ei voitu avata.",
 	"notice.filterHotkeysFailed": "Obsidianin oikotiet avattiin, mutta Callout Studio -suodatinta ei voitu käyttää.",
 	"editor.editCallout": "Muokkaa callouttia",

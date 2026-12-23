@@ -336,8 +336,8 @@ export const ro: Record<string, string> = {
 	"notice.headingAlreadyCallout": "Acest titlu este deja un callout.",
 	"notice.unwrapLeftAsIs": "Acest callout nu a putut fi eliminat în siguranță, așa că a fost lăsat neschimbat.",
 	"notice.autocompleteTargetMoved": "Nu s-a inserat nimic — linia s-a schimbat cât timp editorul a fost deschis.",
-	"notice.autocompleteAlwaysEnabled":
-		"Completarea automată este acum o funcție de bază și este întotdeauna activată.",
+	"notice.autocompleteOnAgain":
+		"Completarea automată este din nou activată. Pentru a o dezactiva, deschide Setări → Callout Studio → {{page}} și dezactivează „{{setting}}”.",
 	"notice.openHotkeysFailed": "Nu s-au putut deschide setările de scurtături Obsidian.",
 	"notice.filterHotkeysFailed":
 		"Scurtăturile Obsidian au fost deschise, dar filtrul Callout Studio nu a putut fi aplicat.",

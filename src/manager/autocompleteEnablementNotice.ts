@@ -49,7 +49,16 @@ export function trackAutocompleteEnablement(host: AutocompleteEnablementHost): (
 		}
 		acknowledgeAutocompleteEnablement(host.registry);
 		if (!ready || !host.localState.hasPendingAutocompleteNotice) return;
-		showNotice("info", t("notice.autocompleteAlwaysEnabled"));
+		// The switch that replaced the old setting may be off already.
+		if (host.registry.settings.suggestions.callouts) {
+			showNotice(
+				"info",
+				t("notice.autocompleteOnAgain", {
+					page: t("settings.autocompleteAndMetadata"),
+					setting: t("settings.calloutAutocomplete"),
+				}),
+			);
+		}
 		host.localState.markAutocompleteNoticeSeen();
 		stop();
 	};

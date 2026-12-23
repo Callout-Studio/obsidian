@@ -337,7 +337,8 @@ export const ru: Record<string, string> = {
 	"notice.headingAlreadyCallout": "Этот заголовок уже является callout.",
 	"notice.unwrapLeftAsIs": "Не удалось безопасно убрать этот callout, поэтому он остался как был.",
 	"notice.autocompleteTargetMoved": "Ничего не вставлено — строка изменилась, пока редактор был открыт.",
-	"notice.autocompleteAlwaysEnabled": "Автодополнение теперь является основной функцией и всегда включено.",
+	"notice.autocompleteOnAgain":
+		"Автодополнение снова включено. Чтобы выключить его, откройте Настройки → Callout Studio → {{page}} и выключите «{{setting}}».",
 	"notice.openHotkeysFailed": "Не удалось открыть настройки сочетаний клавиш Obsidian.",
 	"notice.filterHotkeysFailed": "Настройки сочетаний клавиш открыты, но фильтр Callout Studio применить не удалось.",
 

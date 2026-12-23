@@ -1,12 +1,15 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { App, PluginManifest } from "obsidian";
+import { t } from "../src/i18n";
 import { CalloutRegistry } from "../src/manager/CalloutRegistry";
 import { DeviceLocalStore } from "../src/manager/DeviceLocalStore";
 import { SettingsWriter } from "../src/manager/SettingsWriter";
 import { applySettingsRead } from "../src/manager/settingsAdopt";
 import { trackAutocompleteEnablement } from "../src/manager/autocompleteEnablementNotice";
 import { hasAutocompleteEnablement } from "../src/manager/autocompleteEnablementMigration";
+import { autocompletePage } from "../src/settings/declarative/autocompletePage";
+import type { TreeContext } from "../src/settings/declarative/types";
 import type { PluginData } from "../src/types";
 import { installFakeDom } from "./support/fakeDom";
 
@@ -26,6 +29,13 @@ Object.assign(globalThis, {
 	__CS_ICON_IDS__: ["lucide-pencil", "pencil"],
 });
 let nextDevice = 0;
+
+/** What the notice says: the page and the switch that turn autocomplete off today. */
+const onAgain = () =>
+	t("notice.autocompleteOnAgain", {
+		page: t("settings.autocompleteAndMetadata"),
+		setting: t("settings.calloutAutocomplete"),
+	});
 
 /** A current envelope carrying the legacy user-configurable value. */
 function saved(enabled: unknown, include = true): PluginData {
@@ -98,7 +108,7 @@ function device(data: PluginData, appId = `autocomplete-enable-${nextDevice++}`)
 	};
 }
 
-describe("the permanently enabled autocomplete migration", () => {
+describe("the retired autocomplete setting", () => {
 	it("forces an explicit saved false on and requests one migration save", () => {
 		const raw = saved(false);
 		const before = structuredClone(raw);
@@ -157,12 +167,36 @@ describe("the affected-user autocomplete notice", () => {
 
 		release();
 		await loading;
-		assert.deepEqual(notices, ["Autocomplete is now a core feature and is always enabled."]);
+		assert.deepEqual(notices, [onAgain()]);
 		assert.equal(d.disk.writes, 1);
 		assert.equal((JSON.parse(d.disk.json) as PluginData).settings.autocomplete.enabled, true);
 		assert.equal(d.localState.hasPendingAutocompleteNotice, false);
 		d.ready();
 		assert.equal(notices.length, 1, "ready is idempotent");
+		d.destroy();
+	});
+
+	it("leads to the page and the switch that really turn autocomplete off", () => {
+		const { registry, writer, destroy } = device(saved(true));
+		const plugin = { registry, settings: registry.settings, settingsWriter: writer };
+		const page = autocompletePage({ plugin } as unknown as TreeContext);
+		const [box] = page.items as Array<{ items: Array<{ name: string; control: { key: string } }> }>;
+		const row = box!.items[0]!;
+		assert.equal(row.control.key, "suggestions.callouts");
+		assert.ok(onAgain().includes(`→ ${page.name}`), `the notice does not lead to the page: ${onAgain()}`);
+		assert.ok(onAgain().includes(`"${row.name}"`), `the notice does not name the switch: ${onAgain()}`);
+		destroy();
+	});
+
+	it("is silent when the switch of today is already off", async () => {
+		const data = saved(false);
+		data.settings.suggestions.callouts = false;
+		const d = device(data);
+		await d.load();
+		d.ready();
+		assert.deepEqual(notices, [], "autocomplete is not on, so nothing may say that it is");
+		assert.equal(d.registry.settings.suggestions.callouts, false);
+		assert.equal(d.localState.hasPendingAutocompleteNotice, false);
 		d.destroy();
 	});
 

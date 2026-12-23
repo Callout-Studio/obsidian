@@ -360,7 +360,8 @@ export const he: Record<string, string> = {
 	"notice.headingAlreadyCallout": "הכותרת הזו כבר תיבת־הבלטה.",
 	"notice.unwrapLeftAsIs": "אי אפשר היה לחלץ את תיבת־ההבלטה הזו בבטחה, ולכן היא נשארה כמו שהיא.",
 	"notice.autocompleteTargetMoved": "לא נוסף דבר — השורה השתנתה בזמן שהעורך היה פתוח.",
-	"notice.autocompleteAlwaysEnabled": "ההשלמה האוטומטית היא כעת תכונת ליבה והיא מופעלת תמיד.",
+	"notice.autocompleteOnAgain":
+		"ההשלמה האוטומטית פועלת שוב. כדי לכבות אותה, יש לפתוח הגדרות ← Callout Studio ← {{page}} ולכבות את „{{setting}}”.",
 	"notice.openHotkeysFailed": "לא ניתן לפתוח את מסך קיצורי המקלדת של Obsidian.",
 	"notice.filterHotkeysFailed": "מסך קיצורי המקלדת נפתח, אך לא ניתן היה לסנן עבור Callout Studio.",
 

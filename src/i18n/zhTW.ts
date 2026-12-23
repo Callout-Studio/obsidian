@@ -308,7 +308,8 @@ export const zhTW: Record<string, string> = {
 	"notice.headingAlreadyCallout": "此標題已經是 callout。",
 	"notice.unwrapLeftAsIs": "無法安全地移除此 callout，因此維持原樣。",
 	"notice.autocompleteTargetMoved": "未插入任何內容 — 編輯器開啟期間該行已變更。",
-	"notice.autocompleteAlwaysEnabled": "自動補全現在是核心功能，且一律啟用。",
+	"notice.autocompleteOnAgain":
+		"自動完成已重新開啟。若要關閉，請開啟設定 → Callout Studio → {{page}}，然後關閉「{{setting}}」。",
 	"notice.openHotkeysFailed": "無法開啟 Obsidian 快速鍵設定。",
 	"notice.filterHotkeysFailed": "已開啟 Obsidian 快速鍵，但無法套用 Callout Studio 篩選器。",
 	"editor.editCallout": "編輯 callout",

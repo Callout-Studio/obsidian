@@ -255,7 +255,8 @@ export const nb: Record<string, string> = {
 	"notice.headingAlreadyCallout": "Denne overskriften er allerede en callout.",
 	"notice.unwrapLeftAsIs": "Denne calloutet kunne ikke fjernes på en trygg måte, så den ble latt stå som den er.",
 	"notice.autocompleteTargetMoved": "Ingenting ble satt inn — linjen ble endret mens editoren var åpen.",
-	"notice.autocompleteAlwaysEnabled": "Autofullføring er nå en kjernefunksjon og er alltid aktivert.",
+	"notice.autocompleteOnAgain":
+		"Autofullføring er slått på igjen. Hvis du vil slå det av, åpner du Innstillinger → Callout Studio → {{page}} og slår av «{{setting}}».",
 	"notice.openHotkeysFailed": "Kunne ikke åpne Obsidians snarveisinnstillinger.",
 	"notice.filterHotkeysFailed": "Obsidian-snarveier åpnet, men Callout Studio-filteret kunne ikke brukes.",
 	"editor.editCallout": "Rediger callout",

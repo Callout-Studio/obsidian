@@ -262,7 +262,8 @@ export const ms: Record<string, string> = {
 	"notice.headingAlreadyCallout": "Tajuk ini sudah menjadi callout.",
 	"notice.unwrapLeftAsIs": "Callout ini tidak dapat dibuang dengan selamat, jadi ia dibiarkan seperti sedia ada.",
 	"notice.autocompleteTargetMoved": "Tiada apa-apa disisipkan — baris berubah semasa penyunting dibuka.",
-	"notice.autocompleteAlwaysEnabled": "Autolengkap kini merupakan ciri teras dan sentiasa didayakan.",
+	"notice.autocompleteOnAgain":
+		"Autolengkap dihidupkan semula. Untuk mematikannya, buka Tetapan → Callout Studio → {{page}} dan matikan “{{setting}}”.",
 	"notice.openHotkeysFailed": "Tidak dapat membuka tetapan pintasan Obsidian.",
 	"notice.filterHotkeysFailed": "Pintasan Obsidian dibuka, tetapi penapis Callout Studio tidak dapat digunakan.",
 	"editor.editCallout": "Sunting callout",

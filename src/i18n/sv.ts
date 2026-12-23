@@ -334,7 +334,8 @@ export const sv: Record<string, string> = {
 	"notice.headingAlreadyCallout": "Den här rubriken är redan en callout.",
 	"notice.unwrapLeftAsIs": "Den här calloutet kunde inte tas bort på ett säkert sätt, så den lämnades som den är.",
 	"notice.autocompleteTargetMoved": "Ingenting infogades — raden ändrades medan redigeraren var öppen.",
-	"notice.autocompleteAlwaysEnabled": "Autokomplettering är nu en kärnfunktion och är alltid aktiverad.",
+	"notice.autocompleteOnAgain":
+		"Autokomplettering är på igen. Om du vill stänga av den öppnar du Inställningar → Callout Studio → {{page}} och stänger av ”{{setting}}”.",
 	"notice.openHotkeysFailed": "Det gick inte att öppna Obsidians genväginställningar.",
 	"notice.filterHotkeysFailed": "Obsidians genvägar öppnades, men Callout Studio-filtret kunde inte tillämpas.",
 

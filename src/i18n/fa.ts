@@ -267,7 +267,8 @@ export const fa: Record<string, string> = {
 	"notice.headingAlreadyCallout": "این سرتیتر از قبل یک callout است.",
 	"notice.unwrapLeftAsIs": "حذف این callout به‌شکل ایمن ممکن نبود، بنابراین همان‌طور که بود باقی ماند.",
 	"notice.autocompleteTargetMoved": "چیزی درج نشد — خط در حالی که ویرایشگر باز بود تغییر کرد.",
-	"notice.autocompleteAlwaysEnabled": "تکمیل خودکار اکنون یک ویژگی اصلی است و همیشه فعال است.",
+	"notice.autocompleteOnAgain":
+		"تکمیل خودکار دوباره روشن است. برای خاموش کردن آن، به تنظیمات ← Callout Studio ← {{page}} بروید و «{{setting}}» را خاموش کنید.",
 	"notice.openHotkeysFailed": "باز کردن تنظیمات میانبرهای Obsidian امکان‌پذیر نبود.",
 	"notice.filterHotkeysFailed": "میانبرهای Obsidian باز شدند، اما اعمال فیلتر Callout Studio امکان‌پذیر نبود.",
 

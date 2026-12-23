@@ -326,7 +326,8 @@ export const th: Record<string, string> = {
 	"notice.headingAlreadyCallout": "หัวข้อนี้เป็น callout อยู่แล้ว",
 	"notice.unwrapLeftAsIs": "ไม่สามารถนำ callout นี้ออกได้อย่างปลอดภัย จึงคงไว้ตามเดิม",
 	"notice.autocompleteTargetMoved": "ไม่ได้แทรกสิ่งใด — บรรทัดเปลี่ยนไปขณะที่ตัวแก้ไขเปิดอยู่",
-	"notice.autocompleteAlwaysEnabled": "การเติมข้อความอัตโนมัติเป็นฟีเจอร์หลักแล้ว และเปิดใช้งานอยู่เสมอ",
+	"notice.autocompleteOnAgain":
+		"การเติมข้อความอัตโนมัติเปิดอยู่อีกครั้ง หากต้องการปิด ให้เปิดการตั้งค่า → Callout Studio → {{page}} แล้วปิด “{{setting}}”",
 	"notice.openHotkeysFailed": "ไม่สามารถเปิดการตั้งค่าแป้นพิมพ์ลัดของ Obsidian ได้",
 	"notice.filterHotkeysFailed": "เปิดแป้นพิมพ์ลัด Obsidian แล้ว แต่ไม่สามารถใช้ตัวกรอง Callout Studio ได้",
 

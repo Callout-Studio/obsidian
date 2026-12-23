@@ -269,7 +269,8 @@ export const de: Record<string, string> = {
 	"notice.unwrapLeftAsIs": "Dieser Callout konnte nicht sicher entfernt werden und blieb deshalb unverändert.",
 	"notice.autocompleteTargetMoved":
 		"Nichts wurde eingefügt – die Zeile hat sich geändert, während der Editor geöffnet war.",
-	"notice.autocompleteAlwaysEnabled": "Autovervollständigung ist jetzt eine Kernfunktion und immer aktiviert.",
+	"notice.autocompleteOnAgain":
+		"Die Autovervollständigung ist wieder eingeschaltet. Um sie auszuschalten, öffne Einstellungen → Callout Studio → {{page}} und schalte „{{setting}}“ aus.",
 	"notice.openHotkeysFailed": "Obsidians Tastaturkürzel-Einstellungen konnten nicht geöffnet werden.",
 	"notice.filterHotkeysFailed":
 		"Obsidians Tastaturkürzel wurden geöffnet, der Callout Studio-Filter konnte jedoch nicht angewendet werden.",

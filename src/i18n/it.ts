@@ -272,8 +272,8 @@ export const it: Record<string, string> = {
 	"notice.unwrapLeftAsIs":
 		"Non è stato possibile rimuovere questo callout in sicurezza, quindi è stato lasciato com'è.",
 	"notice.autocompleteTargetMoved": "Non è stato inserito nulla: la riga è cambiata mentre l'editor era aperto.",
-	"notice.autocompleteAlwaysEnabled":
-		"Il completamento automatico è ora una funzionalità principale ed è sempre attivo.",
+	"notice.autocompleteOnAgain":
+		"Il completamento automatico è di nuovo attivo. Per disattivarlo, apri Impostazioni → Callout Studio → {{page}} e disattiva “{{setting}}”.",
 	"notice.openHotkeysFailed": "Impossibile aprire le impostazioni scorciatoie di Obsidian.",
 	"notice.filterHotkeysFailed":
 		"Impostazioni scorciatoie di Obsidian aperte, ma impossibile applicare il filtro Callout Studio.",

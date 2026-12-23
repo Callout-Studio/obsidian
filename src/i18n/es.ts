@@ -269,7 +269,8 @@ export const es: Record<string, string> = {
 	"notice.headingAlreadyCallout": "Este encabezado ya es un callout.",
 	"notice.unwrapLeftAsIs": "No se pudo desenvolver este callout de forma segura, así que se dejó como estaba.",
 	"notice.autocompleteTargetMoved": "No se insertó nada: la línea cambió mientras el editor estaba abierto.",
-	"notice.autocompleteAlwaysEnabled": "El autocompletado ahora es una función principal y siempre está activado.",
+	"notice.autocompleteOnAgain":
+		"El autocompletado vuelve a estar activado. Para desactivarlo, abre Ajustes → Callout Studio → {{page}} y desactiva «{{setting}}».",
 	"notice.openHotkeysFailed": "No se pudo abrir los ajustes de atajos de Obsidian.",
 	"notice.filterHotkeysFailed":
 		"Se abrieron los atajos de Obsidian, pero no se pudo aplicar el filtro de Callout Studio.",

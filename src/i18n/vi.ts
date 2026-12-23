@@ -337,7 +337,8 @@ export const vi: Record<string, string> = {
 	"notice.headingAlreadyCallout": "Tiêu đề này đã là một callout.",
 	"notice.unwrapLeftAsIs": "Không thể bỏ callout này một cách an toàn nên đã giữ nguyên.",
 	"notice.autocompleteTargetMoved": "Không có gì được chèn — dòng đã thay đổi khi trình chỉnh sửa đang mở.",
-	"notice.autocompleteAlwaysEnabled": "Tự động hoàn thành hiện là tính năng cốt lõi và luôn được bật.",
+	"notice.autocompleteOnAgain":
+		"Tự động hoàn thành đã được bật lại. Để tắt, hãy mở Cài đặt → Callout Studio → {{page}} rồi tắt “{{setting}}”.",
 	"notice.openHotkeysFailed": "Không thể mở cài đặt phím tắt Obsidian.",
 	"notice.filterHotkeysFailed": "Đã mở phím tắt Obsidian, nhưng không thể áp dụng bộ lọc Callout Studio.",
 

@@ -269,7 +269,8 @@ export const hi: Record<string, string> = {
 	"notice.unwrapLeftAsIs":
 		"इस callout को सुरक्षित रूप से हटाया नहीं जा सका, इसलिए इसे जैसा था वैसा ही छोड़ दिया गया।",
 	"notice.autocompleteTargetMoved": "कुछ भी नहीं जोड़ा गया — संपादक खुला रहते हुए पंक्ति बदल गई।",
-	"notice.autocompleteAlwaysEnabled": "Autocomplete अब एक मुख्य सुविधा है और हमेशा सक्षम रहता है।",
+	"notice.autocompleteOnAgain":
+		'ऑटोकम्प्लीट फिर से चालू है। इसे बंद करने के लिए सेटिंग्स → Callout Studio → {{page}} खोलें और "{{setting}}" बंद करें।',
 	"notice.openHotkeysFailed": "Obsidian हॉटकी सेटिंग नहीं खुल सकी।",
 	"notice.filterHotkeysFailed": "Obsidian हॉटकी खुल गई, लेकिन Callout Studio फ़िल्टर लागू नहीं हो सका।",
 

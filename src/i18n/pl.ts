@@ -268,7 +268,8 @@ export const pl: Record<string, string> = {
 	"notice.headingAlreadyCallout": "Ten nagłówek jest już callout.",
 	"notice.unwrapLeftAsIs": "Nie udało się bezpiecznie usunąć tego callout, więc został bez zmian.",
 	"notice.autocompleteTargetMoved": "Nic nie wstawiono — wiersz zmienił się, gdy edytor był otwarty.",
-	"notice.autocompleteAlwaysEnabled": "Autouzupełnianie jest teraz funkcją podstawową i jest zawsze włączone.",
+	"notice.autocompleteOnAgain":
+		"Autouzupełnianie jest znowu włączone. Aby je wyłączyć, otwórz Ustawienia → Callout Studio → {{page}} i wyłącz „{{setting}}”.",
 	"notice.openHotkeysFailed": "Nie można otworzyć ustawień skrótów klawiszowych Obsidian.",
 	"notice.filterHotkeysFailed": "Skróty klawiszowe Obsidian otwarte, ale nie można zastosować filtra Callout Studio.",
 

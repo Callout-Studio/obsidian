@@ -274,7 +274,8 @@ export const nl: Record<string, string> = {
 	"notice.headingAlreadyCallout": "Deze kop is al een callout.",
 	"notice.unwrapLeftAsIs": "Deze callout kon niet veilig worden verwijderd en is daarom ongewijzigd gelaten.",
 	"notice.autocompleteTargetMoved": "Er is niets ingevoegd — de regel is gewijzigd terwijl de editor open was.",
-	"notice.autocompleteAlwaysEnabled": "Automatisch aanvullen is nu een kernfunctie en staat altijd aan.",
+	"notice.autocompleteOnAgain":
+		"Automatisch aanvullen staat weer aan. Om het uit te zetten, open je Instellingen → Callout Studio → {{page}} en zet je ‘{{setting}}’ uit.",
 	"notice.openHotkeysFailed": "Kan de sneltoetseninstellingen van Obsidian niet openen.",
 	"notice.filterHotkeysFailed":
 		"Obsidian-sneltoetsen geopend, maar het Callout Studio-filter kon niet worden toegepast.",

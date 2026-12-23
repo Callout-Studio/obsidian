@@ -17,7 +17,10 @@ interface DeviceLocalState {
 	occurrencesTabOffered?: true;
 	/** Pending is affected-user evidence; display waits for a durable migration. */
 	externalCssRetirement?: "pending" | "seen";
-	/** Pending is an explicit saved autocomplete opt-out awaiting its notice. */
+	/**
+	 * Pending is an explicit saved autocomplete opt-out awaiting its notice. The
+	 * name stays because devices have it saved. Autocomplete can be turned off.
+	 */
 	autocompleteAlwaysEnabled?: "pending" | "seen";
 	/** The import prompt was dismissed or used here, before any settings file existed. */
 	importBannerHandled?: true;

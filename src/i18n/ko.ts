@@ -267,7 +267,8 @@ export const ko: Record<string, string> = {
 	"notice.headingAlreadyCallout": "이 제목은 이미 callout입니다.",
 	"notice.unwrapLeftAsIs": "이 callout은 안전하게 제거할 수 없어 그대로 두었습니다.",
 	"notice.autocompleteTargetMoved": "아무것도 삽입되지 않았습니다 — 편집기가 열려 있는 동안 줄이 변경되었습니다.",
-	"notice.autocompleteAlwaysEnabled": "자동 완성은 이제 핵심 기능이며 항상 켜져 있습니다.",
+	"notice.autocompleteOnAgain":
+		'자동 완성이 다시 켜졌습니다. 끄려면 설정 → Callout Studio → {{page}}에서 "{{setting}}"을(를) 끄세요.',
 	"notice.openHotkeysFailed": "Obsidian 단축키 설정을 열 수 없습니다.",
 	"notice.filterHotkeysFailed": "Obsidian 단축키를 열었지만 Callout Studio 필터를 적용할 수 없습니다.",
 

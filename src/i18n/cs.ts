@@ -266,7 +266,8 @@ export const cs: Record<string, string> = {
 	"notice.headingAlreadyCallout": "Tento nadpis už je callout.",
 	"notice.unwrapLeftAsIs": "Tento callout se nepodařilo bezpečně odebrat, proto zůstal beze změny.",
 	"notice.autocompleteTargetMoved": "Nic nebylo vloženo — řádek se změnil, zatímco byl editor otevřený.",
-	"notice.autocompleteAlwaysEnabled": "Automatické doplňování je nyní základní funkce a je vždy zapnuté.",
+	"notice.autocompleteOnAgain":
+		"Automatické doplňování je znovu zapnuté. Chcete-li ho vypnout, otevřete Nastavení → Callout Studio → {{page}} a vypněte „{{setting}}“.",
 	"notice.openHotkeysFailed": "Nelze otevřít nastavení klávesových zkratek Obsidian.",
 	"notice.filterHotkeysFailed": "Klávesové zkratky Obsidian otevřeny, ale filtr Callout Studio nelze použít.",
 

@@ -302,6 +302,42 @@ describe("upgrade recovery failure is localized in every shipped language", () =
 });
 
 /* -------------------------------------------------------------------------- */
+/* Autocomplete is on again                                                   */
+/* -------------------------------------------------------------------------- */
+
+/*
+ * The notice for people whose old settings had autocomplete turned off. It must
+ * lead to the switch, and never say that autocomplete is always on. In a
+ * translation only the way to the switch can be checked here; what its words mean
+ * is for its translator.
+ */
+describe("the notice that autocomplete is on again leads to its switch", () => {
+	const key = "notice.autocompleteOnAgain";
+
+	for (const [fileId, table] of [["en", en] as const, ...entries]) {
+		it(`${fileId}.ts`, () => {
+			const text = table[key];
+			assert.strictEqual(typeof text, "string", `${fileId}.ts is missing ${key}`);
+			if (fileId !== "en") assert.notStrictEqual(text, en[key], `${fileId}.ts still shows the English notice`);
+			// The names come from the settings themselves, so that they are always today's names.
+			for (const name of ["Callout Studio", "{{page}}", "{{setting}}"]) {
+				assert.ok(text!.includes(name), `${fileId}.ts does not say where ${name} is`);
+			}
+			for (const label of ["settings.autocompleteAndMetadata", "settings.calloutAutocomplete"]) {
+				assert.ok(table[label], `${fileId}.ts would name ${label} in English`);
+			}
+		});
+	}
+
+	it("in English, it says that autocomplete is on again, and no text says that it is always on", () => {
+		assert.match(en[key] ?? "", /^Autocomplete is on again\b/);
+		const claim = /autocomplete[^.]*\b(always (on|enabled)|core feature|can(not|'t|’t) be (turned off|disabled))/i;
+		const always = Object.entries(en).filter(([, text]) => claim.test(text));
+		assert.deepStrictEqual(always, [], "autocomplete has a switch in the settings, so it is not always on");
+	});
+});
+
+/* -------------------------------------------------------------------------- */
 /* Placeholders                                                               */
 /* -------------------------------------------------------------------------- */
 

@@ -318,7 +318,8 @@ export const zh: Record<string, string> = {
 	"notice.headingAlreadyCallout": "此标题已经是 callout。",
 	"notice.unwrapLeftAsIs": "无法安全地解包此 callout，因此保持原样。",
 	"notice.autocompleteTargetMoved": "未插入任何内容 — 编辑器打开期间该行已更改。",
-	"notice.autocompleteAlwaysEnabled": "自动补全现在是核心功能，并且始终启用。",
+	"notice.autocompleteOnAgain":
+		"自动补全已重新开启。如需关闭，请打开设置 → Callout Studio → {{page}}，然后关闭“{{setting}}”。",
 	"notice.openHotkeysFailed": "无法打开 Obsidian 快捷键设置。",
 	"notice.filterHotkeysFailed": "已打开 Obsidian 快捷键，但无法应用 Callout Studio 过滤器。",
 

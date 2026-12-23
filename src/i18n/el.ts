@@ -257,7 +257,8 @@ export const el: Record<string, string> = {
 	"notice.headingAlreadyCallout": "Αυτή η επικεφαλίδα είναι ήδη callout.",
 	"notice.unwrapLeftAsIs": "Δεν ήταν δυνατή η ασφαλής αφαίρεση αυτού του callout, γι' αυτό παρέμεινε ως έχει.",
 	"notice.autocompleteTargetMoved": "Δεν εισήχθη τίποτα — η γραμμή άλλαξε ενώ ο επεξεργαστής ήταν ανοιχτός.",
-	"notice.autocompleteAlwaysEnabled": "Η αυτόματη συμπλήρωση είναι πλέον βασική λειτουργία και είναι πάντα ενεργή.",
+	"notice.autocompleteOnAgain":
+		"Η αυτόματη συμπλήρωση είναι ξανά ενεργή. Για να την απενεργοποιήσετε, ανοίξτε Ρυθμίσεις → Callout Studio → {{page}} και απενεργοποιήστε το «{{setting}}».",
 	"notice.openHotkeysFailed": "Αδυναμία ανοίγματος ρυθμίσεων συντομεύσεων Obsidian.",
 	"notice.filterHotkeysFailed":
 		"Οι συντομεύσεις Obsidian ανοίχτηκαν, αλλά δεν ήταν δυνατή η εφαρμογή του φίλτρου Callout Studio.",

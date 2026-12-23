@@ -339,7 +339,8 @@ export const uk: Record<string, string> = {
 	"notice.headingAlreadyCallout": "Цей заголовок уже є callout.",
 	"notice.unwrapLeftAsIs": "Не вдалося безпечно видалити цей callout, тому його залишено без змін.",
 	"notice.autocompleteTargetMoved": "Нічого не вставлено — рядок змінився, поки редактор був відкритий.",
-	"notice.autocompleteAlwaysEnabled": "Автодоповнення тепер є основною функцією і завжди ввімкнене.",
+	"notice.autocompleteOnAgain":
+		"Автодоповнення знову ввімкнено. Щоб вимкнути його, відкрийте Налаштування → Callout Studio → {{page}} і вимкніть «{{setting}}».",
 	"notice.openHotkeysFailed": "Не вдалося відкрити налаштування гарячих клавіш Obsidian.",
 	"notice.filterHotkeysFailed":
 		"Налаштування гарячих клавіш відкрито, але фільтр Callout Studio застосувати не вдалося.",
