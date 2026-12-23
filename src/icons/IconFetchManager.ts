@@ -16,7 +16,7 @@ import type { CSSInjector } from "../manager/CSSInjector";
 import { downloadMaterialSvg, materialVariantOf } from "./packs/material";
 import { iconCacheKey, packFor } from "./registry";
 import { t } from "../i18n";
-import { IconTaskScope } from "./IconTaskScope";
+import { TaskScope } from "../utils/TaskScope";
 import { showNotice } from "../ui/mascot/mascotNotices";
 
 interface IconFetchHost {
@@ -30,7 +30,7 @@ const MAX_ATTEMPTS = 3;
 const RETRY_DELAY_MS = 2000;
 
 export class IconFetchManager {
-	private readonly work = new IconTaskScope();
+	private readonly work = new TaskScope();
 	destroy(): void {
 		this.work.destroy();
 		this.listeners.clear();

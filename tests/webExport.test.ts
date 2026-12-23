@@ -39,7 +39,7 @@ import {
 } from "virtual:callout-studio-web-assets";
 import { CSS_HEADING_LINE, CSS_INLINE_TOKEN, CSS_TOKEN_ICON } from "../src/editor/tokenClasses";
 import { CSSInjector } from "../src/manager/CSSInjector";
-import { sha256 } from "../src/manager/cssSnippetFile";
+import { sha256Hex } from "../src/utils/sha256Hex";
 import { findBlock } from "../src/manager/web/managedBlock";
 import {
 	GARDEN_NOTE_PATH,
@@ -182,7 +182,7 @@ describe("writing a website target by hand", () => {
 		assert.ok(body.includes("Callout Studio Quartz plugin"), "it names who reads it");
 		const data = quartzData(f);
 		assert.ok(data);
-		assert.strictEqual(data.fingerprint, await sha256(data.json), "the fingerprint is of the data");
+		assert.strictEqual(data.fingerprint, await sha256Hex(data.json), "the fingerprint is of the data");
 		assert.strictEqual((JSON.parse(data.json) as { version: number }).version, 1);
 	});
 
@@ -656,7 +656,7 @@ describe("what each service is given", () => {
 		await byHand(f, "quartz");
 		const read = readNoteBody(QUARTZ_NOTE_KEY, splitFrontmatter(f.vault.files.get(QUARTZ_NOTE_NAME) ?? "").body);
 		assert.ok(read);
-		assert.strictEqual(read.fingerprint, await sha256(read.json));
+		assert.strictEqual(read.fingerprint, await sha256Hex(read.json));
 		assert.strictEqual(read.json, targetFiles("quartz", buildWebBundleData(f.plugin, "quartz"))[0]?.body);
 	});
 

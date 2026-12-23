@@ -17,7 +17,7 @@ import type { IconEntry, IconIndex, IconPack, IconVariantState } from "../types"
 import { decodeIndex, memoizeIndex } from "../data/codec";
 import { MATERIAL_INDEX } from "../data/material.index";
 import { sanitizeSVG } from "../svg";
-import type { IconTaskScope } from "../IconTaskScope";
+import type { TaskScope } from "../../utils/TaskScope";
 
 const loadIndex = memoizeIndex(() => decodeIndex(MATERIAL_INDEX));
 const DOWNLOAD_TIMEOUT_MS = 30_000;
@@ -134,7 +134,7 @@ export async function downloadMaterialSvg(
 	name: string,
 	style: MaterialIconStyle,
 	weight: number = MATERIAL_DEFAULT_WEIGHT,
-	scope?: IconTaskScope,
+	scope?: TaskScope,
 ): Promise<string> {
 	if (scope?.destroyed) throw new Error("Icon work stopped");
 	// requestUrl cannot be aborted; a late response is ignored by the race.

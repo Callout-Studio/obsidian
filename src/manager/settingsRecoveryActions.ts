@@ -4,13 +4,13 @@ import type { PluginData } from "../types";
 import { reportSettingsSaveFailure } from "./settingsSaveReporter";
 import { settingsWriteReason } from "./settingsSaveStatus";
 import { canonical } from "./syncTree";
-import { normalizePath } from "obsidian";
 import { t } from "../i18n";
 import { readSettledSettingsFile } from "./settingsSettledRead";
 import { tryAdoptExternalSettings, type ExternalReloadHost, type SettingsAdoptionOptions } from "./settingsAdopt";
 import { registryIsOwned } from "./registryOwnership";
 import { writeSettingsBackup } from "./settingsBackup";
 import { showNotice } from "../ui/mascot/mascotNotices";
+import { pluginPath } from "../utils/pluginPath";
 
 /** Explicit retry. Missing data on a used device never authorizes a reset. */
 export async function retrySettingsRecovery(
@@ -86,7 +86,7 @@ export async function startFreshSettings(host: ExternalReloadHost): Promise<bool
 			// A remote uninstall may have removed the whole plugin directory.
 			// Only this explicit action recreates it; a missing checkpoint must
 			// not make success depend on a backup's incidental mkdir.
-			const dir = normalizePath(host.manifest.dir ?? `${host.app.vault.configDir}/plugins/${host.manifest.id}`);
+			const dir = pluginPath(host);
 			try {
 				if (!(await host.app.vault.adapter.exists(dir))) await host.app.vault.adapter.mkdir(dir);
 			} catch (error) {

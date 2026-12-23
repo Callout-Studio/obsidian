@@ -1,6 +1,8 @@
 /** One-time recovery copy, never a source of live callout definitions. */
 import { normalizePath } from "obsidian";
 import type { App, PluginManifest } from "obsidian";
+import { pluginPath } from "../utils/pluginPath";
+import { sha256Hex } from "../utils/sha256Hex";
 
 export async function writeLegacyDiscoveryArchive(
 	app: App,
@@ -19,10 +21,8 @@ export async function writeLegacyDiscoveryArchive(
 			undefined,
 			2,
 		);
-		const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(json));
-		const hash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
-		const base = manifest.dir ?? `${app.vault.configDir}/plugins/${manifest.id}`;
-		const dir = normalizePath(`${base}/backups`);
+		const hash = await sha256Hex(json);
+		const dir = pluginPath({ app, manifest }, "backups");
 		const { adapter } = app.vault;
 		if (!(await adapter.exists(dir))) await adapter.mkdir(dir);
 		// Content-addressed names make retries/upgrades idempotent. Existing

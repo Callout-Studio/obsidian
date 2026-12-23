@@ -1,4 +1,5 @@
 import { normalizePath, type App } from "obsidian";
+import { sha256Hex } from "../utils/sha256Hex";
 
 /** Keep exact legacy snippet bytes before cleanup, including any personal edits. */
 export async function archiveLegacySnippet(
@@ -10,9 +11,8 @@ export async function archiveLegacySnippet(
 	const adapter = app.vault.adapter;
 	const text = await adapter.read(source);
 	if (!isActive()) return;
-	const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+	const hash = await sha256Hex(text);
 	if (!isActive()) return;
-	const hash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 	const dir = normalizePath(`${app.vault.configDir}/snippets/callout-studio-recovery`);
 	const dirExists = await adapter.exists(dir);
 	if (!isActive()) return;

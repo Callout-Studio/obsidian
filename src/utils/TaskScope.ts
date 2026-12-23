@@ -1,5 +1,5 @@
-/** Owns cancellable waits; underlying Obsidian I/O may still finish silently. */
-export class IconTaskScope {
+/** Owns cancellable waits. The work underneath, such as a request, may still finish silently. */
+export class TaskScope {
 	private readonly stops = new Set<() => void>();
 	destroyed = false;
 
@@ -13,7 +13,7 @@ export class IconTaskScope {
 	async wait<T>(operation: Promise<T>): Promise<T> {
 		let stop = (): void => {};
 		const cancelled = new Promise<never>((_, reject) => {
-			stop = () => reject(new Error("Icon work stopped"));
+			stop = () => reject(new Error("The work was stopped"));
 			this.stops.add(stop);
 			if (this.destroyed) stop();
 		});
