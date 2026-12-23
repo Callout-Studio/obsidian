@@ -50,15 +50,23 @@ function nameForms(entry: IconEntry): [string, string] {
 	return [name, name.replace(/[_-]/g, " ")];
 }
 
+const searchTexts = new WeakMap<IconEntry, string>();
+
 /**
  * The searchable text of one icon: its name in both spellings, its label, and
- * its keywords.
+ * its keywords, a line for each. A query word has no line break in it, so it
+ * cannot match across two of them. Kept, because every key the user presses
+ * searches thousands of icons again.
  */
-function haystack(entry: IconEntry): string[] {
-	const parts: string[] = nameForms(entry);
-	if (entry.label) parts.push(entry.label.toLowerCase());
-	for (const keyword of entry.keywords) parts.push(keyword.toLowerCase());
-	return parts;
+function searchText(entry: IconEntry): string {
+	let text = searchTexts.get(entry);
+	if (text === undefined) {
+		text = [entry.name.replace(/[_-]/g, " "), entry.name, entry.label ?? "", ...entry.keywords]
+			.join("\n")
+			.toLowerCase();
+		searchTexts.set(entry, text);
+	}
+	return text;
 }
 
 /**
@@ -89,8 +97,8 @@ export function filterIcons(index: IconIndex, query: string, category = ""): rea
 	const matched = index.entries.filter((entry) => {
 		if (category && !entry.categories.includes(category)) return false;
 		if (words.length === 0) return true;
-		const fields = haystack(entry);
-		return words.every((word) => fields.some((f) => f.includes(word)));
+		const text = searchText(entry);
+		return words.every((word) => text.includes(word));
 	});
 	// A category on its own is not something an entry can match more or less
 	// well, so the library keeps its own order.
