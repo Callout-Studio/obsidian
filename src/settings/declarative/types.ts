@@ -132,5 +132,27 @@ export interface TreeContext extends SettingsContext {
  * type that drifts from Obsidian's fails the build here.
  */
 export function toObsidianItems(items: CsItem[]): SettingDefinitionItem[] {
-	return items;
+	return tellNamesakesApart(items);
+}
+
+/** Draws nothing, and no search trips over it at the end of a name (U+2060, word joiner). */
+const INVISIBLE = "\u2060";
+
+/**
+ * The same tree, with rows of one box that have the same name told apart, as two
+ * callouts or two palettes can have.
+ *
+ * Obsidian 1.13 does not read `id`: a row's key is its name, so with two of a kind it
+ * logs an error and may mix up their rows when the list changes. The second gets a
+ * character that cannot be seen at the end of its name, the third two, and so on.
+ */
+function tellNamesakesApart<T extends CsItem>(items: T[]): T[] {
+	const seen = new Map<string, number>();
+	return items.map((item) => {
+		if ("items" in item && item.items) return { ...item, items: tellNamesakesApart(item.items) };
+		if (!("name" in item) || !item.name) return item;
+		const before = seen.get(item.name) ?? 0;
+		seen.set(item.name, before + 1);
+		return before ? { ...item, name: item.name + INVISIBLE.repeat(before) } : item;
+	});
 }
