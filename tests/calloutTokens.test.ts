@@ -11,7 +11,13 @@
  */
 import assert from "node:assert";
 import { describe, it } from "node:test";
-import { scanLineForCalloutTokens, tokenEnd, type LineCalloutToken } from "../src/editor/calloutTokens";
+import {
+	createDocumentLineFilter,
+	parseOutlineHeadingText,
+	scanLineForCalloutTokens,
+	tokenEnd,
+	type LineCalloutToken,
+} from "../src/editor/calloutTokens";
 
 /** The inline tokens of a line, which is what the pill surfaces render. */
 function inlineTokens(line: string): LineCalloutToken[] {
@@ -218,5 +224,41 @@ describe("existing grammar — regressions", () => {
 
 	it("still bails cheaply on a line with no token", () => {
 		assert.deepStrictEqual(scanLineForCalloutTokens("plain {text} here"), []);
+	});
+});
+
+describe("parseOutlineHeadingText — a row of the Outline", () => {
+	const known = (id: string): boolean => ["note", "two words"].includes(id);
+	const read = (text: string, isKnownId?: (id: string) => boolean): string | null => {
+		const token = parseOutlineHeadingText(text, isKnownId);
+		return token && token.rawId + " / " + token.title;
+	};
+	for (const [text, withKnown, without] of [
+		["[!note] Title", "note / Title", "note / Title"],
+		["[! ] Title", null, null],
+		["!note Title", "note / Title", "note / Title"],
+		["!two words Title", "two words / Title", "two / words Title"],
+		["! Title", null, null],
+		["!", null, null],
+		["Title", null, null],
+	] as const) {
+		it(text, () => {
+			assert.strictEqual(read(text, known), withKnown);
+			assert.strictEqual(read(text), without);
+		});
+	}
+});
+
+describe("createDocumentLineFilter — the lines of a note that are its text", () => {
+	const kept = (...lines: string[]): string[] => {
+		const isText = createDocumentLineFilter();
+		return lines.filter((line, index) => isText(line, index));
+	};
+	it("leaves out the properties at the top, and only there", () => {
+		assert.deepStrictEqual(kept("---", "a: 1", "---", "text"), ["text"]);
+		assert.deepStrictEqual(kept("text", "---", "more", "---"), ["text", "---", "more", "---"]);
+	});
+	it("leaves out code, up to a marker at least as long", () => {
+		assert.deepStrictEqual(kept("a", "````", "x", "```", "y", "````", "b"), ["a", "b"]);
 	});
 });

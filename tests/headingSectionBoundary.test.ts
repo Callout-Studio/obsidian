@@ -32,6 +32,22 @@ describe("heading section Markdown boundaries", () => {
 			assert.strictEqual(e.getValue(), `${next}\nKeep me`);
 		});
 	}
+	for (const [level, underline, ends] of [
+		[1, "===", true],
+		[1, "---", false],
+		[2, "===", true],
+		[2, "---", true],
+	] as const) {
+		it(
+			"a title underlined with " + underline + (ends ? " ends" : " stays in") + " a section of level " + level,
+			() => {
+				const first = "#".repeat(level) + " [!note] First\nbody\n\n";
+				const e = editor(first + "Next\n" + underline + "\nmore");
+				const { text } = getHeadingSectionRange(asEditor(e), 0, level);
+				assert.strictEqual(text, ends ? first : e.getValue());
+			},
+		);
+	}
 	it("does not promote four-space indented code to a heading", () => {
 		const e = editor("## [!note] First\n    ## code\n## Next");
 		assert.strictEqual(getHeadingSectionRange(asEditor(e), 0, 2).text, "## [!note] First\n    ## code\n");

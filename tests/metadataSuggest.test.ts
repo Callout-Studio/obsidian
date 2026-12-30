@@ -190,6 +190,15 @@ describe("buildMetadataSuggestions — rows and their order", () => {
 		assert.ok(!labels(got).includes("theme:red"));
 	});
 
+	it("a word the theme takes only whole does not react to a longer colour name", () => {
+		const alsoTheme = (placement: ThemeMetadataWord["placement"]): boolean => {
+			const row = rows("dark⎸", { palettes: [palette("Dark Red")], words: [word("red", placement)] })[0];
+			return row?.kind === "color" && row.entry.key === "dark-red" && Boolean(row.themeAlso);
+		};
+		assert.strictEqual(alsoTheme("anywhere"), true);
+		assert.strictEqual(alsoTheme("spaced"), false);
+	});
+
 	it("forgives a name's joints: no dash, an underscore", () => {
 		const palettes = [palette("Comic Red")];
 		assert.strictEqual(labels(rows("comicr⎸", { palettes }))[0], "comic-red");

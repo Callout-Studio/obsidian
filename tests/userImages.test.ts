@@ -388,6 +388,23 @@ describe("sanitizeUserImages — when the artwork filter cannot run at all", () 
 		);
 	});
 
+	it("reads the drawing only of an entry that says what it is", () => {
+		const drawn = (over: Record<string, unknown>): boolean => {
+			let read = 0;
+			const entry: UserImageIcon = Object.defineProperty({ ...image(), ...over }, "svg", {
+				get: () => (read++, over.svg ?? "<svg/>"),
+			});
+			sanitizeUserImages([entry]);
+			// Two reads look at its type and length, the third hands it on.
+			return read > 2;
+		};
+		assert.strictEqual(drawn({}), true);
+		assert.strictEqual(drawn({ svg: "" }), false);
+		assert.strictEqual(drawn({ svg: 5 }), false);
+		assert.strictEqual(drawn({ format: "gif" }), false);
+		assert.strictEqual(drawn({ name: "" }), false);
+	});
+
 	it("keeps going after one entry blows up", () => {
 		// Whether it is a broken drawing or a missing DOM, the loop has to reach
 		// the entries behind it — otherwise one bad picture silently costs the

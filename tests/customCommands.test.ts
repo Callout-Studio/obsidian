@@ -9,6 +9,7 @@
 import assert from "node:assert";
 import { describe, it } from "node:test";
 import {
+	isSuspendedByTheme,
 	commandSignature,
 	describeCommand,
 	generateCommandId,
@@ -433,4 +434,23 @@ describe("command identity", () => {
 		assert.ok(id.startsWith("custom-"));
 		assert.ok(!id.includes(":"));
 	});
+});
+
+describe("isSuspendedByTheme", () => {
+	const lookup = (owned: boolean) =>
+		({
+			get: (id: string) => (id === "note" ? { id } : undefined),
+			themeOwns: () => owned,
+		}) as unknown as Parameters<typeof isSuspendedByTheme>[0];
+	for (const [role, calloutId, owned, expected] of [
+		["heading", "note", true, true],
+		["inline", "note", true, true],
+		["regular", "note", true, false],
+		["heading", "note", false, false],
+		["heading", "gone", true, false],
+	] as const) {
+		it([role, calloutId, owned ? "drawn by the theme" : "drawn by the plugin"].join(", "), () =>
+			assert.strictEqual(isSuspendedByTheme(lookup(owned), { role, calloutId }), expected),
+		);
+	}
 });

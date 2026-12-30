@@ -544,3 +544,25 @@ describe("the weight of a block rule on a site", () => {
 		}
 	});
 });
+
+describe("a border on the sides the user chose", () => {
+	const SIDES = ["top", "right", "bottom", "left"] as const;
+	const drawn = (chosen: readonly string[], site: WebBlockSite): string[] => {
+		const css = sheet([definition()], site, {
+			settings: ({ globalStyle }) => {
+				for (const side of SIDES) globalStyle.borderSides[side] = chosen.includes(side);
+			},
+		});
+		const all = parseRules(css).flatMap((rule) => rule.decls);
+		return all
+			.filter((line) => /^border(-(top|right|bottom|left))?:/.test(line))
+			.map((line) => line.split(" ")[0]!);
+	};
+	it("draws those sides and no other", () => {
+		for (const site of SITES) {
+			assert.deepStrictEqual(drawn([], site), []);
+			assert.deepStrictEqual(drawn(SIDES, site), ["border:"]);
+			for (const side of SIDES) assert.deepStrictEqual(drawn([side], site), ["border:", "border-" + side + ":"]);
+		}
+	});
+});

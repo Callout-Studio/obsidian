@@ -18,7 +18,7 @@ import assert from "node:assert";
 import { describe, it } from "node:test";
 import { MAX_DISPLAY_NAME } from "../src/utils/importEntry";
 import { type ValidationIssue } from "../src/utils/importIssue";
-import { validateIdString } from "../src/utils/importFieldChecks";
+import { fmt, validateIdString } from "../src/utils/importFieldChecks";
 import { validateImportPayload } from "../src/utils/importValidator";
 import { MAX_TAG_LENGTH } from "../src/constants";
 import { normalizeCalloutId } from "../src/utils/calloutId";
@@ -260,4 +260,39 @@ describe("validateImportPayload — a piped id is refused at the door", () => {
 			JSON.stringify(result.issues),
 		);
 	});
+});
+
+describe("fmt — a wrong value, as the report shows it", () => {
+	for (const [value, shown] of [
+		[null, "null"],
+		[undefined, "undefined"],
+		["a word", "a word"],
+		[12, "12"],
+		[false, "false"],
+		[{ a: 1 }, '{"a":1}'],
+		[() => 0, ""],
+	] as const) {
+		it(shown || "a function", () => assert.strictEqual(fmt(value), shown));
+	}
+
+	it("does not fail on a value that holds itself", () => {
+		const ring: Record<string, unknown> = {};
+		ring.ring = ring;
+		assert.strictEqual(fmt(ring), "object");
+	});
+});
+
+describe("which entry an issue is about", () => {
+	for (const [name, over, label] of [
+		["its id", { id: "a|b", displayName: "Named" }, "a|b"],
+		["its name, when it has no id", { id: "", displayName: "Named" }, "Named"],
+		["its name, when the id is not text", { id: 7, displayName: "Named" }, "Named"],
+		["its place in the file, when it has neither", { id: " ", displayName: 3 }, "#1"],
+	] as const) {
+		it(name, async () => {
+			const { issues } = await validateImportPayload([entry(over)], fakeRegistry());
+			assert.ok(issues.length > 0);
+			assert.deepStrictEqual([...new Set(issues.map((issue) => issue.entryLabel))], [label]);
+		});
+	}
 });
