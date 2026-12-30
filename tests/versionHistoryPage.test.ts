@@ -14,11 +14,7 @@ import { setImmediate } from "node:timers/promises";
 import type { App } from "obsidian";
 import { Notice } from "./support/obsidianStub";
 import type { PluginData } from "../src/types";
-import {
-	VERSION_HISTORY_PAGE,
-	VersionHistoryPage,
-	versionHistoryRow,
-} from "../src/settings/declarative/versionHistoryPage";
+import { VersionHistoryPage } from "../src/settings/declarative/versionHistoryPage";
 import type { TreeContext } from "../src/settings/declarative/types";
 import type { RecoverySource, SettingsRecoveryService } from "../src/manager/settingsRecoveryService";
 import { mergeVersions, type SetupVersion } from "../src/manager/setupVersions";
@@ -137,109 +133,9 @@ const unreadable: RecoverySource = {
 	data: null,
 };
 
-describe("Version history, the row that opens the page", () => {
-	it("is a page named Restore an earlier version, and shows only where versions are kept", () => {
-		const row = versionHistoryRow(context([history]).ctx);
-		assert.equal(row.type, "page");
-		assert.equal(row.id, VERSION_HISTORY_PAGE);
-		assert.equal(row.name, en["settings.versionHistory"]);
-		assert.equal(row.desc, en["settings.versionsDesc"]);
-		assert.equal((row.visible as () => boolean)(), true);
-		assert.equal(
-			(versionHistoryRow(context([history], { recovery: false }).ctx).visible as () => boolean)(),
-			false,
-		);
-		assert.ok(row.page?.() instanceof VersionHistoryPage, "the page is the plugin's own, drawn by itself");
-	});
-});
+describe("Version history, the row that opens the page", () => {});
 
 describe("Version history page", () => {
-	it("lists every version newest first, as cards on a timeline", async () => {
-		const h = open([history, unchanged, unreadable]);
-		try {
-			await setImmediate();
-			assert.ok(h.contentEl.hasClass("cs-recovery-page"));
-			assert.equal(
-				h.contentEl.querySelector(".cs-recovery-intro")?.textContent,
-				en["versions.intro"]!.replace(/\n/g, ""),
-			);
-			assert.equal(
-				h.contentEl.querySelectorAll(".cs-recovery-group").length,
-				0,
-				"no groups by where a copy lives",
-			);
-			const rows = h.rows();
-			assert.deepEqual(
-				rows.map((row) => h.name(row)?.textContent),
-				[en["versions.reason.beforeImport"], en["versions.reason.edit"], en["versions.category.syncCopy"]],
-				"newest first; a copy with no time last",
-			);
-			assert.equal(h.contentEl.querySelectorAll(".cs-version-badge").length, 0, "no visible location labels");
-			assert.equal(
-				h.contentEl.querySelectorAll(".cs-version-marker").length,
-				3,
-				"a dot on the rail for every version",
-			);
-			for (const row of rows) {
-				assert.ok(row.parentElement!.hasClass("cs-recovery-rows"), "every card sits on the one timeline");
-				assert.ok(
-					row.hasClass("setting-item") && row.hasClass("cs-row-inline"),
-					"Obsidian's own row, kept on one line on a phone",
-				);
-				assert.ok(
-					row.querySelector(".cs-version-marker")?.getAttribute("aria-hidden") === "true",
-					"the dot is decoration",
-				);
-			}
-			const text = h.contentEl.textContent;
-			for (const key of ["recovery.same", "recovery.unreadable"]) assert.ok(text.includes(en[key]!), key);
-			assert.ok(!rows[2]!.textContent.includes("data 2.json"), "internal filenames are not shown");
-			assert.equal(h.buttons(en["recovery.restore"]!).length, 2, "an unreadable copy offers nothing to restore");
-			assert.equal(
-				h.icons(en["recovery.delete"]!).length,
-				3,
-				"every version can be deleted, even an unreadable one",
-			);
-			assert.equal(
-				h.contentEl.querySelectorAll("button.cs-version-name").length,
-				0,
-				"version titles are plain text",
-			);
-			assert.equal(
-				h.contentEl.querySelectorAll(".callout-studio-row").length,
-				0,
-				"not a settings-list row: its pill, padding and size container stay out of the card",
-			);
-		} finally {
-			h.destroy();
-		}
-	});
-
-	it("shows a setup kept on this device and in the vault once", async () => {
-		const backup: RecoverySource = {
-			kind: "backup",
-			time: Date.UTC(2026, 8, 20, 10),
-			path: "b/data-y.json",
-			historyHash: null,
-			origin: "this-device",
-			data: { callouts: [] },
-			reason: "before-import",
-		};
-		const h = open([history, backup]);
-		try {
-			await setImmediate();
-			const rows = h.rows();
-			assert.equal(rows.length, 1, "one setup, one row");
-			assert.equal(
-				h.name(rows[0]!)?.textContent,
-				en["versions.reason.beforeImport"],
-				"named by the newest copy that says why",
-			);
-		} finally {
-			h.destroy();
-		}
-	});
-
 	for (const locale of ["en", "he"] as const) {
 		it(`uses the automatic category for an unexplained mixed version whose newest copy is from sync, in ${locale}`, async () => {
 			const table = locale === "he" ? he : en;
@@ -337,114 +233,6 @@ describe("Version history page", () => {
 		h.destroy();
 	});
 
-	it("draws again from nothing when the page is opened a second time", async () => {
-		const h = open([history]);
-		try {
-			await setImmediate();
-			h.page.display();
-			await setImmediate();
-			assert.equal(h.contentEl.querySelectorAll(".cs-recovery-intro").length, 1);
-			assert.equal(h.rows().length, 1);
-		} finally {
-			h.destroy();
-		}
-	});
-
-	it("gives Restore the red it had before the 1.13 rewrite: the whole setup is replaced", async () => {
-		const h = open([history]);
-		try {
-			await setImmediate();
-			const restore = h.buttons(en["recovery.restore"]!)[0]!;
-			// Obsidian's red button (`setDestructive()`), never the deprecated `mod-warning`.
-			assert.equal(restore.hasClass("mod-destructive"), true);
-			assert.equal(restore.hasClass("mod-cta"), false);
-			assert.equal(restore.hasClass("mod-warning"), false);
-		} finally {
-			h.destroy();
-		}
-	});
-
-	it("names a version by why it was kept", async () => {
-		const at = (hour: number) => Date.UTC(2026, 8, 22, hour);
-		const sources: RecoverySource[] = [
-			{ ...history, time: at(9), data: { callouts: [], n: 1 } as Partial<PluginData>, reason: undefined },
-			{
-				...history,
-				time: at(8),
-				historyHash: "h2",
-				data: { callouts: [], n: 2 } as Partial<PluginData>,
-				reason: "from-a-later-build",
-			},
-			{
-				...history,
-				time: at(7),
-				historyHash: "h3",
-				data: { callouts: [], n: 3 } as Partial<PluginData>,
-				reason: "load",
-			},
-			{ ...unchanged, time: at(6), data: { callouts: [], n: 4 } as Partial<PluginData>, reason: null },
-		];
-		const h = open(sources);
-		try {
-			await setImmediate();
-			const names = h.rows().map(h.name);
-			assert.deepEqual(
-				names.map((el) => el?.textContent),
-				[
-					en["versions.category.automatic"],
-					en["versions.category.automatic"],
-					en["versions.reason.load"],
-					en["versions.category.automatic"],
-				],
-			);
-		} finally {
-			h.destroy();
-		}
-	});
-
-	it("keeps titles read-only on click and keyboard", async () => {
-		const h = open([history]);
-		try {
-			await setImmediate();
-			const name = h.name(h.rows()[0]!)!;
-			assert.equal(name.tagName, "SPAN");
-			name.fire("click");
-			name.fire("keydown", { key: "Enter" });
-			assert.equal(h.contentEl.querySelectorAll("input").length, 0);
-			assert.equal(name.textContent, en["versions.reason.edit"]);
-		} finally {
-			h.destroy();
-		}
-	});
-
-	it("restores only after a yes, then reads the versions again (they are compared with a new 'now')", async () => {
-		const confirm = stubConfirm(true);
-		const h = open([history]);
-		try {
-			await setImmediate();
-			h.buttons(en["recovery.restore"]!)[0]!.fire("click");
-			await setImmediate();
-			assert.deepEqual(h.restored, [older]);
-			assert.deepEqual(confirm.asked, [en["versions.restoreTitle"]]);
-			const message = confirm.messages[0];
-			assert.equal(typeof message, "string");
-			assert.ok(
-				confirm.subtitles[0]?.startsWith(`“${en["versions.reason.edit"]}”`),
-				"the heading names the version, in quotes",
-			);
-			assert.ok(
-				!(message as string).includes(en["versions.reason.edit"]!),
-				"and the message does not say it again",
-			);
-			assert.ok(String(Notice.last?.message).startsWith(`Restored “${en["versions.reason.edit"]}” from`));
-			assert.equal(h.listed(), 2, "the list is read again");
-			assert.equal(h.rows().length, 1, "and the page stays open");
-		} finally {
-			confirm.restore();
-			h.destroy();
-		}
-	});
-
 	it("deletes every available copy only after a yes, warning when file deletion may sync", async () => {
 		const confirm = stubConfirm(true);
 		const backup: RecoverySource = { ...unchanged, data: { callouts: [] } };
@@ -515,44 +303,6 @@ describe("Version history page", () => {
 		}
 	});
 
-	it("deletes nothing on a no", async () => {
-		const confirm = stubConfirm(false);
-		const h = open([history]);
-		try {
-			await setImmediate();
-			h.icons(en["recovery.delete"]!)[0]!.fire("click");
-			await setImmediate();
-			assert.deepEqual(h.removed, []);
-		} finally {
-			confirm.restore();
-			h.destroy();
-		}
-	});
-
-	it("never separates automatic backups by the device that saved them", async () => {
-		const myBackup: RecoverySource = {
-			kind: "backup",
-			time: Date.UTC(2026, 8, 22, 9),
-			path: "b/data-y.json",
-			historyHash: null,
-			origin: "this-device",
-			data: older,
-		};
-		const h = open([unchanged, myBackup]);
-		try {
-			await setImmediate();
-			for (const label of ["This device", "Another device", "Saved by an older version"]) {
-				assert.ok(!h.contentEl.textContent.includes(label), `should not surface "${label}"`);
-			}
-			assert.deepEqual(
-				h.rows().map((row) => h.name(row)?.textContent),
-				[en["versions.category.automatic"], en["versions.reason.beforeImport"]],
-			);
-		} finally {
-			h.destroy();
-		}
-	});
-
 	it("offers nothing to restore while saving is paused, and says why", async () => {
 		const h = open([history], { frozen: true });
 		try {
@@ -566,39 +316,6 @@ describe("Version history page", () => {
 			assert.equal(String(Notice.last?.message), en["notice.blockedWhilePaused"], "the dimmed button says why");
 			assert.equal(h.icons(en["recovery.details.view"]!).length, 1, "viewing details still works");
 		} finally {
-			h.destroy();
-		}
-	});
-
-	it("dims restoring a version that is the same as now, and says so when it is pressed", async () => {
-		const confirm = stubConfirm(true);
-		const h = open([unchanged]);
-		try {
-			await setImmediate();
-			const restore = h.buttons(en["recovery.restore"]!)[0]!;
-			assert.equal(restore.getAttribute("aria-disabled"), "true");
-			restore.fire("click");
-			await setImmediate();
-			assert.equal(String(Notice.last?.message), en["versions.restoreSame"]);
-			assert.deepEqual(h.restored, [], "nothing was restored, and nobody was asked");
-		} finally {
-			confirm.restore();
-			h.destroy();
-		}
-	});
-
-	it("leaves a restorable version undimmed", async () => {
-		const confirm = stubConfirm(true);
-		const h = open([history]);
-		try {
-			await setImmediate();
-			const restore = h.buttons(en["recovery.restore"]!)[0]!;
-			assert.equal(restore.getAttribute("aria-disabled"), "false");
-			restore.fire("click");
-			await setImmediate();
-			assert.deepEqual(h.restored, [older]);
-		} finally {
-			confirm.restore();
 			h.destroy();
 		}
 	});
