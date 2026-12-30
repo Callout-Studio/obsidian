@@ -5,7 +5,7 @@
  */
 import { $, browser } from "@wdio/globals";
 import assert from "node:assert/strict";
-import { Key } from "webdriverio";
+import type { ChainablePromiseElement } from "webdriverio";
 import { closeWelcome } from "../support/firstLaunch";
 import { openNote, showNote } from "../support/notes";
 import {
@@ -16,6 +16,7 @@ import {
 	pressBoxReset,
 	pressSwitch,
 	rowCalled,
+	slideToEnd,
 } from "../support/settingsScreen";
 import { eventually, press, readTexts, story, text } from "../support/story";
 
@@ -71,14 +72,7 @@ async function readChanges(before: Looks): Promise<string[]> {
 	);
 }
 
-/** Move the slider of the row called `name` to its end, with the keyboard. */
-async function slideToEnd(name: string): Promise<void> {
-	const slider = $(rowCalled(name).replace(".//", "//")).$("input[type=range]");
-	await slider.scrollIntoView({ block: "center" });
-	await browser.execute((range: HTMLElement) => range.focus(), await slider);
-	await browser.keys(Key.End);
-}
-
+const rowOf = (name: string): ChainablePromiseElement => $(rowCalled(name).replace(".//", "//"));
 const pressReset = (name: string): Promise<void> => press($(`aria/${text("settings.resetAction")}: ${name}`));
 
 story("Global styling", () => {
@@ -87,7 +81,7 @@ story("Global styling", () => {
 		openPage(text(`settings.calloutType${role}`));
 	/** What moving the slider `name` changes; ↺ then takes it back. */
 	const slider = async (name: string, changes: string[]): Promise<void> => {
-		await slideToEnd(name);
+		await slideToEnd(rowOf(name));
 		await eventually(() => readChanges(before), changes);
 		await pressReset(name);
 		await eventually(() => readChanges(before), []);
@@ -116,7 +110,7 @@ story("Global styling", () => {
 			async () => (await readChanges(before)).some((change) => change.includes("borderTopWidth")),
 			true,
 		);
-		await slideToEnd(text("settings.borderWidth"));
+		await slideToEnd(rowOf(text("settings.borderWidth")));
 		await eventually(() => readNote().then(({ pill }) => pill["borderTopWidth"]), "4px");
 		assert.equal((await readNote()).block["borderTopWidth"], before.block["borderTopWidth"]);
 		await pressBoxReset(text("settings.border"));
@@ -125,7 +119,7 @@ story("Global styling", () => {
 	});
 
 	it("shows the same in the preview over the controls", async () => {
-		await slideToEnd(text("settings.borderRadius"));
+		await slideToEnd(rowOf(text("settings.borderRadius")));
 		await eventually(() => readLooks(PREVIEW).then(({ pill }) => pill["borderTopLeftRadius"]), "25px");
 		await pressReset(text("settings.borderRadius"));
 		await leavePage();
@@ -141,7 +135,7 @@ story("Global styling", () => {
 
 	it("gives the title of a heading more room, above and below alike", async () => {
 		await page("Heading");
-		await slideToEnd(text("settings.headingPadVertical"));
+		await slideToEnd(rowOf(text("settings.headingPadVertical")));
 		await eventually(async () => {
 			const { heading } = await readNote();
 			return (
@@ -164,7 +158,7 @@ story("Global styling", () => {
 
 	it("is still there after Obsidian starts again", async () => {
 		await page("Regular");
-		await slideToEnd(text("settings.borderRadius"));
+		await slideToEnd(rowOf(text("settings.borderRadius")));
 		await eventually(() => readChanges(before), ["block: borderTopLeftRadius 24px"]);
 		await browser.pause(1000);
 		await browser.switchToWindow((await browser.getWindowHandles())[0]!);

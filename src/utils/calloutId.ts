@@ -111,8 +111,9 @@ export const normalizeCalloutId = (raw: string): string =>
  */
 export const sanitizeCalloutIdInput = (raw: string): string =>
 	raw
+		.normalize("NFC")
 		.toLowerCase()
-		.replace(/[^\p{L}\p{N}\s-]/gu, "")
+		.replace(/[^\p{L}\p{M}\p{N}\s-]/gu, "")
 		.replace(/[\s-]+/g, " ")
 		.trim();
 

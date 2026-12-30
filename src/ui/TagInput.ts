@@ -34,6 +34,7 @@
 import { setIcon } from "obsidian";
 import { MAX_TAGS_COUNT } from "../constants";
 import { sanitizeCalloutIdInput } from "../utils/calloutId";
+import { captureMenuEscape } from "./menuEscape";
 import { t } from "../i18n";
 import { showNotice } from "./mascot/mascotNotices";
 
@@ -254,6 +255,18 @@ export class TagInput {
 
 		// Tags row (below input)
 		this.tagsRowEl = this.wrapperEl.createDiv({ cls: "cs-tag-row" });
+		// Escape goes from a pill back to the field. Obsidian hears it before the
+		// pill does, and would close the whole window with what was typed in it.
+		let releaseEscape = (): void => undefined;
+		this.tagsRowEl.addEventListener("focusin", () => {
+			releaseEscape();
+			releaseEscape = captureMenuEscape(
+				this.tagsRowEl,
+				() => this.tagsRowEl.contains(this.tagsRowEl.ownerDocument.activeElement),
+				() => this.inputEl.focus(),
+			);
+		});
+		this.tagsRowEl.addEventListener("focusout", () => releaseEscape());
 
 		// The message places (see the module comment).
 		this.noteEl = opts.noteEl ?? this.wrapperEl.createDiv();
@@ -637,7 +650,8 @@ export class TagInput {
 	 * - ← and → move to the neighbouring pill, in reading order: in a
 	 *   right-to-left language → goes to the previous one. Past the last pill
 	 *   focus returns to the field.
-	 * - ↑ jumps to the first pill; ↓ and Escape return to the field.
+	 * - ↑ jumps to the first pill; ↓ returns to the field, and so does Escape,
+	 *   which the constructor asks Obsidian for.
 	 */
 	private onPillKeydown(event: KeyboardEvent, tag: string): void {
 		const index = this.tags.indexOf(tag);
@@ -669,7 +683,6 @@ export class TagInput {
 				this.focusPill(0);
 				return;
 			case "ArrowDown":
-			case "Escape":
 				event.preventDefault();
 				this.inputEl.focus();
 				return;

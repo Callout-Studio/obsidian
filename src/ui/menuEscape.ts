@@ -24,7 +24,12 @@ export function registerMenuScopeHost(
 	};
 }
 
-/** Install only while open: popping restores the host's actual previous scope. */
+/**
+ * Install only while open: popping restores the host's actual previous scope.
+ * It is asked again at the key, so an Escape that finds it no longer open goes on
+ * to whoever is next. A pill that has the keyboard can leave the page without a
+ * word, for example.
+ */
 export function captureMenuEscape(root: HTMLElement, isOpen: () => boolean, close: () => void): () => void {
 	let host: MenuHost | undefined;
 	for (let node: Node | null = root; node && !host; node = node.parentNode) host = hosts.get(node);
@@ -33,6 +38,10 @@ export function captureMenuEscape(root: HTMLElement, isOpen: () => boolean, clos
 	const scope = new Scope(owner.parent);
 	scope.register([], "Escape", (ev): false | undefined => {
 		if (ev.isComposing) return undefined;
+		if (!isOpen()) {
+			release();
+			return undefined;
+		}
 		ev.preventDefault();
 		ev.stopPropagation();
 		close();

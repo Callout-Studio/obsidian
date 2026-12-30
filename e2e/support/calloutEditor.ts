@@ -57,6 +57,7 @@ export async function saveCallout(): Promise<void> {
 export async function addId(id: string): Promise<void> {
 	// Not typeInto: Backspace in the empty field would step onto the last ID.
 	await press($(`${EDITOR} .cs-tag-input-field`));
+	await browser.keys([Key.Ctrl, "a"]);
 	await browser.keys([...id, Key.Enter]);
 }
 
@@ -68,6 +69,13 @@ export async function removeId(id: string): Promise<void> {
 /** The IDs in the open editor. */
 export async function readIds(): Promise<string[]> {
 	return readTexts(`${EDITOR} .cs-tag-chip-text`);
+}
+
+/** What the IDs row says about them; "" when nothing. */
+export async function readIdMessage(): Promise<string> {
+	return (await readTexts(`${EDITOR} .cs-callout-ids-setting :is(.cs-tag-note > div, .setting-item-error)`))
+		.filter(Boolean)
+		.join("\n");
 }
 
 /** Wait until the editor is closed. After a question, the notes are written first. */
