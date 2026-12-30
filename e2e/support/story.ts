@@ -17,8 +17,13 @@ import { en } from "../../src/i18n/en";
  * errors, so a step can look fine after one.
  *
  * `only` leaves a story out where there is nothing to do: a phone has no right-click.
+ * `errors` are parts of those that belong to it: a story may break something on purpose.
  */
-export function story(name: string, steps: () => void, { only }: { only?: "computer" } = {}): void {
+export function story(
+	name: string,
+	steps: () => void,
+	{ only, errors = [] }: { only?: "computer"; errors?: string[] } = {},
+): void {
 	describe(name, function () {
 		this.bail(true);
 		if (only === "computer") {
@@ -30,7 +35,11 @@ export function story(name: string, steps: () => void, { only }: { only?: "compu
 		afterEach("nothing wrote an error to the console", async () => {
 			const lines = (await browser.getLogs("browser")) as { level: string; message: string }[];
 			assert.deepEqual(
-				lines.filter((line) => line.level === "SEVERE").map((line) => line.message),
+				lines
+					.filter(
+						({ level, message }) => level === "SEVERE" && !errors.some((part) => message.includes(part)),
+					)
+					.map(({ message }) => message),
 				[],
 			);
 		});

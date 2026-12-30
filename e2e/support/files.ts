@@ -3,9 +3,10 @@
  * from the computer, one the plugin offers to save, and those in the vault.
  */
 import { $, browser } from "@wdio/globals";
-import { mkdtemp, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, unlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { obsidianPage } from "wdio-obsidian-service";
 import { inMainWindow } from "./settingsScreen";
 
 /** A file as it was offered to the user to save. */
@@ -52,41 +53,30 @@ export async function readOfferedFile(act: () => Promise<void>): Promise<SavedFi
 	});
 }
 
-/** The path of `name` in the vault's folder of settings, `.obsidian`. */
-const inConfig = (name: string): string => `.obsidian/${name}`;
+/**
+ * Where `name` is on the disk, in the vault's folder of settings. The files in it are
+ * read and written from outside of Obsidian, as a sync service and the user do.
+ */
+const inConfig = (name: string): string => path.join(obsidianPage.getVaultPath(), ".obsidian", name);
 
 /** Write `contents` to `name` in the vault's folder of settings, with the folders it is in. */
 export async function writeConfigFile(name: string, contents: string): Promise<void> {
-	await inMainWindow(() =>
-		browser.executeObsidian(
-			async ({ app }, file, words) => {
-				await app.vault.adapter.mkdir(file.slice(0, file.lastIndexOf("/")));
-				await app.vault.adapter.write(file, words);
-			},
-			inConfig(name),
-			contents,
-		),
-	);
+	const file = inConfig(name);
+	await mkdir(path.dirname(file), { recursive: true });
+	await writeFile(file, contents);
 }
 
 /** What `name` in the vault's folder of settings holds; null while there is no such file. */
 export async function readConfigFile(name: string): Promise<string | null> {
-	return inMainWindow(() =>
-		browser.executeObsidian(
-			async ({ app }, file) =>
-				(await app.vault.adapter.exists(file)) ? await app.vault.adapter.read(file) : null,
-			inConfig(name),
-		),
-	);
+	return readFile(inConfig(name), "utf8").catch(() => null);
 }
 
-/** The names of the files in a folder inside the vault's folder of settings. */
+/** Take the file `name` out of the vault's folder of settings. */
+export async function deleteConfigFile(name: string): Promise<void> {
+	await unlink(inConfig(name));
+}
+
+/** The names in a folder inside the vault's folder of settings; none while there is no such folder. */
 export async function listConfigFolder(name: string): Promise<string[]> {
-	return inMainWindow(() =>
-		browser.executeObsidian(async ({ app }, folder) => {
-			if (!(await app.vault.adapter.exists(folder))) return [];
-			const { files } = await app.vault.adapter.list(folder);
-			return files.map((file) => file.slice(folder.length + 1));
-		}, inConfig(name)),
-	);
+	return readdir(inConfig(name)).catch(() => []);
 }
