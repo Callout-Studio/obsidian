@@ -2583,8 +2583,12 @@ body:not(.is-phone) .modal.callout-studio-editor-modal {
    field and grows with its rows to a cap; ui/listboxPopupLayout.ts lowers the
    caps and shifts it sideways (`--cs-dropdown-menu-*`) to keep it inside the
    window. Obsidian's `.suggestion-container` makes it a column that does not
-   scroll: the list inside does (`.cs-combobox-menu`, below). */
-.cs-combobox-popup.suggestion-container {
+   scroll: the list inside does (`.cs-combobox-menu`, below).
+
+   Up to 1.14 Obsidian lets a combobox on a phone grow to nearly the whole screen
+   (`.is-phone .combobox.suggestion-container`), which would push the search box and
+   the first rows out of the window. `.cs-combobox` in front is what outranks it. */
+.cs-combobox .cs-combobox-popup.suggestion-container {
 	top: calc(100% + 4px);
 	inset-inline-end: 0;
 	box-sizing: border-box;
@@ -2771,7 +2775,7 @@ body:not(.is-phone) .cs-command-field > .setting-item-control {
 
 /* A fixed 320px is most of a phone screen with the keyboard up. */
 @media (max-width: 600px) {
-	.cs-combobox-popup.suggestion-container {
+	.cs-combobox .cs-combobox-popup.suggestion-container {
 		max-height: min(50vh, var(--cs-combobox-menu-max-height, 320px));
 	}
 }
