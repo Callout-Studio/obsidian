@@ -182,6 +182,28 @@ story("A theme that styles callouts", () => {
 		await eventually(async () => (await readDrawn(".suggestion-item"))[0]?.startsWith("wide"), true);
 	});
 
+	it("does not offer them once that is switched off, and does not call their names free either", async () => {
+		const readOffers = async (words: string): Promise<string[]> => {
+			await writeAt("‸");
+			await browser.keys([...words]);
+			return settled(() => readDrawn(".suggestion-item"));
+		};
+		const pressBoth = async (): Promise<void> => {
+			await openSettings();
+			await openPage(text("settings.autocompleteAndMetadata"));
+			await pressSwitch(text("settings.suggestThemeCallouts"));
+			await pressSwitch(text("settings.suggestThemeMetadata"));
+			await closeSettings();
+		};
+		await pressBoth();
+		assert.deepEqual(await readOffers("> [!wav"), [text("autocomplete.createNew", { name: "wav" })]);
+		assert.equal((await readOffers("> [!recipe|wid"))[0]?.startsWith("wide"), false);
+		await writeAt("‸");
+		await browser.keys([..."> [!wave"]);
+		await eventually(() => readDrawn(".suggestion-item"), []);
+		await pressBoth();
+	});
+
 	it("is drawn anew when the theme changes on the disk", async () => {
 		await showNote(NOTE, "reading");
 		await writeTheme(THEME, `${CSS}\n.callout[data-callout="recipe"] .callout-title { color: rgb(1, 2, 3); }`);
