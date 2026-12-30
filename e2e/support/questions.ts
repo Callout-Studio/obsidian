@@ -3,17 +3,27 @@
  * question, and Update your notes?, which opens when a change to a callout reaches
  * what is written in the notes.
  */
-import { $ } from "@wdio/globals";
+import { $, $$, browser } from "@wdio/globals";
 import { press, readTexts, text } from "./story";
 
 /** The last one, as the window of the settings holds the windows that open over it. */
 const WINDOW = `(//*[contains(concat(@class, " "), "modal ")][.//*[contains(@class, "modal-title")][normalize-space()="${text("noteChanges.title")}"]])[last()]`;
 
+const countWindows = async (): Promise<number> => (await $$(".modal")).length;
+
+/** Tick the box called `name` in the question. */
+export async function tickQuestion(name: string): Promise<void> {
+	await press($(`.modal-button-container`).$(`label*=${name}`));
+}
+
 /** Answer the question on top with its button called `answer`. */
 export async function answerQuestion(answer: string): Promise<void> {
-	const button = $(`(//*[contains(concat(@class, " "), "modal ")])[last()]`).$(`button=${answer}`);
+	// In one path: the window before may still be on its way out, and would be remembered.
+	const button = $(`((//*[contains(concat(@class, " "), "modal ")])[last()]//button)[normalize-space()="${answer}"]`);
+	await button.waitForDisplayed();
+	const open = await countWindows();
 	await press(button);
-	await button.waitForExist({ reverse: true });
+	await browser.waitUntil(async () => (await countWindows()) < open, { timeoutMsg: "the question stays open" });
 }
 
 /** What the window says would change, and how far it reaches. */
