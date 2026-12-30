@@ -1,8 +1,11 @@
-# Prettier formats the plugin's TypeScript in src/ and tests/ and nothing else,
+# Prettier formats the plugin's TypeScript in src/, tests/ and e2e/ and nothing else,
 # whoever runs it: npm run format, the pre-commit hook, or an editor on save.
 /*
 !/src/
 !/tests/
+!/e2e/
+/e2e/.cache/
+/e2e/.plugin/
 *.json
 
 # Generated: the scripts that write them own their layout, and a reformat would

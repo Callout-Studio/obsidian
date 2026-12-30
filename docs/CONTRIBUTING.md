@@ -25,7 +25,14 @@ npm test        # every tests/*.test.ts, bundled by esbuild and run by node:test
 
 The suite covers the pure utilities, the registry, the CSS it generates, both editor surfaces, the public API and the repo's own rules. It runs in CI on pushes to `master` and on every PR, so a failure there is a failure here. `scripts/tsconfig.json` includes `tests/` as well as `src/`, so `npm run build` typechecks the suites too - a test that no longer compiles fails the build.
 
-What it deliberately cannot see is Obsidian: the DOM is a stand-in (`tests/support/fakeDom.ts`) and the `obsidian` module is a stub (`tests/support/obsidianStub.ts`). So anything that has to *look* right is still checked by hand - build, copy `main.js`, `manifest.json`, and `styles.css` into `<Vault>/.obsidian/plugins/callout-studio/`, and reload Obsidian.
+What it deliberately cannot see is Obsidian: the DOM is a stand-in (`tests/support/fakeDom.ts`) and the `obsidian` module is a stub (`tests/support/obsidianStub.ts`). The stories in `e2e/` test the plugin in the real app:
+
+```bash
+npm ci --prefix e2e       # once
+npm run test:obsidian
+```
+
+They download Obsidian into a folder of their own and do not touch the one you use. See [Stories in the real Obsidian](internals-docs/46-build-and-test.md#stories-in-the-real-obsidian). How something *looks* is still checked by hand - build, copy `main.js`, `manifest.json`, and `styles.css` into `<Vault>/.obsidian/plugins/callout-studio/`, and reload Obsidian.
 
 ## Reporting a bug
 
@@ -44,7 +51,7 @@ Describe the problem you're trying to solve rather than a finished spec. There's
 1. Fork the repo, branch off `master` (`feature/short-description` or `fix/short-description`).
 2. Make your change. [`docs/internals-docs/README.md`](internals-docs/README.md) is the architecture reference - read [03-plugin-lifecycle.md](internals-docs/03-plugin-lifecycle.md) and [08-css-generation.md](internals-docs/08-css-generation.md) for the registry → CSS injector → re-render loop before touching anything under `src/manager/`; a couple of real bugs here have come from missing one of those steps. It also has step-by-step checklists for adding a setting/command/callout field/icon source ([49-extending.md](internals-docs/49-extending.md)). [AGENTS.md](../AGENTS.md) is just the short entry point that links here.
 3. Run `npm run format`, `npm run lint`, `npm run build` and `npm test` before pushing. CI runs the same checks on every push and PR (formatting as the read-only `npm run format:check`), so anything that fails locally will fail there too. A `todo` entry in a suite is a known bug someone wrote down, not a test that's allowed to stay red.
-4. Add or extend a test where the change is testable without Obsidian - that's the first place a change is proved. Then check it in Obsidian too (see Setup above), and say how you tested it in the PR description; for anything visual that's the only signal a reviewer has.
+4. Add or extend a test where the change is testable without Obsidian, or a story in `e2e/` where it is about Obsidian - that's the first place a change is proved. Then check it in Obsidian too (see Setup above), and say how you tested it in the PR description; for anything visual that's the only signal a reviewer has.
 
 Keep PRs to one change. A fix bundled with an unrelated refactor just makes both harder to review. The Husky pre-commit hook in `scripts/hooks/pre-commit` also formats (Prettier) and lints staged files automatically, so most style issues get fixed or caught before you even push.
 

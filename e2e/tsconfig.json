@@ -1,0 +1,11 @@
+{
+	"extends": "../scripts/tsconfig.json",
+	"compilerOptions": {
+		"target": "ES2022",
+		"lib": ["DOM", "DOM.Iterable", "ES2023"],
+		"types": ["node", "@wdio/globals/types", "@wdio/mocha-framework", "wdio-obsidian-service"],
+		// One copy of Obsidian's typings, the plugin's own: src/types.ts adds to it.
+		"paths": { "obsidian": ["../node_modules/obsidian"] }
+	},
+	"include": ["**/*.ts", "**/*.mts", "../src/web/webAssets.d.ts"]
+}

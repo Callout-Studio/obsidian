@@ -147,8 +147,8 @@ registered in `ctx.rows`.
    [Settings controls](35-settings-controls.md).
 5. Test it with `DeclarativeHarness` (`tests/support/declarativeRenderer.ts`). It draws
    the tree the way Obsidian does, and it can also search it. If it depends on how
-   Obsidian draws, test it in
-   [every Obsidian the harness knows](46-build-and-test.md#more-than-one-obsidian).
+   Obsidian draws, test it in a
+   [story in the real Obsidian](46-build-and-test.md#stories-in-the-real-obsidian).
 
 ## Where the code is
 

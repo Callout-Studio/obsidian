@@ -11,14 +11,17 @@
  * out; a change in the registry drawing the page again on the next frame; the
  * looks each visit takes (the pack folder, and whether the vault is published,
  * which a phone does not take); and everything stopping when the plugin
- * unloads. And, as every Obsidian the harness can be, that what a visit
- * watches reaches the sub-pages: the mascot of an empty list, and Escape.
+ * unloads. And, as every Obsidian the harness can be, that Escape reaches a
+ * picker on a sub-page.
+ *
+ * How Obsidian really draws the pages, and the mascot of an empty list, is
+ * e2e/stories/settingsListsAndSearch.e2e.ts.
  */
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import type { App } from "obsidian";
 import { setDevice, type Device } from "./support/device";
-import { installFakeDom, type FakeElement, type FakeWindow } from "./support/fakeDom";
+import { installFakeDom, type FakeWindow } from "./support/fakeDom";
 import { DeclarativeHarness, searchSettings, type LooseDef } from "./support/declarativeRenderer";
 import { describeInEachObsidian } from "./support/eachObsidian";
 import { TestKeymap, TestScope } from "./support/fakeKeymap";
@@ -33,7 +36,7 @@ import { ICON_SOURCE_IDS } from "../src/icons/registry";
 import type { CalloutDefinition, IconPackId } from "../src/types";
 import { captureMenuEscape } from "../src/ui/menuEscape";
 
-const dom = installFakeDom();
+installFakeDom();
 
 // The language row watches its layout, which the fake DOM cannot; the style
 // pages' preview draws its static fallback, and says so once.
@@ -473,16 +476,6 @@ describe("the settings tab as a tree", () => {
 });
 
 describeInEachObsidian("what a visit watches, on the sub-pages", (obsidian) => {
-	const globals = globalThis as { createSvg?: unknown };
-	// The mascot is drawn only where Obsidian's `createSvg` is (ui/mascot/brushMascot.ts).
-	before(() => {
-		globals.createSvg = (tag: string, options?: unknown) =>
-			(globalThis as unknown as { createEl(tag: string, options?: unknown): FakeElement }).createEl(tag, options);
-	});
-	after(() => {
-		delete globals.createSvg;
-	});
-
 	/** The tab, open, with nothing of the user's in any list. */
 	function openTab() {
 		const made = fakePlugin();
@@ -497,30 +490,6 @@ describeInEachObsidian("what a visit watches, on the sub-pages", (obsidian) => {
 		tab.update();
 		return { tab, harness, keymap };
 	}
-
-	for (const page of ["callouts-mine", "palettes", "commands"]) {
-		it(`brings the mascot to the empty list of ${page}, and puts it away when the tab is left`, () => {
-			const { tab, harness } = openTab();
-			harness.openPage([page]);
-			dom.document.flushMutations();
-			const slot = harness.pageRootEl.querySelector<HTMLElement>(".cs-mascot-slot");
-			assert.ok(slot, "an empty list keeps a place for the mascot");
-			assert.equal(slot.querySelectorAll("svg").length, 1, "and the mascot is in it");
-			tab.hide();
-			assert.equal(slot.querySelectorAll("svg").length, 0);
-		});
-	}
-
-	it("brings the mascot to the next page opened in the same visit too", () => {
-		const { tab, harness } = openTab();
-		harness.openPage(["palettes"]);
-		dom.document.flushMutations();
-		harness.closePage();
-		harness.openPage(["commands"]);
-		dom.document.flushMutations();
-		assert.equal(harness.pageRootEl.querySelectorAll(".cs-mascot-slot svg").length, 1);
-		tab.hide();
-	});
 
 	it("gives Escape to a picker open on a sub-page, not to the settings window", () => {
 		const { tab, harness, keymap } = openTab();

@@ -1,0 +1,75 @@
+name: Real Obsidian
+
+# The stories in e2e/, in the oldest Obsidian the plugin supports and in the
+# newest. Apart from lint.yml, so that the fast checks stay fast.
+#
+# Every day too, because it is Obsidian that changes: the day after a new version
+# comes out, this says whether the plugin works in it. (GitHub stops a schedule
+# after 60 days without a commit. The Actions page has the button to start it again.)
+on:
+    push:
+        branches: [master]
+    pull_request:
+        branches: ["**"]
+    schedule:
+        - cron: "17 5 * * *"
+    workflow_dispatch:
+        inputs:
+            version:
+                description: 'Which Obsidian, as "app/installer". Empty: the oldest and the newest.'
+                default: ""
+
+permissions:
+    contents: read
+
+jobs:
+    stories:
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false # a fault in one version must not hide the others
+            matrix:
+                obsidian: ${{ fromJSON(inputs.version && format('["{0}"]', inputs.version) || '["earliest/earliest", "latest/latest"]') }}
+                device: [computer, phone]
+        env:
+            DISPLAY: ":99"
+
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 24.x
+                  cache: "npm"
+                  cache-dependency-path: |
+                      package-lock.json
+                      e2e/package-lock.json
+            - run: npm ci
+            - run: npm --prefix e2e ci
+            - run: npm --prefix e2e run lint
+
+            - name: Which Obsidian
+              id: obsidian
+              run: |
+                  oldest=$(jq -r .minAppVersion manifest.json)
+                  newest=$(curl -fsSL https://raw.githubusercontent.com/jesse-r-s-hines/wdio-obsidian-service/HEAD/obsidian-versions.json \
+                      | jq -r '[.versions[] | select(.isBeta == false)][-1].version')
+                  echo "versions=$oldest-$newest" >> "$GITHUB_OUTPUT"
+            - uses: actions/cache@v4
+              with:
+                  path: e2e/.cache
+                  key: obsidian-${{ matrix.obsidian }}-${{ steps.obsidian.outputs.versions }}
+
+            # Obsidian needs a screen, and a window manager for its second window.
+            - name: Start a screen
+              run: |
+                  sudo apt-get update -q
+                  sudo apt-get install -yq xvfb herbstluftwm
+                  Xvfb "$DISPLAY" -screen 0 1600x1200x24 +extension GLX -noreset &
+                  sleep 1
+                  herbstluftwm &
+                  sleep 1
+                  herbstclient rule floating=on # windows as large as Obsidian makes them
+
+            - run: npm run test:obsidian
+              env:
+                  OBSIDIAN_VERSIONS: ${{ matrix.obsidian }}
+                  OBSIDIAN_DEVICES: ${{ matrix.device }}

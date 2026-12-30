@@ -897,10 +897,12 @@ describe("AGENTS.md describes the checks that exist", () => {
 	});
 
 	it("still says what the suite cannot see", () => {
-		// The manual pass is not superstition — the DOM is a stand-in and
-		// `obsidian` is a stub, so nothing here can tell whether a callout
-		// *looks* right. Dropping that sentence would trade one wrong
-		// instruction for another.
-		assert.ok(doc.includes("reload Obsidian"), "AGENTS.md no longer tells anyone to check the result in Obsidian");
+		// The DOM is a stand-in and `obsidian` is a stub, so a green run here says
+		// nothing about the real app. The stories in e2e/ do, and only for whoever
+		// knows they are there.
+		assert.ok(
+			doc.includes("npm run test:obsidian"),
+			"AGENTS.md no longer says that the stories in e2e/ test what depends on Obsidian",
+		);
 	});
 });
