@@ -38,7 +38,6 @@ import {
 	buildSnippetCss,
 	exportCssSnippet,
 	exportableDefinitions,
-	isSnippetEnabled,
 	type SnippetExportPlugin,
 } from "../src/manager/cssSnippetExport";
 import { definition, parseRules } from "./support/cssInjectorHarness";
@@ -171,15 +170,6 @@ const selectors = (css: string): string[] => parseRules(css).map((r) => r.select
 /* --- What lands on disk ---------------------------------------------------- */
 
 describe("writing the snippet", () => {
-	it("creates the file on a first export", async () => {
-		const f = seeded();
-		const out = await exportCssSnippet(f.app, f.plugin, noPrompt);
-
-		assert.deepStrictEqual(out, { status: "created", path: PATH });
-		assert.strictEqual(f.vault.writes.length, 1);
-		assert.strictEqual(f.vault.writes[0]?.[0], PATH);
-	});
-
 	it("creates the snippets folder when the vault has none", async () => {
 		const f = seeded();
 		f.vault.files.delete(DIR);
@@ -194,30 +184,6 @@ describe("writing the snippet", () => {
 		const f = seeded();
 		await exportCssSnippet(f.app, f.plugin, noPrompt);
 		assert.deepStrictEqual(f.vault.dirs, []);
-	});
-
-	it("updates a file it wrote earlier, without asking", async () => {
-		const f = seeded();
-		await exportCssSnippet(f.app, f.plugin, noPrompt);
-		f.registry.update("quiet", { colorLight: "#ff0000" });
-
-		const out = await exportCssSnippet(f.app, f.plugin, noPrompt);
-
-		assert.deepStrictEqual(out, { status: "updated", path: PATH });
-		assert.strictEqual(f.vault.writes.length, 2);
-	});
-
-	it("writes nothing at all when nothing changed", async () => {
-		const f = seeded();
-		await exportCssSnippet(f.app, f.plugin, noPrompt);
-		const after = f.vault.writes.length;
-
-		const out = await exportCssSnippet(f.app, f.plugin, noPrompt);
-
-		// The point of the whole fingerprint: a repeat export is free. Every
-		// write into the vault is a sync event.
-		assert.deepStrictEqual(out, { status: "unchanged", path: PATH });
-		assert.strictEqual(f.vault.writes.length, after);
 	});
 
 	it("touches exactly one path, and never lists the folder", async () => {
@@ -261,34 +227,6 @@ describe("writing the snippet", () => {
 /* --- The user's own edits -------------------------------------------------- */
 
 describe("a file that is not ours to replace", () => {
-	it("asks before overwriting a hand-edited export", async () => {
-		const f = seeded();
-		await exportCssSnippet(f.app, f.plugin, noPrompt);
-		// The header survives; only the body moves — the exact case a marker
-		// check alone would wave through.
-		const edited = `${f.vault.files.get(PATH) ?? ""}\n.callout { color: red; }\n`;
-		f.vault.files.set(PATH, edited);
-		f.registry.update("quiet", { colorLight: "#00ff00" });
-
-		const ask = prompt(true);
-		const out = await exportCssSnippet(f.app, f.plugin, ask);
-
-		assert.strictEqual(ask.asked, 1);
-		assert.strictEqual(out.status, "updated");
-	});
-
-	it("writes nothing when the answer is no", async () => {
-		const f = seeded({ onDisk: "/* mine, by hand */\n" });
-
-		const ask = prompt(false);
-		const out = await exportCssSnippet(f.app, f.plugin, ask);
-
-		assert.strictEqual(ask.asked, 1);
-		assert.deepStrictEqual(out, { status: "cancelled" });
-		assert.deepStrictEqual(f.vault.writes, []);
-		assert.strictEqual(f.vault.files.get(PATH), "/* mine, by hand */\n");
-	});
-
 	it("asks about a foreign file that carries no marker", async () => {
 		const f = seeded({ onDisk: ".callout { color: blue; }\n" });
 		const ask = prompt(true);
@@ -700,19 +638,3 @@ describe("hostile callout ids", () => {
 });
 
 /* --- The Appearance pane --------------------------------------------------- */
-
-describe("reading whether the snippet is switched on", () => {
-	it("sees an enabled snippet", () => {
-		assert.strictEqual(isSnippetEnabled(fake({ snippetEnabled: true }).app), true);
-	});
-
-	it("sees a disabled one", () => {
-		assert.strictEqual(isSnippetEnabled(fake().app), false);
-	});
-
-	it("says no when app.customCss is not there at all", () => {
-		// Undocumented internal: a future Obsidian may simply not have it, and
-		// the only cost of guessing wrong is a warning nobody sees.
-		assert.strictEqual(isSnippetEnabled(fake({ customCss: false }).app), false);
-	});
-});

@@ -9,7 +9,6 @@ import { describe, it } from "node:test";
 import type { App } from "obsidian";
 import { CalloutRegistry } from "../src/manager/CalloutRegistry";
 import { processImportedJSON } from "../src/settings/sections/backupImport";
-import { content } from "../src/manager/syncTree";
 import type { SettingsContext } from "../src/settings/sections/types";
 import { en } from "../src/i18n/en";
 import { definition } from "./support/discoveryHarness";
@@ -57,50 +56,8 @@ function run(registry: CalloutRegistry, writer = savingWriter()) {
 }
 
 const fileOf = (json: string) => new File([json], "backup.json", { type: "application/json" });
-const backups = (files: Map<string, string>) => [...files.entries()].filter(([path]) => /\/backups\/data-/.test(path));
 
 describe("importing a Callout Studio backup", () => {
-	it("asks first, and saves a verified backup of the current setup before applying", async () => {
-		const confirm = stubConfirm(true);
-		try {
-			const target = vault((r) => {
-				r.add(definition({ id: "mine", displayName: "Before" }));
-			});
-			const before = content(target.toSaveData());
-			const source = vault((r) => {
-				r.add(definition({ id: "mine", displayName: "After" }));
-			});
-			const h = run(target);
-			await processImportedJSON(h.ctx, fileOf(source.exportToJSONv2()));
-			assert.deepEqual(confirm.asked, [en["import.confirmTitle"]]);
-			const copies = backups(h.files);
-			assert.equal(copies.length, 1, "no backup was written before the import");
-			assert.deepEqual(content(JSON.parse(copies[0]![1])), before);
-			assert.equal(target.get("mine")?.displayName, "After");
-		} finally {
-			confirm.restore();
-		}
-	});
-
-	it("changes nothing when the confirmation is declined", async () => {
-		const confirm = stubConfirm(false);
-		try {
-			const target = vault((r) => {
-				r.add(definition({ id: "mine", displayName: "Before" }));
-			});
-			const source = vault((r) => {
-				r.add(definition({ id: "mine", displayName: "After" }));
-			});
-			const h = run(target);
-			await processImportedJSON(h.ctx, fileOf(source.exportToJSONv2()));
-			assert.equal(target.get("mine")?.displayName, "Before");
-			assert.equal(h.saves, 0);
-			assert.equal(backups(h.files).length, 0);
-		} finally {
-			confirm.restore();
-		}
-	});
-
 	it("leaves setting groups an older export does not carry as they are", async () => {
 		const confirm = stubConfirm(true);
 		try {

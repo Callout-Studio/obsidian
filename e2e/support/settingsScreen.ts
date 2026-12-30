@@ -111,6 +111,12 @@ export async function readBox(name: string): Promise<string[]> {
 		.map((row) => row.getText());
 }
 
+/** Press the button of the row called `name`, in the window on top when several have one. */
+export async function pressRowButton(name: string): Promise<void> {
+	const row = `//*[contains(@class, "setting-item-name")][starts-with(normalize-space(), "${name}")]/ancestor::*[contains(concat(@class, " "), "setting-item ")][1]`;
+	await press($(`(${row}//button)[last()]`));
+}
+
 /** Press the button called `button` on the row called `row`, in the box under the heading `name`. */
 export async function pressInBox(name: string, row: string, button: string): Promise<void> {
 	await press(box(name).$(rowCalled(row)).$(`aria/${button}`));
