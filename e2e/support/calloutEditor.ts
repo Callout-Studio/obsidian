@@ -42,9 +42,9 @@ export async function cancelCallout(): Promise<void> {
 	await $(EDITOR).waitForExist({ reverse: true });
 }
 
-/** Open the Color list, search it for `color`, and press it. */
-export async function pickColor(color: string): Promise<void> {
-	await chooseByTyping($(`${EDITOR} .cs-palette-combobox`), color);
+/** Open the Color list, search it for `words`, and press the row called `name`. */
+export async function pickColor(words: string, name = words): Promise<void> {
+	await chooseByTyping($(`${EDITOR} .cs-palette-combobox`), words, name);
 }
 
 /** Press the window's main button, and wait until it closes. */

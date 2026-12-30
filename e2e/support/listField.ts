@@ -10,7 +10,8 @@ import { press, typeInto } from "./story";
 export async function chooseByTyping(host: ChainablePromiseElement, words: string, name = words): Promise<void> {
 	await press(host.$(".cs-dropdown-field"));
 	await typeInto(host.$("input"), words);
-	await press(host.$(`.//*[@role="option"][descendant-or-self::*[normalize-space()="${name}"]]`));
+	const quote = name.includes('"') ? "'" : '"';
+	await press(host.$(`.//*[@role="option"][descendant-or-self::*[normalize-space()=${quote}${name}${quote}]]`));
 }
 
 /** Open the field in `host` that has no search, and press the choice called `name` in its menu. */

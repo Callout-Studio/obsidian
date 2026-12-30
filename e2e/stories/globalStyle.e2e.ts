@@ -20,7 +20,7 @@ import {
 	rowCalled,
 	slideToEnd,
 } from "../support/settingsScreen";
-import { eventually, press, readTexts, story, text } from "../support/story";
+import { eventually, isPhone, press, readTexts, story, text } from "../support/story";
 
 const NOTE = "> [!note] Block\n> text\n\nWords\n\n## [!tip] Heading\n\nWords [!info]{pill} words";
 const NOW = ".markdown-reading-view";
@@ -124,6 +124,20 @@ story("Global styling", () => {
 		await slideToEnd(rowOf(text("settings.borderRadius")));
 		await eventually(() => readLooks(PREVIEW).then(({ pill }) => pill["borderTopLeftRadius"]), "25px");
 		await pressReset(text("settings.borderRadius"));
+		await leavePage();
+	});
+
+	it("keeps the preview in sight on a computer while the page is scrolled", async () => {
+		await page("Regular");
+		await rowOf(text("settings.contentScale")).scrollIntoView({ block: "end" });
+		const inSight = (): Promise<boolean> =>
+			browser.execute((selector) => {
+				const preview = document.querySelector(`${selector} .callout`)!;
+				const { left, top, width, height } = preview.getBoundingClientRect();
+				return preview.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+			}, PREVIEW);
+		// A phone has no room for it, so there it goes with the page.
+		await eventually(inSight, !(await isPhone()));
 		await leavePage();
 	});
 
