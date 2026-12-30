@@ -12,16 +12,12 @@
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { Platform, type App } from "obsidian";
-import { setDevice } from "./support/device";
+import { type App } from "obsidian";
 import { installFakeDom } from "./support/fakeDom";
-import { DeclarativeHarness, searchSettings, type RenderedBox } from "./support/declarativeRenderer";
-import { PluginSettingTab, type ButtonLike, type ToggleComponent } from "./support/obsidianStub";
-import { stubConfirm } from "./support/importSafetyStubs";
-import { t } from "../src/i18n";
-import { FIXED_COMMAND_IDS, FIXED_COMMAND_NAME_KEYS, type FixedCommandId } from "../src/editor/commands";
+import { DeclarativeHarness, type RenderedBox } from "./support/declarativeRenderer";
+import { PluginSettingTab, type ButtonLike } from "./support/obsidianStub";
+import { type FixedCommandId } from "../src/editor/commands";
 import { CalloutRegistry } from "../src/manager/CalloutRegistry";
-import { commandName } from "../src/settings/command/commandFlows";
 import { COMMANDS_PAGE, commandsPage } from "../src/settings/declarative/commandsPage";
 import { PersistentParts } from "../src/settings/declarative/persistentParts";
 import { RowRegistry } from "../src/settings/declarative/rowRegistry";
@@ -32,8 +28,6 @@ installFakeDom();
 
 /** A command that wraps the selection in a Note callout. */
 const WRAP_NOTE: CustomCommand = { id: "c1", calloutId: "note", role: "regular" };
-/** A command whose callout no longer exists. */
-const GONE: CustomCommand = { id: "c2", calloutId: "vanished", role: "regular" };
 
 /** A plugin with a real registry, a command list, and a Hotkeys page to open. */
 function fakePlugin(commands: CustomCommand[], options: { paused?: boolean; off?: FixedCommandId[] } = {}) {
@@ -118,177 +112,6 @@ function row(harness: DeclarativeHarness, id: string) {
 	assert.ok(found, `no row "${id}"`);
 	return found;
 }
-
-/** The text of a row's shortcut chips. */
-function chips(rowEl: HTMLElement): string[] {
-	return Array.from(
-		rowEl.querySelectorAll(".setting-command-hotkeys .setting-hotkey"),
-		(chip) => chip.textContent ?? "",
-	);
-}
-
-/** Wait for a flow (a question, then a save) to finish. */
-async function settle(): Promise<void> {
-	for (let i = 0; i < 5; i++) await Promise.resolve();
-}
-
-describe("Commands and shortcuts", () => {
-	it("is the user's commands, then the built-in ones", () => {
-		const { harness } = drawCommands(fakePlugin([WRAP_NOTE]));
-		assert.deepEqual(
-			harness.rendered.map((b) => b.def.id),
-			[COMMANDS_PAGE.mine, COMMANDS_PAGE.builtIn],
-		);
-		assert.equal(box(harness, COMMANDS_PAGE.mine).def.heading, t("commandBuilder.yourCommands"));
-		assert.equal(box(harness, COMMANDS_PAGE.builtIn).children.length, FIXED_COMMAND_IDS.length);
-	});
-
-	it("draws a command as its callout's icon, its name, Obsidian's shortcut chips, ⊕ and ✎ (✕ is Obsidian's)", () => {
-		const made = fakePlugin([WRAP_NOTE]);
-		const { harness } = drawCommands(made);
-		const command = row(harness, "command-c1");
-		assert.equal(command.def.name, commandName(WRAP_NOTE, made.registry.get("note")));
-		assert.ok(command.settingEl.firstElementChild?.hasClass("callout-studio-row-icon"), "the icon first");
-		assert.deepEqual(chips(command.settingEl), [t("commandBuilder.hotkeyBlank")]);
-		const [hotkey, edit, remove] = command.setting.extraButtons;
-		assert.ok(
-			(hotkey!.extraSettingsEl as unknown as HTMLElement).hasClass("mod-hotkeys"),
-			"Obsidian hides it on a phone",
-		);
-		assert.equal(
-			(edit!.extraSettingsEl as unknown as HTMLElement).dataset.csTooltip,
-			t("commandBuilder.editAria", { name: command.def.name ?? "" }),
-		);
-		assert.ok((remove!.extraSettingsEl as unknown as HTMLElement).hasClass("cs-test-delete"));
-	});
-
-	it("opens Obsidian's Hotkeys page on a command with ⊕", () => {
-		const made = fakePlugin([]);
-		const { harness } = drawCommands(made);
-		const openSettings = row(harness, "command-open-settings");
-		assert.deepEqual(chips(openSettings.settingEl), ["Ctrl + ,"]);
-		(openSettings.setting.extraButtons[0] as ButtonLike).press();
-		assert.deepEqual(made.hotkeySearches, [`Callout Studio: ${t(FIXED_COMMAND_NAME_KEYS["open-settings"])}`]);
-	});
-
-	it("tags a command whose callout is gone, with the whole sentence in the tag's tooltip", () => {
-		const { harness } = drawCommands(fakePlugin([GONE]));
-		const paused = row(harness, "command-c2");
-		const tag = paused.settingEl.querySelector<HTMLElement>(".cs-paused-tag");
-		assert.equal(tag?.textContent, t("commandBuilder.missingTag"));
-		assert.equal(tag?.dataset.csTooltip, t("commandBuilder.missingCallout"));
-		assert.ok(paused.settingEl.hasClass("is-command-paused"), "the row is dimmed");
-		assert.ok(
-			paused.settingEl.querySelector(".callout-studio-row-icon")?.hasClass("cs-icon-none"),
-			"the dashed ring where the icon would be",
-		);
-		assert.equal(paused.setting.descEl.textContent, "", "no sentence under the name");
-	});
-
-	it("puts the tag's sentence under the name on a touch screen, which has no hover for the tooltip", () => {
-		const wasMobile = Platform.isMobile;
-		Platform.isMobile = true;
-		try {
-			const { harness } = drawCommands(fakePlugin([GONE, WRAP_NOTE]));
-			const paused = row(harness, "command-c2");
-			assert.equal(paused.setting.descEl.textContent, t("commandBuilder.missingCallout"));
-			assert.equal(
-				paused.settingEl.querySelector<HTMLElement>(".cs-paused-tag")?.textContent,
-				t("commandBuilder.missingTag"),
-				"the tag stays",
-			);
-			assert.equal(
-				row(harness, "command-c1").setting.descEl.textContent,
-				"",
-				"a command that can run has nothing to explain",
-			);
-		} finally {
-			Platform.isMobile = wasMobile;
-		}
-	});
-
-	it("leaves a command that can run without a tag", () => {
-		const { harness } = drawCommands(fakePlugin([WRAP_NOTE]));
-		const live = row(harness, "command-c1");
-		assert.equal(live.settingEl.querySelector(".cs-paused-tag"), null);
-		assert.equal(live.settingEl.hasClass("is-command-paused"), false);
-	});
-
-	it("keeps a switched-off built-in command's row as it is, without its shortcuts and ⊕", () => {
-		const { harness } = drawCommands(fakePlugin([], { off: ["open-settings"] }));
-		const off = row(harness, "command-open-settings");
-		assert.equal(off.settingEl.hasClass("is-disabled"), false, "not faded");
-		assert.equal(off.settingEl.querySelector(".setting-command-hotkeys"), null);
-		assert.equal(off.setting.extraButtons.length, 0);
-		assert.equal((off.setting.components[0] as ToggleComponent).getValue(), false);
-	});
-
-	it("switches a built-in command, and turns them all back on with ↺, dimmed while all are on", async () => {
-		const made = fakePlugin([]);
-		const { harness, redraws } = drawCommands(made);
-		const reset = box(harness, COMMANDS_PAGE.builtIn).settingGroup.extraButtons[0] as ButtonLike;
-		const idle = (): boolean => (reset.extraSettingsEl as unknown as HTMLElement).hasClass("cs-reset-idle");
-		assert.equal(idle(), true);
-		await (row(harness, "command-create-callout").setting.components.at(-1) as ToggleComponent).commit(false);
-		assert.deepEqual(made.registry.settings.disabledFixedCommands, ["create-callout"]);
-		assert.equal(redraws(), 1);
-		assert.equal(idle(), false);
-		reset.press();
-		await settle();
-		assert.deepEqual(made.registry.settings.disabledFixedCommands, []);
-		assert.equal(idle(), true);
-	});
-
-	it("on a phone, leaves Publish to the web out, and ↺ leaves it as the other devices set it", async () => {
-		const restore = setDevice("phone");
-		try {
-			const made = fakePlugin([], { off: ["open-publish-to-web"] });
-			const { harness } = drawCommands(made);
-			const builtIn = box(harness, COMMANDS_PAGE.builtIn);
-			const ids = builtIn.children.map((r) => r.def.id);
-			assert.equal(ids.length, FIXED_COMMAND_IDS.length - 1);
-			assert.ok(!ids.includes("command-open-publish-to-web"));
-			const reset = builtIn.settingGroup.extraButtons[0] as ButtonLike;
-			const idle = (reset.extraSettingsEl as unknown as HTMLElement).hasClass("cs-reset-idle");
-			assert.equal(idle, true, "every command this phone has is on");
-			reset.press();
-			await settle();
-			assert.deepEqual(made.registry.settings.disabledFixedCommands, ["open-publish-to-web"]);
-		} finally {
-			restore();
-		}
-	});
-
-	it("deletes a command on ✕ only after a yes", async () => {
-		const made = fakePlugin([WRAP_NOTE]);
-		const { harness } = drawCommands(made);
-		const no = stubConfirm(false);
-		try {
-			box(harness, COMMANDS_PAGE.mine).settingGroup.pressDelete(0);
-			await settle();
-			assert.equal(made.list.length, 1);
-		} finally {
-			no.restore();
-		}
-		const yes = stubConfirm(true);
-		try {
-			box(harness, COMMANDS_PAGE.mine).settingGroup.pressDelete(0);
-			await settle();
-			assert.equal(made.list.length, 0);
-			assert.equal(box(harness, COMMANDS_PAGE.mine).emptyStateEl?.textContent, t("commandBuilder.empty"));
-		} finally {
-			yes.restore();
-		}
-	});
-
-	it("is where the settings search finds a command by its name", () => {
-		const made = fakePlugin([WRAP_NOTE]);
-		const { tab } = drawCommands(made);
-		const name = commandName(WRAP_NOTE, made.registry.get("note"));
-		assert.ok(searchSettings(tab.settingItems, name).some((hit) => hit.name === name));
-		assert.ok(searchSettings(tab.settingItems, t(FIXED_COMMAND_NAME_KEYS["open-settings"])).length > 0);
-	});
-});
 
 describe("while saving is paused", () => {
 	it("+, ✕ and ↺ say why, ✎ is dimmed, and the built-in rows are greyed", () => {

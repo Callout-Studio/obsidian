@@ -183,7 +183,6 @@ export const fr: Record<string, string> = {
 	"commandBuilder.yourCommands": "Vos commandes",
 	"commandBuilder.newCommand": "Nouvelle commande",
 	"commandBuilder.empty": "Aucune commande personnalisée pour l'instant.",
-	"commandBuilder.unknownCommand": "cette commande",
 	"commandBuilder.editAria": "Modifier {{name}}",
 	"commandBuilder.deleteConfirm": "Tout raccourci qui lui est attribué cessera de fonctionner.",
 	"commandBuilder.newTitle": "Nouvelle commande",
@@ -278,8 +277,6 @@ export const fr: Record<string, string> = {
 	"notice.autocompleteOnAgain":
 		"La saisie semi-automatique est de nouveau activée. Pour la désactiver, ouvrez Paramètres → Callout Studio → {{page}} et désactivez « {{setting}} ».",
 	"notice.openHotkeysFailed": "Impossible d'ouvrir les paramètres de raccourcis d'Obsidian.",
-	"notice.filterHotkeysFailed":
-		"Les raccourcis Obsidian ont été ouverts, mais le filtre Callout Studio n'a pas pu être appliqué.",
 
 	"editor.editCallout": "Modifier le callout",
 	"editor.newCallout": "Nouveau callout",

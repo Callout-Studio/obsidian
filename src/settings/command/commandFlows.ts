@@ -33,11 +33,11 @@ export interface CommandBuilderHost extends CalloutEditorPlugin {
 }
 
 /**
- * A command's name on screen: what it does to which callout, or the callout's
- * id when that callout no longer exists.
+ * A command's name on screen: what it does to which callout. A callout that no
+ * longer exists is called by its ID.
  */
 export function commandName(command: CustomCommand, def: CalloutDefinition | undefined): string {
-	return def ? describeCommand(command, def) : command.calloutId;
+	return describeCommand(command, def?.displayName ?? command.calloutId);
 }
 
 /**
@@ -78,8 +78,7 @@ export async function editCommand(app: App, host: CommandBuilderHost, command: C
 
 /** Delete `command` once the user confirms. */
 export async function deleteCommand(app: App, host: CommandBuilderHost, command: CustomCommand): Promise<boolean> {
-	const def = host.registry.get(command.calloutId);
-	const name = def ? describeCommand(command, def) : t("commandBuilder.unknownCommand");
+	const name = commandName(command, host.registry.get(command.calloutId));
 	const ok = await new ConfirmModal(app, t("confirm.titleDeleteCommand"), t("commandBuilder.deleteConfirm"))
 		.withMascot(t("confirm.subtitleName", { name }))
 		.confirm();

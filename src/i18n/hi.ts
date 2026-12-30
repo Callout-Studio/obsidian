@@ -179,7 +179,6 @@ export const hi: Record<string, string> = {
 	"commandBuilder.yourCommands": "आपके कमांड",
 	"commandBuilder.newCommand": "नया कमांड",
 	"commandBuilder.empty": "अभी तक कोई कस्टम कमांड नहीं है।",
-	"commandBuilder.unknownCommand": "यह कमांड",
 	"commandBuilder.editAria": "{{name}} संपादित करें",
 	"commandBuilder.deleteConfirm": "इसे सौंपा गया कोई भी शॉर्टकट काम करना बंद कर देगा।",
 	"commandBuilder.newTitle": "नया कमांड",
@@ -272,7 +271,6 @@ export const hi: Record<string, string> = {
 	"notice.autocompleteOnAgain":
 		'ऑटोकम्प्लीट फिर से चालू है। इसे बंद करने के लिए सेटिंग्स → Callout Studio → {{page}} खोलें और "{{setting}}" बंद करें।',
 	"notice.openHotkeysFailed": "Obsidian हॉटकी सेटिंग नहीं खुल सकी।",
-	"notice.filterHotkeysFailed": "Obsidian हॉटकी खुल गई, लेकिन Callout Studio फ़िल्टर लागू नहीं हो सका।",
 
 	"editor.editCallout": "callout संपादित करें",
 	"editor.newCallout": "नया callout",

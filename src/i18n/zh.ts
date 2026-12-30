@@ -231,7 +231,6 @@ export const zh: Record<string, string> = {
 	"commandBuilder.yourCommands": "您的命令",
 	"commandBuilder.newCommand": "新建命令",
 	"commandBuilder.empty": "还没有自定义命令。",
-	"commandBuilder.unknownCommand": "此命令",
 	"commandBuilder.editAria": "编辑 {{name}}",
 	"commandBuilder.deleteConfirm": "分配给它的所有快捷键都将失效。",
 	"commandBuilder.newTitle": "新建命令",
@@ -321,7 +320,6 @@ export const zh: Record<string, string> = {
 	"notice.autocompleteOnAgain":
 		"自动补全已重新开启。如需关闭，请打开设置 → Callout Studio → {{page}}，然后关闭“{{setting}}”。",
 	"notice.openHotkeysFailed": "无法打开 Obsidian 快捷键设置。",
-	"notice.filterHotkeysFailed": "已打开 Obsidian 快捷键，但无法应用 Callout Studio 过滤器。",
 
 	"editor.editCallout": "编辑 callout",
 	"editor.newCallout": "新建 callout",

@@ -260,7 +260,7 @@ export class CommandEditorModal extends Modal {
 		if (this.role !== "heading") this.headingRow?.dropdown.close();
 
 		const def = this.host.registry.get(this.calloutId);
-		this.previewValue?.setValue(def ? describeCommand(this.draft(), def) : "—");
+		this.previewValue?.setValue(def ? describeCommand(this.draft(), def.displayName) : "—");
 		this.previewSetting?.setErrorMessage(this.isDuplicate() ? t("commandBuilder.duplicate") : null);
 
 		if (this.saveBtnEl) paintBlocked(this.saveBtnEl, this.saveBlockedReason());

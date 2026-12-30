@@ -247,7 +247,6 @@ export const ro: Record<string, string> = {
 	"commandBuilder.yourCommands": "Comenzile dvs.",
 	"commandBuilder.newCommand": "Comandă nouă",
 	"commandBuilder.empty": "Nicio comandă personalizată încă.",
-	"commandBuilder.unknownCommand": "această comandă",
 	"commandBuilder.editAria": "Editați {{name}}",
 	"commandBuilder.deleteConfirm": "Orice comandă rapidă atribuită ei va înceta să funcționeze.",
 	"commandBuilder.newTitle": "Comandă nouă",
@@ -339,8 +338,6 @@ export const ro: Record<string, string> = {
 	"notice.autocompleteOnAgain":
 		"Completarea automată este din nou activată. Pentru a o dezactiva, deschide Setări → Callout Studio → {{page}} și dezactivează „{{setting}}”.",
 	"notice.openHotkeysFailed": "Nu s-au putut deschide setările de scurtături Obsidian.",
-	"notice.filterHotkeysFailed":
-		"Scurtăturile Obsidian au fost deschise, dar filtrul Callout Studio nu a putut fi aplicat.",
 
 	"editor.editCallout": "Editați callout",
 	"editor.newCallout": "Callout nou",

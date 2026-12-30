@@ -18,20 +18,7 @@ import {
 	resolveHeadingLevel,
 	sanitizeCustomCommands,
 } from "../src/utils/customCommands";
-import type { CalloutDefinition, CustomCommand } from "../src/types";
-
-const def = (over: Partial<CalloutDefinition> = {}): CalloutDefinition => ({
-	id: "warning",
-	displayName: "Warning",
-	icon: { type: "lucide", value: "alert-triangle" },
-	colorLight: "#ff0000",
-	colorDark: "#ff0000",
-	foldable: false,
-	defaultFolded: false,
-	builtIn: true,
-	source: "builtin",
-	...over,
-});
+import type { CustomCommand } from "../src/types";
 
 describe("sanitizeCustomCommands", () => {
 	it("returns an empty list for anything that is not an array", () => {
@@ -311,27 +298,27 @@ describe("describeCommand", () => {
 	// strings a user sees unless a translation overrides them.
 	it("names each role and action", () => {
 		assert.strictEqual(
-			describeCommand({ calloutId: "warning", role: "regular", action: "wrap" }, def()),
+			describeCommand({ calloutId: "warning", role: "regular", action: "wrap" }, "Warning"),
 			"Wrap in Warning block callout",
 		);
 		assert.strictEqual(
-			describeCommand({ calloutId: "warning", role: "regular", action: "insert" }, def()),
+			describeCommand({ calloutId: "warning", role: "regular", action: "insert" }, "Warning"),
 			"Insert Warning block callout",
 		);
 		assert.strictEqual(
-			describeCommand({ calloutId: "warning", role: "inline" }, def()),
+			describeCommand({ calloutId: "warning", role: "inline" }, "Warning"),
 			"Wrap in Warning inline callout",
 		);
 		assert.strictEqual(
-			describeCommand({ calloutId: "warning", role: "inline", action: "insert" }, def()),
+			describeCommand({ calloutId: "warning", role: "inline", action: "insert" }, "Warning"),
 			"Insert Warning inline callout",
 		);
 		assert.strictEqual(
-			describeCommand({ calloutId: "warning", role: "heading", headingLevel: 3 }, def()),
+			describeCommand({ calloutId: "warning", role: "heading", headingLevel: 3 }, "Warning"),
 			"Wrap in H3 Warning heading callout",
 		);
 		assert.strictEqual(
-			describeCommand({ calloutId: "warning", role: "heading", headingLevel: 3, action: "insert" }, def()),
+			describeCommand({ calloutId: "warning", role: "heading", headingLevel: 3, action: "insert" }, "Warning"),
 			"Insert H3 Warning heading callout",
 		);
 	});
@@ -341,7 +328,7 @@ describe("describeCommand", () => {
 		// re-registers a command when its rendered name changes, and every
 		// command stored before this field existed resolves to "none".
 		assert.strictEqual(
-			describeCommand({ calloutId: "warning", role: "regular", action: "wrap", fold: "none" }, def()),
+			describeCommand({ calloutId: "warning", role: "regular", action: "wrap", fold: "none" }, "Warning"),
 			"Wrap in Warning block callout",
 		);
 		assert.strictEqual(
@@ -352,7 +339,7 @@ describe("describeCommand", () => {
 					action: "wrap",
 					fold: "expanded",
 				},
-				def(),
+				"Warning",
 			),
 			"Wrap in Warning block callout (expanded)",
 		);
@@ -364,7 +351,7 @@ describe("describeCommand", () => {
 					action: "wrap",
 					fold: "collapsed",
 				},
-				def(),
+				"Warning",
 			),
 			"Wrap in Warning block callout (collapsed)",
 		);
@@ -376,7 +363,7 @@ describe("describeCommand", () => {
 					action: "insert",
 					fold: "collapsed",
 				},
-				def(),
+				"Warning",
 			),
 			"Insert Warning block callout (collapsed)",
 		);
@@ -393,12 +380,12 @@ describe("describeCommand", () => {
 					headingLevel: 3,
 					fold: "collapsed",
 				},
-				def(),
+				"Warning",
 			),
 			"Wrap in H3 Warning heading callout",
 		);
 		assert.strictEqual(
-			describeCommand({ calloutId: "warning", role: "inline", fold: "collapsed" }, def()),
+			describeCommand({ calloutId: "warning", role: "inline", fold: "collapsed" }, "Warning"),
 			"Wrap in Warning inline callout",
 		);
 	});
@@ -409,7 +396,7 @@ describe("describeCommand", () => {
 		// the generic option rather than as the block one. Asserted over the
 		// whole set rather than per string, so a fourth render role cannot be
 		// added with an unqualified name.
-		const named = EVERY_SHAPE.map((shape) => describeCommand(shape, def()));
+		const named = EVERY_SHAPE.map((shape) => describeCommand(shape, "Warning"));
 		for (const name of named) {
 			// A block command may add one parenthesised fold word after the
 			// format; nothing else may follow it.
@@ -429,7 +416,7 @@ describe("describeCommand", () => {
 			calloutId: "warning",
 			role: "inline",
 		};
-		assert.strictEqual(describeCommand(command, def({ displayName: "Careful" })), "Wrap in Careful inline callout");
+		assert.strictEqual(describeCommand(command, "Careful"), "Wrap in Careful inline callout");
 	});
 });
 

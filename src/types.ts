@@ -98,10 +98,6 @@ export interface StoredHotkey {
  * link into the hotkeys pane land on one command. `hotkeyManager` is the only
  * way to find out what a command is bound to — there is no public API for it,
  * so every call site still guards structurally rather than trusting this.
- *
- * The two key-table readers are declared alongside `printHotkeyForCommand`
- * because that helper only ever prints the *first* binding; showing all of them
- * means reading the tables directly. See `settings/hotkeyLink.ts`.
  */
 declare module "obsidian" {
 	interface App {
@@ -117,11 +113,8 @@ declare module "obsidian" {
 			openPagePath?(tabId: string, pagePath: string[]): unknown;
 		};
 		hotkeyManager?: {
-			printHotkeyForCommand?(commandId: string): string;
 			/** The user's own bindings. Absent — not empty — means never customized. */
 			getHotkeys?(commandId: string): StoredHotkey[] | undefined;
-			/** What the command was registered with. */
-			getDefaultHotkeys?(commandId: string): StoredHotkey[] | undefined;
 		};
 	}
 }

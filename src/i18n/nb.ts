@@ -169,7 +169,6 @@ export const nb: Record<string, string> = {
 	"commandBuilder.yourCommands": "Dine kommandoer",
 	"commandBuilder.newCommand": "Ny kommando",
 	"commandBuilder.empty": "Ingen tilpassede kommandoer ennå.",
-	"commandBuilder.unknownCommand": "denne kommandoen",
 	"commandBuilder.editAria": "Rediger {{name}}",
 	"commandBuilder.deleteConfirm": "Alle snarveier som er tildelt den, slutter å fungere.",
 	"commandBuilder.newTitle": "Ny kommando",
@@ -258,7 +257,6 @@ export const nb: Record<string, string> = {
 	"notice.autocompleteOnAgain":
 		"Autofullføring er slått på igjen. Hvis du vil slå det av, åpner du Innstillinger → Callout Studio → {{page}} og slår av «{{setting}}».",
 	"notice.openHotkeysFailed": "Kunne ikke åpne Obsidians snarveisinnstillinger.",
-	"notice.filterHotkeysFailed": "Obsidian-snarveier åpnet, men Callout Studio-filteret kunne ikke brukes.",
 	"editor.editCallout": "Rediger callout",
 	"editor.newCallout": "Ny callout",
 	"editor.displayName": "Visningsnavn",

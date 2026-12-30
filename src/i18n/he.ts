@@ -201,7 +201,6 @@ export const he: Record<string, string> = {
 	"commandBuilder.yourCommands": "הפקודות שלכם",
 	"commandBuilder.newCommand": "פקודה חדשה",
 	"commandBuilder.empty": "אין עדיין פקודות מותאמות־אישית.",
-	"commandBuilder.unknownCommand": "הפקודה הזו",
 	"commandBuilder.editAria": "עריכת {{name}}",
 	"commandBuilder.deleteConfirm": "כל קיצור שהוקצה לה יפסיק לעבוד.",
 	"commandBuilder.newTitle": "פקודה חדשה",
@@ -363,7 +362,6 @@ export const he: Record<string, string> = {
 	"notice.autocompleteOnAgain":
 		"ההשלמה האוטומטית פועלת שוב. כדי לכבות אותה, יש לפתוח הגדרות ← Callout Studio ← {{page}} ולכבות את „{{setting}}”.",
 	"notice.openHotkeysFailed": "לא ניתן לפתוח את מסך קיצורי המקלדת של Obsidian.",
-	"notice.filterHotkeysFailed": "מסך קיצורי המקלדת נפתח, אך לא ניתן היה לסנן עבור Callout Studio.",
 
 	// Callout Editor
 	"editor.editCallout": "עריכת תיבת־הבלטה",

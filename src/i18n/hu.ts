@@ -180,7 +180,6 @@ export const hu: Record<string, string> = {
 	"commandBuilder.yourCommands": "Saját parancsai",
 	"commandBuilder.newCommand": "Új parancs",
 	"commandBuilder.empty": "Még nincsenek egyéni parancsok.",
-	"commandBuilder.unknownCommand": "ez a parancs",
 	"commandBuilder.editAria": "{{name}} szerkesztése",
 	"commandBuilder.deleteConfirm": "A hozzárendelt billentyűparancs nem fog többé működni.",
 	"commandBuilder.newTitle": "Új parancs",
@@ -272,8 +271,6 @@ export const hu: Record<string, string> = {
 	"notice.autocompleteOnAgain":
 		"Az automatikus kiegészítés újra be van kapcsolva. A kikapcsolásához nyisd meg a Beállítások → Callout Studio → {{page}} oldalt, és kapcsold ki a következőt: „{{setting}}”.",
 	"notice.openHotkeysFailed": "Az Obsidian billentyűparancs-beállításai nem nyithatók meg.",
-	"notice.filterHotkeysFailed":
-		"Az Obsidian billentyűparancsai megnyíltak, de a Callout Studio szűrő nem alkalmazható.",
 
 	"editor.editCallout": "Callout szerkesztése",
 	"editor.newCallout": "Új callout",

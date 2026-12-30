@@ -1,17 +1,16 @@
 /**
- * settings/hotkeyLink.ts — A command's shortcut: reading it, and jumping to it.
+ * settings/hotkeyLink.ts — A command's shortcuts: reading them, and jumping to
+ * Obsidian's Hotkeys page, where they are set.
  *
- * Obsidian keeps hotkeys outside a plugin's reach: there is no public API for
- * reading what a command is bound to, nor for opening the pane that edits it.
- * Both halves here therefore go through internals, and both are guarded
- * structurally — an unreadable binding reads as unassigned instead of throwing,
- * and a deep link that cannot find the pane says so instead of doing nothing.
+ * Obsidian has no public API for either, so both go through its internals. They are
+ * in every version the plugin supports, and `e2e/stories/hotkeys.e2e.ts` checks them
+ * in the oldest and the newest. Should a later version drop one, a shortcut that
+ * cannot be read shows as unassigned, and a page that cannot be opened says so.
  */
 import { Platform } from "obsidian";
 import type { App } from "obsidian";
 import { t } from "../i18n";
 import type { StoredHotkey } from "../types";
-import { autofocusOnDesktop } from "./modalAutofocus";
 import { showNotice } from "../ui/mascot/mascotNotices";
 
 /** How Obsidian keys a plugin command: the plugin's id, then the short id. */
@@ -20,40 +19,11 @@ export function fullCommandId(pluginId: string, shortId: string): string {
 }
 
 /**
- * `app.setting` is declared as always present (src/types.ts), which is a claim
- * about an internal rather than a contract. Widening it back to what it really
- * is keeps the guards below honest instead of decorative.
- */
-type SettingsPane = App["setting"] | undefined;
-
-/**
- * The shortcut bound to a command, formatted the way Obsidian's hotkeys pane
- * formats it, or `""` when the command has none.
- *
- * Obsidian's own helper does the formatting rather than this file reading the
- * key tables, so a user's binding still takes precedence over a default one and
- * the modifier glyphs match the platform the vault is open on.
- */
-export function printHotkeyForCommand(app: App, commandId: string): string {
-	const manager = app.hotkeyManager;
-	if (typeof manager?.printHotkeyForCommand !== "function") return "";
-	try {
-		return manager.printHotkeyForCommand(commandId) || "";
-	} catch {
-		return "";
-	}
-}
-
-/**
  * Obsidian's own formatting tables, reproduced.
  *
- * They are duplicated here rather than delegated to because the helper that
- * owns them, `printHotkeyForCommand`, stringifies `hotkeys[0]` and stops —
- * a command bound to two shortcuts can only ever report one through it. Showing
- * every binding therefore means reading the key tables, which means formatting
- * them, which means matching Obsidian glyph for glyph so the same shortcut does
- * not read two ways in two windows. Anything "simplified" out of the four
- * constants below is a way for the two to drift.
+ * Its helper, `printHotkeyForCommand`, prints only the first shortcut of a command,
+ * and a command can have several. So they are formatted here, and have to look
+ * exactly as they do on the Hotkeys page.
  */
 const MODIFIER_ORDER = ["Mod", "Ctrl", "Meta", "Alt", "Shift"] as const;
 
@@ -80,49 +50,20 @@ const SPECIAL_KEY_LABELS: Record<string, string> = {
 const MODIFIER_JOINER = Platform.isMacOS ? " " : " + ";
 
 /**
- * Every shortcut bound to a command, formatted as the hotkeys pane formats it.
- * Empty when the command has none.
- *
- * The resolution order is Obsidian's, and it is a replacement rather than a
- * merge: a custom binding list REPLACES the defaults outright, so an existing
- * but empty one means the user deliberately cleared every shortcut and must
- * read as unassigned. Hence `??` — `||` would fall through to the defaults the
- * user just removed and show shortcuts that do not work.
+ * Every shortcut the user gave a command, formatted as the Hotkeys page formats it;
+ * empty when there is none. The plugin's commands come without default shortcuts, so
+ * the user's own are all there is.
  */
 export function hotkeysForCommand(app: App, commandId: string): string[] {
-	const manager = app.hotkeyManager;
-
-	// A build without the key tables still has the one-shortcut helper, and one
-	// binding shown beats none.
-	if (typeof manager?.getHotkeys !== "function") {
-		const single = printHotkeyForCommand(app, commandId);
-		return single ? [single] : [];
-	}
-
-	try {
-		const custom = manager.getHotkeys(commandId);
-		const bindings = custom ?? manager.getDefaultHotkeys?.(commandId) ?? [];
-		return bindings.map(formatHotkey).filter((label) => label.length > 0);
-	} catch {
-		return [];
-	}
+	const bindings = app.hotkeyManager?.getHotkeys?.(commandId) ?? [];
+	return bindings.map(formatHotkey);
 }
 
-function formatHotkey(hotkey: StoredHotkey): string {
-	const parts: string[] = [];
-	// Emitted in Obsidian's order, not the order they happen to be stored in,
-	// so ⌘⇧K never renders as ⇧⌘K on one surface and ⌘⇧K on another.
-	for (const modifier of MODIFIER_ORDER) {
-		if (hotkey.modifiers?.includes(modifier)) {
-			parts.push(MODIFIER_GLYPHS[modifier]);
-		}
-	}
-
-	const key = hotkey.code ? stripKeyPrefix(hotkey.code) : hotkey.key;
-	if (!key) return "";
-	parts.push(labelForKey(key));
-
-	return parts.join(MODIFIER_JOINER);
+function formatHotkey({ modifiers, code, key }: StoredHotkey): string {
+	// In Obsidian's order, not the order they happen to be stored in.
+	const held = MODIFIER_ORDER.filter((modifier) => modifiers?.includes(modifier));
+	const pressed = labelForKey(code ? stripKeyPrefix(code) : (key ?? ""));
+	return [...held.map((modifier) => MODIFIER_GLYPHS[modifier]), pressed].join(MODIFIER_JOINER);
 }
 
 /**
@@ -141,83 +82,12 @@ function labelForKey(key: string): string {
 	return spaced.charAt(0).toUpperCase() + spaced.slice(1);
 }
 
-const HOTKEY_SEARCH_MAX_ATTEMPTS = 12;
-const HOTKEY_SEARCH_RETRY_MS = 50;
-
-/**
- * Open Obsidian's hotkeys pane with its search box already filled in.
- *
- * The pane exposes `setQuery`, which is exact and runs synchronously with the
- * tab switch. Everything below it is a fallback for builds without that method:
- * the search box is found in the DOM instead, retried because the tab may not
- * have mounted yet.
- */
+/** Open Obsidian's Hotkeys page with its search box already filled in. */
 export function openHotkeySettings(app: App, query: string): void {
-	const pane: SettingsPane = app.setting;
-
-	if (!pane?.openTabById) {
-		showNotice("problem", t("notice.openHotkeysFailed"));
-		return;
-	}
-
 	try {
-		pane.open?.();
-		const tab = pane.openTabById("hotkeys");
-		if (tab && typeof tab.setQuery === "function") {
-			tab.setQuery(query);
-			return;
-		}
-		filterHotkeys(query, 1);
+		app.setting.open();
+		app.setting.openTabById("hotkeys")?.setQuery?.(query);
 	} catch {
 		showNotice("problem", t("notice.openHotkeysFailed"));
 	}
-}
-
-function filterHotkeys(query: string, attempt: number): void {
-	if (applyHotkeySearchFilter(query)) return;
-
-	if (attempt >= HOTKEY_SEARCH_MAX_ATTEMPTS) {
-		showNotice("warning", t("notice.filterHotkeysFailed"));
-		return;
-	}
-
-	window.setTimeout(() => {
-		filterHotkeys(query, attempt + 1);
-	}, HOTKEY_SEARCH_RETRY_MS);
-}
-
-function applyHotkeySearchFilter(query: string): boolean {
-	const settingsModal = activeDocument.querySelector<HTMLElement>(".modal.mod-settings");
-	const searchRoot = settingsModal?.querySelector<HTMLElement>(".vertical-tab-content-container") ?? settingsModal;
-
-	if (!searchRoot) return false;
-
-	const searchInput = findVisibleInput(searchRoot, [
-		"input[type='search']",
-		".search-input-container input",
-		"input[placeholder]",
-	]);
-
-	if (!searchInput) return false;
-
-	// Opening Hotkeys should not raise the soft keyboard on phones or tablets.
-	autofocusOnDesktop(searchInput);
-	searchInput.value = query;
-	searchInput.dispatchEvent(new Event("input", { bubbles: true }));
-	searchInput.dispatchEvent(new Event("change", { bubbles: true }));
-	if (!Platform.isMobile) searchInput.select();
-	return true;
-}
-
-function findVisibleInput(root: HTMLElement, selectors: string[]): HTMLInputElement | null {
-	for (const selector of selectors) {
-		const inputs = Array.from(root.querySelectorAll<HTMLInputElement>(selector));
-		const visibleInput = inputs.find(
-			(input) => !input.disabled && !input.readOnly && input.getClientRects().length > 0,
-		);
-
-		if (visibleInput) return visibleInput;
-	}
-
-	return null;
 }

@@ -169,7 +169,6 @@ export const el: Record<string, string> = {
 	"commandBuilder.yourCommands": "Οι εντολές σας",
 	"commandBuilder.newCommand": "Νέα εντολή",
 	"commandBuilder.empty": "Δεν υπάρχουν ακόμη προσαρμοσμένες εντολές.",
-	"commandBuilder.unknownCommand": "αυτή την εντολή",
 	"commandBuilder.editAria": "Επεξεργασία {{name}}",
 	"commandBuilder.deleteConfirm": "Οποιαδήποτε συντόμευση έχει ανατεθεί σε αυτήν θα σταματήσει να λειτουργεί.",
 	"commandBuilder.newTitle": "Νέα εντολή",
@@ -260,8 +259,6 @@ export const el: Record<string, string> = {
 	"notice.autocompleteOnAgain":
 		"Η αυτόματη συμπλήρωση είναι ξανά ενεργή. Για να την απενεργοποιήσετε, ανοίξτε Ρυθμίσεις → Callout Studio → {{page}} και απενεργοποιήστε το «{{setting}}».",
 	"notice.openHotkeysFailed": "Αδυναμία ανοίγματος ρυθμίσεων συντομεύσεων Obsidian.",
-	"notice.filterHotkeysFailed":
-		"Οι συντομεύσεις Obsidian ανοίχτηκαν, αλλά δεν ήταν δυνατή η εφαρμογή του φίλτρου Callout Studio.",
 	"editor.editCallout": "Επεξεργασία callout",
 	"editor.newCallout": "Νέο callout",
 	"editor.displayName": "Εμφανιζόμενο όνομα",

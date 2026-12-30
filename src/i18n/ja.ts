@@ -179,7 +179,6 @@ export const ja: Record<string, string> = {
 	"commandBuilder.yourCommands": "あなたのコマンド",
 	"commandBuilder.newCommand": "新規コマンド",
 	"commandBuilder.empty": "まだカスタムコマンドはありません。",
-	"commandBuilder.unknownCommand": "このコマンド",
 	"commandBuilder.editAria": "{{name}}を編集",
 	"commandBuilder.deleteConfirm": "割り当てられているショートカットは使えなくなります。",
 	"commandBuilder.newTitle": "新規コマンド",
@@ -271,8 +270,6 @@ export const ja: Record<string, string> = {
 	"notice.autocompleteOnAgain":
 		"オートコンプリートが再びオンになりました。オフにするには、設定 → Callout Studio → {{page}} を開いて「{{setting}}」をオフにしてください。",
 	"notice.openHotkeysFailed": "Obsidianのホットキー設定を開けませんでした。",
-	"notice.filterHotkeysFailed":
-		"Obsidianのホットキーを開きましたが、Callout Studioフィルターを適用できませんでした。",
 
 	"editor.editCallout": "calloutを編集",
 	"editor.newCallout": "新しいcallout",

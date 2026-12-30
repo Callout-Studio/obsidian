@@ -176,7 +176,6 @@ export const id: Record<string, string> = {
 	"commandBuilder.yourCommands": "Perintah Anda",
 	"commandBuilder.newCommand": "Perintah baru",
 	"commandBuilder.empty": "Belum ada perintah kustom.",
-	"commandBuilder.unknownCommand": "perintah ini",
 	"commandBuilder.editAria": "Sunting {{name}}",
 	"commandBuilder.deleteConfirm": "Pintasan apa pun yang ditetapkan untuknya akan berhenti berfungsi.",
 	"commandBuilder.newTitle": "Perintah baru",
@@ -269,7 +268,6 @@ export const id: Record<string, string> = {
 	"notice.autocompleteOnAgain":
 		'Pelengkapan otomatis aktif lagi. Untuk menonaktifkannya, buka Pengaturan → Callout Studio → {{page}} lalu nonaktifkan "{{setting}}".',
 	"notice.openHotkeysFailed": "Tidak dapat membuka pengaturan pintasan Obsidian.",
-	"notice.filterHotkeysFailed": "Pintasan Obsidian dibuka, tetapi filter Callout Studio tidak dapat diterapkan.",
 
 	"editor.editCallout": "Sunting callout",
 	"editor.newCallout": "Callout baru",

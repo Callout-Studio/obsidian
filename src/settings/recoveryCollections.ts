@@ -12,14 +12,7 @@ import { t } from "../i18n";
 import { FIXED_COMMAND_IDS, FIXED_COMMAND_NAME_KEYS } from "../editor/commands";
 import { keyedRows, type SetupChange } from "../manager/setupDetails";
 import { canonical } from "../manager/syncTree";
-import type {
-	CalloutDefinition,
-	CalloutRenderRole,
-	CustomCommand,
-	IconLibrarySettings,
-	IconSourceId,
-	UserImageIcon,
-} from "../types";
+import type { CalloutRenderRole, CustomCommand, IconLibrarySettings, IconSourceId, UserImageIcon } from "../types";
 import { describeCommand, resolveAction, resolveFold, resolveHeadingLevel } from "../utils/customCommands";
 import { mergeIconLibraries } from "../utils/iconSourcesMerge";
 import { ICON_SOURCES, ICON_SOURCE_IDS } from "../icons/registry";
@@ -200,9 +193,9 @@ export function paletteItems(change: SetupChange | undefined, sides: RecoverySid
 /** A command's name as the command palette shows it, for the callout on that side. */
 function commandName(entry: Entry, side: RecoverySide): string {
 	const calloutId = typeof entry.calloutId === "string" ? entry.calloutId : "";
-	const def = side.callouts.get(calloutId) ?? ({ displayName: calloutId } as CalloutDefinition);
+	const name = side.callouts.get(calloutId)?.displayName ?? calloutId;
 	try {
-		return describeCommand(entry as unknown as CustomCommand, def);
+		return describeCommand(entry as unknown as CustomCommand, name);
 	} catch {
 		return t("recovery.details.value.customCommand");
 	}

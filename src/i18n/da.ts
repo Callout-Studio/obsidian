@@ -166,7 +166,6 @@ export const da: Record<string, string> = {
 	"commandBuilder.yourCommands": "Dine kommandoer",
 	"commandBuilder.newCommand": "Ny kommando",
 	"commandBuilder.empty": "Ingen brugerdefinerede kommandoer endnu.",
-	"commandBuilder.unknownCommand": "denne kommando",
 	"commandBuilder.editAria": "Rediger {{name}}",
 	"commandBuilder.deleteConfirm": "Enhver genvej, der er tildelt den, holder op med at virke.",
 	"commandBuilder.newTitle": "Ny kommando",
@@ -254,7 +253,6 @@ export const da: Record<string, string> = {
 	"notice.autocompleteOnAgain":
 		'Autofuldførelse er slået til igen. Hvis du vil slå det fra, skal du åbne Indstillinger → Callout Studio → {{page}} og slå "{{setting}}" fra.',
 	"notice.openHotkeysFailed": "Kunne ikke åbne Obsidians genvejsindstillinger.",
-	"notice.filterHotkeysFailed": "Obsidian-genveje åbnet, men Callout Studio-filtret kunne ikke anvendes.",
 	"editor.editCallout": "Rediger callout",
 	"editor.newCallout": "Ny callout",
 	"editor.displayName": "Visningsnavn",

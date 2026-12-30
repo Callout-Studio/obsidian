@@ -246,7 +246,6 @@ export const sv: Record<string, string> = {
 	"commandBuilder.yourCommands": "Dina kommandon",
 	"commandBuilder.newCommand": "Nytt kommando",
 	"commandBuilder.empty": "Inga egna kommandon än.",
-	"commandBuilder.unknownCommand": "detta kommando",
 	"commandBuilder.editAria": "Redigera {{name}}",
 	"commandBuilder.deleteConfirm": "Alla genvägar som är tilldelade den slutar fungera.",
 	"commandBuilder.newTitle": "Nytt kommando",
@@ -337,7 +336,6 @@ export const sv: Record<string, string> = {
 	"notice.autocompleteOnAgain":
 		"Autokomplettering är på igen. Om du vill stänga av den öppnar du Inställningar → Callout Studio → {{page}} och stänger av ”{{setting}}”.",
 	"notice.openHotkeysFailed": "Det gick inte att öppna Obsidians genväginställningar.",
-	"notice.filterHotkeysFailed": "Obsidians genvägar öppnades, men Callout Studio-filtret kunde inte tillämpas.",
 
 	"editor.editCallout": "Redigera callout",
 	"editor.newCallout": "Ny callout",
