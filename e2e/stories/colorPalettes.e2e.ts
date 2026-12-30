@@ -4,6 +4,7 @@
  */
 import { $, browser } from "@wdio/globals";
 import assert from "node:assert/strict";
+import { Key } from "webdriverio";
 import type { ChainablePromiseElement } from "webdriverio";
 import { obsidianPage } from "wdio-obsidian-service";
 import { addCallouts, ownCallout } from "../support/callouts";
@@ -153,11 +154,36 @@ story("Saved color palettes", () => {
 		await dismissNotices();
 	});
 
+	it("is made from the list of colors in a callout, with the name that was looked for", async () => {
+		const readColor = (): Promise<string[]> => readTexts(".cs-palette-combobox .cs-dropdown-field");
+		await leavePage();
+		await editRecipe(async () => {
+			await pickColor("olive", text("autocomplete.createNew", { name: "olive" }));
+			assert.equal(await field("palette.name").$("input").getValue(), "olive");
+			await setColor("palette.baseColor", "#667700");
+			await saveCompletely();
+			await eventually(readColor, ["olive"]);
+			// A name that is taken is only found, and the last row starts from nothing.
+			await press($(".cs-palette-combobox .cs-dropdown-field"));
+			await typeInto($(".cs-palette-combobox input"), "OLIVE");
+			await eventually(() => readTexts(".cs-palette-combobox [role=option]"), ["olive"]);
+			await browser.keys(Key.Escape);
+			await pickColor("", text("settings.newPalette"));
+			assert.equal(await field("palette.name").$("input").getValue(), "");
+			await press($(`${EDITOR}//button[normalize-space()="${text("editor.cancel")}"]`));
+			await save().waitForExist({ reverse: true });
+			await eventually(readColor, ["olive"]);
+			await cancelCallout();
+		});
+		await openPalettes();
+		await eventually(readRows, ["Ocean", "olive", "Sand"]);
+	});
+
 	it("leaves a callout its colors when it is deleted, and can be restored from there", async () => {
 		await press($(rowCalled("Ocean").replace(".//", "//")).$(`aria/${text("confirm.ok")}`));
 		assert.ok((await $(EDITOR).getText()).includes(text("settings.deletePaletteBodyLinkedOne")));
 		await answerQuestion(text("confirm.ok"));
-		await eventually(readRows, ["Sand"]);
+		await eventually(readRows, ["olive", "Sand"]);
 		await leavePage();
 		assert.equal(await colorOf("recipe"), "rgb(136, 68, 0)");
 		assert.notEqual(await colorOf("note"), "rgb(136, 68, 0)");
@@ -171,6 +197,6 @@ story("Saved color palettes", () => {
 			await cancelCallout();
 		});
 		await openPalettes();
-		assert.equal((await readRows()).length, 2);
+		assert.equal((await readRows()).length, 3);
 	});
 });

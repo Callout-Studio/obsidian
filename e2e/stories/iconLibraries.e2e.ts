@@ -3,8 +3,8 @@
  * the hidden ones, and the ones that were downloaded. A callout keeps its icon after its
  * library is deleted.
  *
- * Nothing is downloaded: the library's own file from this repository is put where a
- * download puts it, before Obsidian starts.
+ * Nothing comes from the internet: the library's own file from this repository is put
+ * where a download puts it, and later answers the download itself (support/internet.ts).
  */
 import { $, browser } from "@wdio/globals";
 import assert from "node:assert/strict";
@@ -27,7 +27,15 @@ import { openNote, showNote } from "../support/notes";
 import { noticeSays } from "../support/notices";
 import { drag } from "../support/pointer";
 import { answerQuestion } from "../support/questions";
-import { closeSettings, inMainWindow, leavePage, openPage, openSettings, readBox } from "../support/settingsScreen";
+import {
+	closeSettings,
+	inMainWindow,
+	leavePage,
+	openPage,
+	openSettings,
+	readBox,
+	readRowValue,
+} from "../support/settingsScreen";
 import { eventually, press, readTexts, story, text } from "../support/story";
 
 const PACKS = "plugins/callout-studio/icon-packs";
@@ -96,8 +104,13 @@ story("Icon libraries", () => {
 		await openSettings();
 		await openLibraries();
 		await eventually(() => readBox(AVAILABLE), ["lucide", "material", "emoji", "octicons", "custom"].map(name));
-		assert.ok((await readBox(TO_DOWNLOAD)).includes(name("rpgAwesome")));
+		const others = await readBox(TO_DOWNLOAD);
+		assert.ok(others.includes(name("rpgAwesome")));
 		await leavePage();
+		await eventually(
+			() => readRowValue(text("iconLibraries.title")),
+			text("settings.iconLibrariesCount", { available: "5", total: `${5 + others.length}` }),
+		);
 	});
 
 	it("draws an icon of a downloaded library", async () => {
