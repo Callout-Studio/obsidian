@@ -17,7 +17,7 @@ describe("occurrence previews", () => {
 	});
 
 	it("does not take text from outside the callout or a neighboring callout", () => {
-		const source = "> [!one] Title\nOutside\n> [!two]\n> [!three] Third\n> Body";
+		const source = "> [!one] Title\nOutside\n> [!two]\n\n> [!three] Third\n> Body";
 		assert.deepEqual(
 			scanCalloutOccurrences("a.md", source).map((entry) => entry.excerpt),
 			["> [!one] Title", "> [!two]", "> [!three] Third\n> Body"],
@@ -50,7 +50,7 @@ describe("occurrence previews", () => {
 	});
 
 	it("preserves raw metadata, spacing, formatting and list syntax on selected content lines", () => {
-		const source = ">  [!note|purple]- **Title**\n>  - **Body** with `code` and [a link](target.md)";
+		const source = "> [!note|purple]- **Title**\n>  - **Body** with `code` and [a link](target.md)";
 		const [entry] = scanCalloutOccurrences("a.md", source);
 		assert.equal(entry?.excerpt, source);
 	});

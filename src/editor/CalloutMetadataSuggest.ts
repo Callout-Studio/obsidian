@@ -117,7 +117,7 @@ export class CalloutMetadataSuggest extends EditorSuggest<MetadataSuggestion> {
 		// Settings → Editor → Metadata → Metadata autocomplete.
 		if (!this.plugin.settings.suggestions.metadata) return null;
 		const text = editor.getLine(cursor.line);
-		const trigger = readCalloutTrigger(text, cursor.ch, this.plugin.settings);
+		const trigger = readCalloutTrigger(editor, cursor, this.plugin.settings);
 		if (!trigger || trigger.pipeCh === -1) return null;
 		// Inside the metadata: past the first `|`, not past the `]`.
 		if (cursor.ch <= trigger.pipeCh || cursor.ch > trigger.bodyEndCh) return null;
@@ -320,7 +320,7 @@ export class CalloutMetadataSuggest extends EditorSuggest<MetadataSuggestion> {
 	 */
 	private finishHeader(editor: Editor, slot: OpenSlot): void {
 		const lineNo = slot.line;
-		const trigger = readCalloutTrigger(editor.getLine(lineNo), slot.triggerCh + 2, this.plugin.settings);
+		const trigger = readCalloutTrigger(editor, { line: lineNo, ch: slot.triggerCh + 2 }, this.plugin.settings);
 		if (!trigger || trigger.triggerCh !== slot.triggerCh) return;
 		if (trigger.closeCh === -1) {
 			editor.replaceRange("]", { line: lineNo, ch: trigger.bodyEndCh });

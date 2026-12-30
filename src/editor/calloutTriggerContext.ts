@@ -12,8 +12,9 @@ import type { Editor, EditorPosition } from "obsidian";
 import type { CalloutRenderRole, PluginSettings } from "../types";
 import { splitCalloutMetadata } from "../utils/calloutId";
 import { isCalloutTokenInCode } from "./calloutCodeContext";
+import { markdownPrefix, opensQuoteBelow } from "./markdownContainers";
 
-/** Heading hashes + whitespace and nothing else before the `[!` trigger. */
+/** Heading hashes + whitespace and nothing else between the quotes and bullets and the `[!`. */
 const HEADING_TRIGGER_PREFIX_REGEX = /^#{1,6}[ \t]+$/;
 
 /** The token around the cursor, read off the live line. */
@@ -42,37 +43,38 @@ export interface CalloutTrigger {
  * token the cursor is — each suggest draws its own line there.
  */
 export function readCalloutTrigger(
-	line: string,
-	cursorCh: number,
+	lines: Pick<Editor, "getLine">,
+	cursor: EditorPosition,
 	settings: Pick<PluginSettings, "headingCallouts" | "inlineCallouts">,
 ): CalloutTrigger | null {
+	const line = lines.getLine(cursor.line);
 	// Scan backward from the cursor: the `[!`'s place on the line decides the
 	// render role being typed.
-	const textBefore = line.slice(0, cursorCh);
-	const triggerCh = textBefore.lastIndexOf("[!");
+	const triggerCh = line.slice(0, cursor.ch).lastIndexOf("[!");
 	if (triggerCh === -1) return null;
 
 	// Never trigger for escaped tokens (`\[!`) or wikilinks (`[[!`).
-	const charBefore = triggerCh > 0 ? textBefore[triggerCh - 1] : "";
+	const charBefore = triggerCh > 0 ? line[triggerCh - 1] : "";
 	if (charBefore === "\\" || charBefore === "[") return null;
 
-	const rawPrefix = textBefore.slice(0, triggerCh);
-	const trimmedPrefix = rawPrefix.trimStart();
+	const prefix = markdownPrefix(line);
+	const before = line.slice(prefix.from, triggerCh);
 	const { headingCallouts, inlineCallouts } = settings;
 	let role: CalloutRenderRole;
-	if (/^>[\s>]*$/.test(trimmedPrefix)) {
-		// "> [!", ">> [!", … — a native block callout header.
+	if (before === "" && opensQuoteBelow(prefix, cursor.line > 0 ? lines.getLine(cursor.line - 1) : "")) {
+		// "> [!", ">> [!", "- > [!" — a native block callout header.
 		role = "regular";
-	} else if (HEADING_TRIGGER_PREFIX_REGEX.test(rawPrefix)) {
+	} else if (prefix.quoteDepth === 0 && HEADING_TRIGGER_PREFIX_REGEX.test(before)) {
 		// "## [!" — heading callout; no popup while the role is off.
 		if (!headingCallouts.enabled) return null;
 		role = "heading";
-	} else if (trimmedPrefix === "") {
+	} else if (before === "" && prefix.lastContainer === null) {
 		// Bare "[!" at line start: an inline callout when the role is on;
 		// otherwise keep the legacy block-callout behavior.
 		role = inlineCallouts.enabled ? "inline" : "regular";
 	} else {
-		// Any other text before the token — inline callout mid-line.
+		// Any other text before the token, or a later line of a quote, where
+		// Obsidian draws no block callout.
 		if (!inlineCallouts.enabled) return null;
 		role = "inline";
 	}
@@ -96,7 +98,7 @@ export function tokenBodyAt(line: string, triggerCh: number): TokenBody {
 	return {
 		closeCh: close,
 		id: parts.id,
-		pipeCh: parts.hasMetadata ? bodyStart + parts.id.length : -1,
+		pipeCh: parts.hasMetadata ? bodyStart + parts.id.length + parts.separator.length - 1 : -1,
 		idEndCh: bodyStart + parts.id.length,
 		bodyEndCh,
 	};

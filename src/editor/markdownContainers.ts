@@ -6,6 +6,27 @@ export interface MarkdownPrefix {
 	/** The column of the text of the innermost list item, or 0 outside of a list. */
 	listIndent: number;
 	lastContainer: "quote" | "list" | null;
+	/** Whether a bullet or a number stands before the last `>`: then the quote is a new one. */
+	quoteInItem: boolean;
+}
+
+/**
+ * Whether the quote that the text of a line is in starts on that line. Only
+ * there Obsidian reads `[!type]` as a block callout; further down in a quote it
+ * is text, which this plugin draws as an inline callout. `quotesAbove` says how
+ * many quotes the line above is in.
+ */
+export function opensQuote(prefix: MarkdownPrefix, quotesAbove: number): boolean {
+	return (
+		prefix.lastContainer === "quote" &&
+		prefix.indent === 0 &&
+		(prefix.quoteInItem || prefix.quoteDepth > quotesAbove)
+	);
+}
+
+/** {@link opensQuote} for a line of an editor, by the text of the line above it: "" when there is none. */
+export function opensQuoteBelow(prefix: MarkdownPrefix, lineAbove: string): boolean {
+	return opensQuote(prefix, markdownPrefix(lineAbove).quoteDepth);
 }
 
 /** A list item that later lines can still belong to. */
@@ -64,7 +85,9 @@ export function markdownPrefix(line: string): MarkdownPrefix {
 		quoteDepth = 0,
 		column = 0,
 		listIndent = 0;
-	let lastContainer: MarkdownPrefix["lastContainer"] = null;
+	let lastContainer: MarkdownPrefix["lastContainer"] = null,
+		afterItem = false,
+		quoteInItem = false;
 	for (;;) {
 		const { end, width } = whitespace(line, from, column);
 		const item = width <= 3 ? listItemAt(line, end, column + width) : null;
@@ -72,6 +95,7 @@ export function markdownPrefix(line: string): MarkdownPrefix {
 			from = item.from;
 			listIndent = column = item.column;
 			lastContainer = "list";
+			afterItem = true;
 		} else if (width <= 3 && line[end] === ">") {
 			from = end + 1;
 			column += width + 1;
@@ -81,7 +105,8 @@ export function markdownPrefix(line: string): MarkdownPrefix {
 			}
 			quoteDepth++;
 			lastContainer = "quote";
-		} else return { from: end, indent: width, quoteDepth, listIndent, lastContainer };
+			quoteInItem = afterItem;
+		} else return { from: end, indent: width, quoteDepth, listIndent, lastContainer, quoteInItem };
 	}
 }
 
@@ -127,7 +152,9 @@ export function notePrefix(line: string, open: readonly OpenListItem[], quotesAb
 		kept = 0,
 		inOpen = true;
 	const opened: OpenListItem[] = [];
-	let lastContainer: MarkdownPrefix["lastContainer"] = null;
+	let lastContainer: MarkdownPrefix["lastContainer"] = null,
+		afterItem = false,
+		quoteInItem = false;
 	for (;;) {
 		const { end, width } = whitespace(line, from, column - tabsFrom);
 		let textColumn = column,
@@ -152,6 +179,7 @@ export function notePrefix(line: string, open: readonly OpenListItem[], quotesAb
 			({ from, column } = item);
 			if (kept + opened.length < MAX_ITEMS) opened.push({ quoteDepth, column, mark: item.mark });
 			lastContainer = "list";
+			afterItem = true;
 			inOpen = false;
 		} else if ((indent <= 3 || quoteDepth < quotesAbove) && line[end] === ">") {
 			from = end + 1;
@@ -164,10 +192,11 @@ export function notePrefix(line: string, open: readonly OpenListItem[], quotesAb
 			tabsFrom = column;
 			quoteDepth++;
 			lastContainer = "quote";
+			quoteInItem = afterItem;
 		} else {
 			const items = [...open.slice(0, kept), ...opened];
 			const listIndent = items[items.length - 1]?.column ?? 0;
-			return { from: end, indent, quoteDepth, listIndent, lastContainer, items };
+			return { from: end, indent, quoteDepth, listIndent, lastContainer, quoteInItem, items };
 		}
 	}
 }

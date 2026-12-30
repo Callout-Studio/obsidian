@@ -125,14 +125,14 @@ export class CalloutAutoComplete extends EditorSuggest<CalloutSuggestion> {
 	/** Where the `[!` before the cursor opens, or null when the cursor is in no token. */
 	private tokenAtCursor(editor: Editor): { line: number; ch: number } | null {
 		const cursor = editor.getCursor();
-		const trigger = readCalloutTrigger(editor.getLine(cursor.line), cursor.ch, this.plugin.settings);
+		const trigger = readCalloutTrigger(editor, cursor, this.plugin.settings);
 		return trigger ? { line: cursor.line, ch: trigger.triggerCh } : null;
 	}
 
 	onTrigger(cursor: EditorPosition, editor: Editor, _file: TFile | null): EditorSuggestTriggerInfo | null {
 		// The token around the cursor and the role it is typed in — read by the
 		// one reader the metadata suggest shares, so the two never disagree.
-		const trigger = readCalloutTrigger(editor.getLine(cursor.line), cursor.ch, this.plugin.settings);
+		const trigger = readCalloutTrigger(editor, cursor, this.plugin.settings);
 		if (!trigger) return null;
 
 		// Switched off: open only on the `[!` a command asked about.

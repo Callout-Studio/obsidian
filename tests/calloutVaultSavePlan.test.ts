@@ -100,7 +100,7 @@ describe("editor vault save traversal budget", () => {
 	});
 
 	it("rewrites each group of ids to its own callout", async () => {
-		const h = vault({ "a.md": "> [!test] Test\n> [!essai] Essai", "b.md": "> [!kept] Kept" });
+		const h = vault({ "a.md": "> [!test] Test\n\n> [!essai] Essai", "b.md": "> [!kept] Kept" });
 		const plan = createCalloutVaultSavePlan({
 			...renameInput(h.app),
 			rewrites: [
@@ -110,7 +110,7 @@ describe("editor vault save traversal budget", () => {
 		});
 		assert.ok(plan);
 		await plan();
-		assert.equal(h.contents.get("a.md"), "> [!abstract] Abstract\n> [!tip] Tip");
+		assert.equal(h.contents.get("a.md"), "> [!abstract] Abstract\n\n> [!tip] Tip");
 		assert.equal(h.contents.get("b.md"), "> [!kept] Kept");
 	});
 });

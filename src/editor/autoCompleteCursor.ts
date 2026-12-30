@@ -9,7 +9,7 @@
  *
  * The rule is Enter's: a pick that finished a new callout opens a new line
  * below it, the way Enter at the end of that line would — carrying the header's
- * `>` prefix for a block callout, bare for a heading callout, which has no body
+ * `>` prefix for a block callout, with spaces for a list marker before it, bare for a heading callout, which has no body
  * of its own. The line is always *opened*, never borrowed: turning the blank
  * line that separates the callout from the next paragraph into its body would
  * leave the two touching, and the first word typed would pull that paragraph
@@ -22,10 +22,14 @@
  */
 import type { Editor, EditorPosition } from "obsidian";
 import { scanLineForCalloutTokens } from "./calloutTokens";
+import { markdownPrefix } from "./markdownContainers";
 
 const CALLOUT_QUOTE_PREFIX_REGEX = /^((?:\s*> ?|\t)+)/;
 
 const quotePrefixOf = (line: string): string => CALLOUT_QUOTE_PREFIX_REGEX.exec(line)?.[1] ?? "";
+
+/** What a line has to start with to go on in the quotes and the list items of `line`. */
+const nextLinePrefix = (line: string): string => line.slice(0, markdownPrefix(line).from).replace(/[^>\s]/g, " ");
 
 const countQuoteTokens = (prefix: string): number => (prefix.match(/>/g) ?? []).length;
 
@@ -37,7 +41,7 @@ function moveToCalloutContent(editor: Editor, line: number, role: "regular" | "h
 	const header = editor.getLine(line);
 	// A header with no `>` of its own is the legacy bare `[!` block reading
 	// (inline callouts off), which has always been given a `> ` body.
-	const prefix = role === "heading" ? "" : quotePrefixOf(header) || "> ";
+	const prefix = role === "heading" ? "" : nextLinePrefix(header) || "> ";
 	const nextLine = line + 1;
 
 	if (role === "regular" && nextLine < editor.lineCount()) {

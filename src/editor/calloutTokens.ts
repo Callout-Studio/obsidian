@@ -27,7 +27,7 @@
 import type { CalloutRenderRole } from "../types";
 import { splitCalloutMetadata, type CalloutIdParts } from "../utils/calloutId";
 import { blankInlineMath, matchInlineContent } from "./inlineContent";
-import { markdownPrefix } from "./markdownContainers";
+import { markdownPrefix, opensQuote } from "./markdownContainers";
 import { isMarkdownEscaped, iterateMarkdownSourceLines, maskInlineCode } from "./markdownExclusions";
 
 /**
@@ -161,6 +161,7 @@ function resolveBareOutlineMetadata(
 			id,
 			metadata: body.slice(pipe + 1, end),
 			hasMetadata: true,
+			separator: "|",
 		},
 		consumed: end,
 	};
@@ -242,6 +243,8 @@ export interface LineCalloutToken {
 	metadata: string;
 	/** True when the token body contained a `|`. */
 	hasMetadata: boolean;
+	/** What stood before the metadata: see {@link CalloutIdParts}. */
+	separator: CalloutIdParts["separator"];
 	/** Offset of `[` within the line. Spans the WHOLE token, metadata included. */
 	from: number;
 	/** Offset just past `]`. Spans the WHOLE token, metadata included. */
@@ -388,8 +391,8 @@ export interface ScanLineOptions {
 	mathHidden?: boolean;
 	/** Content start after Markdown container prefixes and allowed indentation. */
 	contentFrom?: number;
-	/** Whether the innermost container is a blockquote. */
-	blockQuote?: boolean;
+	/** Whether the text of the line starts a blockquote, so that `[!type]` there is a block callout. */
+	opensQuote?: boolean;
 }
 
 /**
@@ -429,7 +432,7 @@ export function scanVisibleLineForCalloutTokens(
 	const line = stripWikilinks(visible);
 	const prefix = markdownPrefix(rawLine);
 	const contentFrom = options.contentFrom ?? prefix.from;
-	const blockQuote = options.blockQuote ?? prefix.lastContainer === "quote";
+	const startsQuote = options.opensQuote ?? opensQuote(prefix, 0);
 	const content = line.slice(contentFrom).replace(/\r$/, "");
 	const intact = (from: number, to: number): boolean => line.slice(from, to) === rawLine.slice(from, to);
 	const parseContent = options.inlineContent !== false;
@@ -448,7 +451,8 @@ export function scanVisibleLineForCalloutTokens(
 
 	// Native block callout header → single block token; the rest of the
 	// line is the callout's title, which Obsidian renders — no pills inside it.
-	const quoteHeader = blockQuote ? /^\[!([^\][\n\r\0]+)\]/.exec(content) : null;
+	// `[!tip]text`, with nothing between them, is not a header for Obsidian.
+	const quoteHeader = startsQuote ? /^\[!([^\][\n\r\0]+)\](?=[+-]?(?:\s|$))/.exec(content) : null;
 	if (quoteHeader) {
 		const body = quoteHeader[1] ?? "";
 		const parts = splitCalloutMetadata(body);
@@ -462,6 +466,7 @@ export function scanVisibleLineForCalloutTokens(
 				rawId: parts.id,
 				metadata: parts.metadata,
 				hasMetadata: parts.hasMetadata,
+				separator: parts.separator,
 				from: contentFrom,
 				to: contentFrom + 2 + body.length + 1,
 				hasTitle: false,
@@ -489,6 +494,7 @@ export function scanVisibleLineForCalloutTokens(
 				rawId: parts.id,
 				metadata: parts.metadata,
 				hasMetadata: parts.hasMetadata,
+				separator: parts.separator,
 				from,
 				to,
 				hasTitle: (heading[3] ?? "").trim().length > 0,
@@ -532,6 +538,7 @@ export function scanVisibleLineForCalloutTokens(
 			rawId: parts.id,
 			metadata: parts.metadata,
 			hasMetadata: parts.hasMetadata,
+			separator: parts.separator,
 			from: idx,
 			to: close + 1,
 			hasTitle: false,

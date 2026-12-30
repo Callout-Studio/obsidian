@@ -342,8 +342,8 @@ describe("normalizeFoldMarkersInVault — what it rewrites", () => {
 	});
 
 	it("rewrites every id it is given, which is how aliases are covered", async () => {
-		const { text } = await normalize("> [!note] a\n> [!nb] b", "-", ["note", "nb"]);
-		assert.strictEqual(text, "> [!note]- a\n> [!nb]- b");
+		const { text } = await normalize("> [!note] a\n\n> [!nb] b", "-", ["note", "nb"]);
+		assert.strictEqual(text, "> [!note]- a\n\n> [!nb]- b");
 	});
 });
 
@@ -402,7 +402,7 @@ describe("normalizeFoldMarkersInVault — nesting", () => {
 		// The prefix is captured and re-emitted, so a rewrite must not tidy the
 		// user's spacing into some canonical form.
 		assert.strictEqual((await normalize(">>[!note] Hi", "-")).text, ">>[!note]- Hi");
-		assert.strictEqual((await normalize(">  [!note] Hi", "-")).text, ">  [!note]- Hi");
+		assert.strictEqual((await normalize(" >  > [!note] Hi", "-")).text, " >  > [!note]- Hi");
 	});
 
 	it("counts a nested occurrence beside its parent", async () => {
@@ -423,7 +423,7 @@ describe("normalizeFoldMarkersInVault — nesting", () => {
 
 describe("normalizeFoldMarkersInVault — how much it writes", () => {
 	it("counts one per rewritten occurrence", async () => {
-		const { count } = await normalize("> [!note] a\n> [!note]+ b\n> [!note]- c", "-");
+		const { count } = await normalize("> [!note] a\n\n> [!note]+ b\n\n> [!note]- c", "-");
 		assert.strictEqual(count, 2);
 	});
 

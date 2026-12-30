@@ -40,7 +40,7 @@ const examples = [
 	"[!not%%[!old]%%real]",
 	"[[note#[!old]]] [!old](https://example.com) \\[!old]",
 ];
-const uses = [">   [!old|block]- Old title", "  ## [!old|heading] Old title", "Text [!old|inline]{payload} [!old]"];
+const uses = ["> [!old|block]- Old title", "  ## [!old|heading] Old title", "Text [!old|inline]{payload} [!old]"];
 const source = [...examples, ...uses].join("\n\n");
 const usageCount = 4;
 
@@ -62,7 +62,7 @@ describe("document lexer and vault writers share strict exclusions", () => {
 		const v = vault(source);
 		assert.equal(await replaceCalloutTitlesInVault(v.app, ["old"], "Old title", "New title"), 2);
 		for (const example of examples) assert.ok(v.read().includes(example), example);
-		assert.ok(v.read().includes(">   [!old|block]- New title"));
+		assert.ok(v.read().includes("> [!old|block]- New title"));
 		assert.ok(v.read().includes("  ## [!old|heading] New title"));
 		assert.ok(v.read().includes(uses[2]!));
 	});
@@ -71,7 +71,7 @@ describe("document lexer and vault writers share strict exclusions", () => {
 		const v = vault(source);
 		assert.equal(await normalizeFoldMarkersInVault(v.app, ["old"], "+"), 1);
 		for (const example of examples) assert.ok(v.read().includes(example), example);
-		assert.ok(v.read().includes(">   [!old|block]+ Old title"));
+		assert.ok(v.read().includes("> [!old|block]+ Old title"));
 	});
 
 	it("plain text conversion preserves excluded examples while removing each real reference", async () => {
@@ -110,8 +110,8 @@ describe("document lexer and vault writers share strict exclusions", () => {
 	});
 
 	it("rewrites real headers at arbitrary quote/list positions without moving their prefix", async () => {
-		const v = vault("  >   [!old|x]- Title\n\n- > [!old]- Title\n\n>   > [!old]- Title");
+		const v = vault("  > [!old|x]- Title\n\n- > [!old]- Title\n\n>   > [!old]- Title");
 		assert.equal(await normalizeFoldMarkersInVault(v.app, ["old"], "+"), 3);
-		assert.equal(v.read(), "  >   [!old|x]+ Title\n\n- > [!old]+ Title\n\n>   > [!old]+ Title");
+		assert.equal(v.read(), "  > [!old|x]+ Title\n\n- > [!old]+ Title\n\n>   > [!old]+ Title");
 	});
 });

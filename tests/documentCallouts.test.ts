@@ -206,16 +206,32 @@ describe("document callouts: source roles, syntax and positions", () => {
 		}
 	});
 
-	it("accepts irregular quote spacing at each nesting level and inside lists", () => {
-		for (const source of [
-			">[!note]",
-			">   [!note]",
-			"  >  >   [!note]",
-			"- >   [!note]",
-			"- item\n    > [!note]",
-		]) {
+	it("needs the callout right after the quote mark and one space at most", () => {
+		for (const source of [">[!note]", "> [!note]", "  >  > [!note]", ">>[!note]", "- item\n    > [!note]"]) {
 			assert.deepEqual(roles(source), [["note", "regular"]], source);
 		}
+		for (const source of [">  [!note]", ">  >   [!note]", "- >   [!note]"]) {
+			assert.deepEqual(roles(source), [["note", "inline"]], source);
+		}
+	});
+
+	it("reads a block callout only on the first line of a quote", () => {
+		assert.deepEqual(roles("> [!one]\n> [!two]\n>\n> [!three]\n>> [!four]\n>> [!five]\n\n> [!six]"), [
+			["one", "regular"],
+			["two", "inline"],
+			["three", "inline"],
+			["four", "regular"],
+			["five", "inline"],
+			["six", "regular"],
+		]);
+	});
+
+	it("leaves out what a comment or an HTML tag holds, also over several lines", () => {
+		const source = "a <!-- [!one]\n[!two] --> [!three] <a\ntitle='[!four]'>[!five]</a>";
+		assert.deepEqual(roles(source), [
+			["three", "inline"],
+			["five", "inline"],
+		]);
 	});
 
 	it("reads the block callouts of every nested item, also right under each other", () => {
@@ -310,7 +326,7 @@ describe("document callouts: source roles, syntax and positions", () => {
 			["> \t- a [!note]", "inline"],
 			[">\t- a [!note]", "inline"],
 			["> \t> [!note]", "regular"],
-			["> \t[!note]", "regular"],
+			["> \t[!note]", "inline"],
 		] as const) {
 			assert.deepEqual(
 				scanLineForCalloutTokens(line).map((token) => [token.rawId, token.role]),

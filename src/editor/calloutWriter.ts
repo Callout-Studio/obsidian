@@ -70,13 +70,13 @@ export function isGeneratedTitle(defs: Iterable<CalloutLabelSource>, title: stri
 	return false;
 }
 
-/** `|metadata` for a token, read off the raw text between `[!` and `]`. */
+/** `|metadata` for a token (`\|metadata` in a table), read off the raw text between `[!` and `]`. */
 export function metadataSuffixOf(line: string, startCh: number): string {
 	const afterTrigger = line.slice(startCh + 2);
 	const closeIdx = afterTrigger.indexOf("]");
 	if (closeIdx === -1) return "";
 	const parts = splitCalloutMetadata(afterTrigger.slice(0, closeIdx));
-	return parts.hasMetadata ? `|${parts.metadata}` : "";
+	return parts.separator + parts.metadata;
 }
 
 /** Preserve the live occurrence's title when its type is created in a modal. */

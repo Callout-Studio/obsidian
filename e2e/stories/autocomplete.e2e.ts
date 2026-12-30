@@ -41,6 +41,8 @@ const BLOCK = {
 	// Typed with an alias, it keeps the alias. Found by its name, it is written with its ID.
 	"‸ + > [!atten + ⏎": "> [!attention] Attention\n> ‸",
 	"‸ + > [!voice + ⏎": "> [!quiet] Library Voice\n> ‸",
+	"‸ + - > [!warn + ⏎": "- > [!warning] Warning\n  > ‸",
+	"> 1. ‸ + > [!warn + ⏎": "> 1. > [!warning] Warning\n>    > ‸",
 	// Only the type changes: a title of the user's own stays, and one that named the old type goes.
 	"> [!warn‸]- Mine\n> text + i + ⏎": "> [!warning] Mine‸\n> text",
 	"> [!warn‸] Note\n> text + i + ⏎": "> [!warning] Warning‸\n> text",
@@ -60,6 +62,8 @@ const INLINE = {
 	"see ‸ now + [!warn + ⏎": "see [!warning] ‸now",
 	"‸ + [!warn + ⏎": "[!warning] ‸",
 	"a [!warn‸]{x} b + i + ⏎": "a [!warning]{x}‸ b",
+	// Obsidian draws a block callout only on the first line of a quote.
+	"> a\n> ‸ + [!warn + ⏎": "> a\n> [!warning] ‸",
 };
 
 /** Tab stays in the brackets, `|` goes on to the colours, and Escape leaves everything. */

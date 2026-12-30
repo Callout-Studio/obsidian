@@ -34,6 +34,7 @@ describe("splitCalloutMetadata", () => {
 			id: "note",
 			metadata: "purple",
 			hasMetadata: true,
+			separator: "|",
 		});
 	});
 
@@ -42,6 +43,7 @@ describe("splitCalloutMetadata", () => {
 			id: "note",
 			metadata: "",
 			hasMetadata: false,
+			separator: "",
 		});
 	});
 
@@ -61,11 +63,13 @@ describe("splitCalloutMetadata", () => {
 			id: "note",
 			metadata: "|purple",
 			hasMetadata: true,
+			separator: "|",
 		});
 		assert.deepStrictEqual(splitCalloutMetadata("note|a|b"), {
 			id: "note",
 			metadata: "a|b",
 			hasMetadata: true,
+			separator: "|",
 		});
 	});
 
@@ -79,11 +83,21 @@ describe("splitCalloutMetadata", () => {
 		assert.equal(parts.id, "  My Note  ");
 	});
 
+	it("takes the backslash of a pipe in a table cell out of the id", () => {
+		assert.deepStrictEqual(splitCalloutMetadata("note\\|purple"), {
+			id: "note",
+			metadata: "purple",
+			hasMetadata: true,
+			separator: "\\|",
+		});
+	});
+
 	it("handles a leading pipe as an empty type", () => {
 		assert.deepStrictEqual(splitCalloutMetadata("|purple"), {
 			id: "",
 			metadata: "purple",
 			hasMetadata: true,
+			separator: "|",
 		});
 	});
 
@@ -92,6 +106,7 @@ describe("splitCalloutMetadata", () => {
 			id: "",
 			metadata: "",
 			hasMetadata: false,
+			separator: "",
 		});
 	});
 });

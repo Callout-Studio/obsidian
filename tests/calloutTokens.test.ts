@@ -164,7 +164,7 @@ describe("existing grammar — regressions", () => {
 	it("does not give a blockquote header a payload", () => {
 		// The whole line after the header is Obsidian's title; braces in it are
 		// ordinary text.
-		const tokens = scanLineForCalloutTokens("> [!warning]{Title}");
+		const tokens = scanLineForCalloutTokens("> [!warning] {Title}");
 		assert.strictEqual(tokens.length, 1);
 		assert.strictEqual(tokens[0]?.role, "regular");
 		assert.strictEqual(tokens[0]?.content, undefined);
