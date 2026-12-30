@@ -22,7 +22,7 @@ import type { EditorState, Extension } from "@codemirror/state";
 import { Decoration, EditorView } from "@codemirror/view";
 import type { DecorationSet } from "@codemirror/view";
 import { syntaxTree } from "@codemirror/language";
-import { editorLivePreviewField } from "obsidian";
+import { isLivePreview, modeChanged } from "./mode";
 import { editorLineCalloutTokens } from "./sourceTokens";
 import { resolveCalloutDef, shouldRenderToken } from "../renderShared";
 import { HeadingGapWidget } from "./headingGapWidget";
@@ -40,7 +40,7 @@ function buildGaps(state: EditorState, host: LivePreviewHost): DecorationSet {
 	}
 	// Live Preview only (source mode shows raw markdown). The `false` default
 	// matters: nested sub-editors may lack the field entirely.
-	if (!state.field(editorLivePreviewField, false)) {
+	if (!isLivePreview(state)) {
 		return Decoration.none;
 	}
 
@@ -108,7 +108,7 @@ export function createHeadingGapField(host: LivePreviewHost): Extension {
 			// by reference on every other transaction (a selection change costs
 			// one field read and nothing more).
 			const treeAdvanced = syntaxTree(tr.startState) !== syntaxTree(tr.state);
-			if (tr.docChanged || refreshed || treeAdvanced) {
+			if (tr.docChanged || refreshed || treeAdvanced || modeChanged(tr.startState, tr.state)) {
 				return buildGaps(tr.state, host);
 			}
 			return value;

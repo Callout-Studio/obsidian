@@ -29,7 +29,7 @@
 import { Decoration, EditorView, ViewPlugin, type DecorationSet, type ViewUpdate } from "@codemirror/view";
 import { Prec, RangeSetBuilder, type EditorSelection } from "@codemirror/state";
 import { syntaxTree } from "@codemirror/language";
-import { editorInfoField, editorLivePreviewField, livePreviewState } from "obsidian";
+import { editorInfoField, livePreviewState } from "obsidian";
 import { notifySidebarEditorSelection } from "../../ui/sidebarSelection";
 import type { App } from "obsidian";
 import type { PluginSettings } from "../../types";
@@ -48,6 +48,7 @@ import { editorLineCalloutTokens, excludedEditorRange } from "./sourceTokens";
 import { isHeadingFoldEnabled, resolveMarkdownView } from "../headingFold";
 import { CalloutContentPillWidget, CalloutTokenWidget, HeadingFoldArrowWidget, HeadingRefLinkWidget } from "./widgets";
 import { getFoldedLines, foldsChanged } from "./fold";
+import { isLivePreview, modeChanged } from "./mode";
 import { registerCalloutContextClickGuard } from "./contextClick";
 import {
 	calloutStudioCaretDrop,
@@ -248,6 +249,7 @@ export function createCalloutViewPlugin(host: LivePreviewHost) {
 				if (
 					update.docChanged ||
 					update.viewportChanged ||
+					modeChanged(update.startState, update.state) ||
 					syntaxTree(update.startState) !== syntaxTree(update.state) ||
 					refreshed ||
 					caretDrop ||
@@ -298,12 +300,7 @@ function buildDecorations(
 	const headingEnabled = host.settings.headingCallouts.enabled;
 	const inlineEnabled = host.settings.inlineCallouts.enabled;
 	if (!headingEnabled && !inlineEnabled) return none;
-	// Live Preview only. The `false` default matters: nested sub-editors
-	// (e.g. table cells) may lack the field entirely, and field() would
-	// throw without it.
-	if (!view.state.field(editorLivePreviewField, false)) {
-		return none;
-	}
+	if (!isLivePreview(view.state)) return none;
 	const builder = new RangeSetBuilder<Decoration>();
 	const raisedBuilder = new RangeSetBuilder<Decoration>();
 	const doc = view.state.doc;
