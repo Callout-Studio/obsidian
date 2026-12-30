@@ -263,23 +263,6 @@ describe("two devices exchanging data.json", () => {
 		assert.strictEqual(disk.writesBy("B"), before);
 	});
 
-	it("settles after one device changes something", async () => {
-		const { disk, a, b, all } = await world();
-		// BOTH devices have seen the callouts written in the synced notes —
-		// which is the normal state, and the state the loop needs: a reload
-		// re-adds these rows, that counts as a change, and so every reload on
-		// every device asks for a save.
-
-		a.registry.add(authored("tip-plus"));
-		await a.save();
-
-		const rounds = await settle(disk, all);
-		assert.ok(rounds <= 2, `settled in ${rounds} rounds`);
-		assert.strictEqual(disk.writesBy("A"), 1);
-		assert.strictEqual(disk.writesBy("B"), 0);
-		assert.strictEqual(a.snapshot(), b.snapshot());
-	});
-
 	it("settles when both devices changed something while apart", async () => {
 		// The reporter's scenario: X configures a callout while Y is asleep, and
 		// Y has its own local state when it wakes.

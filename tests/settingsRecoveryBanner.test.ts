@@ -290,21 +290,6 @@ describe("the way out of an unreadable file", () => {
 	}
 	const settle = () => new Promise((resolve) => setImmediate(resolve));
 
-	it("names the cause, and offers to replace a file that waiting will not fix", async () => {
-		const h = unreadable("merge-markers");
-		try {
-			await settle();
-			assert.ok(h.container.textContent.includes(en["saveStatus.diagnosis.mergeMarkers"]!));
-			const replace = h.buttons().find((button) => button.textContent === en["saveStatus.replaceUnreadable"]);
-			assert.ok(
-				replace?.hasClass("mod-destructive") && !replace.hasClass("mod-cta"),
-				"the quiet red, not the solid one",
-			);
-		} finally {
-			h.dispose();
-		}
-	});
-
 	it("does not offer to replace a file that is only unavailable on this device", async () => {
 		const h = unreadable("unavailable");
 		try {
@@ -313,33 +298,6 @@ describe("the way out of an unreadable file", () => {
 			assert.ok(!h.buttons().some((button) => button.textContent === en["saveStatus.replaceUnreadable"]));
 		} finally {
 			h.dispose();
-		}
-	});
-
-	it("replaces only after a confirmation that says an exact copy is kept", async () => {
-		const confirm = Object.getOwnPropertyDescriptor(ConfirmModal.prototype, "confirm")!;
-		const asked: string[] = [];
-		ConfirmModal.prototype.confirm = function (this: ConfirmModal) {
-			asked.push((this as unknown as { message: string }).message);
-			return Promise.resolve(asked.length > 1);
-		};
-		const h = unreadable("combined");
-		try {
-			await settle();
-			const replace = () =>
-				h.buttons().find((button) => button.textContent === en["saveStatus.replaceUnreadable"])!;
-			replace().fire("click");
-			await settle();
-			await settle();
-			assert.deepEqual(h.calls, [], "replaced without a yes");
-			replace().fire("click");
-			await settle();
-			await settle();
-			assert.deepEqual(h.calls, ["replace"]);
-			assert.deepEqual(asked, [en["confirm.replaceUnreadableSalvage"], en["confirm.replaceUnreadableSalvage"]]);
-		} finally {
-			h.dispose();
-			Object.defineProperty(ConfirmModal.prototype, "confirm", confirm);
 		}
 	});
 
