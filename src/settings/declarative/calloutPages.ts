@@ -158,7 +158,7 @@ export function rowMatchesQuery(row: SettingDefinition, query: string): boolean 
  * My callout types' search, for every row of the list. A callout's row matches
  * as {@link rowMatchesQuery} says. The "nothing matches" row is the odd one
  * out: it matches exactly when something is searched for and no callout
- * does, which shows it and only then.
+ * does. (Obsidian may want it to be `visible` as well: {@link noMatchesRow}.)
  *
  * Unlike {@link rowMatchesQuery} this reads the live callouts, because the
  * "nothing matches" row has no words of its own to compare with. (`ctx` is the
@@ -166,7 +166,11 @@ export function rowMatchesQuery(row: SettingDefinition, query: string): boolean 
  * the first draw still sees the callouts as they are now.)
  */
 function matchesSearch(ctx: TreeContext, row: SettingDefinition, query: string): boolean {
-	if (!isNoMatchesRow(row)) return rowMatchesQuery(row, query);
+	return isNoMatchesRow(row) ? findsNothing(ctx, query) : rowMatchesQuery(row, query);
+}
+
+/** Whether `query` searches for something and none of the user's callouts matches it. */
+function findsNothing(ctx: TreeContext, query: string): boolean {
 	const lowerQuery = query.trim().toLowerCase();
 	if (lowerQuery === "") return false;
 	return !partitionCallouts(ctx).own.some((def) => calloutMatchesQuery(def, lowerQuery));
@@ -216,38 +220,74 @@ function myCalloutsList(ctx: TreeContext, own: readonly CalloutDefinition[]): Cs
 		items: [
 			...own.map((def) => calloutRow(ctx, def, "user", handlers)),
 			// Only while there is something to search: an empty list shows its grey row instead.
-			...(own.length > 0 ? [noMatchesRow()] : []),
+			...(own.length > 0 ? [noMatchesRow(ctx)] : []),
 		],
 	};
 }
 
 /**
  * The last row of the list: what the list says while a search finds nothing.
- * It has no name, so nothing in the settings search can find it, and it is
- * hidden (`visible: false`) until the list's search shows it (`matchesSearch`).
+ * It has no name, so nothing in the settings search can find it.
+ *
+ * Two things decide whether it shows, because Obsidian's versions ask
+ * different ones. Up to 1.15 a search asks only the list's `match`
+ * ({@link matchesSearch}), and `visible` is for the moments without a search. From
+ * 1.16 a row must be `visible` and match, so a row that is never `visible`, as this
+ * one was, never shows. So `visible` says what is true in both: the search has
+ * hidden every other row.
  */
-function noMatchesRow(): CsRender {
+function noMatchesRow(ctx: TreeContext): CsRender {
+	// The row while it is drawn; null before that, and once it is taken down.
+	let rowEl: HTMLElement | null = null;
 	return {
 		id: CALLOUT_PAGES.noMatches,
 		name: "",
-		visible: false,
-		render: guardRender("no matches", drawNoMatchesRow),
+		visible: () => rowEl !== null && searchHidTheRest(rowEl),
+		render: guardRender("no matches", (setting) => {
+			rowEl = setting.settingEl;
+			const undo = drawNoMatchesRow(ctx, setting);
+			return () => {
+				undo();
+				rowEl = null;
+			};
+		}),
 	};
+}
+
+/** The search field of the list `rowEl` is in; null while the list has none. */
+function searchFieldOf(rowEl: HTMLElement): HTMLInputElement | null {
+	return rowEl.closest(".setting-group")?.querySelector<HTMLInputElement>(".setting-group-search input") ?? null;
+}
+
+/**
+ * Whether something is searched for and every row before `rowEl` is hidden. The
+ * page is asked, not the callouts: an older Obsidian can show every row again
+ * under a search, and then nothing is missing. (Obsidian works out the rows in
+ * order, so by the last one the others are settled; the + row of a phone comes
+ * after it.)
+ */
+function searchHidTheRest(rowEl: HTMLElement): boolean {
+	if (!searchFieldOf(rowEl)?.value.trim()) return false;
+	for (let el = rowEl.previousElementSibling; el; el = el.previousElementSibling) {
+		if ((el as HTMLElement).style.display !== "none") return false;
+	}
+	return true;
 }
 
 /**
  * Draw the "nothing matches" row: its words and mascot follow what the list's
  * search field says. Obsidian shows or hides the row when the query changes,
  * and its handler runs before ours, so the row is shown exactly when nothing
- * matches by the time we look at it.
+ * matches by the time we look at it. Drawn again in the middle of a search
+ * that finds nothing, it has its words at once: from 1.16 no key press follows.
  *
  * @returns What takes the row down again (a redraw runs it before drawing anew).
  */
-function drawNoMatchesRow(setting: Setting): () => void {
+function drawNoMatchesRow(ctx: TreeContext, setting: Setting): () => void {
 	const row = new NoMatchesRow(setting);
-	const field =
-		setting.settingEl.closest(".setting-group")?.querySelector<HTMLInputElement>(".setting-group-search input") ??
-		null;
+	const field = searchFieldOf(setting.settingEl);
+	const query = field?.value.trim() ?? "";
+	if (findsNothing(ctx, query)) row.show(query);
 	const onInput = (): void => {
 		if (setting.settingEl.style.display === "none") {
 			row.hide();

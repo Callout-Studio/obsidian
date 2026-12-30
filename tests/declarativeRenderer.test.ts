@@ -3,24 +3,29 @@
  * declarative settings renderer does (tests/support/declarativeRenderer.ts).
  *
  * Every later test of the settings tree trusts this renderer to show what
- * Obsidian 1.14.4 would show, so its own behaviour is pinned first, one rule
- * of app.js at a time: boxes and keys, what a redraw keeps and rebuilds,
- * `visible`/`disabled`, the list extras, a box's own search, pages, and the
- * settings search.
+ * Obsidian would show, so its own behaviour is pinned first, one rule of
+ * app.js at a time: boxes and keys, what a redraw keeps and rebuilds,
+ * `visible`/`disabled`, the list extras, a box's own search, pages, the
+ * settings search, and what Obsidian's versions do differently.
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { installFakeDom } from "./support/fakeDom";
-import { DeclarativeHarness, searchSettings, type LooseDef } from "./support/declarativeRenderer";
+import {
+	DeclarativeHarness,
+	searchSettings,
+	type LooseDef,
+	type ObsidianSettings,
+} from "./support/declarativeRenderer";
 import { Platform, PluginSettingTab, SettingPage, type ButtonLike } from "./support/obsidianStub";
 
 installFakeDom();
 
 /** A settings tab whose tree is whatever `tree()` returns at each `update()`. */
-function tabWith(tree: () => LooseDef[]) {
+function tabWith(tree: () => LooseDef[], obsidian?: ObsidianSettings) {
 	const tab = new PluginSettingTab({}, {});
 	tab.getSettingDefinitions = tree;
-	const harness = new DeclarativeHarness(tab);
+	const harness = new DeclarativeHarness(tab, obsidian);
 	// The harness makes `update()` store the tree and draw it, as Obsidian's does.
 	tab.update();
 	return { tab, harness };
@@ -305,5 +310,63 @@ describe("the settings search", () => {
 		assert.deepEqual(searchSettings(tree, "built-in"), [
 			{ name: "Built-in callouts", pagePath: ["own"], kind: "page" },
 		]);
+	});
+});
+
+// Read from app.js 1.14.5, 1.15.1 (the same as it) and 1.16.2.
+describe("what Obsidian's versions do differently", () => {
+	const page = (): LooseDef[] => [{ type: "page", id: "page", name: "Page", items: [{ name: "Inside" }] }];
+
+	it("puts a sub-page beside the tab's element before 1.16, and outside the tab's wrapper since", () => {
+		const old = tabWith(page, "1.14");
+		assert.equal(old.tab.containerEl.parentElement, old.harness.contentAreaEl);
+		const oldParent = old.tab.containerEl.parentElement!;
+		old.harness.openPage(["page"]);
+		assert.ok(oldParent.contains(old.harness.pageRootEl));
+
+		const now = tabWith(page, "1.16");
+		const wrapper = now.tab.containerEl.parentElement!;
+		assert.ok(wrapper.hasClass("setting-tab-screen"));
+		now.harness.openPage(["page"]);
+		assert.equal(wrapper.contains(now.harness.pageRootEl), false);
+		assert.ok(now.harness.contentAreaEl!.contains(now.harness.pageRootEl), "the content area holds both");
+		now.harness.closePage();
+		assert.equal(wrapper.parentElement, now.harness.contentAreaEl, "and the tab is back in it");
+	});
+
+	/** A list with a row that is never `visible`, and what a search for it, then a redraw, shows. */
+	function searchedFor(query: string, obsidian: ObsidianSettings) {
+		const { tab, harness } = tabWith(
+			() => [
+				{
+					type: "list",
+					id: "list",
+					search: { match: (def, text) => (def.name ?? "").toLowerCase().includes(text) },
+					items: [{ name: "Apple" }, { name: "Banana" }, { name: "Hidden", visible: false }],
+				},
+			],
+			obsidian,
+		);
+		const shown = (): (string | undefined)[] =>
+			harness
+				.rows()
+				.filter((row) => row.settingEl.isShown())
+				.map((row) => row.def.name);
+		const input = harness.rendered[0]!.searchInputEl!;
+		input.value = query;
+		input.dispatchEvent(new Event("input"));
+		const searched = shown();
+		tab.update();
+		return { searched, redrawn: shown() };
+	}
+
+	it("lets a search show a row that is not `visible` before 1.16, and not since", () => {
+		assert.deepEqual(searchedFor("hid", "1.14").searched, ["Hidden"]);
+		assert.deepEqual(searchedFor("hid", "1.16").searched, []);
+	});
+
+	it("keeps a search through a redraw in both", () => {
+		assert.deepEqual(searchedFor("ban", "1.14"), { searched: ["Banana"], redrawn: ["Banana"] });
+		assert.deepEqual(searchedFor("ban", "1.16"), { searched: ["Banana"], redrawn: ["Banana"] });
 	});
 });

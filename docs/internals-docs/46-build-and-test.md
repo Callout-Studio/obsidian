@@ -64,6 +64,7 @@ Obsidian. These files stand in for them:
 | `obsidianStub.ts` | The `obsidian` module |
 | `fakeDom.ts` | A small DOM |
 | `declarativeRenderer.ts` | Draws the settings the way Obsidian does |
+| `eachObsidian.ts` | Runs a group of tests once for every Obsidian that the file above can copy |
 | `cssInjectorHarness.ts` | A registry with its stylesheet |
 | `fakeWindows.ts` | A second window |
 
@@ -78,6 +79,25 @@ When you write a test:
 
 The tests cannot see how something looks, or how the real Obsidian behaves. Check that in
 Obsidian: Live Preview and Reading view, light and dark, a narrow window, a phone.
+
+### More than one Obsidian
+
+People use the plugin on old and new versions of Obsidian, and Obsidian changes how it draws
+the settings. `declarativeRenderer.ts` can copy both ways that we know:
+
+| Name | Read from | What is different |
+| --- | --- | --- |
+| `"1.14"` | 1.14.5 and 1.15.1 | A sub-page is beside `containerEl`. A search ignores `visible`. |
+| `"1.16"` | 1.16.2 | `containerEl` has a wrapper, and sub-pages are outside it. A search respects `visible`. |
+
+Without a name you get the newest. For a test that depends on one of these differences, use
+`describeInEachObsidian()` in place of `describe()`.
+
+> [!WARNING]
+> This protects only against changes that somebody already found. If the next Obsidian draws
+> the settings in a new way, all the tests still pass. Only the real Obsidian can show it, so
+> try the settings there when a new version comes out. If something changed, add the new way
+> to `OBSIDIAN_SETTINGS`, and keep the old ones.
 
 ## Tests that check the code itself
 

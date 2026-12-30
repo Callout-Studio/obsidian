@@ -6,10 +6,25 @@
  * `getSettingDefinitions()` returns. That drawing code lives in app.js and
  * cannot run here. To test what Callout Studio's tree does once drawn (which
  * rows appear, what survives a redraw, what a settings search finds) this file
- * does what Obsidian 1.14.4 does, step for step, with the stub's `Setting` and
+ * does what Obsidian does, step for step, with the stub's `Setting` and
  * `SettingGroup`. Every function names the app.js function it copies, by its
  * minified name in square brackets (read on 2026-10-24 from the 1.14.4 asar),
  * so the two can be checked against each other.
+ *
+ * More than one Obsidian. People run the plugin on every version from
+ * `minAppVersion` up, and Obsidian changes this code. Where versions differ in a
+ * way the plugin can notice, the harness does either, by its `obsidian`
+ * argument ({@link OBSIDIAN_SETTINGS}); without one it is the newest. Two
+ * things differ so far, both read from the asars of 1.14.5, 1.15.1 and 1.16.2:
+ *
+ * - **Where a sub-page goes.** Up to 1.15.1 it is put beside the tab's
+ *   `containerEl`. In 1.16.2 the tab sits in a wrapper of its own
+ *   (`div.setting-tab-screen`) and the page goes beside the wrapper, so the
+ *   tab's parent does not hold the pages.
+ * - **`visible` and a box's search.** Up to 1.15.1 a search shows and hides rows
+ *   by `match` alone, even a row that is not `visible`, and a redraw shows them
+ *   all and then searches again. In 1.16.2 a row shows only when it is
+ *   `visible` and matches, in a search and in a redraw alike.
  *
  * What it copies:
  * - drawing a tab or a page: loose rows wrapped into boxes [x4]; boxes keyed
@@ -35,6 +50,14 @@
  * bar below are Obsidian's, not just the structure.
  */
 import { Platform, Setting, SettingGroup, SettingPage, setIcon, type ButtonLike } from "./obsidianStub";
+
+/**
+ * The Obsidians the harness can be, oldest first, each named by the first
+ * version it was read from: "1.14" is also 1.15.1. A suite about something they
+ * do differently runs once for each.
+ */
+export const OBSIDIAN_SETTINGS = ["1.14", "1.16"] as const;
+export type ObsidianSettings = (typeof OBSIDIAN_SETTINGS)[number];
 
 /* -------------------------------------------------------------------------- */
 /* The tree, as the renderer reads it                                         */
@@ -224,10 +247,26 @@ export class DeclarativeHarness {
 	pageEl: HTMLElement;
 	/** The open page's outer element: its title bar and content, or the tab's own element. */
 	pageRootEl: HTMLElement;
+	/**
+	 * The part of the settings window the tab and its pages are drawn in
+	 * (`tabContentContainer`). Null where the caller put the tab somewhere
+	 * itself, as the user guide's scenes do; they place the open page too.
+	 */
+	readonly contentAreaEl: HTMLElement | null;
+	/** What stands in the content area while the tab's own page is open. */
+	private readonly tabScreenEl: HTMLElement;
 
-	constructor(private readonly tab: TabLike) {
+	constructor(
+		private readonly tab: TabLike,
+		private readonly obsidian: ObsidianSettings = "1.16",
+	) {
 		this.pageEl = tab.containerEl;
 		this.pageRootEl = tab.containerEl;
+		this.contentAreaEl = tab.containerEl.parentElement
+			? null
+			: createDiv({ cls: "vertical-tab-content-container" });
+		this.tabScreenEl = this.makeTabScreen();
+		this.showScreen(this.tabScreenEl);
 		// Obsidian's `update()` stores the tree and redraws the open page;
 		// `refreshDomState()` re-applies `visible` and `disabled`. The stub's
 		// methods only do the first part, so the harness adds the rest.
@@ -243,6 +282,22 @@ export class DeclarativeHarness {
 		};
 	}
 
+	/** The tab's element, in the wrapper 1.16.2 gives it (`tabScreenEl`) or bare as before it. */
+	private makeTabScreen(): HTMLElement {
+		if (!this.contentAreaEl || this.obsidian === "1.14") return this.tab.containerEl;
+		const screenEl = createDiv({ cls: "setting-tab-screen" });
+		screenEl.createDiv({ cls: "setting-page-titlebar" });
+		screenEl.appendChild(this.tab.containerEl);
+		return screenEl;
+	}
+
+	/** Put `screenEl` in the content area. The one before it is taken off the page, as after Obsidian's slide. */
+	private showScreen(screenEl: HTMLElement): void {
+		if (!this.contentAreaEl || screenEl.parentElement === this.contentAreaEl) return;
+		this.contentAreaEl.empty();
+		this.contentAreaEl.appendChild(screenEl);
+	}
+
 	/** The tab's tree, as the renderer reads it. */
 	private get tree(): LooseDef[] {
 		return this.tab.settingItems as LooseDef[];
@@ -254,6 +309,7 @@ export class DeclarativeHarness {
 		this.customPage = null;
 		this.pageEl = this.tab.containerEl;
 		this.pageRootEl = this.tab.containerEl;
+		this.showScreen(this.tabScreenEl);
 		this.redraw();
 		return this;
 	}
@@ -264,6 +320,14 @@ export class DeclarativeHarness {
 		const items = this.pagePath.length === 0 ? this.tree : (findPage(this.tree, this.pagePath)?.items ?? []);
 		this.drawBoxes(items, this.pageEl);
 		this.applyDomState();
+		if (this.obsidian === "1.14") this.searchAgain();
+	}
+
+	/** Up to 1.15.1: a redraw has shown every row, so each box searched in searches again [v4]. */
+	private searchAgain(): void {
+		for (const { searchInputEl } of this.rendered) {
+			if (searchInputEl?.value) searchInputEl.dispatchEvent(new Event("input"));
+		}
 	}
 
 	/** Open the page at `path` (page ids from the top), as `openPage` does [l4, s4]. */
@@ -279,6 +343,7 @@ export class DeclarativeHarness {
 			this.customPage = page;
 			this.showPage(page);
 			page.display();
+			this.showScreen(page.rootEl);
 			return this;
 		}
 		this.customPage = null;
@@ -286,6 +351,7 @@ export class DeclarativeHarness {
 		page.title = def.name ?? "";
 		this.showPage(page);
 		this.redraw();
+		this.showScreen(page.rootEl);
 		return this;
 	}
 
@@ -382,6 +448,11 @@ export class DeclarativeHarness {
 				box.searchInputEl = search.inputEl;
 				if (placeholder) search.setPlaceholder(placeholder);
 				search.onChange((query) => {
+					// 1.16.2 works out each row's state anew, `visible` included.
+					if (this.obsidian !== "1.14") {
+						this.applyBoxState(box);
+						return;
+					}
 					for (const row of box.children) {
 						if ("searchable" in row.def && !evaluate(row.def.searchable, true)) continue;
 						row.settingEl.toggle(match(row.def, query));
@@ -581,26 +652,40 @@ export class DeclarativeHarness {
 	/* ---- [w4, k4] visible and disabled ---- */
 
 	applyDomState(): void {
-		for (const box of this.rendered) {
-			let hasRows = false;
-			let anyShown = false;
-			for (const row of box.children) {
-				hasRows = true;
-				if (this.applyRowState(row)) anyShown = true;
-			}
-			const boxVisible = evaluate(box.def.visible, true);
-			// A group whose rows are all hidden hides too; a list does not.
-			const shown = box.type === "group" ? boxVisible && (!hasRows || anyShown) : boxVisible;
-			box.groupEl.toggle(shown);
-		}
+		for (const box of this.rendered) this.applyBoxState(box);
 	}
 
-	private applyRowState(row: RenderedRow): boolean {
+	private applyBoxState(box: RenderedBox): void {
+		let hasRows = false;
+		let anyVisible = false;
+		for (const row of box.children) {
+			hasRows = true;
+			if (this.applyRowState(row, box)) anyVisible = true;
+		}
+		const boxVisible = evaluate(box.def.visible, true);
+		// A group whose rows are all hidden hides too; a list does not. (Rows
+		// a search hides do not count.)
+		const shown = box.type === "group" ? boxVisible && (!hasRows || anyVisible) : boxVisible;
+		box.groupEl.toggle(shown);
+	}
+
+	/** Show or hide one row, and say whether it is `visible` (whatever the box's search says). */
+	private applyRowState(row: RenderedRow, box: RenderedBox): boolean {
 		const visible = evaluate(row.def.visible, true);
-		row.settingEl.toggle(visible);
+		// Up to 1.15.1 only `visible` counts here [k4]; 1.16.2 asks the box's search too.
+		row.settingEl.toggle(visible && (this.obsidian === "1.14" || this.matchesBoxSearch(row, box)));
 		const disabled = "disabled" in row.def ? row.def.disabled : row.def.control?.disabled;
 		if (disabled !== undefined) row.setting.setDisabled(evaluate(disabled, false));
 		return visible;
+	}
+
+	/** 1.16.2: whether the box's own search leaves the row in. The match is the newest tree's, not the first draw's. */
+	private matchesBoxSearch(row: RenderedRow, box: RenderedBox): boolean {
+		const query = box.searchInputEl?.value;
+		const match = box.def.search?.match;
+		if (!query || !match) return true;
+		if ("searchable" in row.def && !evaluate(row.def.searchable, true)) return true;
+		return match(row.def, query);
 	}
 
 	/* ---- [P4, b4] cleanups ---- */

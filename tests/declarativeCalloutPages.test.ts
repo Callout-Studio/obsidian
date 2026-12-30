@@ -11,12 +11,19 @@
  * finds nothing, a row drawn again without a second icon or a second menu, the
  * grey row when there is none, Scan saying "Scanning…", what saving being
  * paused leaves usable, and an editor closed without a change drawing nothing
- * again.
+ * again. The page itself is checked as every Obsidian the harness can be: they
+ * search a list differently.
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { installFakeDom } from "./support/fakeDom";
-import { DeclarativeHarness, searchSettings, type RenderedBox } from "./support/declarativeRenderer";
+import {
+	DeclarativeHarness,
+	searchSettings,
+	type ObsidianSettings,
+	type RenderedBox,
+} from "./support/declarativeRenderer";
+import { describeInEachObsidian } from "./support/eachObsidian";
 import { PluginSettingTab, Setting, type ButtonLike } from "./support/obsidianStub";
 import { t } from "../src/i18n";
 import { CalloutRegistry } from "../src/manager/CalloutRegistry";
@@ -79,8 +86,8 @@ function treeContext(plugin: object, redraw: () => void): TreeContext {
 	};
 }
 
-/** The main page's row that opens My callout types, drawn by the test renderer. */
-function drawMine(plugin: object) {
+/** The main page's row that opens My callout types, drawn by the test renderer (as `obsidian`, or the newest). */
+function drawMineAs(obsidian: ObsidianSettings | undefined, plugin: object) {
 	let redraws = 0;
 	const ctx = treeContext(plugin, () => {
 		redraws++;
@@ -89,7 +96,7 @@ function drawMine(plugin: object) {
 	const tab = new PluginSettingTab({}, {});
 	tab.getSettingDefinitions = () =>
 		toObsidianItems([{ type: "group", id: "callouts", items: [myCalloutsPage(ctx)] }]);
-	const harness = new DeclarativeHarness(tab);
+	const harness = new DeclarativeHarness(tab, obsidian);
 	tab.update();
 	return { tab, harness, redraws: () => redraws };
 }
@@ -137,7 +144,9 @@ async function noticesDuring(run: () => Promise<void> | void): Promise<string[]>
 const RECITE = callout("recite", "Recite", ["quote2"]);
 const AGENDA = callout("agenda", "Agenda");
 
-describe("My callout types", () => {
+describeInEachObsidian("My callout types", (obsidian) => {
+	const drawMine = (plugin: object) => drawMineAs(obsidian, plugin);
+
 	it("says how many on its row, and lists them A→Z as callout rows", () => {
 		const { harness } = drawMine(fakePlugin([RECITE, AGENDA]).plugin);
 		const entry = harness.row(t("settings.myCalloutTypes"))!;
@@ -194,6 +203,41 @@ describe("My callout types", () => {
 		searchList(list(harness), "zzz");
 		searchList(list(harness), "");
 		assert.equal(shown(), false, "an empty search matches everything");
+	});
+
+	it("still says so after the page is drawn again under the search, and stops once something matches", () => {
+		const { plugin, registry } = fakePlugin([RECITE]);
+		const { tab, harness } = drawMine(plugin);
+		harness.openPage([CALLOUT_PAGES.mine]);
+		searchList(list(harness), "agen");
+		tab.update();
+		assert.equal(noMatchesRow(list(harness)).settingEl.isShown(), true, "the search is still on");
+		assert.equal(
+			noMatchesRow(list(harness)).setting.nameEl.textContent,
+			t("calloutPicker.noMatches", { query: "agen" }),
+			"with its words, without waiting for the next key",
+		);
+		assert.deepEqual(
+			calloutRows(list(harness)).map((row) => row.settingEl.isShown()),
+			[false],
+		);
+		// A callout that matches arrives (a scan, a sync) while the search is on.
+		registry.add(AGENDA);
+		tab.update();
+		assert.equal(noMatchesRow(list(harness)).settingEl.isShown(), false);
+	});
+
+	it("goes away with the field's ✕, which types nothing", () => {
+		const { harness } = drawMine(fakePlugin([RECITE]).plugin);
+		harness.openPage([CALLOUT_PAGES.mine]);
+		searchList(list(harness), "zzz");
+		assert.equal(noMatchesRow(list(harness)).settingEl.isShown(), true);
+		list(harness).groupEl.querySelector<HTMLElement>(".search-input-clear-button")!.click();
+		assert.equal(noMatchesRow(list(harness)).settingEl.isShown(), false);
+		assert.deepEqual(
+			calloutRows(list(harness)).map((row) => row.settingEl.isShown()),
+			[true],
+		);
 	});
 
 	it("has the row only while there is a list to search, and it is no result of the settings search", () => {
@@ -412,7 +456,7 @@ describe("a callout editor closing over the page", () => {
 describe("while saving is paused", () => {
 	it("leaves the rows as they are, dims only ✎, and has ✎, + and Scan say why", async () => {
 		const { plugin, registry } = fakePlugin([RECITE], true);
-		const { harness } = drawMine(plugin);
+		const { harness } = drawMineAs(undefined, plugin);
 		const notices = await noticesDuring(() => {
 			harness.openPage([CALLOUT_PAGES.mine]);
 			const row = list(harness).children[0]!;

@@ -304,6 +304,13 @@ function createStyle(custom: Map<string, string>): FakeStyle {
 			custom.delete(name);
 			return previous;
 		},
+		// `hide()` and `toggle()` set this one, and code reads it back as a property.
+		get display(): string {
+			return custom.get("display") ?? "";
+		},
+		set display(value: string) {
+			custom.set("display", value);
+		},
 	};
 	return style;
 }

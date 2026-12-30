@@ -54,7 +54,7 @@ import type { SettingDefinitionItem } from "obsidian";
 export interface DeclarativeTabHost {
 	app: App;
 	plugin: SettingsTabPlugin;
-	/** The tab's main page; sub-pages are drawn beside it. */
+	/** The tab's main page. Sub-pages are drawn outside it (see {@link contentAreaOf}). */
 	containerEl: HTMLElement;
 	/** Obsidian's `update()`: build the tree again and draw the open page. */
 	update(): void;
@@ -201,12 +201,13 @@ export class DeclarativeSettings {
 		// someone dropped in since; the row is drawn again only if its count
 		// changed, through the packs' signal above.
 		void plugin.icons.packs.lookOnDisk();
-		// Escape closes the plugin's own pickers first, not the settings. On the
-		// content area, not the main page: sub-pages are drawn beside it.
-		const releaseEscape = registerMenuScopeHost(containerEl.parentElement ?? containerEl, app);
+		// Escape closes the plugin's own pickers first, not the settings, on
+		// the sub-pages as on the main one.
+		const contentArea = contentAreaOf(containerEl);
+		const releaseEscape = registerMenuScopeHost(contentArea, app);
 		// An empty list's row carries a place for the brush mascot; bring each
 		// one to life as it is drawn, here or on a sub-page (ui/mascot/mascotPlaces.ts).
-		const stopMascots = watchEmptyListMascots(containerEl.parentElement ?? containerEl);
+		const stopMascots = watchEmptyListMascots(contentArea);
 		this.endVisit = () => {
 			endHistoryVisit?.();
 			releaseEscape();
@@ -243,4 +244,19 @@ export class DeclarativeSettings {
 			(key, value: unknown) => (key === "userImages" ? undefined : value),
 		);
 	}
+}
+
+/**
+ * The part of the settings window that holds the open tab: its main page
+ * (`containerEl`) and every sub-page.
+ *
+ * Found by its class, not as the main page's parent. Up to Obsidian 1.15 the two
+ * were the same; 1.16 put the main page in a wrapper of its own, with the
+ * sub-pages outside it, and whatever watched the parent stopped seeing them. The
+ * parent is what is left where there is no such class.
+ */
+function contentAreaOf(containerEl: HTMLElement): HTMLElement {
+	return (
+		containerEl.closest<HTMLElement>(".vertical-tab-content-container") ?? containerEl.parentElement ?? containerEl
+	);
 }

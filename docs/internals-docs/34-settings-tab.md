@@ -95,6 +95,13 @@ part once, and later puts the same element back.
 - **A row with only a description is not drawn.** It needs a name, a control or a
   `render`.
 - **Hidden rows are still in the DOM.** `:first-child` in CSS counts them.
+- **`visible` counts during a search too.** From Obsidian 1.16, a row in a list with a
+  search shows only when it is `visible` *and* `match` accepts it. Older versions ask only
+  `match` while the user searches. So both must give the right answer. See
+  `noMatchesRow()` in `calloutPages.ts`.
+- **Do not guess where Obsidian puts a page.** From 1.16, sub-pages are no longer inside
+  the parent of `containerEl`. To watch the main page and all its sub-pages, use
+  `contentAreaOf()` in `declarativeSettings.ts`.
 - **An error while the tree is built would stop the whole plugin from loading**,
   because Obsidian asks for the tree at startup. `buildTreeSafely()` catches it and
   shows one row with an explanation.
@@ -139,7 +146,9 @@ registered in `ctx.rows`.
 4. If it can be reset, compare it with the default and show ↺. See
    [Settings controls](35-settings-controls.md).
 5. Test it with `DeclarativeHarness` (`tests/support/declarativeRenderer.ts`). It draws
-   the tree the way Obsidian does, and it can also search it.
+   the tree the way Obsidian does, and it can also search it. If it depends on how
+   Obsidian draws, test it in
+   [every Obsidian the harness knows](46-build-and-test.md#more-than-one-obsidian).
 
 ## Where the code is
 
