@@ -2,7 +2,7 @@
  * e2e/wdio.conf.mts — `npm run test:obsidian`: the stories in e2e/stories/, run
  * in the real Obsidian.
  *
- * wdio-obsidian-service downloads Obsidian into e2e/.cache/ and opens a copy of
+ * wdio-obsidian-service downloads Obsidian into ~/.cache/callout-studio-obsidian/ and opens a copy of
  * e2e/vault/ in a profile of its own, so nothing here touches an Obsidian that is
  * installed on the computer.
  *
@@ -15,13 +15,15 @@
  * other, which closes an open list or menu in the middle of a story.
  */
 import { mkdirSync, rmSync } from "node:fs";
+import { homedir } from "node:os";
 import path from "node:path";
 import { env } from "node:process";
 import { browser } from "@wdio/globals";
 import { parseObsidianVersions } from "wdio-obsidian-service";
 import { inE2e, STAGED_PLUGIN, stagePlugin } from "./support/stagePlugin";
 
-const cacheDir = inE2e(".cache");
+/** Outside the repository: two versions are over 1 GB, and the repository can be a plugin folder in a synced vault. */
+const cacheDir = path.join(homedir(), ".cache", "callout-studio-obsidian");
 const SCREENS = inE2e(".screens");
 
 /** Each is "app/installer": the part Obsidian updates by itself, and the program it was installed with. */

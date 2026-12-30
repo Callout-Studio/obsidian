@@ -4,7 +4,6 @@
 !/src/
 !/tests/
 !/e2e/
-/e2e/.cache/
 /e2e/.plugin/
 *.json
 

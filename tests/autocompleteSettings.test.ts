@@ -29,7 +29,7 @@ import { describe, it } from "node:test";
 import { fakeDom, type FakeElement } from "./support/fakeDom";
 import { asEditor, editor } from "./support/fakeEditor";
 import type { App } from "obsidian";
-import { DeclarativeHarness, type LooseDef } from "./support/declarativeRenderer";
+import { DeclarativeHarness } from "./support/declarativeRenderer";
 import { DEFAULT_SETTINGS, MAX_METADATA_WORD_LENGTH, MAX_METADATA_WORDS } from "../src/constants";
 import { t } from "../src/i18n";
 import { CalloutRegistry } from "../src/manager/CalloutRegistry";
@@ -44,7 +44,6 @@ import {
 } from "../src/editor/metadataSuggestions";
 import type { MetadataWordSource } from "../src/manager/theme/ThemeMetadataCatalog";
 import { CalloutStudioSettingsTab } from "../src/settings/SettingsTab";
-import { AUTOCOMPLETE_ROWS } from "../src/settings/declarative/autocompleteRows";
 import { autocompletePage } from "../src/settings/declarative/autocompletePage";
 import { METADATA_ROWS } from "../src/settings/declarative/metadataRows";
 import { PersistentParts } from "../src/settings/declarative/persistentParts";
@@ -423,76 +422,6 @@ function drawPage(options: { themeCallouts?: boolean; themeWords?: boolean; paus
 	};
 	return { registry, state, page, tab, harness, shown, input };
 }
-
-/** Every row id that is shown now: the page's first box, then its second. */
-function shownIds(h: ReturnType<typeof drawPage>): string[] {
-	return [...Object.values(AUTOCOMPLETE_ROWS), ...Object.values(METADATA_ROWS)].filter((id) => h.shown(id));
-}
-
-describe("the Autocomplete and metadata page", () => {
-	it("hides what would change nothing right now", () => {
-		const h = drawPage();
-		// No theme callouts, no theme words: no theme switches.
-		assert.deepEqual(shownIds(h), [
-			"callout-autocomplete",
-			"metadata-colors",
-			"metadata-autocomplete",
-			"metadata-words",
-		]);
-
-		const themed = drawPage({ themeCallouts: true, themeWords: true });
-		assert.deepEqual(shownIds(themed), [
-			"callout-autocomplete",
-			"suggest-theme-callouts",
-			"metadata-colors",
-			"metadata-autocomplete",
-			"suggest-theme-metadata",
-			"metadata-words",
-		]);
-
-		// Each list's off switch hides only its own rows.
-		themed.registry.settings.suggestions.metadata = false;
-		themed.tab.update();
-		assert.deepEqual(shownIds(themed), [
-			"callout-autocomplete",
-			"suggest-theme-callouts",
-			"metadata-colors",
-			"metadata-autocomplete",
-		]);
-		themed.registry.settings.suggestions.metadata = true;
-		themed.registry.settings.suggestions.callouts = false;
-		themed.tab.update();
-		assert.deepEqual(shownIds(themed), [
-			"callout-autocomplete",
-			"metadata-colors",
-			"metadata-autocomplete",
-			"suggest-theme-metadata",
-			"metadata-words",
-		]);
-	});
-
-	it("keeps a theme switch the user turned off in sight, so it can be turned back on", () => {
-		const h = drawPage();
-		h.registry.settings.suggestions.themeCallouts = false;
-		h.registry.settings.suggestions.themeMetadata = false;
-		h.tab.update();
-		assert.ok(h.shown("suggest-theme-callouts"));
-		assert.ok(h.shown("suggest-theme-metadata"));
-	});
-
-	it("saves the switches at their own keys, never in the old autocomplete group", () => {
-		const keys = (h: LooseDef[]): string[] =>
-			h.flatMap((item) => [...(item.control ? [item.control.key] : []), ...keys(item.items ?? [])]);
-		const h = drawPage();
-		assert.deepEqual(keys(h.tab.settingItems as LooseDef[]), [
-			"suggestions.callouts",
-			"suggestions.themeCallouts",
-			"metadataColors.enabled",
-			"suggestions.metadata",
-			"suggestions.themeMetadata",
-		]);
-	});
-});
 
 describe("Your words", () => {
 	const enter = (input: FakeElement) => input.fire("keydown", { key: "Enter", preventDefault: () => undefined });

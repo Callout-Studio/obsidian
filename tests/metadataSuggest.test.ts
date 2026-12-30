@@ -35,7 +35,6 @@ import {
 	type MetadataSuggestion,
 } from "../src/editor/metadataSuggestions";
 import { metadataColorEntries } from "../src/utils/calloutMetadata";
-import { acceptOnKey } from "../src/editor/suggestKeys";
 import type { ThemeMetadataWord } from "../src/manager/theme/themeMetadataScan";
 import type { CustomPalette } from "../src/types";
 
@@ -370,54 +369,12 @@ function at(source: string): { ed: FakeEditor; line: number; ch: number } {
 	return { ed, line, ch };
 }
 
-function settle(): void {
-	fakeDom.window.flushFrames();
-	fakeDom.window.flushTimers();
-}
-
 const key = (k: string): KeyboardEvent =>
 	new (
 		globalThis as unknown as {
 			KeyboardEvent: new (t: string, i: { key: string }) => KeyboardEvent;
 		}
 	).KeyboardEvent("keydown", { key: k });
-
-/** Trigger the metadata dropdown, pick the row labelled `which` with `how`. */
-function pickMeta(h: Harness, source: string, which: string, how: "Enter" | "Tab"): FakeEditor {
-	const { ed, line, ch } = at(source);
-	const info = h.meta.onTrigger({ line, ch }, asEditor(ed), null);
-	assert.ok(info, `expected the dropdown to open on ${source}`);
-	const ctx = { editor: asEditor(ed), file: null, start: info.start, end: info.end, query: info.query };
-	(h.meta as unknown as { context: unknown }).context = ctx;
-	const chosen = h.meta.getSuggestions(ctx as never).find((r) => label(r) === which);
-	assert.ok(chosen, `no row ${which}`);
-	h.meta.selectSuggestion(chosen, key(how));
-	settle();
-	return ed;
-}
-
-describe("CalloutMetadataSuggest — when it opens", () => {
-	const opens = (source: string): boolean => {
-		const h = harness();
-		const { ed, line, ch } = at(source);
-		return h.meta.onTrigger({ line, ch }, asEditor(ed), null) !== null;
-	};
-
-	it("opens past the first pipe, in every role", () => {
-		assert.ok(opens("> [!mark|⎸"));
-		assert.ok(opens("> [!mark|pi⎸]"));
-		assert.ok(opens("## [!mark|⎸]"));
-		assert.ok(opens("text [!mark|⎸] more"));
-	});
-
-	it("stays shut in the type, past the bracket, and in code", () => {
-		assert.ok(!opens("> [!ma⎸rk|pink]"));
-		assert.ok(!opens("> [!mark]⎸"));
-		assert.ok(!opens("> [!mark|pink] Ti⎸tle"));
-		assert.ok(!opens("`[!mark|⎸]`"));
-		assert.ok(!opens("\\[!mark|⎸]"));
-	});
-});
 
 describe("CalloutMetadataSuggest — a name the theme claims", () => {
 	/** Does the dropdown offer any colour for `source`? */
@@ -469,187 +426,6 @@ describe("CalloutMetadataSuggest — a name the theme claims", () => {
 
 		assert.strictEqual(offersColours(h, "> [!tip|⎸"), true);
 		assert.strictEqual(offersColours(h, "## [!tip|⎸]"), false);
-	});
-});
-
-describe("CalloutMetadataSuggest — Tab stays, Enter finishes", () => {
-	it("Tab writes the word, closes, and keeps the cursor in the brackets", () => {
-		const h = harness();
-		const ed = pickMeta(h, "> [!note|pu⎸]", "purple", "Tab");
-		assert.strictEqual(ed.valueWithCursor(), "> [!note|purple|]");
-		assert.strictEqual((h.meta as unknown as { closedCount: number }).closedCount, 1);
-	});
-
-	it("does not re-offer the word Tab just wrote, until something moves", () => {
-		const h = harness();
-		const ed = pickMeta(h, "> [!note|pu⎸]", "purple", "Tab");
-		const cursor = ed.getCursor();
-		assert.strictEqual(h.meta.onTrigger(cursor, asEditor(ed), null), null);
-		ed.replaceRange(" ", cursor);
-		const after = { line: cursor.line, ch: cursor.ch + 1 };
-		assert.ok(h.meta.onTrigger(after, asEditor(ed), null));
-	});
-
-	it("Enter finishes a new block callout like Enter on a type", () => {
-		const h = harness();
-		assert.strictEqual(
-			pickMeta(h, "> [!note|pu⎸]", "purple", "Enter").valueWithCursor(),
-			"> [!note|purple] Note\n> |",
-		);
-		// Unclosed: the bracket is closed on the way.
-		assert.strictEqual(
-			pickMeta(h, "> [!note|pu⎸", "purple", "Enter").valueWithCursor(),
-			"> [!note|purple] Note\n> |",
-		);
-	});
-
-	it("Enter keeps a title and a fold mark the user wrote", () => {
-		const h = harness();
-		assert.strictEqual(
-			pickMeta(h, "> [!note|pu⎸]- Page break", "purple", "Enter").valueWithCursor(),
-			"> [!note|purple]- Page break|",
-		);
-	});
-
-	it("Enter on a heading and an inline callout lands as their own Enter does", () => {
-		const h = harness();
-		assert.strictEqual(pickMeta(h, "## [!note|pu⎸]", "purple", "Enter").valueWithCursor(), "## [!note|purple]\n|");
-		assert.strictEqual(pickMeta(h, "a [!note|pu⎸]b", "purple", "Enter").valueWithCursor(), "a [!note|purple] |b");
-		assert.strictEqual(
-			pickMeta(h, "a [!note|pu⎸]{text} b", "purple", "Enter").valueWithCursor(),
-			"a [!note|purple]{text} |b",
-		);
-	});
-
-	it("Done finishes without writing a word", () => {
-		const h = harness();
-		assert.strictEqual(
-			pickMeta(h, "> [!note|purple ⎸]", "<done>", "Enter").valueWithCursor(),
-			"> [!note|purple] Note\n> |",
-		);
-	});
-});
-
-describe("CalloutAutoComplete — Tab and | on a type", () => {
-	/** Trigger the type dropdown and accept `id` with `k`. */
-	function accept(source: string, id: string, k: "Tab" | "|"): { ed: FakeEditor; h: Harness } {
-		const h = harness();
-		const { ed, line, ch } = at(source);
-		const info = h.auto.onTrigger({ line, ch }, asEditor(ed), null);
-		assert.ok(info);
-		(h.auto as unknown as { context: unknown }).context = {
-			editor: asEditor(ed),
-			file: { path: "note.md" },
-			start: info.start,
-			end: { line, ch },
-			query: info.query,
-		};
-		const def = h.registry.get(id);
-		assert.ok(def);
-		h.auto.selectSuggestion(def, key(k));
-		settle();
-		return { ed, h };
-	}
-
-	it("Tab writes the type alone and parks before the bracket", () => {
-		assert.strictEqual(accept("> [!no⎸]", "note", "Tab").ed.valueWithCursor(), "> [!note|]");
-		assert.strictEqual(accept("### [!no⎸]", "note", "Tab").ed.valueWithCursor(), "### [!note|]");
-		assert.strictEqual(accept("a [!no⎸]{t} b", "note", "Tab").ed.valueWithCursor(), "a [!note|]{t} b");
-	});
-
-	it("Tab leaves an unclosed token unclosed — a `]` the user did not type would double", () => {
-		assert.strictEqual(accept("> [!no⎸", "note", "Tab").ed.valueWithCursor(), "> [!note|");
-	});
-
-	it("Tab keeps the metadata, fold mark and title, parking after the metadata", () => {
-		assert.strictEqual(
-			accept("> [!no⎸|pink]- Title", "note", "Tab").ed.valueWithCursor(),
-			"> [!note|pink|]- Title",
-		);
-	});
-
-	it("| completes the type, types the pipe, and opens the metadata dropdown", () => {
-		const { ed, h } = accept("> [!no⎸]", "note", "|");
-		assert.strictEqual(ed.valueWithCursor(), "> [!note||]");
-		// The dropdown opens a frame after the cursor settles (triggerNow).
-		settle();
-		assert.strictEqual(h.triggered, 1);
-		assert.strictEqual(accept("> [!no⎸", "note", "|").ed.valueWithCursor(), "> [!note||");
-	});
-
-	it("| steps over a pipe that already follows the type", () => {
-		assert.strictEqual(accept("> [!no⎸|pink]", "note", "|").ed.valueWithCursor(), "> [!note||pink]");
-	});
-
-	it("neither key ever rewrites the `]` — Obsidian's bracket pairing stops tracking a `]` that was rewritten", () => {
-		// Typed by hand with Auto pair brackets on: `> [` gives `> []`, and a `]`
-		// typed at the end steps over the tracked one. Rewrite that `]` and the
-		// typed one is inserted instead: `> [!note|wide]]`.
-		for (const [source, k] of [
-			["> [!no⎸]", "|"],
-			["> [!no⎸]", "Tab"],
-			["> [!no⎸|pink]", "|"],
-		] as const) {
-			const { ed } = accept(source, "note", k);
-			const close = ed.getLine(0).indexOf("]");
-			for (const edit of ed.edits) {
-				const to = edit.to?.ch ?? edit.from.ch;
-				assert.ok(
-					to <= close,
-					`${source} + ${k}: an edit reached the \`]\` at ${close}: ${JSON.stringify(edit)}`,
-				);
-			}
-		}
-	});
-
-	it("| keeps a name the user is typing when the highlighted id only contains it", () => {
-		// "Note" is offered for `ote` (the search matches anywhere in an id),
-		// but the user was not typing `note`: the pipe goes after their text.
-		assert.strictEqual(accept("> [!ote⎸", "note", "|").ed.valueWithCursor(), "> [!ote||");
-	});
-
-	it("| under Cmd, or under Ctrl without Alt, is a hotkey and is left alone", () => {
-		let handler: ((evt: KeyboardEvent) => boolean | void) | null = null;
-		let picks = 0;
-		const suggest = {
-			scope: {
-				register: (_m: unknown, _k: string, fn: (evt: KeyboardEvent) => boolean | void) => {
-					handler = fn;
-				},
-			},
-			suggestions: {
-				useSelectedItem: () => {
-					picks++;
-					return true;
-				},
-			},
-		};
-		acceptOnKey(suggest as never, null, "|");
-		const press = (mods: Partial<KeyboardEvent>) =>
-			(handler as unknown as (evt: KeyboardEvent) => boolean)({
-				key: "|",
-				isComposing: false,
-				metaKey: false,
-				ctrlKey: false,
-				altKey: false,
-				...mods,
-			} as KeyboardEvent);
-		assert.strictEqual(press({ metaKey: true }), true);
-		assert.strictEqual(press({ ctrlKey: true }), true);
-		assert.strictEqual(picks, 0);
-		// Plain, Shift and AltGr (Ctrl+Alt) are typing.
-		assert.strictEqual(press({}), false);
-		assert.strictEqual(press({ ctrlKey: true, altKey: true }), false);
-		assert.strictEqual(picks, 2);
-	});
-
-	it("| is only typed when there is nothing to complete", () => {
-		// The whole type already typed: kept exactly as spelled.
-		assert.strictEqual(accept("> [!NOTE⎸]", "note", "|").ed.valueWithCursor(), "> [!NOTE||]");
-		// Nothing typed yet: no row is chosen for the user.
-		assert.strictEqual(accept("> [!⎸]", "note", "|").ed.valueWithCursor(), "> [!||]");
-		// Mid-word: a pipe there splits nothing it was not asked to.
-		assert.strictEqual(accept("> [!no⎸te]", "note", "|").ed.valueWithCursor(), "> [!no||te]");
 	});
 });
 

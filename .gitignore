@@ -24,7 +24,6 @@ main.js
 .test-out
 
 # The real Obsidian the stories run in, and the plugin they run (npm run test:obsidian)
-e2e/.cache/
 e2e/.plugin/
 e2e/.screens/
 

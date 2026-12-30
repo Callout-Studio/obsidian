@@ -110,7 +110,8 @@ npm ci --prefix e2e       # once
 npm run test:obsidian
 ```
 
-The first run downloads Obsidian into `e2e/.cache/`. It never touches the Obsidian that is
+The first run downloads Obsidian into `.cache/callout-studio-obsidian/` in your home folder
+(over 1 GB, which you can delete at any time). It never touches the Obsidian that is
 installed on your computer, or your vaults: every story gets a profile and a vault of its own.
 
 Each story runs four times: in the oldest Obsidian that the plugin supports (`minAppVersion`)
@@ -182,7 +183,7 @@ it by itself. For your own `git blame`, run this once:
 `lint.yml` runs on every push to `master` and on every pull request, with Node 22 and 24:
 build, check that the language files are up to date, lint, formatting, tests.
 
-`obsidian.yml` runs the stories: on every pull request, and once a day. The daily run is there
+`obsidian.yml` runs the stories: on every pull request, and every Sunday. The Sunday run is there
 because Obsidian changes when this repository does not. You can also start it by hand on the
 Actions page, with the version you want. When a step fails, the run keeps a picture of the
 screen under **Artifacts**. On your own computer it is in `e2e/.screens/`.
