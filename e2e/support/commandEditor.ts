@@ -4,9 +4,10 @@
  */
 import { $ } from "@wdio/globals";
 import type { ChainablePromiseElement } from "webdriverio";
+import { chooseByTyping } from "./listField";
 import { pressMenuItem } from "./menu";
 import { addButton, rowCalled } from "./settingsScreen";
-import { press, readTexts, text, typeInto } from "./story";
+import { press, readTexts, text } from "./story";
 
 const EDITOR = ".modal.cs-modal:has(.cs-command-editor)";
 
@@ -43,9 +44,7 @@ export async function pressEditCommand(name: string): Promise<void> {
 
 export async function fillCommand({ callout, format, level, action, fold }: CommandForm): Promise<void> {
 	if (callout !== undefined) {
-		await press(field("commandBuilder.callout"));
-		await typeInto($(EDITOR).$("input"), callout);
-		await press($(EDITOR).$(`.//*[@role="option"][.//*[normalize-space()="${callout}"]]`));
+		await chooseByTyping($(EDITOR).$(rowCalled(text("commandBuilder.callout"))), callout);
 	}
 	if (format) await choose("commandBuilder.format", text(`commandBuilder.format${format}`));
 	if (level) await choose("commandBuilder.headingLevel", level);

@@ -4,6 +4,7 @@
  */
 import { $ } from "@wdio/globals";
 import type { ChainablePromiseElement } from "webdriverio";
+import { chooseByTyping } from "./listField";
 import { addButton } from "./settingsScreen";
 import { press, text, typeInto } from "./story";
 
@@ -42,10 +43,7 @@ export async function cancelCallout(): Promise<void> {
 
 /** Open the Color list, search it for `color`, and press it. */
 export async function pickColor(color: string): Promise<void> {
-	const row = $(`${EDITOR} .cs-palette-combobox`);
-	await press(row.$(".cs-dropdown-field"));
-	await typeInto(row.$("input"), color);
-	await press(row.$(`.//*[@role="option"][normalize-space()="${color}"]`));
+	await chooseByTyping($(`${EDITOR} .cs-palette-combobox`), color);
 }
 
 /** Press the window's main button, and wait until it closes. */

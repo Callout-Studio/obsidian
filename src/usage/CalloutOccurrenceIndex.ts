@@ -35,7 +35,7 @@ export class CalloutOccurrenceIndex {
 	changeRevision = 0;
 	failures: readonly OccurrenceScanFailure[] = [];
 	markdownFileCount = 0;
-	private readonly recentEditors = new Map<TFile, Editor>();
+	private readonly typedIn = new Map<TFile, Editor>();
 	private sourceEditors = new Map<TFile, Editor>();
 	private editorSources = new Map<TFile, string>();
 	private records = new Map<string, FileOccurrences>();
@@ -95,7 +95,7 @@ export class CalloutOccurrenceIndex {
 
 	trackEditorChange(file: TFile, editor: Editor): void {
 		if (this.status === "disposed") return;
-		this.recentEditors.set(file, editor);
+		this.typedIn.set(file, editor);
 		this.invalidateEditor(file.path);
 	}
 
@@ -111,7 +111,7 @@ export class CalloutOccurrenceIndex {
 	/** Closing/switching an editor can replace a live buffer with saved source. */
 	editorsChanged(): void {
 		if (this.status === "disposed") return;
-		const next = openOccurrenceEditors(this.app, this.recentEditors);
+		const next = openOccurrenceEditors(this.app, this.typedIn);
 		let changed = false;
 		for (const file of new Set([...this.sourceEditors.keys(), ...next.keys()])) {
 			if (this.sourceEditors.get(file) === next.get(file)) continue;
@@ -142,7 +142,7 @@ export class CalloutOccurrenceIndex {
 		this.epoch++;
 		this.status = "disposed";
 		this.dataRevision++;
-		this.recentEditors.clear();
+		this.typedIn.clear();
 		this.sourceEditors.clear();
 		this.records.clear();
 		this.editorSources.clear();
@@ -181,7 +181,7 @@ export class CalloutOccurrenceIndex {
 	}
 
 	private synchronizeEditors(): void {
-		this.sourceEditors = openOccurrenceEditors(this.app, this.recentEditors);
+		this.sourceEditors = openOccurrenceEditors(this.app, this.typedIn);
 		const next = new Map([...this.sourceEditors].map(([file, editor]) => [file, editor.getValue()]));
 		for (const file of new Set([...this.editorSources.keys(), ...next.keys()])) {
 			if (this.editorSources.get(file) !== next.get(file)) {

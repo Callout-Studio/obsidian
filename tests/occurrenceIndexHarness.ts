@@ -38,6 +38,7 @@ export function occurrenceVault(initial: Record<string, string>) {
 	}
 	for (const [path, content] of Object.entries(initial)) put(path, content);
 	const app = {
+		workspace: { getLeavesOfType: () => [] },
 		vault: {
 			getMarkdownFiles: () => [...files.values()],
 			getAbstractFileByPath: (path: string) => files.get(path) ?? null,

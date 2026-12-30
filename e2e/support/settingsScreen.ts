@@ -164,6 +164,13 @@ export async function closeSettings(): Promise<void> {
 	await $(".modal.mod-settings").waitForExist({ reverse: true });
 }
 
+/** Wait until the plugin has closed the settings by itself, and go back to the notes. */
+export async function settingsAreClosed(): Promise<void> {
+	await eventually(async () => (await browser.getWindowHandles()).length, 1);
+	await browser.switchToWindow((await browser.getWindowHandles())[0]!);
+	await $(".modal.mod-settings").waitForExist({ reverse: true });
+}
+
 /** A list's + with the tooltip `name`: a button over the list on a computer, its last row on a phone. */
 export function addButton(name: string): ChainablePromiseElement {
 	return $(`//*[@aria-label="${name}"] | //*[contains(@class, "mod-add-item")][normalize-space()="${name}"]`);

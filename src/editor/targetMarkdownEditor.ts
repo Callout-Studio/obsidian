@@ -217,7 +217,7 @@ function hasTargetIdentity(app: App, { view, editor, file }: TargetEditor): bool
  * redirecting a stale capture would silently edit a different note.
  *
  * A held capture is still put back through {@link classifyTargetEditor} rather
- * than returned as-is: `isTargetStillValid` asks whether it is the *same* live
+ * than returned as-is: {@link hasTargetIdentity} asks whether it is the *same* live
  * editor, which is not the same question as whether it can be written into.
  */
 export function currentTargetEditor(app: App, captured: TargetEditor | null): TargetEditorResult {

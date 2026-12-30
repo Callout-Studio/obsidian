@@ -103,10 +103,11 @@ export async function eventuallyEach<T>(
 const ROW_MS = 2_000;
 
 /**
- * Click `target` once it has stopped moving. Obsidian slides windows and pages
+ * Click `target` once it is there and has stopped moving. Obsidian slides windows and pages
  * in, and WebDriver clicks the place where the element was when it asked.
  */
 export async function press(target: ChainablePromiseElement): Promise<void> {
+	await target.waitForDisplayed();
 	await target.waitForStable();
 	await target.click();
 }
