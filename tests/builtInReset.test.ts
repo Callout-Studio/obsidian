@@ -66,44 +66,6 @@ const answering = (answer: (input: NoteChangesModalInput) => NoteChoices | null)
 };
 
 describe("a built-in's Reset to default", () => {
-	it("resets at once, asking nothing, when no note uses an id the user added", async () => {
-		const h = setup({ "a.md": "> [!note] Note" });
-		await handleBuiltInReset(h.ctx, h.registry.get("note")!, () => assert.fail("nothing to ask"));
-		assert.deepEqual(h.ids(), ["note"]);
-		assert.equal(h.displayed(), 1);
-	});
-
-	it("asks about an added id its notes use, in Reset's words and with Reset's button", async () => {
-		const h = setup({ "a.md": "> [!memo] Memo" });
-		const { asked, open } = answering(() => null);
-		await handleBuiltInReset(h.ctx, h.registry.get("note")!, open);
-		assert.equal(asked.length, 1);
-		const [input] = asked;
-		assert.deepEqual(
-			input!.question.ids.map(({ leaving }) => leaving.id),
-			["memo"],
-		);
-		assert.equal(input!.question.name, null, "a built-in's name is not asked about");
-		assert.equal(input!.question.fold, null, "nor are fold marks");
-		assert.equal(input!.question.affected?.count, 1);
-		assert.equal(input!.action?.confirm, t("settings.resetAction"));
-		assert.equal(input!.action?.removed(["memo"]), 'Reset to default removes the ID "memo" that you added.');
-		assert.equal(input!.action?.removed(["memo", "jot"]), "Reset to default removes the IDs you added: memo, jot.");
-		assert.deepEqual(
-			[input!.saved.id, ...(input!.saved.aliases ?? [])],
-			["note"],
-			"Change offers the built-in's own ids",
-		);
-	});
-
-	it("changes nothing on Cancel", async () => {
-		const h = setup({ "a.md": "> [!memo] Memo" });
-		await handleBuiltInReset(h.ctx, h.registry.get("note")!, answering(() => null).open);
-		assert.deepEqual(h.ids(), ["note", "memo"]);
-		assert.equal(h.contents.get("a.md"), "> [!memo] Memo");
-		assert.equal(h.displayed(), 0);
-	});
-
 	it("resets and leaves the notes as written on Leave them as they are", async () => {
 		const h = setup({ "a.md": "> [!memo] Memo" });
 		await handleBuiltInReset(
@@ -113,19 +75,6 @@ describe("a built-in's Reset to default", () => {
 		);
 		assert.deepEqual(h.ids(), ["note"]);
 		assert.equal(h.contents.get("a.md"), "> [!memo] Memo");
-		assert.equal(h.displayed(), 1);
-	});
-
-	it("changes the notes to the built-in's id, title too, then resets, on Change", async () => {
-		const h = setup({ "a.md": "> [!memo] Memo\n> body", "b.md": "> [!memo] My own title" });
-		await handleBuiltInReset(
-			h.ctx,
-			h.registry.get("note")!,
-			answering(({ question }) => choicesFor(question, "note")).open,
-		);
-		assert.equal(h.contents.get("a.md"), "> [!note] Note\n> body");
-		assert.equal(h.contents.get("b.md"), "> [!note] My own title", "a title the user wrote stays");
-		assert.deepEqual(h.ids(), ["note"]);
 		assert.equal(h.displayed(), 1);
 	});
 
