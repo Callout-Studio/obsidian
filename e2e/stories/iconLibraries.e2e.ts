@@ -8,7 +8,6 @@
  */
 import { $, browser } from "@wdio/globals";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import { Key } from "webdriverio";
 import { addCallouts, ownCallout } from "../support/callouts";
 import { cancelCallout, pressEditCallout, saveCallout } from "../support/calloutEditor";
@@ -23,6 +22,7 @@ import {
 	readLibraries,
 	searchIcons,
 } from "../support/iconPicker";
+import { repositoryFile, setInternet } from "../support/internet";
 import { openNote, showNote } from "../support/notes";
 import { noticeSays } from "../support/notices";
 import { drag } from "../support/pointer";
@@ -88,8 +88,7 @@ story("Icon libraries", () => {
 		await closeWelcome();
 		await addCallouts(ownCallout("recipe", "Recipe"));
 		await openNote(NOTE, "[!recipe]{pill}", "reading");
-		const pack = (id: string): Promise<string> =>
-			readFile(new URL(`../../packs/${id}.json`, import.meta.url), "utf8");
+		const pack = (id: string): Promise<string> => repositoryFile(`packs/${id}.json`);
 		await writeConfigFile(`${PACKS}/octicons.json`, await pack("octicons"));
 		await writeConfigFile(`${PACKS}/rpg-awesome.json`, (await pack("rpg-awesome")).slice(0, 5000));
 		await browser.reloadObsidian();
@@ -120,6 +119,9 @@ story("Icon libraries", () => {
 		await openLibraries();
 		await pressLibrary("hide", "material");
 		await eventually(() => readBox(HIDDEN), [name("material")]);
+		// The list goes along with it, to where it landed.
+		const back = $(`aria/${text("iconLibraries.show", { name: name("material") })}`);
+		await eventually(async () => back.isDisplayed({ withinViewport: true }), true);
 		await leavePage();
 		assert.equal((await readOffered()).includes(name("material")), false);
 		await openLibraries();
@@ -169,6 +171,31 @@ story("Icon libraries", () => {
 		await eventually(() => readBox(AVAILABLE), [name("octicons")]);
 	});
 
+	it("counts the icon that is chosen and not saved yet as one that uses its library", async () => {
+		await leavePage();
+		await inMainWindow(() => addCallouts(ownCallout("draft", "Draft")));
+		await openPage(text("settings.myCalloutTypes"));
+		await pressEditCallout("Draft");
+		await openIconPicker();
+		await chooseLibrary(name("octicons"));
+		await searchIcons("beaker");
+		await pressIcon("beaker");
+		await confirmIcon();
+		await openIconPicker();
+		await press($(".callout-studio-icon-picker").$(`button=${text("iconPicker.manageLibraries")}`));
+		await pressLibrary("show", "lucide");
+		await pressLibrary("delete", "octicons");
+		await eventually(() => readTexts(".cs-icon-library-users li"), ["Recipe", "Draft"]);
+		await answerQuestion(text("confirm.cancel"));
+		await pressLibrary("hide", "lucide");
+		await browser.keys(Key.Escape);
+		await browser.keys(Key.Escape);
+		await $(".callout-studio-icon-picker").waitForExist({ reverse: true });
+		await cancelCallout();
+		await leavePage();
+		await openLibraries();
+	});
+
 	it("names the callouts that use a library before it is deleted, and they keep their icons", async () => {
 		await pressLibrary("show", "lucide");
 		await pressLibrary("delete", "octicons");
@@ -183,8 +210,27 @@ story("Icon libraries", () => {
 		await noticeSays(text("iconLibraries.keepOne"));
 	});
 
+	it("downloads a library, and says so when that does not work", async () => {
+		const octicons = name("octicons");
+		const download = $(`aria/${text("iconLibraries.download", { name: octicons })}`);
+		await inMainWindow(() => setInternet({}));
+		await press(download);
+		await noticeSays(text("iconPack.downloadFailed", { name: octicons }));
+		assert.ok((await readBox(TO_DOWNLOAD)).includes(octicons));
+		const file = "packs/octicons.json";
+		const pack = await repositoryFile(file);
+		await inMainWindow(() => setInternet({ [file]: pack }));
+		await press(download);
+		await eventually(async () => (await readBox(AVAILABLE)).includes(octicons), true);
+		assert.ok((await listConfigFolder(PACKS)).includes("octicons.json"));
+		await leavePage();
+		assert.ok((await readOffered()).includes(octicons));
+		await openLibraries();
+	});
+
 	it("goes back to the libraries the plugin came with", async () => {
 		await press($(`aria/${text("iconLibraries.reset")}`));
+		await answerQuestion(text("iconLibraries.resetButton"));
 		await eventually(() => readBox(AVAILABLE), ["lucide", "material", "emoji", "custom"].map(name));
 		await eventually(() => readBox(HIDDEN), []);
 		await leavePage();

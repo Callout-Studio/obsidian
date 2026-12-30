@@ -6,15 +6,15 @@
  * list is the one long enough to need it.
  *
  * The main idea. On a computer Obsidian's menu cannot be scrolled with the
- * wheel: its list is `overflow: hidden`. Instead, a `mousemove` listener
- * Obsidian puts on the list sets the scroll position from where the pointer is
+ * wheel: its list is `overflow: hidden`. Instead, a listener Obsidian puts on
+ * the list sets the scroll position, at every move, from where the pointer is
  * inside the menu, so a long list runs along under a moving mouse. And a row
  * that is half hidden at an edge is pulled into view the moment the pointer
  * lands on it (`Menu.select` calls `scrollIntoView`). Neither can be switched
  * off, because both are listeners Obsidian added first.
  *
  * So the menu is made scrollable (the `cs-wheel-menu` class, styles.css), and
- * around those two events we write the scroll position down before Obsidian's
+ * around those events we write the scroll position down before Obsidian's
  * listeners run (capture phase, which always comes first) and put it back after
  * they have (bubble phase; ours is added later, so it runs later). Both
  * happen inside the one event, so nothing is painted in between, and a wheel
@@ -39,10 +39,10 @@ export function scrollMenuWithWheel(menuEl: HTMLElement, currentIndex: number): 
 	if (!scroller) return;
 	menuEl.addClass("cs-wheel-menu");
 
-	// The two events that move the list by themselves: the pointer moving in the
-	// menu, and the pointer landing on a row.
+	// What moves the list by itself: the pointer moving in the menu (Obsidian 1.16
+	// hears `pointermove`, earlier ones `mousemove`) and landing on a row.
 	let kept = 0;
-	for (const type of ["mousemove", "pointerover"]) {
+	for (const type of ["pointermove", "mousemove", "pointerover"]) {
 		menuEl.addEventListener(
 			type,
 			() => {

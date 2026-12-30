@@ -18,6 +18,7 @@ import {
 	readIcons,
 	searchIcons,
 } from "../support/iconPicker";
+import { setInternet } from "../support/internet";
 import { openNote } from "../support/notes";
 import { noticeSays } from "../support/notices";
 import { answerQuestion } from "../support/questions";
@@ -113,6 +114,21 @@ story("The icon of a callout", () => {
 		await confirmIcon();
 		await saveCallout();
 		await eventually(readDrawnIcons, threeOf("👋🏽"));
+	});
+
+	it("is one from Material, whose drawing is downloaded once", async () => {
+		const pets =
+			'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M0-960h960V0H0z"/></svg>';
+		const choosePets = (): Promise<void> =>
+			changeIcon(async () => {
+				await chooseLibrary(text("iconPicker.material"));
+				await searchIcons("pets");
+				await pressIcon("pets");
+			});
+		await inMainWindow(() => setInternet({ "rounded/pets/wght300/24px.svg": pets }));
+		await choosePets();
+		await eventually(readDrawnIcons, threeOf("a drawing"));
+		await eventually(async () => (await readConfigFile(DATA_FILE))!.includes("M0-960h960V0H0z"), true);
 	});
 
 	it("is a picture from the computer", async () => {
