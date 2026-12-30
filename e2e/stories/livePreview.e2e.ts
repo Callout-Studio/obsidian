@@ -9,7 +9,7 @@ import { Key } from "webdriverio";
 import { addCallouts, changeCallout, ownCallout, removeCallouts } from "../support/callouts";
 import { readDrawing } from "../support/drawing";
 import { closeWelcome } from "../support/firstLaunch";
-import { openNote, setFoldHeading, showNote } from "../support/notes";
+import { openNote, readWriting, setFoldHeading, showNote } from "../support/notes";
 import { switchForm } from "../support/pluginSettings";
 import { eventually, press, story } from "../support/story";
 
@@ -49,6 +49,14 @@ story("A note while it is edited", () => {
 		assert.equal((await readDrawing())[1], HEADING);
 		await browser.action("pointer").up().perform();
 		await looksLike("Top", HEADING_SOURCE, SENTENCE, "Deep", "End");
+		await browser.keys(Key.ArrowUp);
+		await looksLike("Top", HEADING, SENTENCE, "Deep", "End");
+	});
+
+	it("puts the cursor in the callout's name when its icon in a heading is pressed", async () => {
+		await press($(".cs-heading-token"));
+		await looksLike("Top", HEADING_SOURCE, SENTENCE, "Deep", "End");
+		assert.match(await readWriting(), /## \[!‸quiet\] Plan/);
 		await browser.keys(Key.ArrowUp);
 		await looksLike("Top", HEADING, SENTENCE, "Deep", "End");
 	});

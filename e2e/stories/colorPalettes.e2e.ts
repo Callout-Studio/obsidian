@@ -14,7 +14,15 @@ import { chooseFromField } from "../support/listField";
 import { openNote } from "../support/notes";
 import { dismissNotices, noticeSays } from "../support/notices";
 import { answerNoteQuestion, answerQuestion, readNoteQuestion } from "../support/questions";
-import { inMainWindow, leavePage, openPage, openSettings, readList, rowCalled } from "../support/settingsScreen";
+import {
+	inMainWindow,
+	leavePage,
+	openPage,
+	openSettings,
+	readList,
+	rowCalled,
+	slideToEnd,
+} from "../support/settingsScreen";
 import { eventually, press, readTexts, story, text, typeInto } from "../support/story";
 
 const NOTE = "> [!recipe] By its palette\n> text\n\n> [!note|sea] By a word\n> text";
@@ -122,6 +130,39 @@ story("Saved color palettes", () => {
 		);
 	});
 
+	it("makes the background stronger, and the title a gradient of two colors", async () => {
+		await pressEditPalette("Sea");
+		await chooseFromField(field("palette.bgStyle"), text("palette.bgSolid"));
+		await saveCompletely();
+		const before = await readLook("recipe");
+		await pressEditPalette("Sea");
+		await slideToEnd(field("palette.bgIntensity"));
+		await saveCompletely();
+		await eventually(async () => (await readLook("recipe")).back !== before.back, true);
+		assert.equal((await readLook("recipe")).color, before.color);
+
+		await pressEditPalette("Sea");
+		await chooseFromField(field("palette.bgStyle"), text("palette.bgGradient"));
+		await setColor("palette.gradientTo", "#0000ff");
+		await field("palette.gradientText").$(".checkbox-container").click();
+		await browser.execute((turn: HTMLElement) => turn.focus(), await $(EDITOR).$("aria/90°"));
+		await browser.keys(Key.Enter);
+		await saveCompletely();
+		await eventually(async () => (await readLook("recipe")).image.includes("linear-gradient(90deg"), true);
+		await eventually(
+			() =>
+				inMainWindow(() =>
+					$(".markdown-reading-view .callout[data-callout=recipe] .callout-title-inner").getCSSProperty(
+						"background-clip",
+					),
+				).then(({ value }) => String(value).split(",")[0]),
+			"text",
+		);
+		await pressEditPalette("Sea");
+		await chooseFromField(field("palette.bgStyle"), text("palette.bgTransparent"));
+		await saveCompletely();
+	});
+
 	it("shows Obsidian dark while its dark colors are looked at, and light again after", async () => {
 		const isDark = (): Promise<boolean> => browser.execute(() => document.body.classList.contains("theme-dark"));
 		await pressEditPalette("Sea");
@@ -203,6 +244,23 @@ story("Saved color palettes", () => {
 			await pickColor("", text("settings.newPalette"));
 			assert.equal(await field("palette.name").$("input").getValue(), "");
 			await press($(`${EDITOR}//button[normalize-space()="${text("editor.cancel")}"]`));
+			await save().waitForExist({ reverse: true });
+			await eventually(readColor, ["olive"]);
+			await cancelCallout();
+		});
+		await openPalettes();
+		await eventually(readRows, ["Ocean", "olive", "Sand"]);
+	});
+
+	it("takes the color that is there already, when a new one is made the same", async () => {
+		const readColor = (): Promise<string[]> => readTexts(".cs-palette-combobox .cs-dropdown-field");
+		await leavePage();
+		await editRecipe(async () => {
+			await pickColor("", text("settings.newPalette"));
+			await setColor("palette.baseColor", "#667700");
+			const use = $(EDITOR).$(".cs-link-btn-inline");
+			await use.waitForDisplayed();
+			await press(use);
 			await save().waitForExist({ reverse: true });
 			await eventually(readColor, ["olive"]);
 			await cancelCallout();

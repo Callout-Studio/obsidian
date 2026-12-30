@@ -44,9 +44,16 @@ export async function readIcons(count = 5): Promise<string[]> {
 	);
 }
 
-/** Press the icon called `name`. */
+/**
+ * Press the icon called `name`, until it is the chosen one: without the internet, a line
+ * over the icons of Material can push them down at the moment of the press.
+ */
 export async function pressIcon(name: string): Promise<void> {
-	await press($$(`${CELL}[aria-label="${name}"]`)[0]!);
+	const cell = $$(`${CELL}[aria-label="${name}"]`)[0]!;
+	await browser.waitUntil(async () => {
+		await press(cell);
+		return (await cell.getAttribute("class"))!.includes("is-selected");
+	});
 }
 
 export async function confirmIcon(): Promise<void> {

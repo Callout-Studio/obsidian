@@ -3,10 +3,12 @@
  * from the computer, one the plugin offers to save, and those in the vault.
  */
 import { $, browser } from "@wdio/globals";
+import assert from "node:assert/strict";
 import { mkdir, mkdtemp, readdir, readFile, unlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { obsidianPage } from "wdio-obsidian-service";
+import type { ChainablePromiseElement } from "webdriverio";
 import { inMainWindow } from "./settingsScreen";
 
 /** The plugin's settings file. */
@@ -28,6 +30,25 @@ export async function pickFile(name: string, contents: string | Buffer): Promise
 	await writeFile(file, contents);
 	// The last one: on a phone the window before may still be sliding away.
 	await $(`(//input[@type="file"])[last()]`).addValue(file);
+}
+
+/** Drop a text file called `name` on `target`. Its place has to light up while the file is over it. */
+export async function dropFile(target: ChainablePromiseElement, name: string, contents: string): Promise<void> {
+	const lit = await browser.execute(
+		(host: HTMLElement, fileName, words) => {
+			const dataTransfer = new DataTransfer();
+			dataTransfer.items.add(new File([words], fileName));
+			const after = (type: string): boolean => {
+				host.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer }));
+				return host.closest(".is-drop-target") !== null;
+			};
+			return ["dragover", "dragleave", "dragover", "drop"].map(after);
+		},
+		await target,
+		name,
+		contents,
+	);
+	assert.deepEqual(lit, [true, false, true, false]);
 }
 
 /** Run `act`, and give the file it offers to save, in place of the system's Save window. */

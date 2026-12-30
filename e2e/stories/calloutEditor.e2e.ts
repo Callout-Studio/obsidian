@@ -13,11 +13,13 @@ import {
 	editorIsClosed,
 	pressAddCallout,
 	pressEditCallout,
+	pickColor,
 	pressSaveCallout,
 	readIdMessage,
 	readIds,
 	removeId,
 	saveCallout,
+	typeId,
 	typeName,
 } from "../support/calloutEditor";
 import { addCallouts, ownCallout } from "../support/callouts";
@@ -215,6 +217,17 @@ story("The window that edits a callout", () => {
 		assert.deepEqual(await readRowIds("Mine"), ["[!mine]", "[!second id]"]);
 	});
 
+	it("adds an ID with the button beside the field, and says why the first one stays", async () => {
+		await pressEditCallout("Mine");
+		await typeId("beside");
+		await press($(".cs-tag-add-btn"));
+		await eventually(readIds, ["mine", "second id", "beside"]);
+		await press($(`aria/${text("editor.idLinkedToName")}`));
+		await noticeSays(text("editor.idCannotDelete"));
+		await dismissNotices();
+		await cancelCallout();
+	});
+
 	it("says why it does not save", async () => {
 		await pressEditCallout("Mine");
 		await pressSaveCallout();
@@ -289,6 +302,43 @@ story("The window that edits a callout", () => {
 		assert.deepEqual(growth(await readNote(), note), [1, 1, 1]);
 		await saveCallout();
 		await eventually(async () => growth(await readNote(), note), [1, 1, 1.5]);
+	});
+
+	it("moves the icon of one form, and puts a built-in callout's back with ↺", async () => {
+		await leavePage();
+		await openPage(text("settings.builtInCallouts"));
+		await pressEditCallout("Tip");
+		const group = box(text("editor.inlineIconAdjustments"));
+		const readPlace = (): Promise<string> =>
+			browser.execute((selector) => {
+				const icon = document.querySelector(selector)!.getBoundingClientRect();
+				const text = document
+					.querySelector(".cs-live-preview-container .cs-inline-callout")!
+					.getBoundingClientRect();
+				return `${Math.round(icon.x - text.x)}, ${Math.round(icon.y - text.y)}`;
+			}, `${PREVIEW} ${ICONS.inline}`);
+		const before = await readPlace();
+		const [x = 0, y = 0] = before.split(", ").map(Number);
+		await slideToEnd(group.$(rowCalled(text("editor.horizontalOffset"))));
+		await eventually(async () => Number((await readPlace()).split(", ")[0]) > x, true);
+		await slideToEnd(group.$(rowCalled(text("editor.verticalOffset"))));
+		await eventually(async () => Number((await readPlace()).split(", ")[1]) > y, true);
+		await press($(`aria/${text("settings.resetAction")}: ${text("editor.inlineIconAdjustments")}`));
+		await eventually(readPlace, before);
+		await cancelCallout();
+	});
+
+	it("puts the colors of a built-in callout back with ↺", async () => {
+		const readColor = (): Promise<string[]> => readTexts(".cs-palette-combobox .cs-dropdown-field");
+		await pressEditCallout("Tip");
+		const before = await readColor();
+		await pickColor("Pink");
+		await eventually(readColor, ["Pink"]);
+		await press($(`aria/${text("editor.resetColors")}`));
+		await eventually(readColor, before);
+		await cancelCallout();
+		await leavePage();
+		await openPage(text("settings.myCalloutTypes"));
 	});
 
 	it("keeps what Obsidian gave a built-in callout: its name and IDs", async () => {

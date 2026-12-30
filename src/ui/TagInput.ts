@@ -670,10 +670,8 @@ export class TagInput {
 			case "ArrowLeft":
 			case "ArrowRight": {
 				event.preventDefault();
-				// `getComputedStyle` is optional-chained because the test DOM may
-				// not have it; a missing answer means left-to-right.
 				const view = this.tagsRowEl.ownerDocument.defaultView;
-				const rightToLeft = view?.getComputedStyle?.(this.tagsRowEl).direction === "rtl";
+				const rightToLeft = view?.getComputedStyle(this.tagsRowEl).direction === "rtl";
 				const forward = (event.key === "ArrowRight") !== rightToLeft;
 				this.focusPill(forward ? index + 1 : index - 1);
 				return;
