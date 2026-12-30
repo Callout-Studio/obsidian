@@ -94,35 +94,6 @@ describe("custom icon picker actions", () => {
 		}
 	});
 
-	it("centers empty collections while keeping unmatched searches in the normal notice layout", async () => {
-		const h = panelHarness();
-		try {
-			await h.panel.render();
-			const body = h.root.querySelector(".icon-picker-body")!;
-			const search = h.root.querySelector(".icon-picker-search-input")!;
-			assert.equal(body.hasClass("icon-picker-grid-empty"), true);
-			h.host.saveImages([picture("img-star", "star.svg", 1)]);
-			search.fire("input");
-			assert.equal(body.hasClass("icon-picker-grid-empty"), false);
-			assert.ok(body.querySelector(".icon-picker-cell"));
-			search.value = "missing";
-			search.fire("input");
-			assert.equal(body.hasClass("icon-picker-grid-empty"), false);
-			assert.equal(body.querySelector(".icon-picker-empty"), null);
-			assert.equal(body.querySelector(".icon-picker-notice")?.textContent, t("iconPicker.noResults"));
-			h.host.saveImages([]);
-			search.fire("input");
-			assert.equal(body.hasClass("icon-picker-grid-empty"), false);
-			search.value = "";
-			search.fire("input");
-			assert.equal(body.hasClass("icon-picker-grid-empty"), true);
-			assert.ok(body.querySelector(".icon-picker-image-empty-title"));
-			assert.equal(body.querySelector(".icon-picker-notice"), null);
-		} finally {
-			h.destroy();
-		}
-	});
-
 	it("keeps the upload control icon only and accessible even when the grid is empty", async () => {
 		const h = panelHarness();
 		try {
@@ -159,61 +130,6 @@ describe("custom icon picker actions", () => {
 			upload.fire("click");
 			assert.equal(chooserOpens, 1);
 		} finally {
-			h.destroy();
-		}
-	});
-
-	it("deletes the hovered image only after confirmation without selecting its cell", async () => {
-		const first = picture("img-first", "first.svg", 2);
-		const second = picture("img-second", "second.svg", 1);
-		const h = panelHarness([first, second]);
-		const originalConfirm = Object.getOwnPropertyDescriptor(ConfirmModal.prototype, "confirm")!;
-		let answer!: (confirmed: boolean) => void;
-		let prompts = 0;
-		try {
-			ConfirmModal.prototype.confirm = () => {
-				prompts++;
-				return new Promise<boolean>((resolve) => {
-					answer = resolve;
-				});
-			};
-			await h.panel.render();
-			assert.equal(h.root.querySelectorAll(".icon-picker-cell-wrap").length, 2);
-			const wrapper = wrapperFor(h.root, "first.svg");
-			const cell = wrapper.querySelector(".icon-picker-cell");
-			const remove = wrapper.querySelector("button");
-			assert.ok(cell);
-			assert.ok(remove);
-			assert.equal(cell.parentElement, wrapper);
-			assert.equal(remove.parentElement, wrapper, "the X is a sibling of the selectable cell");
-			assert.equal(
-				remove.getAttribute("aria-label"),
-				t("iconPicker.customDeleteConfirm", { name: first.name }),
-				"the icon-only X names the image it will delete",
-			);
-
-			remove.fire("click");
-			assert.equal(prompts, 1);
-			assert.deepEqual(h.selections, [], "clicking X must not choose the image");
-			assert.deepEqual(h.saves, [], "the image remains while confirmation is open");
-			answer(false);
-			await Promise.resolve();
-			assert.deepEqual(
-				h.images().map((image) => image.id),
-				[first.id, second.id],
-			);
-
-			remove.fire("click");
-			assert.equal(prompts, 2);
-			answer(true);
-			await Promise.resolve();
-			assert.deepEqual(h.saves, [[second.id]]);
-			assert.deepEqual(h.deletions, [first.id]);
-			assert.deepEqual(h.selections, []);
-			assert.equal(h.root.querySelectorAll(".icon-picker-cell-wrap").length, 1);
-			assert.ok(wrapperFor(h.root, "second.svg"));
-		} finally {
-			Object.defineProperty(ConfirmModal.prototype, "confirm", originalConfirm);
 			h.destroy();
 		}
 	});

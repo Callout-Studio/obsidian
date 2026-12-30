@@ -5,9 +5,7 @@
 import assert from "node:assert/strict";
 import { SettingsSync } from "../../src/manager/settingsSync";
 import type { CalloutDefinition } from "../../src/types";
-import { readConfigFile } from "./files";
-
-export const DATA_FILE = "plugins/callout-studio/data.json";
+import { DATA_FILE, readConfigFile } from "./files";
 
 interface Settings {
 	callouts: CalloutDefinition[];
