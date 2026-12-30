@@ -158,7 +158,3 @@ describe("getHeadingSectionRange — what counts as a heading", () => {
 		assert.deepStrictEqual(range.to, { line: 2, ch: 0 });
 	});
 });
-
-/* -------------------------------------------------------------------------- */
-/* The three operations                                                       */
-/* -------------------------------------------------------------------------- */

@@ -2,7 +2,8 @@
  * tests/metadataSuggest.test.ts — the dropdown after `[!type|`, and the two
  * new ways into it from the type dropdown (Tab and `|`).
  *
- * What the user sees, pinned in three layers:
+ * What the user sees, in three layers (how a row is drawn is in
+ * e2e/stories/autocomplete.e2e.ts and themes.e2e.ts):
  *
  * 1. **Which rows, in which order** (`buildMetadataSuggestions`) — colours
  *    first until one is named, then the styling's own words first and every
@@ -18,15 +19,7 @@
  */
 import assert from "node:assert";
 import { describe, it } from "node:test";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 // Listed first: importing it installs the DOM globals (see fakeDom.ts).
-import { fakeDom } from "./support/fakeDom";
-import { asEditor, editor, type FakeEditor } from "./support/fakeEditor";
-import { CalloutRegistry } from "../src/manager/CalloutRegistry";
-import { CSSInjector } from "../src/manager/CSSInjector";
-import { CalloutAutoComplete } from "../src/editor/AutoComplete";
-import { CalloutMetadataSuggest } from "../src/editor/CalloutMetadataSuggest";
 import {
 	applyMetadataPick,
 	buildMetadataSuggestions,
@@ -316,202 +309,9 @@ describe("applyMetadataPick — the text a pick leaves", () => {
 	});
 });
 
-/* -------------------------------------------------------------------------- */
-/* Layer 3 — the suggest itself                                               */
-/* -------------------------------------------------------------------------- */
-
-interface Harness {
-	registry: CalloutRegistry;
-	meta: CalloutMetadataSuggest;
-	auto: CalloutAutoComplete;
-	/** The injector both suggests read their colours and theme words from. */
-	injector: CSSInjector;
-	/** Every call the type dropdown made to Obsidian's manager. */
-	triggered: number;
-}
-
-function harness(): Harness {
-	const registry = new CalloutRegistry();
-	registry.load(null);
-	const h = { triggered: 0 } as Harness;
-	const app = {
-		workspace: {
-			getLeavesOfType: () => [],
-			editorSuggest: { trigger: () => void h.triggered++ },
-		},
-	};
-	const plugin = {
-		app,
-		registry,
-		settings: registry.settings,
-		isKnownZeroUsageFallback: () => false,
-		cssInjector: new CSSInjector(app as never, registry),
-	};
-	h.registry = registry;
-	h.injector = plugin.cssInjector;
-	h.meta = new CalloutMetadataSuggest(plugin as never);
-	h.auto = new CalloutAutoComplete(plugin as never);
-	return h;
-}
-
-/**
- * A buffer with `⎸` at the cursor → editor + cursor. (`valueWithCursor()`
- * marks the cursor with `|`, so `[!note||]` below reads "a pipe, then the
- * cursor".)
- */
-function at(source: string): { ed: FakeEditor; line: number; ch: number } {
-	const marker = source.indexOf("⎸");
-	const before = source.slice(0, marker);
-	const line = (before.match(/\n/g) ?? []).length;
-	const ch = before.length - (before.lastIndexOf("\n") + 1);
-	const ed = editor(source.replace("⎸", ""));
-	ed.setCursor({ line, ch });
-	return { ed, line, ch };
-}
-
 const key = (k: string): KeyboardEvent =>
 	new (
 		globalThis as unknown as {
 			KeyboardEvent: new (t: string, i: { key: string }) => KeyboardEvent;
 		}
 	).KeyboardEvent("keydown", { key: k });
-
-describe("CalloutMetadataSuggest — what a row looks like", () => {
-	/** Open the dropdown on `source` and render every row into a fake list. */
-	function render(h: Harness, source: string) {
-		const { ed, line, ch } = at(source);
-		const info = h.meta.onTrigger({ line, ch }, asEditor(ed), null);
-		assert.ok(info);
-		const ctx = { editor: asEditor(ed), file: null, start: info.start, end: info.end, query: info.query };
-		const container = fakeDom.document.body.createDiv({ cls: "suggestion-container" });
-		const list = container.createDiv({ cls: "suggestion" });
-		const got = h.meta.getSuggestions(ctx as never);
-		const items = got.map((row) => {
-			const el = list.createDiv({ cls: "suggestion-item" });
-			h.meta.renderSuggestion(row, el as unknown as HTMLElement);
-			return el;
-		});
-		return { got, container, list, items };
-	}
-
-	const withTheme = (h: Harness) => {
-		(h.injector as unknown as { metadataCatalog: unknown }).metadataCatalog = {
-			sourcesNow: () => [{ label: "Fixture theme", origin: "theme" as const, words: [word("wide", "spaced")] }],
-			snippetWords: () => new Set<string>(),
-		};
-	};
-
-	it("a colour row is its word and its circles — a third circle for a gradient", () => {
-		const h = harness();
-		h.registry.settings.customPalettes = [
-			{ ...palette("Sunset"), bgGradient: { angleDeg: 90, toColorLight: "#ffcc00", toColorDark: "#664400" } },
-		];
-		const { got, items } = render(h, "> [!mark|⎸]");
-		const sunset = items[labels(got).indexOf("sunset")];
-		assert.ok(sunset);
-		assert.strictEqual(sunset.querySelectorAll(".cs-color-circle").length, 3);
-		assert.strictEqual(sunset.querySelector(".callout-studio-suggestion-name")?.textContent, "sunset");
-		const blue = items[labels(got).indexOf("blue")];
-		assert.strictEqual(blue?.querySelectorAll(".cs-color-circle").length, 2);
-		assert.strictEqual(blue?.querySelector(".callout-studio-suggestion-id"), null, "no second line");
-	});
-
-	it("draws each row in Obsidian's suggestion anatomy, the colour word in plain text", () => {
-		// S10-16: like the `[!` popover, and like Obsidian's own highlight-colour
-		// suggestions, which put a swatch beside the colour's name.
-		const h = harness();
-		withTheme(h);
-		const { got, items } = render(h, "> [!mark|⎸]");
-		const blue = items[labels(got).indexOf("blue")]!;
-		assert.ok(blue.classList.contains("mod-complex"));
-		// (The fake DOM has no `>` in selectors, so each parent is checked by hand.)
-		const swatch = blue.querySelector(".cs-suggestion-swatch");
-		assert.ok(swatch);
-		assert.ok(
-			swatch.parentElement?.classList.contains("suggestion-icon"),
-			"the circles sit in Obsidian's icon slot",
-		);
-		assert.ok(!swatch.classList.contains("suggestion-flair"), "not a flair, which Obsidian fades");
-		const word = blue.querySelector(".suggestion-title");
-		assert.ok(word);
-		assert.ok(word.parentElement?.classList.contains("suggestion-content"));
-		assert.strictEqual(word.textContent, "blue");
-		assert.ok(!(word as unknown as HTMLElement).style.color, "the word is in the list's normal text");
-		// The other rows have a line icon in Obsidian's flair.
-		const wide = items[got.findIndex((r) => label(r) === "theme:wide")]!;
-		assert.ok(wide.querySelector(".suggestion-flair")?.parentElement?.classList.contains("suggestion-icon"));
-	});
-
-	it("separates groups with a thin line, as Obsidian's search suggestions do", () => {
-		const css = readFileSync(join(process.cwd(), "styles.css"), "utf8");
-		const rule = /\.cs-meta-suggestion-heading:not\(:first-child\) \{([^}]*)\}/.exec(css)?.[1] ?? "";
-		assert.match(rule, /border-top: var\(--border-width\) solid var\(--background-modifier-border\)/);
-		// One line per row now: no padding of ours beats Obsidian's row inset.
-		assert.ok(!css.includes(".cs-meta-suggestion-list .callout-studio-suggestion {"));
-	});
-
-	it("puts sticky headings between groups, outside the rows", () => {
-		const h = harness();
-		withTheme(h);
-		const { list } = render(h, "> [!mark|⎸]");
-		const headings = list.querySelectorAll(".cs-meta-suggestion-heading");
-		assert.deepStrictEqual(
-			headings.map((el) => el.textContent),
-			["Colors", "Fixture theme"],
-		);
-		assert.ok(headings.every((el) => !el.classList.contains("suggestion-item")));
-	});
-
-	it("says a row's needs once, at the bottom, for the highlighted row", () => {
-		const h = harness();
-		withTheme(h);
-		const { got, container } = render(h, "> [!mark|pink ⎸]");
-		const footer = container.querySelector(".cs-meta-suggestion-footer");
-		assert.ok(footer);
-		assert.strictEqual(container.lastElementChild, footer);
-		const wide = got.find((r) => label(r) === "theme:wide");
-		h.meta.onSelectedChange(wide);
-		assert.strictEqual(footer.textContent, "Separate it with spaces, not |");
-		h.meta.onSelectedChange(got.find((r) => label(r) === "purple>pink"));
-		assert.strictEqual(footer.textContent, "Replaces pink");
-		h.meta.onSelectedChange(got.find((r) => r.kind === "finish"));
-		assert.strictEqual(footer.textContent, "");
-	});
-
-	it("beside a theme's words, a colour says where it may stand", () => {
-		const h = harness();
-		withTheme(h);
-		const { got, container } = render(h, "> [!mark|⎸]");
-		const footer = container.querySelector(".cs-meta-suggestion-footer");
-		assert.ok(footer);
-		assert.strictEqual(got[0]?.kind, "color");
-		h.meta.onSelectedChange(got[0]);
-		assert.strictEqual(footer.textContent, "Separate it with spaces or |");
-	});
-
-	it("among colours alone, says nothing about separators and drops the empty line", () => {
-		const h = harness();
-		const { got, container } = render(h, "> [!mark|⎸]");
-		assert.ok(got.every((r) => r.kind !== "theme"));
-		const footer = container.querySelector(".cs-meta-suggestion-footer");
-		assert.ok(footer);
-		for (const row of got) {
-			h.meta.onSelectedChange(row);
-			assert.strictEqual(footer.textContent, "");
-		}
-		assert.ok(footer.classList.contains("cs-meta-suggestion-footer-unused"));
-	});
-
-	it("among colours alone, keeps the line when a row has something else to say", () => {
-		const h = harness();
-		const { got, container } = render(h, "> [!mark|pink ⎸]");
-		assert.ok(got.every((r) => r.kind !== "theme"));
-		const footer = container.querySelector(".cs-meta-suggestion-footer");
-		assert.ok(footer);
-		assert.ok(!footer.classList.contains("cs-meta-suggestion-footer-unused"));
-		h.meta.onSelectedChange(got.find((r) => label(r) === "purple>pink"));
-		assert.strictEqual(footer.textContent, "Replaces pink");
-		h.meta.onSelectedChange(got.find((r) => r.kind === "color" && !r.replaces && !r.themeAlso));
-		assert.strictEqual(footer.textContent, "");
-	});
-});

@@ -21,10 +21,9 @@ import { mergeVersions, type SetupVersion } from "../src/manager/setupVersions";
 import { en } from "../src/i18n/en";
 import { he } from "../src/i18n/he";
 import { getLocale, registerLocale, setLocale, t } from "../src/i18n";
-import { versionDay, versionName, versionTime } from "../src/settings/versionRow";
+import { versionName, versionTime } from "../src/settings/versionRow";
 import { fakeDom, type FakeElement } from "./support/fakeDom";
 import { stubConfirm } from "./support/importSafetyStubs";
-import { readRepoFile } from "./support/sourceScan";
 
 const older: Partial<PluginData> = { callouts: [] };
 const same: Partial<PluginData> = { version: 5 };
@@ -157,74 +156,6 @@ describe("Version history page", () => {
 		});
 	}
 
-	it("puts a heading on the rail for each local calendar day, across midnight, and a time beside each dot", async () => {
-		const times = [
-			new Date(2026, 8, 22, 13).getTime(),
-			new Date(2026, 8, 22, 0, 1).getTime(),
-			new Date(2026, 8, 21, 23, 59).getTime(),
-		];
-		const sources = times.map((time, index) => ({
-			...history,
-			time,
-			historyHash: `day-${index}`,
-			data: { version: index },
-		}));
-		const h = open([...sources, unreadable]);
-		try {
-			await setImmediate();
-			assert.deepEqual(
-				h.timeline(),
-				[
-					versionDay(times[0]!),
-					"row",
-					"row",
-					versionDay(times[2]!),
-					"row",
-					en["recovery.details.unknownTime"],
-					"row",
-				],
-				"00:01 and 13:00 are one day; 23:59 the day before; no time last",
-			);
-			assert.equal(h.contentEl.querySelectorAll("h3.cs-recovery-day").length, 3, "a heading is an <h3>");
-			for (const [index, time] of times.entries()) {
-				const row = h.rows()[index]!;
-				const clock = row.querySelector(".cs-recovery-time")!;
-				assert.equal(clock.tagName, "TIME");
-				assert.equal(clock.parentElement, row, "the time stands beside the dot, not inside the name");
-				assert.equal(clock.textContent, new Date(time).toLocaleTimeString("en", { timeStyle: "short" }));
-				assert.equal(clock.getAttribute("datetime"), new Date(time).toISOString());
-				const summary = row.querySelector(".setting-item-description")!;
-				assert.equal(summary.querySelector(".cs-recovery-time"), null);
-				assert.deepEqual(
-					summary.querySelectorAll(".cs-recovery-summary-part").map((el) => el.textContent),
-					[t("recovery.summaryCallouts", { callouts: 1 }), t("recovery.summaryChanges", { count: 2 })],
-					"the two counts, a line each, without the date or time",
-				);
-				assert.ok(
-					summary.querySelector(".cs-recovery-summary-counts"),
-					"the counts share one block, so they can share a line when the buttons wrap",
-				);
-			}
-			assert.equal(h.rows()[3]!.querySelector(".cs-recovery-time"), null, "unknown times are not invented");
-			assert.ok(h.rows()[3]!.querySelector(".cs-version-marker"), "but the dot is still there");
-		} finally {
-			h.destroy();
-		}
-	});
-
-	it("says it is loading, then that there is nothing", async () => {
-		const h = open([]);
-		try {
-			const status = () => h.contentEl.querySelectorAll(".cs-recovery-status").map((line) => line.textContent);
-			assert.deepEqual(status(), [en["versions.loading"]], "before the versions arrive");
-			await setImmediate();
-			assert.deepEqual(status(), [en["versions.empty"]]);
-			assert.equal(h.rows().length, 0);
-		} finally {
-			h.destroy();
-		}
-	});
-
 	it("draws nothing when a late answer arrives after the page was left", async () => {
 		const h = open([history]);
 		h.page.hide();
@@ -318,64 +249,5 @@ describe("Version history page", () => {
 		} finally {
 			h.destroy();
 		}
-	});
-
-	// The rows once wore `.callout-studio-row`, a size container, and Obsidian's
-	// unnamed `@container (max-width: 400px)` settings rules then pinned the
-	// control to the full row width, collapsing the text column to 0px. The card
-	// is a plain `.setting-item` now, and the stylesheet keeps a floor under the
-	// text column.
-	it("styles a rail, dots, times and cards, and keeps the text column from collapsing", () => {
-		const css = readRepoFile("styles.css").replace(/\/\*[\s\S]*?\*\//g, "");
-		for (const wanted of [
-			"cs-version-marker",
-			"cs-recovery-rows",
-			"cs-recovery-controls-wrapped",
-			"--cs-timeline-gutter",
-			"cs-recovery-time",
-			"cs-recovery-day",
-		]) {
-			assert.ok(css.includes(wanted), `${wanted} is styled`);
-		}
-		const rowRules = css.match(/[^{}]*\.cs-recovery-row[^{}]*\{[^{}]*\}/g) ?? [];
-		assert.ok(
-			!rowRules.some((rule) => /container-type:\s*inline-size/.test(rule)),
-			"the card is not a size container",
-		);
-		assert.ok(
-			!rowRules.some((rule) => /overflow-wrap:\s*anywhere/.test(rule)),
-			"`anywhere` lets the text column shrink to a letter per line",
-		);
-		assert.ok(
-			rowRules.some((rule) => /min-width:\s*min\(12rem,\s*100%\)/.test(rule)),
-			"the text column has a floor",
-		);
-		// A 12rem flex-basis is a HEIGHT once Obsidian's narrow-row rule stacks the card into a
-		// column: the text kept 12rem and left a blank gap above the buttons.
-		assert.ok(
-			!rowRules.some((rule) => /flex:\s*1 1 12rem/.test(rule)),
-			"the floor is the min-width, not a flex-basis that becomes a height in a column",
-		);
-		assert.ok(
-			rowRules.some((rule) => /flex:\s*1 1 0;/.test(rule)),
-			"the text column's basis is 0",
-		);
-	});
-
-	// Obsidian's sticky title bar has z-index 1, and so do the absolutely placed
-	// times; with a tie the later one wins, so the clock digits were drawn over
-	// the bar while the cards went behind it. The page's box is its own stacking
-	// context, which puts all of it (the times too) under the bar.
-	it("keeps the times under the sticky title bar", () => {
-		const css = readRepoFile("styles.css").replace(/\/\*[\s\S]*?\*\//g, "");
-		const pageRules = css.match(/(?:^|\})\s*\.cs-recovery-page\s*\{[^{}]*\}/g) ?? [];
-		assert.ok(
-			pageRules.some((rule) => /isolation:\s*isolate/.test(rule)),
-			"`.cs-recovery-page` is a stacking context of its own",
-		);
-		assert.ok(
-			/\.cs-recovery-list\s+\.cs-recovery-time\s*\{[^{}]*z-index:\s*1;/.test(css),
-			"the times keep their z-index above the row's hover area, which is why the page isolates",
-		);
 	});
 });

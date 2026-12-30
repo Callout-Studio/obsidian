@@ -1,45 +1,15 @@
 /**
- * tests/quickInsert.test.ts — the ribbon's quick-insert window.
+ * tests/quickInsert.test.ts — which callouts the Quick insert window lists for what is
+ * typed, in which order, and which of a callout's IDs it writes (utils/calloutSearch.ts);
+ * and that its previews are drawn once each, also when a slow one arrives late
+ * (settings/quickInsertPreview.ts).
  *
- * Three separable things, and the split is deliberate:
- *
- * - **What the list shows.** Pure functions over definitions, so they are
- *   tested as functions: matching, the source partition, and the one sort that
- *   keeps built-ins and the user's own callouts *mixed* rather than grouped.
- * - **What the button writes.** The window calls `wrapSelectionInCallout` and
- *   nothing else, which is the point — the `Wrap in callout` command and every
- *   user-built wrap command call the same function, so a third answer to "what
- *   does a paragraph become" cannot exist. The cases below are the ones the
- *   window is *for* and that `calloutBlockTools.test.ts` does not already pin:
- *   a cursor sitting inside a paragraph, a blank line, a list, a blockquote,
- *   several paragraphs at once — plus the single-edit guarantee that makes one
- *   Undo put everything back.
- * - **Which editor it writes into.** The one piece with no precedent in this
- *   plugin: every other write arrives through an `editorCallback`, so Obsidian
- *   decides. A window opened from the ribbon has to decide for itself, and get
- *   it right some seconds later.
- * - **What it says when it can't.** "Nowhere to insert" is three situations —
- *   no note, a note being *read*, and a note being edited whose editor cannot
- *   name a cursor — and each has a different way out. The resolver names which
- *   one it is; the window turns that name into one of three sentences. Both
- *   halves are pinned below, because a single message for all three is exactly
- *   what this replaced.
- *
- * The window itself is not constructed here. `Modal` in the stub is a bare
- * marker class and `Plugin` has no `addRibbonIcon`, so a test that built one
- * would be testing the stub.
+ * The window itself is in e2e/stories/quickInsert.e2e.ts.
  */
 import assert from "node:assert";
-import { beforeEach, describe, it } from "node:test";
+import { describe, it } from "node:test";
 import { MarkdownRenderer } from "obsidian";
-import { en } from "../src/i18n/en";
-import { quickInsertEmptyMessage } from "../src/settings/quickInsertMessages";
 import { previewMarkdown, QuickInsertPreviews } from "../src/settings/quickInsertPreview";
-import { buildQuickInsertToolbar, syncQuickInsertThemeOption } from "../src/settings/quickInsertToolbar";
-import { dropdownOptions, dropdownValue, pickDropdown } from "./support/selectDropdown";
-import { QuickInsertModal } from "../src/settings/QuickInsertModal";
-import { asEl, el, fakeDom } from "./support/fakeDom";
-import { readRepoFile } from "./support/sourceScan";
 import type { CalloutDefinition } from "../src/types";
 import {
 	calloutMatchesQuery,
@@ -50,6 +20,10 @@ import {
 	matchesSourceFilter,
 	type CalloutSourceFilter,
 } from "../src/utils/calloutSearch";
+import { installFakeDom } from "./support/fakeDom";
+
+// The previews are drawn on elements.
+installFakeDom();
 
 /* -------------------------------------------------------------------------- */
 /* Fixtures                                                                   */
@@ -67,18 +41,6 @@ const def = (over: Partial<CalloutDefinition> = {}): CalloutDefinition => ({
 	source: "builtin",
 	...over,
 });
-
-/**
- * The fields a window built by `Object.create(QuickInsertModal.prototype)` would
- * otherwise miss, because its class-body initialisers never ran. The list is
- * not being scrolled, so the end marker's watcher is a no-op.
- */
-const pagingFields = {
-	limit: 30,
-	visible: [],
-	sentinel: null,
-	loadOnScroll: { watch() {}, stop() {} },
-};
 
 const names = (defs: readonly CalloutDefinition[]): string[] => defs.map((d) => d.displayName);
 
@@ -351,213 +313,6 @@ describe("matchedCalloutId", () => {
 	});
 });
 
-describe("quick-insert source controls and empty states", () => {
-	beforeEach(() => fakeDom.light());
-	it("keeps the optional live theme source in the right position", () => {
-		const host = asEl(el());
-		const chosen: string[] = [];
-		const toolbar = buildQuickInsertToolbar(host, {
-			filter: "all",
-			themeLabel: "Nord",
-			onQuery: () => {},
-			onFilter: (filter) => chosen.push(filter),
-			onKey: () => {},
-		});
-		const select = toolbar.filter;
-		for (const [field, name] of [
-			[toolbar.search, en["quickInsert.searchPlaceholder"]],
-			[select.controlEl, en["quickInsert.sourceAria"]],
-		] as const) {
-			assert.strictEqual(field.getAttribute("aria-label"), null);
-			assert.strictEqual(field.getAttribute("title"), null);
-			// The first id names the field; a plain choice adds its value's id after it.
-			const labelId = field.getAttribute("aria-labelledby")?.split(" ")[0];
-			assert.ok(labelId);
-			assert.strictEqual(host.querySelector(`#${labelId}`)?.textContent, name);
-		}
-		assert.strictEqual(host.querySelector("select"), null);
-		assert.strictEqual(select.getValue(), "all");
-		assert.deepStrictEqual(
-			dropdownOptions(select.el).map((item) => item.title),
-			["All", "Built-in", "Nord", "My callouts"],
-		);
-		assert.ok(
-			select.controlEl.hasClass("clickable-icon"),
-			"Obsidian's flat icon button, like Find callouts' funnel",
-		);
-		assert.ok(select.controlEl.querySelector(".svg-icon, .cs-select-icon"), "an icon, not a field");
-		assert.strictEqual(select.controlEl.hasClass("is-active"), false, "All: nothing narrowed, so not lit");
-		pickDropdown(select.el, "Nord");
-		assert.deepStrictEqual(chosen, ["theme"]);
-		assert.strictEqual(select.controlEl.hasClass("is-active"), true, "lit while a source narrows the list");
-		assert.strictEqual(syncQuickInsertThemeOption(select, "Minimal", true, "theme"), "theme");
-		assert.strictEqual(dropdownValue(select.el), "Minimal");
-		assert.strictEqual(syncQuickInsertThemeOption(select, "Minimal", false, "theme"), "all");
-		assert.deepStrictEqual(
-			dropdownOptions(select.el).map((item) => item.title),
-			["All", "Built-in", "My callouts"],
-		);
-		assert.strictEqual(select.getValue(), "all");
-		syncQuickInsertThemeOption(select, "Solarized", true, "theme");
-		assert.deepStrictEqual(
-			dropdownOptions(select.el).map((item) => item.title),
-			["All", "Built-in", "Solarized", "My callouts"],
-		);
-		assert.strictEqual(select.getValue(), "theme");
-		assert.deepStrictEqual(chosen, ["theme"], "live choices never persist a synthetic change");
-		toolbar.destroy();
-	});
-
-	it("omits the theme source when no usable callout is theme-owned", () => {
-		const contentEl = asEl(el());
-		const toolbar = buildQuickInsertToolbar(contentEl, {
-			filter: "theme",
-			themeLabel: "Lumines",
-			onQuery: () => {},
-			onFilter: () => {},
-			onKey: () => {},
-		});
-		const listEl = contentEl.createDiv();
-		let themeOwns = false;
-		const modal = Object.assign(Object.create(QuickInsertModal.prototype), {
-			contentEl,
-			toolbar,
-			listEl,
-			rows: [],
-			activeIndex: -1,
-			pointerActive: false,
-			query: "",
-			filter: "theme",
-			captured: { ok: true },
-			previews: null,
-			...pagingFields,
-			plugin: {
-				app: { customCss: { theme: "Lumines" } },
-				registry: {
-					themeOwns: () => themeOwns,
-					getUserDefined: () => [],
-				},
-			},
-		}) as {
-			filter: CalloutSourceFilter;
-			renderList(items: CalloutDefinition[]): void;
-		};
-		const styledBuiltIn = def({ id: "note", builtIn: true, source: "builtin" });
-		const select = toolbar.filter;
-		modal.renderList([styledBuiltIn]);
-		assert.deepStrictEqual(
-			dropdownOptions(select.el).map((item) => item.title),
-			["All", "Built-in", "My callouts"],
-		);
-		assert.strictEqual(select.getValue(), "all");
-		assert.strictEqual(modal.filter, "theme", "remembered preference was erased");
-		assert.strictEqual(listEl.querySelectorAll(".cs-qi-row").length, 1);
-		themeOwns = true;
-		modal.renderList([styledBuiltIn]);
-		assert.deepStrictEqual(
-			dropdownOptions(select.el).map((item) => item.title),
-			["All", "Built-in", "Lumines", "My callouts"],
-		);
-		assert.strictEqual(select.getValue(), "theme");
-		assert.strictEqual(listEl.querySelectorAll(".cs-qi-row").length, 1);
-		toolbar.destroy();
-	});
-
-	it("explains an empty category, but keeps failed searches generic", () => {
-		assert.strictEqual(quickInsertEmptyMessage("builtin", ""), en["quickInsert.noBuiltInCallouts"]);
-		assert.strictEqual(quickInsertEmptyMessage("theme", "   "), en["quickInsert.noThemeCallouts"]);
-		assert.strictEqual(quickInsertEmptyMessage("user", ""), en["quickInsert.noUserCallouts"]);
-		assert.strictEqual(quickInsertEmptyMessage("user", "", true), en["quickInsert.noAvailableUserCallouts"]);
-		for (const filter of CALLOUT_SOURCE_FILTERS) {
-			assert.strictEqual(quickInsertEmptyMessage(filter, "missing"), en["quickInsert.noResults"], filter);
-		}
-		assert.match(quickInsertEmptyMessage("user", ""), /Create new callout type/);
-	});
-
-	it("starts on All once, then restores the last source from this device, never from a settings write", () => {
-		const memory = (source?: string) => ({
-			quickInsertSource: source,
-			setQuickInsertSource(next: string) {
-				this.quickInsertSource = next;
-			},
-		});
-		const firstPlugin = {
-			app: {
-				workspace: {
-					getActiveViewOfType: () => null,
-					getMostRecentLeaf: () => null,
-				},
-			},
-			settings: { quickInsertSource: "all" },
-			localState: memory(),
-		} as unknown as ConstructorParameters<typeof QuickInsertModal>[0];
-		const first = new QuickInsertModal(firstPlugin) as unknown as {
-			filter: CalloutSourceFilter;
-		};
-		assert.strictEqual(first.filter, "all");
-
-		// A synced value left by an older build seeds a device with no memory.
-		const seeded = new QuickInsertModal({
-			...firstPlugin,
-			settings: { quickInsertSource: "theme" },
-		} as typeof firstPlugin) as unknown as {
-			filter: CalloutSourceFilter;
-		};
-		assert.strictEqual(seeded.filter, "theme");
-
-		let saves = 0;
-		const settings = { quickInsertSource: "all" };
-		const localState = memory("user");
-		const plugin = {
-			app: {
-				workspace: {
-					getActiveViewOfType: () => null,
-					getMostRecentLeaf: () => null,
-				},
-			},
-			settings,
-			localState,
-			registry: {
-				getBuiltIn: () => [],
-				getUserDefined: () => [],
-				getThemeProvided: () => [],
-				getReal: () => undefined,
-			},
-			saveSettings: async () => {
-				saves += 1;
-			},
-		} as unknown as ConstructorParameters<typeof QuickInsertModal>[0];
-		const instance = new QuickInsertModal(plugin) as unknown as {
-			filter: CalloutSourceFilter;
-			buildToolbar(parent: HTMLElement): void;
-		};
-		assert.strictEqual(instance.filter, "user");
-
-		const host = asEl(el());
-		Object.assign(instance, { contentEl: asEl(el()) });
-		instance.buildToolbar(host);
-		const select = host.querySelector<HTMLElement>(".cs-select-dropdown")!;
-		assert.ok(select);
-		pickDropdown(select, en["quickInsert.sourceTheme"]!);
-		assert.strictEqual(localState.quickInsertSource, "theme");
-		assert.strictEqual(settings.quickInsertSource, "all", "the synced settings were changed");
-		assert.strictEqual(saves, 0, "choosing a filter wrote the settings file");
-
-		const modal = readRepoFile("src/settings/QuickInsertModal.ts");
-		const code = modal.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "");
-		assert.match(code, /private filter:\s*CalloutSourceFilter\s*=\s*"all"/);
-		assert.match(code, /registry\.themeOwns\(def\)/);
-		assert.match(code, /usable\.some\(\(def\)\s*=>\s*this\.plugin\.registry\.themeOwns\(def\)\)/);
-		assert.match(code, /workspace\.on\("css-change",\s*this\.onRegistryChange\)/);
-		assert.match(code, /workspace\.offref\(this\.cssChangeRef\)/);
-		assert.match(code, /this\.previews\.invalidate\(\);\s*this\.renderList\(\)/);
-	});
-});
-
-/* -------------------------------------------------------------------------- */
-/* What the Insert button writes                                              */
-/* -------------------------------------------------------------------------- */
-
 /* -------------------------------------------------------------------------- */
 /* What it says when it can't                                                 */
 /* -------------------------------------------------------------------------- */
@@ -571,14 +326,6 @@ describe("quick-insert source controls and empty states", () => {
  * stops three problems from being handed the same sentence, which is the state
  * this replaced.
  */
-
-/* -------------------------------------------------------------------------- */
-/* The row is a real callout                                                  */
-/* -------------------------------------------------------------------------- */
-
-/* -------------------------------------------------------------------------- */
-/* A row is the spelling the search found                                     */
-/* -------------------------------------------------------------------------- */
 
 /* -------------------------------------------------------------------------- */
 /* A long list is drawn a page at a time                                      */
