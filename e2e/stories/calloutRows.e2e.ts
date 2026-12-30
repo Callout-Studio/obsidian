@@ -4,7 +4,7 @@
  */
 import { $, browser } from "@wdio/globals";
 import assert from "node:assert/strict";
-import { addCallouts, changeCallout, ownCallout } from "../support/callouts";
+import { addCallouts, changeCallout, ownCallout, removeCallouts } from "../support/callouts";
 import { closeWelcome } from "../support/firstLaunch";
 import { inMainWindow, openPage, openSettings, rowCalled } from "../support/settingsScreen";
 import { eventually, isPhone, story, text } from "../support/story";
@@ -108,5 +108,24 @@ story("A callout's row in the settings", () => {
 		await inMainWindow(() => changeCallout("many", { aliases: ["one"] }));
 		await eventually(async () => (await readIdLine("Many")).shown, ["[!many]", "[!one]"]);
 		await checkIdLine("Many", ["many", "one"]);
+	});
+
+	it("keeps callouts of the same name apart, while they come, change and go", async () => {
+		/** The IDs in the rows of the callouts called Twin, a row a line. */
+		const readTwins = (): Promise<string[]> =>
+			browser.execute(() =>
+				Array.from(document.querySelectorAll(".cs-callout-row"))
+					.filter((row) => row.querySelector(".cs-row-name")?.textContent === "Twin")
+					.map((row) => row.querySelector(".setting-item-description")!.textContent!),
+			);
+		await inMainWindow(() => addCallouts(...["twin 1", "twin 2", "twin 3"].map((id) => ownCallout(id, "Twin"))));
+		await eventually(async () => (await readTwins()).sort(), ["[!twin 1]", "[!twin 2]", "[!twin 3]"]);
+		await inMainWindow(() => changeCallout("twin 2", { aliases: ["second"] }));
+		await eventually(async () => (await readTwins()).some((ids) => ids.includes("second")), true);
+		await inMainWindow(() => removeCallouts("twin 1"));
+		await eventually(async () => (await readTwins()).length, 2);
+		const [two, three] = (await readTwins()).sort();
+		assert.equal(three, "[!twin 3]");
+		assert.ok(two!.includes("[!twin 2]") && two!.includes("[!second]"), two);
 	});
 });
