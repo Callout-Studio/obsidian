@@ -8,7 +8,7 @@ import { $, browser } from "@wdio/globals";
 import assert from "node:assert/strict";
 import { Key } from "webdriverio";
 import { obsidianPage } from "wdio-obsidian-service";
-import { addCallouts, changeCallout, ownCallout } from "../support/callouts";
+import { addCallouts, changeCallout, ownCallout, removeCallouts } from "../support/callouts";
 import { readSavedCallouts } from "../support/dataFile";
 import { closeWelcome } from "../support/firstLaunch";
 import { chooseByTyping } from "../support/listField";
@@ -65,6 +65,9 @@ const menuIsOpen = (): Promise<boolean> => $(".menu").isExisting();
 const readColors = (id: string): Promise<string[]> =>
 	inMainWindow(async () => [...new Set((await readCallouts(id)).map((look) => look.accent))]);
 
+/** Enough rows for the page to scroll. */
+const FILLERS = Array.from({ length: 30 }, (_, n) => ownCallout(`filler ${n}`, `Filler ${n}`));
+
 story("The menu of a callout's row", () => {
 	it("offers what can be done with the callout, in groups", async () => {
 		await closeWelcome();
@@ -88,6 +91,17 @@ story("The menu of a callout's row", () => {
 		await browser.keys(Key.Escape);
 		await eventually(menuIsOpen, false);
 		assert.deepEqual(await readRows(), ["Recipe", "Unused"]);
+
+		await inMainWindow(() => addCallouts(...FILLERS));
+		await press(button);
+		await eventually(menuIsOpen, true);
+		const { x, y } = await $(rowCalled("Recipe").replace(".//", "//")).getLocation();
+		await browser
+			.action("wheel")
+			.scroll({ x: Math.round(x) + 5, y: Math.round(y) + 5, deltaY: 120, duration: 100 })
+			.perform();
+		await eventually(menuIsOpen, false);
+		await inMainWindow(() => removeCallouts(...FILLERS.map(({ id }) => id)));
 	});
 
 	it("follows the notes: a callout that comes into use is counted the next time", async () => {
