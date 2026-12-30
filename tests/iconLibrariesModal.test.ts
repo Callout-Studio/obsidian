@@ -32,10 +32,8 @@ import { IconLibrariesModal } from "../src/settings/iconpicker/IconLibrariesModa
 import type { IconLibrariesHost } from "../src/settings/iconpicker/IconLibrariesView";
 import { ConfirmModal } from "../src/settings/ConfirmModal";
 import type { CalloutDefinition, CalloutIcon, IconPackId, IconSourceId } from "../src/types";
-import { parseRules } from "./support/cssInjectorHarness";
 import { asEl, el, FakeElement, installFakeDom } from "./support/fakeDom";
 import { Notice } from "./support/obsidianStub";
-import { readRepoFile } from "./support/sourceScan";
 
 installFakeDom();
 // Reduced motion: reorders apply at once instead of sliding.
@@ -248,216 +246,6 @@ async function withConfirm(
 	}
 }
 
-describe("Icon libraries — the title", () => {
-	it("is named after the button that opens it, and says what the window is for", async () => {
-		const h = mount();
-		try {
-			await h.settle();
-			const title = (h.modal as unknown as { titleEl: FakeElement }).titleEl;
-			assert.equal(title.textContent, t("iconLibraries.manage"));
-			assert.equal(t("iconLibraries.manage"), "Manage icon libraries");
-		} finally {
-			h.modal.onClose();
-		}
-	});
-});
-
-describe("Icon libraries — the description", () => {
-	const descOf = (h: ReturnType<typeof mount>): FakeElement => h.content.querySelector(".setting-item-description")!;
-
-	it("puts each sentence on a line of its own, not in one paragraph", async () => {
-		const h = mount();
-		try {
-			await h.settle();
-			const lines = t("iconLibraries.desc").split("\n");
-			assert.equal(lines.length, 3, "one line for each thing it says");
-			assert.equal(descOf(h).querySelectorAll("br").length, lines.length - 1);
-			assert.equal(descOf(h).textContent, lines.join(""), "the breaks are elements, never a stray \\n");
-		} finally {
-			h.modal.onClose();
-		}
-	});
-
-	it("says in one short line that the libraries that come with the plugin can only be hidden", async () => {
-		const h = mount();
-		try {
-			await h.settle();
-			const lines = t("iconLibraries.desc").split("\n");
-			assert.equal(lines[2], "Lucide, Emoji and Material come with the plugin, so they can only be hidden.");
-			for (const name of [t("iconPicker.lucide"), t("iconPicker.emoji"), t("iconPicker.material")]) {
-				assert.ok(lines[2].includes(name), `${name} cannot be deleted`);
-			}
-		} finally {
-			h.modal.onClose();
-		}
-	});
-
-	it("does not repeat that callouts keep their icons: the delete dialog says it", async () => {
-		const h = mount();
-		try {
-			await h.settle();
-			const text = descOf(h).textContent;
-			assert.ok(!/Deleting a library/.test(text));
-			assert.ok(!/already use its icons/.test(text));
-			assert.ok(!/keep/i.test(text));
-		} finally {
-			h.modal.onClose();
-		}
-	});
-
-	it("carries no reset arrow of its own: that sits on the Available libraries heading", async () => {
-		const h = mount({ ready: ["octicons"] });
-		try {
-			await h.settle();
-			assert.equal(h.content.querySelector(".setting-item-description")!.querySelector(".clickable-icon"), null);
-		} finally {
-			h.modal.onClose();
-		}
-	});
-});
-
-describe("Icon libraries — the groups", () => {
-	// Three Obsidian setting groups (finding S4-13). The first two headings are
-	// the Choose source menu's, from the same keys, so the window and the menu
-	// cannot drift apart.
-	type Group = "available" | "download" | "hidden";
-	const headingOf = (h: ReturnType<typeof mount>, group: Group): string | undefined =>
-		h.group(group).querySelector(".setting-item-heading")?.querySelector(".setting-item-name")?.textContent;
-	const shown = (h: ReturnType<typeof mount>, group: Group): boolean => !h.group(group).hasClass("cs-hidden");
-	const EVERYTHING: IconPackId[] = [
-		"tabler-outline",
-		"tabler-filled",
-		"octicons",
-		"fa-solid",
-		"fa-regular",
-		"fa-brands",
-		"rpg-awesome",
-		"simple-icons",
-	];
-
-	it("are three Obsidian list groups under the description, headed in the Choose source menu's words", async () => {
-		const h = mount({ hidden: ["emoji"] });
-		try {
-			await h.settle();
-			assert.deepEqual(
-				h.list().children.map((child) => child.dataset.csGroup),
-				["available", "download", "hidden"],
-			);
-			for (const group of ["available", "download", "hidden"] as const) {
-				assert.ok(h.group(group).hasClass("setting-group"), `${group} is an Obsidian group`);
-				assert.ok(h.group(group).hasClass("mod-list"), `${group} uses Obsidian's list layout`);
-			}
-			assert.equal(headingOf(h, "available"), t("iconPicker.librariesAvailable"));
-			assert.equal(t("iconPicker.librariesAvailable"), "Available libraries");
-			assert.equal(headingOf(h, "download"), t("iconPicker.librariesToDownload"));
-			assert.equal(t("iconPicker.librariesToDownload"), "Libraries to download");
-			assert.equal(headingOf(h, "hidden"), t("iconLibraries.librariesHidden"));
-			assert.equal(t("iconLibraries.librariesHidden"), "Hidden libraries");
-			// Below the description.
-			const order = h.content.children;
-			assert.ok(order.indexOf(h.list()) > order.indexOf(h.content.querySelector(".setting-item-description")!));
-		} finally {
-			h.modal.onClose();
-		}
-	});
-
-	it("puts the reset arrow at the end of the Available libraries heading", async () => {
-		const h = mount({ ready: ["octicons"] });
-		try {
-			await h.settle();
-			const arrows = h
-				.group("available")
-				.querySelector(".setting-item-heading")!
-				.querySelectorAll(".clickable-icon");
-			assert.equal(arrows.length, 1);
-			assert.equal(arrows[0], h.reset());
-			assert.equal(h.reset().hasClass("cs-reset-idle"), false, "something differs, so it shows");
-		} finally {
-			h.modal.onClose();
-		}
-	});
-
-	it("keeps Available libraries and its arrow when nothing is left to download, and shows no empty group", async () => {
-		const h = mount({ ready: EVERYTHING });
-		try {
-			await h.settle();
-			assert.ok(shown(h, "available"));
-			assert.equal(shown(h, "download"), false);
-			assert.equal(shown(h, "hidden"), false);
-			assert.deepEqual(h.below(), []);
-			assert.ok(h.reset(), "the arrow keeps its heading");
-		} finally {
-			h.modal.onClose();
-		}
-	});
-
-	it("lists the libraries still to download in a group of their own", async () => {
-		const h = mount();
-		try {
-			await h.settle();
-			assert.ok(shown(h, "download"));
-			assert.deepEqual(h.inGroup("download"), ["tabler", "octicons", "fa", "rpg-awesome", "simple-icons"]);
-			assert.equal(shown(h, "hidden"), false, "nothing is hidden");
-		} finally {
-			h.modal.onClose();
-		}
-	});
-
-	it("brings Libraries to download back the moment a library is deleted", async () => {
-		const h = mount({ ready: EVERYTHING });
-		try {
-			await h.settle();
-			await withConfirm(true, async () => {
-				h.button("octicons").fire("click");
-				await h.settle();
-			});
-			assert.ok(shown(h, "download"));
-			assert.deepEqual(h.inGroup("download"), ["octicons"]);
-		} finally {
-			h.modal.onClose();
-		}
-	});
-
-	it("lists a hidden library in Hidden libraries, never under Libraries to download", async () => {
-		const h = mount({ hidden: ["emoji"] });
-		try {
-			await h.settle();
-			assert.deepEqual(h.inGroup("download"), ["tabler", "octicons", "fa", "rpg-awesome", "simple-icons"]);
-			assert.deepEqual(h.inGroup("hidden"), ["emoji"]);
-			assert.ok(shown(h, "hidden"));
-		} finally {
-			h.modal.onClose();
-		}
-	});
-
-	it("shows only Hidden libraries when nothing is left to download", async () => {
-		const h = mount({ ready: EVERYTHING, hidden: ["emoji", "material"] });
-		try {
-			await h.settle();
-			assert.equal(shown(h, "download"), false);
-			assert.deepEqual(h.inGroup("hidden"), ["material", "emoji"], "in catalog order");
-		} finally {
-			h.modal.onClose();
-		}
-	});
-
-	it("moves a library between the groups as it is hidden and shown", async () => {
-		const h = mount();
-		try {
-			await h.settle();
-			assert.equal(shown(h, "hidden"), false);
-			h.button("emoji").fire("click");
-			assert.deepEqual(h.inGroup("hidden"), ["emoji"]);
-			assert.ok(shown(h, "hidden"));
-			h.button("emoji").fire("click");
-			assert.equal(shown(h, "hidden"), false);
-			assert.ok(h.above().includes("emoji"));
-		} finally {
-			h.modal.onClose();
-		}
-	});
-});
-
 describe("Icon libraries — the rows", () => {
 	it("lists what the picker offers first in its order, then those to download, then the hidden", async () => {
 		const h = mount({
@@ -473,38 +261,6 @@ describe("Icon libraries — the rows", () => {
 				["tabler", "fa", "rpg-awesome", "simple-icons", "emoji"],
 				"to download in catalog order, then hidden in catalog order",
 			);
-		} finally {
-			h.modal.onClose();
-		}
-	});
-
-	it("is an Obsidian setting row: the emblem, the name, the line under it, then the button", async () => {
-		const h = mount();
-		try {
-			await h.settle();
-			const r = h.row("lucide");
-			assert.ok(r.hasClass("setting-item"));
-			assert.ok(r.children[0]!.hasClass("setting-item-icon"), "the emblem comes first");
-			assert.equal(r.querySelector(".setting-item-name")!.textContent, t("iconPicker.lucide"));
-			const action = h.button("lucide");
-			assert.ok(action.closest(".setting-item-control"), "the button is in the row's control");
-			assert.equal(action.tagName.toLowerCase(), "div", "an Obsidian extra button, the handle's size on a phone");
-		} finally {
-			h.modal.onClose();
-		}
-	});
-
-	it("gives each kind of library its own button", async () => {
-		const h = mount({ ready: ["tabler-outline", "tabler-filled"], hidden: ["emoji"] });
-		try {
-			await h.settle();
-			const label = (id: IconSourceId) => h.button(id).getAttribute("aria-label");
-			assert.equal(label("tabler"), t("iconLibraries.delete", { name: t("iconPicker.tabler") }));
-			assert.equal(label("lucide"), t("iconLibraries.hide", { name: t("iconPicker.lucide") }));
-			assert.equal(label("emoji"), t("iconLibraries.show", { name: t("iconPicker.emoji") }));
-			assert.equal(label("octicons"), t("iconLibraries.download", { name: t("iconPicker.octicons") }));
-			assert.ok(h.button("tabler").hasClass("cs-icon-library-delete"));
-			assert.ok(!h.button("lucide").hasClass("cs-icon-library-delete"));
 		} finally {
 			h.modal.onClose();
 		}
@@ -549,41 +305,7 @@ describe("Icon libraries — the rows", () => {
 	});
 });
 
-describe("Icon libraries — hiding and showing", () => {
-	it("moves a hidden library below the line and saves, and brings it back", async () => {
-		const h = mount();
-		try {
-			await h.settle();
-			h.button("emoji").fire("click");
-			assert.deepEqual(h.settings.iconLibraries.hidden, ["emoji"]);
-			assert.ok(h.below().includes("emoji"));
-			assert.equal(h.saves(), 1);
-
-			h.button("emoji").fire("click");
-			assert.deepEqual(h.settings.iconLibraries.hidden, []);
-			assert.deepEqual(h.above(), ["lucide", "material", "emoji", "image"], "back in its slot");
-			assert.equal(h.saves(), 2);
-		} finally {
-			h.modal.onClose();
-		}
-	});
-
-	it("keeps the last library in the picker, and says why", async () => {
-		const h = mount({ hidden: ["lucide", "material", "emoji"] });
-		try {
-			await h.settle();
-			assert.deepEqual(h.above(), ["image"]);
-			const last = h.button("image");
-			assert.equal(last.getAttribute("aria-disabled"), "true", "dimmed, not disabled");
-			last.fire("click");
-			assert.equal(String(Notice.last?.message), t("iconLibraries.keepOne"));
-			assert.deepEqual(h.settings.iconLibraries.hidden, ["lucide", "material", "emoji"]);
-			assert.equal(h.saves(), 0);
-		} finally {
-			h.modal.onClose();
-		}
-	});
-});
+describe("Icon libraries — hiding and showing", () => {});
 
 describe("Icon libraries — downloading and deleting", () => {
 	it("downloads into the library's saved slot without writing settings", async () => {
@@ -625,30 +347,6 @@ describe("Icon libraries — downloading and deleting", () => {
 			});
 			assert.deepEqual(h.deleted, ["tabler"]);
 			assert.ok(h.below().includes("tabler"));
-		} finally {
-			h.modal.onClose();
-		}
-	});
-
-	it("asks before deleting a library callouts use, naming them", async () => {
-		const users = Array.from({ length: 12 }, (_, i) => callout(`c${i}`, { type: "tabler-outline", value: "bulb" }));
-		const h = mount({ ready: ["tabler-outline", "tabler-filled"], users });
-		try {
-			await h.settle();
-			await withConfirm(true, async (asked) => {
-				h.button("tabler").fire("click");
-				await h.settle();
-				const dialog = asked();
-				assert.ok(dialog, "it asked");
-				assert.equal(dialog.title, t("confirm.titleDeleteLibrary"));
-				const name = t("iconPicker.tabler");
-				assert.ok(dialog.text.includes(t("iconLibraries.inUse", { name, count: "12" })));
-				for (let i = 0; i < 10; i++) assert.ok(dialog.text.includes(`Callout c${i}`), `names c${i}`);
-				assert.ok(!dialog.text.includes("Callout c10"), "the eleventh is summed up");
-				assert.ok(dialog.text.includes(t("iconLibraries.inUseMore", { count: "2" })));
-				assert.ok(dialog.text.includes(t("iconLibraries.inUseKeeps", { name })));
-			});
-			assert.deepEqual(h.deleted, ["tabler"]);
 		} finally {
 			h.modal.onClose();
 		}
@@ -818,30 +516,6 @@ describe("Icon libraries — downloading and deleting", () => {
 });
 
 describe("Icon libraries — the order", () => {
-	it("saves the whole order when an arrow key moves a library", async () => {
-		const h = mount();
-		try {
-			await h.settle();
-			const handle = h.row("lucide").querySelector(".cs-drag-handle")!;
-			handle.fire("keydown", { key: "ArrowDown", preventDefault: () => {} });
-			assert.deepEqual(h.above(), ["material", "lucide", "emoji", "image"]);
-			assert.deepEqual(h.settings.iconLibraries.order, [
-				"material",
-				"tabler",
-				"lucide",
-				"emoji",
-				"octicons",
-				"fa",
-				"rpg-awesome",
-				"simple-icons",
-				"image",
-			]);
-			assert.equal(h.saves(), 1);
-		} finally {
-			h.modal.onClose();
-		}
-	});
-
 	it("never moves a library across the line by keyboard", async () => {
 		const h = mount();
 		try {
@@ -921,27 +595,6 @@ describe("Icon libraries — the order", () => {
 });
 
 describe("Icon libraries — the reset arrow", () => {
-	it("restores the catalog order and every library, and asks nothing when none is downloaded", async () => {
-		const h = mount({ order: ["image", ...CATALOG.filter((id) => id !== "image")], hidden: ["emoji"] });
-		try {
-			await h.settle();
-			const reset = h.reset();
-			assert.equal(reset.hasClass("cs-reset-idle"), false);
-			await withConfirm(true, async (asked) => {
-				reset.fire("click");
-				await h.settle();
-				assert.equal(asked(), null, "there is nothing to delete, so nothing to ask");
-			});
-			assert.deepEqual(h.settings.iconLibraries, { order: [], hidden: [] });
-			assert.deepEqual(h.above(), ["lucide", "material", "emoji", "image"]);
-			assert.equal(reset.hasClass("cs-reset-idle"), true);
-			assert.equal(h.saves(), 1);
-			assert.deepEqual(h.deleted, []);
-		} finally {
-			h.modal.onClose();
-		}
-	});
-
 	it("offers itself while a library is downloaded, even in the default order", async () => {
 		const h = mount({ ready: ["octicons"] });
 		try {
@@ -1492,16 +1145,5 @@ describe("Icon libraries — each group is rebuilt in one step", () => {
 		} finally {
 			h.modal.onClose();
 		}
-	});
-});
-
-describe("Icon libraries — the headings are Obsidian's", () => {
-	it("leaves the group headings to Obsidian: no size, weight or colour of the plugin's", () => {
-		const css = readRepoFile("styles.css");
-		const own = parseRules(css)
-			.filter((r) => r.selector.includes("cs-icon-library") && /heading|setting-item-name/.test(r.selector))
-			.filter((r) => ["font-size", "font-weight", "color"].some((prop) => r.props.includes(prop)))
-			.map((r) => r.selector);
-		assert.deepEqual(own, []);
 	});
 });

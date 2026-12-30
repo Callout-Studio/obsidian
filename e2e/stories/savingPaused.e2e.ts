@@ -6,7 +6,7 @@
 import { $, browser } from "@wdio/globals";
 import assert from "node:assert/strict";
 import { addCallouts, ownCallout } from "../support/callouts";
-import { deleteConfigFile, listConfigFolder, readConfigFile, writeConfigFile } from "../support/files";
+import { DATA_FILE, deleteConfigFile, listConfigFolder, readConfigFile, writeConfigFile } from "../support/files";
 import { closeWelcome } from "../support/firstLaunch";
 import { dismissNotices, noticeSays } from "../support/notices";
 import { answerQuestion } from "../support/questions";
@@ -21,14 +21,13 @@ import {
 import { eventually, isPhone, press, readTexts, story, text } from "../support/story";
 
 const FOLDER = "plugins/callout-studio";
-const DATA = `${FOLDER}/data.json`;
 const BROKEN = '{"version": 2, "callouts": [{"id": "rec';
 const BANNER = ".cs-readonly-banner";
 
 const readBanner = (): Promise<string[]> => readTexts(`${BANNER} .cs-readonly-banner-title, ${BANNER} button`);
 const pressInBanner = (button: string): Promise<void> => press($(BANNER).$(`button=${button}`));
 const readIds = async (): Promise<string[]> => {
-	const data = JSON.parse((await readConfigFile(DATA)) ?? "{}") as { callouts?: { id: string }[] };
+	const data = JSON.parse((await readConfigFile(DATA_FILE)) ?? "{}") as { callouts?: { id: string }[] };
 	return (data.callouts ?? []).map(({ id }) => id);
 };
 
@@ -40,11 +39,11 @@ story(
 			await addCallouts(ownCallout("recipe", "Recipe"));
 			await eventually(readIds, ["recipe"]);
 			await openSettings();
-			await writeConfigFile(DATA, BROKEN);
+			await writeConfigFile(DATA_FILE, BROKEN);
 			await eventually(async () => (await readBanner())[0], text("saveStatus.titlePaused"));
 			await inMainWindow(() => addCallouts(ownCallout("later", "Later")));
 			await browser.pause(1500);
-			assert.equal(await readConfigFile(DATA), BROKEN);
+			assert.equal(await readConfigFile(DATA_FILE), BROKEN);
 		});
 
 		it("shows it outside of the settings too", async () => {
@@ -70,7 +69,7 @@ story(
 		it("replaces the broken file after a yes, and keeps a copy of it", async () => {
 			await pressInBanner(text("saveStatus.replaceUnreadable"));
 			await answerQuestion(text("confirm.cancel"));
-			assert.equal(await readConfigFile(DATA), BROKEN);
+			assert.equal(await readConfigFile(DATA_FILE), BROKEN);
 			await pressInBanner(text("saveStatus.replaceUnreadable"));
 			await answerQuestion(text("saveStatus.replaceUnreadable"));
 			await eventually(readBanner, []);
@@ -82,7 +81,7 @@ story(
 		});
 
 		it("puts the file back when it is gone", async () => {
-			await deleteConfigFile(DATA);
+			await deleteConfigFile(DATA_FILE);
 			await inMainWindow(() => addCallouts(ownCallout("after", "After")));
 			await eventually(readBanner, [text("saveStatus.titlePaused"), text("saveStatus.restoreSettings")]);
 			await pressInBanner(text("saveStatus.restoreSettings"));
@@ -93,18 +92,18 @@ story(
 		});
 
 		it("goes on by itself when the file comes back whole", async () => {
-			const whole = (await readConfigFile(DATA))!;
-			await writeConfigFile(DATA, whole.slice(0, 40));
+			const whole = (await readConfigFile(DATA_FILE))!;
+			await writeConfigFile(DATA_FILE, whole.slice(0, 40));
 			await eventually(async () => (await readBanner())[0], text("saveStatus.titlePaused"));
-			await writeConfigFile(DATA, whole);
+			await writeConfigFile(DATA_FILE, whole);
 			await eventually(readBanner, []);
 			await dismissNotices();
 		});
 
 		it("leaves a file of a newer version alone, also after Obsidian starts again", async () => {
-			const newer = (await readConfigFile(DATA))!.replace(/"version": *\d+/, '"version": 9000');
+			const newer = (await readConfigFile(DATA_FILE))!.replace(/"version": *\d+/, '"version": 9000');
 			assert.ok(newer.includes("9000"));
-			await writeConfigFile(DATA, newer);
+			await writeConfigFile(DATA_FILE, newer);
 			const says = async (): Promise<boolean> =>
 				(await $(BANNER).getText()).includes(text("saveStatus.guide.newerVersion"));
 			await $(BANNER).waitForDisplayed();
@@ -113,7 +112,7 @@ story(
 			await browser.reloadObsidian();
 			await addCallouts(ownCallout("never", "Never"));
 			await browser.pause(1500);
-			assert.equal(await readConfigFile(DATA), newer);
+			assert.equal(await readConfigFile(DATA_FILE), newer);
 			await openSettings();
 			await $(BANNER).waitForDisplayed();
 			await eventually(says, true);

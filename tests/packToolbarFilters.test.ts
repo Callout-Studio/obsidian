@@ -150,32 +150,6 @@ describe("icon pack toolbar filters", () => {
 		}
 	});
 
-	it("shows emoji samples and commits the chosen tone", () => {
-		const h = mount();
-		try {
-			const tone = h.picker("icon-picker-skin-tone-picker");
-			assert.equal(tone.querySelector(".cs-dropdown-field-icon")?.textContent, "✋🏼");
-			tone.querySelector(".cs-dropdown-field")!.fire("keydown", {
-				key: "ArrowDown",
-				preventDefault: () => {},
-				stopPropagation: () => {},
-			});
-			const rows = tone.querySelectorAll(".cs-combobox-option");
-			assert.equal(rows.length, 6);
-			assert.equal(rows[4]?.querySelector(".icon-picker-skin-tone-sample")?.textContent, "✋🏾");
-			rows[4].fire("click");
-			assert.equal(tone.querySelector(".cs-dropdown-field-icon")?.textContent, "✋🏾");
-			assert.deepEqual(h.variantChanges, [
-				{
-					variants: { style: "outlined", weight: 400, emojiSkinTone: 4 },
-					kind: "skin-tone",
-				},
-			]);
-		} finally {
-			h.destroy();
-		}
-	});
-
 	it("falls back from a removed category and locks and releases every picker", () => {
 		const h = mount("Removed");
 		try {

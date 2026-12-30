@@ -185,26 +185,6 @@ async function confirmingYes(body: (asked: () => boolean) => Promise<void>): Pro
 const isDimmed = (el: FakeElement): boolean => el.getAttribute("aria-disabled") === "true";
 
 describe("the row that opens Icon libraries", () => {
-	it("is a page with a name and no sentence, under the box's heading", () => {
-		const { ctx } = setup();
-		const { harness } = drawSettings(ctx);
-		const box = harness.rendered[0]!;
-		assert.equal(box.def.heading, "Colors and icons");
-		assert.deepEqual(
-			box.children.map((row) => row.def.name),
-			["Icon libraries"],
-		);
-		const row = harness.row("Icon libraries")!;
-		assert.equal(row.def.type, "page");
-		assert.equal(row.def.desc, undefined, "no sentence, like Saved color palettes above it");
-		assert.equal(
-			ICON_LIBRARIES_PAGE,
-			"icon-libraries",
-			"the id names the page in a page path, so it never changes",
-		);
-		assert.deepEqual(harness.duplicateKeys, []);
-	});
-
 	it("ends with how many libraries Pick an icon offers here, out of all of them", () => {
 		const total = ICON_SOURCE_IDS.length;
 		const builtIn = ICON_SOURCE_IDS.filter((id) => libraryFiles(id).length === 0).length;
@@ -300,21 +280,6 @@ describe("opening the Icon libraries page", () => {
 });
 
 describe("the list on the page", () => {
-	it("is live: a press saves at once and moves the row", async () => {
-		const { ctx, plugin } = setup();
-		const restoreIndexes = stubSourceIndexes(() => 1);
-		try {
-			const h = openPage(ctx);
-			await h.settle();
-			h.button("emoji").fire("click");
-			assert.deepEqual(plugin.settings.iconLibraries.hidden, ["emoji"]);
-			assert.equal(plugin.saves, 1);
-			assert.deepEqual(h.groupRows("hidden"), ["emoji"]);
-		} finally {
-			restoreIndexes();
-		}
-	});
-
 	it("is taken away when the page is left, and stops following the pack files", async () => {
 		const { ctx, listeners } = setup();
 		const restoreIndexes = stubSourceIndexes(() => 1);

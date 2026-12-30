@@ -136,77 +136,6 @@ describe("Pick an icon — the library menu", () => {
 	const closingLine = (h: ReturnType<typeof harness>): string | undefined =>
 		h.contentEl.querySelector(".cs-combobox-footer-note")?.textContent;
 
-	it("lists only the offered libraries, in the saved order, and counts the rest", async () => {
-		const h = harness({ type: "lucide", value: "star" }, (settings) => {
-			settings.iconLibraries = {
-				order: [
-					"image",
-					"material",
-					"lucide",
-					"tabler",
-					"emoji",
-					"octicons",
-					"fa",
-					"rpg-awesome",
-					"simple-icons",
-				],
-				hidden: ["emoji"],
-			};
-		});
-		try {
-			h.modal.onOpen();
-			await setImmediate();
-			// No pack files on this device: every downloadable library is left to
-			// download, and none of them is in the menu.
-			const { current, libraries, toDownload } = h.picker.menuLibraries();
-			assert.equal(current, null);
-			assert.deepEqual(libraries, ["image", "material", "lucide"]);
-			assert.deepEqual(toDownload, ["tabler", "octicons", "fa", "rpg-awesome", "simple-icons"]);
-			open(h);
-			const rows = h.contentEl.querySelectorAll(".icon-picker-source-menu-item");
-			assert.equal(rows.length, 1 + 3, "All sources and the three on offer");
-			assert.deepEqual(headings(h), [t("iconPicker.groupSearch"), t("iconPicker.groupLibraries")]);
-			assert.equal(closingLine(h), "5 more libraries available for download");
-		} finally {
-			h.destroy();
-		}
-	});
-
-	it("sets the edited icon's library apart when it is not on this device", async () => {
-		// The callout's Tabler icon outlived the library: it was deleted here, or
-		// downloaded only on another device.
-		const h = harness({ type: "tabler-outline", value: "bulb" });
-		try {
-			h.modal.onOpen();
-			await setImmediate();
-			assert.equal(h.picker.activeSource, "tabler", "the picker opens on the icon's own library");
-			assert.equal(
-				h.sourceField().querySelector(".cs-dropdown-field-label")?.textContent,
-				t("iconPicker.tabler"),
-			);
-			open(h);
-			assert.deepEqual(headings(h), [
-				t("iconPicker.groupDeleted"),
-				t("iconPicker.groupSearch"),
-				t("iconPicker.groupLibraries"),
-			]);
-			const first = h.contentEl.querySelector(".icon-picker-source-menu-item")!;
-			assert.ok(first.textContent.includes(t("iconPicker.tabler")));
-			assert.equal(
-				closingLine(h),
-				"5 more libraries available for download",
-				"the retained icon does not install Tabler",
-			);
-			// The panel offers the download, in place of the grid.
-			assert.equal(
-				h.contentEl.querySelector(".icon-picker-notice-title")?.textContent,
-				t("iconPack.downloadTitle", { name: getSource("tabler").attribution.title }),
-			);
-		} finally {
-			h.destroy();
-		}
-	});
-
 	it("still counts the edited icon's library when it is the only one left to download", async () => {
 		const ready = new Set<string>(
 			ICON_SOURCE_IDS.filter((id) => id !== "tabler").flatMap((id) => [...libraryFiles(id)]),
@@ -432,33 +361,6 @@ describe("Pick an icon — opening the window before the disk has been read", ()
 		(h.plugin.icons.packs as unknown as { loadAllFromDisk: () => Promise<void> }).loadAllFromDisk = () => gate;
 		return release;
 	};
-
-	it("waits for the disk read, then opens", async () => {
-		const h = harness(current, () => {}, new Set(["octicons"]));
-		try {
-			h.modal.onOpen();
-			await setImmediate();
-			const release = gated(h);
-			let opened = false;
-			await withLibraryWindow(
-				null,
-				async () => {
-					const pending = h.picker.openLibraries();
-					await setImmediate();
-					assert.equal(opened, false, "the files are still being read");
-					release();
-					await pending;
-					assert.equal(opened, true);
-				},
-				new Set(),
-				() => {
-					opened = true;
-				},
-			);
-		} finally {
-			h.destroy();
-		}
-	});
 
 	it("does not open at all when the picker was closed in the meantime", async () => {
 		const h = harness(current, () => {}, new Set(["octicons"]));

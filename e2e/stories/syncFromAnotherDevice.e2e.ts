@@ -7,11 +7,11 @@ import { $, browser } from "@wdio/globals";
 import assert from "node:assert/strict";
 import { addCallouts, ownCallout } from "../support/callouts";
 import { pressEditCallout, pressSaveCallout, readName, saveCallout, typeName } from "../support/calloutEditor";
-import { deleteConfigFile, listConfigFolder, readConfigFile, writeConfigFile } from "../support/files";
+import { DATA_FILE, deleteConfigFile, listConfigFolder, readConfigFile, writeConfigFile } from "../support/files";
 import { closeWelcome } from "../support/firstLaunch";
 import { readDrawing } from "../support/drawing";
 import { inNote, openNote } from "../support/notes";
-import { DATA_FILE, takeToOtherDevice } from "../support/otherDevice";
+import { takeToOtherDevice } from "../support/otherDevice";
 import { closeSettings, inMainWindow, openPage, openSettings, readList } from "../support/settingsScreen";
 import { eventually, press, readTexts, story, text } from "../support/story";
 

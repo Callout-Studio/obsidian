@@ -9,6 +9,9 @@ import path from "node:path";
 import { obsidianPage } from "wdio-obsidian-service";
 import { inMainWindow } from "./settingsScreen";
 
+/** The plugin's settings file. */
+export const DATA_FILE = "plugins/callout-studio/data.json";
+
 /** A file as it was offered to the user to save. */
 export interface SavedFile {
 	name: string;
@@ -20,7 +23,7 @@ export interface SavedFile {
  * window cannot be pressed from a test, so the file goes straight to the field
  * that opens it.
  */
-export async function pickFile(name: string, contents: string): Promise<void> {
+export async function pickFile(name: string, contents: string | Buffer): Promise<void> {
 	const file = path.join(await mkdtemp(path.join(tmpdir(), "callout-studio-")), name);
 	await writeFile(file, contents);
 	// The last one: on a phone the window before may still be sliding away.
