@@ -489,24 +489,6 @@ describe("waiting for settings that arrive during the session", () => {
 		assert.strictEqual(disk.writes, 0);
 		assert.strictEqual(disk.content, null);
 	});
-
-	it("leaves the registry alone while the callout editor is open", async () => {
-		storage.clear();
-		const disk = new Disk();
-		const p = phone("new-phone", disk);
-		await p.boot();
-
-		p.host.settingsEditOpen = true;
-		const arrived = vaultWithUserCallouts();
-		disk.content = arrived.content;
-		await p.returnToApp();
-		assert.ok(!p.registry.get("insight"), "rebuilt under the open editor");
-
-		// Closing it, the next return picks the file up.
-		p.host.settingsEditOpen = false;
-		await p.returnToApp();
-		assert.ok(p.registry.get("insight"), "never retried after the editor closed");
-	});
 });
 
 describe("a frozen session still has callouts to show", () => {

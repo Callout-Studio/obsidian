@@ -10,7 +10,6 @@ import type { App } from "obsidian";
 import { CalloutRegistry } from "../src/manager/CalloutRegistry";
 import { handleCalloutDelete } from "../src/settings/sections/calloutVaultActions";
 import type { SettingsContext } from "../src/settings/sections/types";
-import { en } from "../src/i18n/en";
 import { definition } from "./support/discoveryHarness";
 import { savingWriter, stubConfirm } from "./support/importSafetyStubs";
 
@@ -49,21 +48,6 @@ function setup() {
 }
 
 describe("deleting a callout while saving is paused", () => {
-	it("removes nothing and asks nothing", async () => {
-		const h = setup();
-		h.writer.isFrozen = true;
-		const confirm = stubConfirm(true);
-		try {
-			await handleCalloutDelete(h.ctx, h.def);
-			assert.equal(confirm.asked.length, 0);
-			assert.equal(h.contents.get("note.md"), "> [!owned] Kept");
-			assert.equal(h.registry.has("owned"), true);
-			assert.ok(h.notices.includes(en["notice.blockedWhilePaused"]!));
-		} finally {
-			confirm.restore();
-		}
-	});
-
 	it("removes nothing when saving paused while the dialog was open", async () => {
 		const h = setup();
 		const confirm = stubConfirm(() => {

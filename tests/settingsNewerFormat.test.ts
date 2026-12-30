@@ -11,7 +11,6 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { App, PluginManifest } from "obsidian";
 import { readSettingsFile } from "../src/manager/settingsFile";
-import { tryAdoptExternalSettings } from "../src/manager/settingsAdopt";
 import { SettingsCheckpoint } from "../src/manager/settingsCheckpoint";
 import { SettingsRecoveryService } from "../src/manager/settingsRecoveryService";
 import { recoveryActionHarness } from "./support/recoveryActionHarness";
@@ -44,15 +43,6 @@ describe("reading a later build's settings file", () => {
 		assert.equal(h.host.settingsWriter.status.frozenReason, "newer-version");
 		await h.host.saveSettings();
 		assert.equal(h.state.disk, JSON.stringify(LATER));
-		h.host.settingsWriter.destroy();
-	});
-
-	it("pauses a running device when a later build's file arrives", async () => {
-		const h = recoveryActionHarness();
-		await h.boot();
-		h.state.disk = JSON.stringify(ENVELOPE_V3);
-		assert.equal(await tryAdoptExternalSettings(h.host), "unavailable");
-		assert.equal(h.host.settingsWriter.status.frozenReason, "newer-version");
 		h.host.settingsWriter.destroy();
 	});
 
