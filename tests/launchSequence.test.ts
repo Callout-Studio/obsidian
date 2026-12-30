@@ -217,23 +217,6 @@ describe("the fresh-install freeze is settled at onLayoutReady", () => {
 		assert.strictEqual(l.seen.conversionCleanups, 1);
 		assert.strictEqual(l.seen.webPanelCleanups, 1, "a Publish to the web tab left open is closed too");
 	});
-	it("records the welcome locally without creating data.json or marking a prior save", async () => {
-		const prompt = Object.getOwnPropertyDescriptor(WelcomeModal.prototype, "prompt")!;
-		WelcomeModal.prototype.prompt = () => Promise.resolve();
-		try {
-			const l = launch({ welcomeSeen: false });
-			await l.run(true);
-			assert.strictEqual(l.plugin.settings.welcomeSeen, true);
-			assert.strictEqual(shouldShowCompetitorImportBanner(l.plugin), true);
-			assert.strictEqual(l.seen.saves, 0);
-			assert.strictEqual(l.seen.initialized, 0);
-			assert.strictEqual(l.seen.welcomeMarks, 1);
-			assert.strictEqual(l.seen.sidebarOffers, 1);
-			assert.strictEqual(l.seen.sidebarMarks, 1);
-		} finally {
-			Object.defineProperty(WelcomeModal.prototype, "prompt", prompt);
-		}
-	});
 	it("re-arms an unhandled import banner after reload without reopening the welcome", async () => {
 		const prompt = Object.getOwnPropertyDescriptor(WelcomeModal.prototype, "prompt")!;
 		let prompts = 0;

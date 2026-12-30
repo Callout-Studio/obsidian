@@ -509,7 +509,8 @@ describe("what the check leaves behind", () => {
 				},
 			});
 			await check(h).check(request(h, ["note"]));
-			assert.deepStrictEqual(written, ["the theme's own text"]);
+			// Emptied first: some browsers do nothing with the text that is there already.
+			assert.deepStrictEqual(written, ["", "the theme's own text"]);
 		}));
 
 	it("gives each pass's render its own owner and lets it go after", () =>

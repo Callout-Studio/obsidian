@@ -44,6 +44,8 @@ Then, when Obsidian says the layout is ready:
 - The settings writer finishes its write and takes no new ones.
 - The stylesheet is removed from every window. If the plugin had switched off the
   theme's callout styles, they come back.
+- Every callout on the page gets Obsidian's own icon and title back. Obsidian draws
+  an icon once and keeps it, so it would not do that itself.
 - Everything registered with `this.register…()` is removed by Obsidian.
 
 ## Rules

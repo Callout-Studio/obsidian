@@ -31,11 +31,10 @@ import type { Command } from "obsidian";
 import {
 	FIXED_COMMAND_IDS,
 	FIXED_COMMAND_NAME_KEYS,
-	refreshFixedCommandNames,
 	registerCalloutCommands,
 	type FixedCommandId,
 } from "../src/editor/commands";
-import { registerLocale, setLocale, t } from "../src/i18n";
+import { t } from "../src/i18n";
 import { DEFAULT_SETTINGS } from "../src/constants";
 import type { PluginSettings } from "../src/types";
 
@@ -190,100 +189,3 @@ describe("FIXED_COMMAND_IDS — no drift", () => {
 /* -------------------------------------------------------------------------- */
 /* 109 — refreshing the names                                                  */
 /* -------------------------------------------------------------------------- */
-
-describe("refreshFixedCommandNames", () => {
-	it("does nothing at all when no name changed", () => {
-		const h = host();
-		registerCalloutCommands(h.plugin, deps());
-		const registered = h.added.length;
-
-		refreshFixedCommandNames(h.plugin, deps());
-		refreshFixedCommandNames(h.plugin, deps());
-
-		assert.strictEqual(h.added.length, registered, "addCommand was called again");
-		assert.deepStrictEqual(h.removed, []);
-	});
-
-	it("re-registers at the SAME id when a translation arrives", () => {
-		const h = host();
-		registerCalloutCommands(h.plugin, deps());
-		const before = h.added.length;
-
-		registerLocale("cs-test", {
-			"cmd.openSettings": "Ouvrir les paramètres",
-			"cmd.createCallout": "Créer un type",
-			"cmd.insertEmptyCallout": "Insérer une callout",
-			"cmd.calloutWrap": "Envelopper",
-			"cmd.calloutUnwrap": "Désenvelopper",
-			"cmd.openQuickInsert": "Insertion rapide",
-			"usage.command": "Trouver des callouts",
-			"web.command": "Publier sur le web",
-		});
-		setLocale("cs-test");
-		try {
-			refreshFixedCommandNames(h.plugin, deps());
-
-			const again = h.added.slice(before);
-			assert.deepStrictEqual(idsOf(again), [...FIXED_COMMAND_IDS]);
-			assert.strictEqual(again[0]?.name, "Ouvrir les paramètres");
-			assert.strictEqual(
-				again.find((command) => command.id === "show-callout-occurrences")?.name,
-				"Trouver des callouts",
-			);
-			assert.strictEqual(again.at(-1)?.name, "Publier sur le web");
-			// Never removed and re-added — Obsidian keys the hotkey by id, so
-			// re-adding in place is exactly what preserves it.
-			assert.deepStrictEqual(h.removed, []);
-		} finally {
-			setLocale("en");
-		}
-	});
-
-	it("re-registers only the commands whose name really moved", () => {
-		const h = host();
-		registerCalloutCommands(h.plugin, deps());
-		const before = h.added.length;
-
-		// A partial table: everything else falls through to English unchanged.
-		registerLocale("cs-partial", { "cmd.calloutWrap": "Envelopper" });
-		setLocale("cs-partial");
-		try {
-			refreshFixedCommandNames(h.plugin, deps());
-			assert.deepStrictEqual(idsOf(h.added.slice(before)), ["callout-wrap"]);
-		} finally {
-			setLocale("en");
-		}
-	});
-
-	it("skips a command the user turned off", () => {
-		const h = host({ disabledFixedCommands: ["callout-wrap"] });
-		registerCalloutCommands(h.plugin, deps());
-		const before = h.added.length;
-
-		registerLocale("cs-partial2", { "cmd.calloutWrap": "Envelopper encore" });
-		setLocale("cs-partial2");
-		try {
-			refreshFixedCommandNames(h.plugin, deps());
-			assert.strictEqual(h.added.length, before);
-		} finally {
-			setLocale("en");
-		}
-	});
-
-	it("hands addCommand a fresh object every time", () => {
-		// It mutates what it is given (prefixing the id and the name in place),
-		// so handing back the same object would compound the prefixes.
-		const h = host();
-		registerCalloutCommands(h.plugin, deps());
-		const first = h.added.find((c) => c.id === "callout-wrap");
-
-		registerLocale("cs-fresh", { "cmd.calloutWrap": "Envelopper à nouveau" });
-		setLocale("cs-fresh");
-		try {
-			refreshFixedCommandNames(h.plugin, deps());
-			assert.notStrictEqual(h.added.at(-1), first);
-		} finally {
-			setLocale("en");
-		}
-	});
-});

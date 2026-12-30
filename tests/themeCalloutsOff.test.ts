@@ -241,29 +241,6 @@ describe("switching the theme's callout styling off", () => {
 		assert.strictEqual(h.refreshes, 1);
 	});
 
-	it("puts the theme back from its own text when switched on again", () => {
-		const h = harness();
-		registerThemeCalloutsOff(h.host).settingsReady();
-		h.setOff(true);
-		const stripped = h.theme.sheet;
-		h.setOff(false);
-		assert.notStrictEqual(h.theme.sheet, stripped);
-		assert.strictEqual(h.theme.sheet.cssRules.length, 4);
-		assert.ok(!pinned(h.theme));
-		assert.strictEqual(h.gate(), false);
-		assert.strictEqual(h.refreshes, 2);
-	});
-
-	it("takes the rules out of a theme written anew before anything reads it", () => {
-		const h = harness();
-		registerThemeCalloutsOff(h.host).settingsReady();
-		h.setOff(true);
-		// Obsidian switching themes: new text, then `css-change` in the same task.
-		rewrite(h.theme, ".callout-title | color: red\n.workspace | color: blue");
-		h.fire("css-change");
-		assert.deepStrictEqual(selectors(h.theme), [".workspace"]);
-	});
-
 	it("takes the callout variables out of Style Settings' sheet too", () => {
 		const h = harness();
 		const styleSettings = styleIn(

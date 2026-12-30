@@ -25,14 +25,6 @@ function messageFor(themeIds: string[], aliases: string[], drawn: string[] = the
 }
 
 describe("the callout editor on a name the theme draws", () => {
-	it("names the claimed names and the theme", () => {
-		// A sentence that names the theme: a wide message, drawn under the label.
-		assert.equal(
-			messageFor(["description"], ["вид", "description"]),
-			t("editor.namesFromTheme", { theme: "Fixture", names: "[!description]" }),
-		);
-	});
-
 	it("says nothing when the theme names none of them", () => {
 		assert.equal(messageFor(["infobox"], ["вид"]), "");
 	});

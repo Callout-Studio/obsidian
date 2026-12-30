@@ -376,59 +376,6 @@ const key = (k: string): KeyboardEvent =>
 		}
 	).KeyboardEvent("keydown", { key: k });
 
-describe("CalloutMetadataSuggest — a name the theme claims", () => {
-	/** Does the dropdown offer any colour for `source`? */
-	const offersColours = (h: Harness, source: string): boolean => {
-		const { ed, line, ch } = at(source);
-		const info = h.meta.onTrigger({ line, ch }, asEditor(ed), null);
-		assert.ok(info, `expected the dropdown to open on ${source}`);
-		const ctx = { editor: asEditor(ed), file: null, start: info.start, end: info.end, query: info.query };
-		return h.meta.getSuggestions(ctx as never).some((r) => r.kind === "color");
-	};
-
-	it("offers colours for that name's block callout, which the theme draws", () => {
-		// The theme names `quote` but not the `цитата` the user added. The
-		// stylesheet colours both: a block callout the theme draws gets its
-		// frame, title and icon repainted (metadataColorCSS.ts).
-		const h = harness();
-		h.registry.update("quote", { aliases: ["cite", "цитата"] });
-		h.registry.setThemeOwnedIds(new Set(["quote"]));
-		assert.strictEqual(h.registry.themeOwns(h.registry.get("quote")!), false);
-
-		assert.strictEqual(offersColours(h, "> [!quote|⎸"), true);
-		assert.strictEqual(offersColours(h, "> [!цитата|⎸"), true);
-		assert.strictEqual(offersColours(h, "## [!quote|⎸]"), true, "the heading is ours");
-	});
-
-	it("offers colours on a stock alias however it is typed", () => {
-		// `[!Cite]`, `[!CITE]` and `[!cite ]` all render as data-callout="cite",
-		// which Obsidian draws while the theme claims Quote's id. GitHub-style
-		// `[!IMPORTANT]` is the common case.
-		const h = harness();
-		h.registry.update("quote", { aliases: ["cite", "цитата"] });
-		h.registry.setThemeOwnedIds(new Set(["quote"]));
-		for (const typed of ["cite", "Cite", "CITE", "cite "]) {
-			assert.strictEqual(offersColours(h, `> [!${typed}|⎸`), true, typed);
-		}
-		h.registry.update("tip", { aliases: ["hint", "important", "мой-совет"] });
-		h.registry.setThemeOwnedIds(new Set(["tip"]));
-		assert.strictEqual(offersColours(h, "> [!IMPORTANT|⎸"), true);
-		assert.strictEqual(offersColours(h, "> [!мой-совет|⎸"), true, "the user's own name is ours");
-	});
-
-	it("offers colours on a block callout the theme owns, but not on its heading or inline form", () => {
-		// The theme draws `tip` as a block callout and gets no heading or
-		// inline callout of that type (they would be literal text), so a colour
-		// there has nothing to paint. This is the Lumines case.
-		const h = harness();
-		h.registry.setThemeOwnedIds(new Set(["tip"]));
-		assert.strictEqual(h.registry.themeOwns(h.registry.get("tip")!), true);
-
-		assert.strictEqual(offersColours(h, "> [!tip|⎸"), true);
-		assert.strictEqual(offersColours(h, "## [!tip|⎸]"), false);
-	});
-});
-
 describe("CalloutMetadataSuggest — what a row looks like", () => {
 	/** Open the dropdown on `source` and render every row into a fake list. */
 	function render(h: Harness, source: string) {

@@ -25,7 +25,7 @@ install and saving is allowed.
 | --- | --- | --- |
 | Good | Any | Load it, together with changes that only reached the recovery copy. |
 | Missing | Had settings before | Pause. Show the recovery copy. |
-| Missing | Never had settings | A new install. Show the built-in callouts. |
+| Missing | Never had settings | A new install. Show the built-in callouts, and hold saves back until the layout is ready and the file is still missing. A change the user made meanwhile is saved then. |
 | Broken | Any | Pause. Show the recovery copy. |
 | From a newer version | Any | Pause. Show what can be read. |
 

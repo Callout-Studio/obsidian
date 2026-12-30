@@ -11,6 +11,7 @@
 import type { ExternalReloadHost } from "./settingsAdopt";
 import { reloadFrom } from "./settingsAdopt";
 import { readSettingsFile } from "./settingsFile";
+import { reportSettingsSaveFailure } from "./settingsSaveReporter";
 import { readSettledSettingsFile, settleWait } from "./settingsSettledRead";
 import { warnSettingsUnreadable } from "./settingsNotices";
 import { registryIsOwned } from "./registryOwnership";
@@ -47,7 +48,8 @@ export async function stillFreshInstall(host: ExternalReloadHost): Promise<boole
 
 /**
  * Recheck a launch whose boot reported `isFreshInstall`. An absent file enables
- * real edits, a loaded file is adopted, and an unreadable file remains protected.
+ * real edits, and saves one that was made before this could look. A loaded file is
+ * adopted, and an unreadable file remains protected.
  * Nothing here writes defaults or marks the installation initialized.
  *
  * Never call for a missing file on a previously used device: its frozen state
@@ -69,7 +71,13 @@ export async function confirmFreshInstall(host: ExternalReloadHost): Promise<boo
 		stillFresh = false;
 	}
 
-	if (stillFresh) host.settingsWriter.thaw();
+	if (stillFresh) {
+		try {
+			await host.settingsWriter.endQuietFreeze();
+		} catch (error) {
+			reportSettingsSaveFailure(host.settingsWriter, error);
+		}
+	}
 	return stillFresh;
 }
 

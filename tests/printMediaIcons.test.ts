@@ -410,6 +410,8 @@ describe("paintIcons — weak unknown-callout fallback", () => {
 			const { injector } = emojiFallback();
 			const { callout, icon } = block("mystery", false);
 			injector.paintIcons(asEl(callout));
+			// Unloading sweeps the callouts on the page. This one is on none.
+			Object.assign(injector, { openDocuments: () => [] });
 			injector.destroy();
 
 			callout.setCssProp("--callout-icon", FALLBACK_ICON_SENTINEL);

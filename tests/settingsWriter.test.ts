@@ -335,6 +335,27 @@ describe("SettingsWriter — a session that is not writing", () => {
 		assert.strictEqual(h.writes.length, 1, "the thawed save wrote");
 	});
 
+	it("keeps a change made while a new install was still being confirmed, and saves it after", async () => {
+		const writes: unknown[] = [];
+		let settings = "as shipped";
+		const writer = new SettingsWriter({
+			build: () => ({ settings }),
+			write: async (data) => void writes.push(data),
+			isUntouched: () => settings === "as shipped",
+		});
+		writer.freeze("missing", false);
+		await writer.save();
+		await writer.endQuietFreeze();
+		assert.deepStrictEqual(writes, [], "a save with nothing of the user's makes no file");
+
+		writer.freeze("missing", false);
+		settings = "one callout more";
+		await writer.save();
+		assert.deepStrictEqual(writes, []);
+		await writer.endQuietFreeze();
+		assert.deepStrictEqual(writes, [{ settings: "one callout more" }]);
+	});
+
 	it("stays quiet on a host that does not want to know", async () => {
 		const writer = new SettingsWriter({
 			build: () => ({ n: 1 }),
