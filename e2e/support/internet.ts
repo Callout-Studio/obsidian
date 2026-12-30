@@ -27,7 +27,11 @@ export const repositoryFile = (name: string): Promise<string> => readFile(inE2e(
  */
 export async function setInternet(files: Record<string, string>): Promise<void> {
 	await browser.execute((there) => {
-		const page = window as unknown as { require(name: "electron"): Electron; internet?: typeof there };
+		const page = window as unknown as {
+			require(name: "electron"): Electron;
+			internet?: typeof there;
+			arrivesOnPress?: boolean;
+		};
 		const isFirst = !page.internet;
 		page.internet = there;
 		if (!isFirst) return;
@@ -40,7 +44,17 @@ export async function setInternet(files: Record<string, string>): Promise<void> 
 			const answer = end
 				? { status: 200, headers: {}, body: new TextEncoder().encode(page.internet![end]).buffer }
 				: { error: new Error("net::ERR_INTERNET_DISCONNECTED") };
-			window.setTimeout(() => ipcRenderer.emit(answerTo, {}, answer), 300);
+			const arrive = (): number => window.setTimeout(() => void ipcRenderer.emit(answerTo, {}, answer), 300);
+			if (page.arrivesOnPress)
+				activeDocument.addEventListener("pointerdown", arrive, { capture: true, once: true });
+			else arrive();
 		};
 	}, files);
+}
+
+/** Whether a download arrives only after the next press on the screen: in the middle of a drag, however slow the computer. */
+export async function downloadsArriveOnPress(wait: boolean): Promise<void> {
+	await browser.execute((on) => {
+		(window as unknown as { arrivesOnPress?: boolean }).arrivesOnPress = on;
+	}, wait);
 }

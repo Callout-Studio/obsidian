@@ -289,6 +289,6 @@ story("Saved color palettes", () => {
 			await cancelCallout();
 		});
 		await openPalettes();
-		assert.equal((await readRows()).length, 3);
+		await eventually(async () => [String((await readRows()).length)], ["3"]);
 	});
 });
