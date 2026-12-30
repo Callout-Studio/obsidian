@@ -45,6 +45,9 @@ not ranked. Only Quick insert puts the best match first.
 | Tab | Only the ID. The cursor stays before the `]`, so the user can add `\|red`. |
 | `\|` | Finishes the ID and opens the second list |
 
+The list is drawn a moment after each key. Somebody who types fast reaches `|` while it still
+shows the matches of a shorter word. Then `|` is only a character (`suggestKeys.ts`).
+
 The list writes the spelling that matched. If the user typed `tl` and it matched the
 alias `tldr`, the note gets `[!tldr]`. A title that the user wrote stays. In a block, a
 title that is only the name of a callout is replaced.

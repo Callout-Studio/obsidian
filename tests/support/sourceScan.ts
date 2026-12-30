@@ -478,18 +478,6 @@ export function argSpan(code: string, openParen: number): { start: number; end: 
 }
 
 /**
- * Every match of `re` in a file's *code* (literals blanked), as
- * `{ match, index }`. `re` must be global.
- */
-export function codeMatches(file: SourceFile, re: RegExp): { match: RegExpMatchArray; index: number }[] {
-	const out: { match: RegExpMatchArray; index: number }[] = [];
-	for (const m of file.code.matchAll(re)) {
-		out.push({ match: m, index: m.index ?? 0 });
-	}
-	return out;
-}
-
-/**
  * Formats a list of offending sites for an assertion message.
  *
  * Every check below reports *all* of its violations rather than the first: the

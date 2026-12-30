@@ -43,12 +43,6 @@ class FakeTransaction {
 		return new FakeStore(this, rows);
 	}
 
-	abort(): void {
-		if (this.done) return;
-		this.done = true;
-		this.onabort?.call(this, new Event("abort"));
-	}
-
 	/** Run `work` as a request of this transaction. */
 	request(work: () => unknown, writes: boolean): FakeRequest {
 		if (this.done) throw new Error("TransactionInactiveError");

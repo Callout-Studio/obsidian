@@ -68,6 +68,14 @@ first change. Each point links to the page that explains it.
   window is hidden behind them, its animation frames stop. Use `requestFrameFor(el, …)` and not
   `window.requestAnimationFrame`. To watch the size of an element, make the `ResizeObserver`
   with `followWindow(el, …)`. Both are in `src/utils/`.
+- **Do not use `instanceof` on an element or an event.** The settings, and a note that was
+  moved to a window of its own, have their own `HTMLElement` and `KeyboardEvent`, so the
+  answer is *no*. Ask what you need to know: `"key" in event`, or `el.nodeType`.
+- **Obsidian 1.13 does not have every variable of 1.16.** A color from a missing variable is no
+  color, and the line or the text is not drawn. Give it a second choice:
+  `var(--new-one, var(--old-one))`. The story `obsidianLook` finds the ones without.
+- **A long Obsidian menu runs along under the mouse.** `scrollMenuWithWheel()` stops it. See
+  `src/ui/menuScroll.ts`.
 - **Do not use a `<button>` with the class `dropdown`.** Obsidian's button styles win, and it
   looks wrong. Use `src/ui/dropdownField.ts`.
 - **Every text goes through `t()`.** Pass values as `t(key, { name })`. Do not glue texts

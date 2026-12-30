@@ -64,10 +64,17 @@ Obsidian. These files stand in for them:
 | --- | --- |
 | `obsidianStub.ts` | The `obsidian` module |
 | `fakeDom.ts` | A small DOM |
-| `declarativeRenderer.ts` | Draws the settings the way Obsidian does |
-| `eachObsidian.ts` | Runs a group of tests once for every Obsidian that the file above can copy |
 | `cssInjectorHarness.ts` | A registry with its stylesheet |
-| `fakeWindows.ts` | A second window |
+| `discoveryHarness.ts` | A plugin with a vault of notes |
+| `syncReplicaHarness.ts` | Two devices that share one `data.json` |
+
+**What belongs here** is what the plugin works out by itself: what a file is read as, which
+CSS comes out, what wins when two devices changed the same thing. Also what a story cannot do
+on purpose: a write that fails in the middle, two things that finish in the wrong order.
+
+**What does not belong here** is how Obsidian behaves. A stand-in does what its author thinks
+that Obsidian does. When Obsidian changes, such a test still passes, and the user finds the
+bug. Write a [story](#stories-in-the-real-obsidian) for that.
 
 When you write a test:
 
@@ -77,28 +84,6 @@ When you write a test:
   waits until something is true, with a limit in time. Counting turns fails on a slow
   computer.
 - **A known bug is a `todo` test.** It does not fail the run.
-
-These tests cannot see how something looks, or how the real Obsidian behaves. That is what
-the stories are for. What no story covers yet, check in Obsidian: Live Preview and Reading
-view, light and dark, a narrow window, a phone.
-
-### More than one Obsidian
-
-People use the plugin on old and new versions of Obsidian, and Obsidian changes how it draws
-the settings. `declarativeRenderer.ts` can copy both ways that we know:
-
-| Name | Read from | What is different |
-| --- | --- | --- |
-| `"1.14"` | 1.14.5 and 1.15.1 | A sub-page is beside `containerEl`. A search ignores `visible`. |
-| `"1.16"` | 1.16.2 | `containerEl` has a wrapper, and sub-pages are outside it. A search respects `visible`. |
-
-Without a name you get the newest. For a test that depends on one of these differences, use
-`describeInEachObsidian()` in place of `describe()`.
-
-> [!WARNING]
-> This protects only against changes that somebody already found. If the next Obsidian draws
-> the settings in a new way, these tests still pass. Only the stories can show it. So test what
-> Obsidian does in a story, and here only what the plugin works out by itself.
 
 ## Stories in the real Obsidian
 
@@ -121,6 +106,9 @@ and in the newest, each as a computer and as a phone. To choose another version,
 keyboard focus closes the menu a story has just opened. On GitHub each of the four has a screen
 of its own, so they run at the same time.
 
+One run of all the stories takes many minutes. While you work on one, write its name:
+`npm --prefix e2e test -- --spec stories/icons.e2e.ts`.
+
 | Folder in `e2e/` | What it has |
 | --- | --- |
 | `stories/` | One file for each story |
@@ -139,6 +127,22 @@ When you write a story:
 - **An error in the console fails the step.**
 - **See it fail.** Break the feature on purpose once, and check that the story notices.
 - When a story covers what a test in `tests/` checked with a stand-in, delete that test.
+
+Some helpers do things that are hard to guess:
+
+| File in `e2e/support/` | What it is for |
+| --- | --- |
+| `story.ts` | `story()`, `eventually()` and `press()`. `eventuallyEach()` runs a table of cases. |
+| `settingsScreen.ts` | The settings. On a computer they are a window of their own, so go back with `inMainWindow()` to read a note. |
+| `drawing.ts` | Writes down what a note looks like, one line for each block |
+| `internet.ts` | Answers the plugin's downloads with files from this repository, or with no internet |
+| `otherDevice.ts` | Changes `data.json` as a sync service does |
+| `otherPlugins.ts` | Puts another plugin in the vault |
+| `pdf.ts` | Exports a note to a real PDF, and reads its colors and pictures |
+| `themes.ts` | Installs a theme, and changes it while it is on |
+
+A step may prepare a callout with `addCallouts()`. Then it has to know that this is how a
+callout arrives from another device, and not how a user makes one.
 
 Two versions may differ in something that Obsidian does and the plugin cannot change. Use
 `isOlderThan()` for that, and write down why.

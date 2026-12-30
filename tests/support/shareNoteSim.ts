@@ -18,9 +18,6 @@
 import type { CssRule } from "./cssInjectorHarness";
 import type { FakeElement } from "./fakeDom";
 
-/** The release these lines were read from. */
-export const SHARE_NOTE_VERSION = "1.6.2";
-
 /** `style.getPropertyValue("--callout-icon")`: the value, without `!important`. */
 function calloutIconOf(rule: CssRule): string {
 	const decl = rule.decls.find((d) => /^--callout-icon\s*:/.test(d));

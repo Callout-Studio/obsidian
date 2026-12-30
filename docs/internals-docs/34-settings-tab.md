@@ -61,8 +61,9 @@ downloading, a sync from another device. Each one asks `TreeUpdater` for a redra
 1. It waits for the next frame, so ten changes cause one redraw.
 2. It compares a **signature** (a text built from everything the page shows). If the
    signature did not change, it does not redraw.
-3. It waits while the user is dragging, typing, or has a menu open. It stops waiting
-   after 40 tries. A try is one frame, so in a visible window this is under a second.
+3. It waits while the user is dragging, typing in a field of the settings, or has a list or
+   a menu open. A redraw would close the menu, or take the slider from under the finger.
+   After one minute it stops waiting, in case something looks busy and is not.
 
 > [!IMPORTANT]
 > If you show something new on the page, add it to the signature in
@@ -84,12 +85,15 @@ row's cleanup, empties the row, and calls the function again.
 
 Some parts must survive a redraw: the live preview, or the saving notice in the middle
 of a restore. Build them with `ctx.parts.mount(id, parent, create)`. It builds the
-part once, and later puts the same element back.
+part once, and later puts the same element back. A part whose row is gone is thrown away only
+after the page has finished sliding out.
 
 ## Rules for the tree
 
 - **Give every row and box an `id`, and never change it.** Two neighbors with the same
-  key confuse Obsidian.
+  key confuse Obsidian. Version 1.13 does not read the `id` and takes the name as the key. So
+  `toObsidianItems()` adds a character that cannot be seen to the name of the second of two
+  callouts that are called the same.
 - **`disabled` is only a look.** The Delete key, dragging and Alt+↑/↓ still work on a
   disabled list. Wrap every callback in `refuseWhilePaused()` too.
 - **A row with only a description is not drawn.** It needs a name, a control or a
@@ -132,6 +136,12 @@ There is no "opened" event, so a hidden row in the first box does this job. Its
 `render` runs each time the page is shown, and the first run starts the visit.
 `hide()` ends it.
 
+> [!NOTE]
+> A visit can end in the same moment as it begins. "Open the settings of this plugin" first
+> opens the tab that was open last, and then the tab that was asked for. If both are ours, two
+> visits begin. So what the user would notice twice, like a message, waits until the visit
+> lasts.
+
 ## Going to a row
 
 `ctx.jumpTo(rowId, fromKeyboard, pagePath?)` opens the right page, scrolls to a row
@@ -145,10 +155,9 @@ registered in `ctx.rows`.
 3. Put its texts in `src/i18n/en.ts`.
 4. If it can be reset, compare it with the default and show ↺. See
    [Settings controls](35-settings-controls.md).
-5. Test it with `DeclarativeHarness` (`tests/support/declarativeRenderer.ts`). It draws
-   the tree the way Obsidian does, and it can also search it. If it depends on how
-   Obsidian draws, test it in a
-   [story in the real Obsidian](46-build-and-test.md#stories-in-the-real-obsidian).
+5. Test it in a [story in the real Obsidian](46-build-and-test.md#stories-in-the-real-obsidian).
+   `settingsMainPage`, `savingPaused` and `obsidianLook` go over every page, so a new row is
+   already checked there for ↺, for what it does while saving is paused, and for its buttons.
 
 ## Where the code is
 

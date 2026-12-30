@@ -52,7 +52,8 @@ things do not print well, so they are done in another way:
 - **Background gradients** are painted again, on a `::before` layer that only
   print uses.
 - **Title gradients.** On screen, one gradient is clipped to the text. In print,
-  each letter gets its own color.
+  each letter gets its own color. This is done last, after the heading and inline callouts are
+  drawn: a title that is cut into letters no longer has the text `[!tip]` in it to find.
 
 The hidden icon and the letters get their final color in advance, including a
 color from [a word after the pipe](11-unknown-callouts-and-metadata-colors.md).
@@ -62,8 +63,9 @@ includes `<style>` elements but not adopted stylesheets. So only what is written
 the elements themselves reaches the PDF: the icons and the letters of a title.
 
 > [!TIP]
-> When you change how a callout looks, export a PDF too. A change that works on
-> screen can be missing there.
+> When you change how a callout looks, look at a PDF too. A change that works on screen can be
+> missing there. The story `pdfExport` makes a real PDF and compares the color and the icon of
+> every callout in it with the screen.
 
 ## Where the code is
 

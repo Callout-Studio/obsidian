@@ -85,8 +85,6 @@ export class SelectionEditor {
 		if (selection) this.setCursor(selection.from);
 	}
 
-	focus(): void {}
-
 	/** The buffer with `⎸` put back where the cursor ended up. */
 	valueWithCursor(): string {
 		const offset = this.offsetOf(this.head);
