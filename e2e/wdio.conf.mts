@@ -1,0 +1,66 @@
+/**
+ * e2e/wdio.conf.mts — `npm run test:obsidian`: the stories in e2e/stories/, run
+ * in the real Obsidian.
+ *
+ * wdio-obsidian-service downloads Obsidian into e2e/.cache/ and opens a copy of
+ * e2e/vault/ in a profile of its own, so nothing here touches an Obsidian that is
+ * installed on the computer.
+ *
+ * Every story runs four times: in the lowest Obsidian the plugin supports
+ * (`minAppVersion` in manifest.json) and in the newest one, each as a computer
+ * and as a phone. To choose others:
+ * `OBSIDIAN_VERSIONS="1.15.1/latest" OBSIDIAN_DEVICES="phone" npm run test:obsidian`.
+ *
+ * One Obsidian runs at a time. Two on one screen take the keyboard focus from each
+ * other, which closes an open list or menu in the middle of a story.
+ */
+import { env } from "node:process";
+import { parseObsidianVersions } from "wdio-obsidian-service";
+import { inE2e, STAGED_PLUGIN, stagePlugin } from "./support/stagePlugin";
+
+const cacheDir = inE2e(".cache");
+
+/** Each is "app/installer": the part Obsidian updates by itself, and the program it was installed with. */
+const versions = await parseObsidianVersions(env.OBSIDIAN_VERSIONS || "earliest/earliest latest/latest", {
+	cacheDir,
+});
+
+const devices = (env.OBSIDIAN_DEVICES || "computer phone").split(" ");
+
+/** A phone's screen, which Obsidian draws its phone interface for. */
+const PHONE = { width: 390, height: 844 };
+
+function obsidian([appVersion, installerVersion]: [string, string], phone: boolean): WebdriverIO.Capabilities {
+	const chrome = {
+		// What story() reads the console with; WebdriverIO's typings leave it out.
+		"goog:loggingPrefs": { browser: "ALL" },
+		...(phone && { "goog:chromeOptions": { mobileEmulation: { deviceMetrics: PHONE } } }),
+	};
+	return {
+		browserName: "obsidian",
+		"wdio:obsidianOptions": {
+			appVersion,
+			installerVersion,
+			emulateMobile: phone,
+			plugins: [STAGED_PLUGIN],
+			vault: inE2e("vault"),
+		},
+		...chrome,
+	};
+}
+
+export const config: WebdriverIO.Config = {
+	runner: "local",
+	framework: "mocha",
+	specs: [inE2e("stories/**/*.e2e.ts")],
+	maxInstances: 1,
+	capabilities: devices.flatMap((device) => versions.map((version) => obsidian(version, device === "phone"))),
+	services: ["obsidian"],
+	reporters: ["obsidian"],
+	cacheDir,
+	mochaOpts: { ui: "bdd", timeout: 60_000 },
+	waitforInterval: 50,
+	waitforTimeout: 10_000,
+	logLevel: "warn",
+	onPrepare: stagePlugin,
+};

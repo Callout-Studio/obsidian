@@ -123,6 +123,8 @@ export default tseslint.config(
 		// The Quartz plugin's hand-written files, published as they are in their
 		// own repository: its index.d.ts is for a Quartz site's type check.
 		"web-plugins/quartz",
+		// The stories for the real Obsidian, linted by a config of their own with their own packages.
+		"e2e",
 		// Bundled test output (npm test) — generated, and a copy of tests/.
 		".test-out",
 		"versions.json",

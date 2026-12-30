@@ -1,0 +1,74 @@
+/**
+ * e2e/support/story.ts — what every story is made of.
+ *
+ * A story is a chain of steps in one running Obsidian: each step does one thing
+ * a user does, and then waits until something has really changed. So a step that
+ * fails ends its story, because the next steps stand on it.
+ */
+import { browser } from "@wdio/globals";
+import assert from "node:assert/strict";
+import { isDeepStrictEqual } from "node:util";
+import type { ChainablePromiseElement } from "webdriverio";
+import { en } from "../../src/i18n/en";
+
+/**
+ * One story. It also fails when anything wrote an error to the console, in
+ * Obsidian's window or in the settings': the plugin catches most of its own
+ * errors, so a step can look fine after one.
+ */
+export function story(name: string, steps: () => void): void {
+	describe(name, function () {
+		this.bail(true);
+		steps();
+		afterEach("nothing wrote an error to the console", async () => {
+			const lines = (await browser.getLogs("browser")) as { level: string; message: string }[];
+			assert.deepEqual(
+				lines.filter((line) => line.level === "SEVERE").map((line) => line.message),
+				[],
+			);
+		});
+	});
+}
+
+/**
+ * Wait until `read` gives `expected`. There are no fixed waits in the stories: a
+ * slow computer only takes longer. On a timeout it fails with what `read` gave
+ * last beside what it should have been.
+ */
+export async function eventually<T>(read: () => Promise<T>, expected: T): Promise<void> {
+	let last: T | undefined;
+	try {
+		await browser.waitUntil(async () => isDeepStrictEqual((last = await read()), expected));
+	} catch {
+		assert.deepEqual(last, expected);
+	}
+}
+
+/**
+ * Click `target` once it has stopped moving. Obsidian slides windows and pages
+ * in, and WebDriver clicks the place where the element was when it asked.
+ */
+export async function press(target: ChainablePromiseElement): Promise<void> {
+	await target.waitForStable();
+	await target.click();
+}
+
+/** Put the cursor in `field`, take out what is there, and type `words` key by key. */
+export async function typeInto(field: ChainablePromiseElement, words: string): Promise<void> {
+	await press(field);
+	await browser.keys(["Control", "a"]);
+	await browser.keys("Backspace");
+	if (words) await browser.keys([...words]);
+}
+
+/** Whether the running Obsidian is older than `version`, for what Obsidian itself does differently. */
+export function isOlderThan(version: string): boolean {
+	return browser.getObsidianVersion().localeCompare(version, "en", { numeric: true }) < 0;
+}
+
+/** The English text behind a key of src/i18n/en.ts, with its {{variables}} filled in. */
+export function text(key: string, variables: Record<string, string> = {}): string {
+	const words = en[key];
+	assert.ok(words !== undefined, `src/i18n/en.ts has no "${key}"`);
+	return words.replace(/\{\{(\w+)\}\}/g, (_, name: string) => variables[name] ?? "");
+}

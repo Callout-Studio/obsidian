@@ -29,7 +29,8 @@ that folder after each build.
 | --- | --- |
 | `npm run dev` | Builds on every save. `main.js` is large, because it has source maps. |
 | `npm run build` | Checks the types, then builds the small `main.js` that users get |
-| `npm test` | Runs all the tests |
+| `npm test` | Runs the tests in `tests/`, without Obsidian |
+| `npm run test:obsidian` | Builds, and runs the [stories](#stories-in-the-real-obsidian) in the real Obsidian |
 | `npm run lint` | Runs ESLint |
 | `npm run format` | Formats `src/` and `tests/` |
 | `npm run i18n:generate` | Makes the [language files](45-translations.md) |
@@ -77,8 +78,9 @@ When you write a test:
   computer.
 - **A known bug is a `todo` test.** It does not fail the run.
 
-The tests cannot see how something looks, or how the real Obsidian behaves. Check that in
-Obsidian: Live Preview and Reading view, light and dark, a narrow window, a phone.
+These tests cannot see how something looks, or how the real Obsidian behaves. That is what
+the stories are for. What no story covers yet, check in Obsidian: Live Preview and Reading
+view, light and dark, a narrow window, a phone.
 
 ### More than one Obsidian
 
@@ -95,9 +97,52 @@ Without a name you get the newest. For a test that depends on one of these diffe
 
 > [!WARNING]
 > This protects only against changes that somebody already found. If the next Obsidian draws
-> the settings in a new way, all the tests still pass. Only the real Obsidian can show it, so
-> try the settings there when a new version comes out. If something changed, add the new way
-> to `OBSIDIAN_SETTINGS`, and keep the old ones.
+> the settings in a new way, these tests still pass. Only the stories can show it. So test what
+> Obsidian does in a story, and here only what the plugin works out by itself.
+
+## Stories in the real Obsidian
+
+`e2e/` has tests that use the plugin as a person does, in the real Obsidian. A story is a
+chain of steps: add a callout, see it in a note, change it, restart Obsidian, delete it, undo.
+
+```bash
+npm ci --prefix e2e       # once
+npm run test:obsidian
+```
+
+The first run downloads Obsidian into `e2e/.cache/`. It never touches the Obsidian that is
+installed on your computer, or your vaults: every story gets a profile and a vault of its own.
+
+Each story runs four times: in the oldest Obsidian that the plugin supports (`minAppVersion`)
+and in the newest, each as a computer and as a phone. To choose another version, write it as
+`app/installer`: `OBSIDIAN_VERSIONS="1.15.1/latest" npm run test:obsidian`. For one device, add
+`OBSIDIAN_DEVICES="phone"`. Leave the computer alone while it runs: a window that takes the
+keyboard focus closes the menu a story has just opened. On GitHub each of the four has a screen
+of its own, so they run at the same time.
+
+| Folder in `e2e/` | What it has |
+| --- | --- |
+| `stories/` | One file for each story |
+| `support/` | What the stories press and read: the settings, the callout editor, a note, `data.json` |
+| `vault/` | The vault they start with |
+
+When you write a story:
+
+- **Do what a user does.** Press the button that is tested, and type with real keys. Only
+  steps that prepare something may use the plugin's code.
+- **Check that something changed:** on the screen, in the note's text, in `data.json`, or in the
+  colour that is really drawn.
+- **Wait for a result, never for a time.** `eventually()` reads until the answer is right.
+  `press()` waits until a button stops moving.
+- **Take the words from `src/i18n/en.ts`** with `text()`.
+- **An error in the console fails the step.**
+- **See it fail.** Break the feature on purpose once, and check that the story notices.
+- When a story covers what a test in `tests/` checked with a stand-in, delete that test.
+
+Two versions may differ in something that Obsidian does and the plugin cannot change. Use
+`isOlderThan()` for that, and write down why.
+
+The phone is Obsidian's computer app with the phone interface. A real phone can still differ.
 
 ## Tests that check the code itself
 
@@ -136,6 +181,10 @@ it by itself. For your own `git blame`, run this once:
 
 `lint.yml` runs on every push to `master` and on every pull request, with Node 22 and 24:
 build, check that the language files are up to date, lint, formatting, tests.
+
+`obsidian.yml` runs the stories: on the same pushes and pull requests, and once a day. The
+daily run is there because Obsidian changes when this repository does not. You can also start
+it by hand on the Actions page, with the versions you want.
 
 Once a week, Dependabot opens a pull request if there is a new version of `obsidian` or
 `eslint-plugin-obsidianmd`. The plugin store checks with these two, so new problems show up

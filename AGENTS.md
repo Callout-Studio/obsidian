@@ -24,13 +24,14 @@ npm run dev       # watch-mode build (esbuild, inline sourcemaps)
 npm run build     # production build (typecheck + minify)
 npm run lint      # ESLint across the repository
 npm test          # every tests/*.test.ts, bundled by esbuild and run by node:test
+npm run test:obsidian   # the stories in e2e/, in the real Obsidian (first: npm ci --prefix e2e)
 ```
 
 `npm test` is a gate, not a courtesy - CI runs it beside the lint (`.github/workflows/lint.yml`), and it covers the pure utilities, the registry, the CSS it generates, both editor surfaces, the public API and the repo's own rules. Take it as the first place a change is proved, and add to it: a `todo` entry in a suite is a known bug someone wrote down, not a test that is allowed to stay red.
 
 The suites are also **inside** the build's typecheck rather than beside it: `scripts/tsconfig.json` includes `tests/` as well as `src/`, so `npm run build` compiles them too - a test that no longer typechecks fails the build, and `target: ES6` rules out top-level `await` in a test file. `tests/repoTestGate.test.ts` holds both to it.
 
-What it deliberately cannot see is Obsidian. The DOM is the stand-in in `tests/support/fakeDom.ts` and the `obsidian` module is a stub (`tests/support/obsidianStub.ts`), so anything that has to *look* right is still checked by hand: copy `main.js`, `manifest.json`, and `styles.css` to `<Vault>/.obsidian/plugins/callout-studio/` and reload Obsidian.
+What it deliberately cannot see is Obsidian: the DOM is the stand-in in `tests/support/fakeDom.ts` and the `obsidian` module is a stub (`tests/support/obsidianStub.ts`). What depends on Obsidian is tested by the stories in `e2e/`, which run in the real app, in the oldest and the newest supported version: see [`46-build-and-test.md`](docs/internals-docs/46-build-and-test.md#stories-in-the-real-obsidian).
 
 Versions: bump `manifest.json`, `package.json`, `package-lock.json`, and `versions.json` together. Tag must match `manifest.json` version exactly (no leading `v`).
 
