@@ -180,7 +180,6 @@ export const de: Record<string, string> = {
 	"commandBuilder.yourCommands": "Ihre Befehle",
 	"commandBuilder.newCommand": "Neuer Befehl",
 	"commandBuilder.empty": "Noch keine eigenen Befehle.",
-	"commandBuilder.unknownCommand": "diesen Befehl",
 	"commandBuilder.editAria": "{{name}} bearbeiten",
 	"commandBuilder.deleteConfirm": "Jede ihr zugewiesene Tastenkombination funktioniert nicht mehr.",
 	"commandBuilder.newTitle": "Neuer Befehl",
@@ -272,8 +271,6 @@ export const de: Record<string, string> = {
 	"notice.autocompleteOnAgain":
 		"Die Autovervollständigung ist wieder eingeschaltet. Um sie auszuschalten, öffne Einstellungen → Callout Studio → {{page}} und schalte „{{setting}}“ aus.",
 	"notice.openHotkeysFailed": "Obsidians Tastaturkürzel-Einstellungen konnten nicht geöffnet werden.",
-	"notice.filterHotkeysFailed":
-		"Obsidians Tastaturkürzel wurden geöffnet, der Callout Studio-Filter konnte jedoch nicht angewendet werden.",
 
 	"editor.editCallout": "Callout bearbeiten",
 	"editor.newCallout": "Neuer Callout",

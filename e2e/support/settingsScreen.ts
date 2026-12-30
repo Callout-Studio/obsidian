@@ -84,6 +84,19 @@ export function rowCalled(name: string): string {
 	return `.//*[contains(@class, "setting-item-name")][normalize-space()="${name}"]/ancestor::*[contains(concat(@class, " "), "setting-item ")][1]`;
 }
 
+/** The text of everything that matches `selector` in the row called `name`. */
+export async function readInRow(name: string, selector: string): Promise<string[]> {
+	return browser.execute(
+		(path, css) => {
+			const found = document.evaluate(path, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE);
+			const row = found.singleNodeValue as HTMLElement | null;
+			return Array.from(row?.querySelectorAll<HTMLElement>(css) ?? []).map((el) => el.innerText.trim());
+		},
+		rowCalled(name),
+		selector,
+	);
+}
+
 /** The box of rows under the heading `name`, on the page that is open. */
 export function box(name: string): ChainablePromiseElement {
 	const heading = `*[contains(@class, "setting-item-heading")]//*[normalize-space()="${name}"]`;
@@ -94,13 +107,18 @@ export function box(name: string): ChainablePromiseElement {
 export async function readBox(name: string): Promise<string[]> {
 	if (!(await box(name).isDisplayed())) return [];
 	return box(name)
-		.$$(".setting-items .setting-item-name")
+		.$$(".setting-items .setting-item:not(.mod-add-item) .setting-item-name")
 		.map((row) => row.getText());
 }
 
 /** Press the button called `button` on the row called `row`, in the box under the heading `name`. */
 export async function pressInBox(name: string, row: string, button: string): Promise<void> {
 	await press(box(name).$(rowCalled(row)).$(`aria/${button}`));
+}
+
+/** Press ↺ beside the heading `name`, which puts its whole box back as it was. */
+export async function pressBoxReset(name: string): Promise<void> {
+	await press(box(name).$(`aria/${text("settings.resetAction")}: ${name}`));
 }
 
 /** Flip the switch at the end of the row called `name`. */

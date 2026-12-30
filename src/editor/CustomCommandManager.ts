@@ -157,7 +157,7 @@ export class CustomCommandManager {
 			// back, at the same id, when the theme lets go, so that the user's
 			// own hotkey still fires it.
 			if (isSuspendedByTheme(this.plugin.registry, command)) continue;
-			desiredNames.set(command.id, describeCommand(command, def));
+			desiredNames.set(command.id, describeCommand(command, def.displayName));
 		}
 
 		for (const id of [...this.registered.keys()]) {

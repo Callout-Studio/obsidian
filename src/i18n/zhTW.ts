@@ -222,7 +222,6 @@ export const zhTW: Record<string, string> = {
 	"commandBuilder.yourCommands": "您的指令",
 	"commandBuilder.newCommand": "新增指令",
 	"commandBuilder.empty": "尚無自訂指令。",
-	"commandBuilder.unknownCommand": "此指令",
 	"commandBuilder.editAria": "編輯 {{name}}",
 	"commandBuilder.deleteConfirm": "指派給它的所有快速鍵都將失效。",
 	"commandBuilder.newTitle": "新增指令",
@@ -311,7 +310,6 @@ export const zhTW: Record<string, string> = {
 	"notice.autocompleteOnAgain":
 		"自動完成已重新開啟。若要關閉，請開啟設定 → Callout Studio → {{page}}，然後關閉「{{setting}}」。",
 	"notice.openHotkeysFailed": "無法開啟 Obsidian 快速鍵設定。",
-	"notice.filterHotkeysFailed": "已開啟 Obsidian 快速鍵，但無法套用 Callout Studio 篩選器。",
 	"editor.editCallout": "編輯 callout",
 	"editor.newCallout": "新建 callout",
 	"editor.displayName": "顯示名稱",

@@ -182,7 +182,6 @@ export const nl: Record<string, string> = {
 	"commandBuilder.yourCommands": "Uw opdrachten",
 	"commandBuilder.newCommand": "Nieuwe opdracht",
 	"commandBuilder.empty": "Nog geen aangepaste opdrachten.",
-	"commandBuilder.unknownCommand": "deze opdracht",
 	"commandBuilder.editAria": "{{name}} bewerken",
 	"commandBuilder.deleteConfirm": "Elke sneltoets die eraan is toegewezen, werkt niet meer.",
 	"commandBuilder.newTitle": "Nieuwe opdracht",
@@ -277,8 +276,6 @@ export const nl: Record<string, string> = {
 	"notice.autocompleteOnAgain":
 		"Automatisch aanvullen staat weer aan. Om het uit te zetten, open je Instellingen → Callout Studio → {{page}} en zet je ‘{{setting}}’ uit.",
 	"notice.openHotkeysFailed": "Kan de sneltoetseninstellingen van Obsidian niet openen.",
-	"notice.filterHotkeysFailed":
-		"Obsidian-sneltoetsen geopend, maar het Callout Studio-filter kon niet worden toegepast.",
 
 	"editor.editCallout": "Callout bewerken",
 	"editor.newCallout": "Nieuwe callout",

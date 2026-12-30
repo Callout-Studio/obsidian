@@ -178,7 +178,6 @@ export const cs: Record<string, string> = {
 	"commandBuilder.yourCommands": "Vaše příkazy",
 	"commandBuilder.newCommand": "Nový příkaz",
 	"commandBuilder.empty": "Zatím žádné vlastní příkazy.",
-	"commandBuilder.unknownCommand": "tento příkaz",
 	"commandBuilder.editAria": "Upravit {{name}}",
 	"commandBuilder.deleteConfirm": "Všechny zkratky, které jsou k ní přiřazeny, přestanou fungovat.",
 	"commandBuilder.newTitle": "Nový příkaz",
@@ -269,7 +268,6 @@ export const cs: Record<string, string> = {
 	"notice.autocompleteOnAgain":
 		"Automatické doplňování je znovu zapnuté. Chcete-li ho vypnout, otevřete Nastavení → Callout Studio → {{page}} a vypněte „{{setting}}“.",
 	"notice.openHotkeysFailed": "Nelze otevřít nastavení klávesových zkratek Obsidian.",
-	"notice.filterHotkeysFailed": "Klávesové zkratky Obsidian otevřeny, ale filtr Callout Studio nelze použít.",
 
 	"editor.editCallout": "Upravit callout",
 	"editor.newCallout": "Nový callout",

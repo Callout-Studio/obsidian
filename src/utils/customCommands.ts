@@ -159,15 +159,14 @@ export function isSuspendedByTheme(
 }
 
 /**
- * The command's name as Obsidian shows it, built from the callout's *current*
- * display name.
+ * The command's name as Obsidian shows it, built from `name`, the callout's
+ * *current* display name.
  *
  * Obsidian prefixes "Callout Studio: " itself, so these must not repeat it.
  * Re-deriving the name on every sync is what keeps the palette label accurate
  * after a callout is renamed.
  */
-export function describeCommand(command: Omit<CustomCommand, "id">, def: CalloutDefinition): string {
-	const name = def.displayName;
+export function describeCommand(command: Omit<CustomCommand, "id">, name: string): string {
 	const wrap = resolveAction(command) === "wrap";
 	if (command.role === "heading") {
 		return t(wrap ? "cmd.customWrapHeading" : "cmd.customInsertHeading", {

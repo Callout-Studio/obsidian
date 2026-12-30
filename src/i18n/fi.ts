@@ -171,7 +171,6 @@ export const fi: Record<string, string> = {
 	"commandBuilder.yourCommands": "Omat komentosi",
 	"commandBuilder.newCommand": "Uusi komento",
 	"commandBuilder.empty": "Ei vielä mukautettuja komentoja.",
-	"commandBuilder.unknownCommand": "tämä komento",
 	"commandBuilder.editAria": "Muokkaa {{name}}",
 	"commandBuilder.deleteConfirm": "Sille määritetty pikanäppäin lakkaa toimimasta.",
 	"commandBuilder.newTitle": "Uusi komento",
@@ -264,7 +263,6 @@ export const fi: Record<string, string> = {
 	"notice.autocompleteOnAgain":
 		"Automaattinen täydennys on taas käytössä. Jos haluat poistaa sen käytöstä, avaa Asetukset → Callout Studio → {{page}} ja poista ”{{setting}}” käytöstä.",
 	"notice.openHotkeysFailed": "Obsidianin oikotieasetuksia ei voitu avata.",
-	"notice.filterHotkeysFailed": "Obsidianin oikotiet avattiin, mutta Callout Studio -suodatinta ei voitu käyttää.",
 	"editor.editCallout": "Muokkaa callouttia",
 	"editor.newCallout": "Uusi callout",
 	"editor.displayName": "Näyttönimi",

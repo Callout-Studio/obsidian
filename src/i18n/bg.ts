@@ -169,7 +169,6 @@ export const bg: Record<string, string> = {
 	"commandBuilder.yourCommands": "Вашите команди",
 	"commandBuilder.newCommand": "Нова команда",
 	"commandBuilder.empty": "Все още няма персонализирани команди.",
-	"commandBuilder.unknownCommand": "тази команда",
 	"commandBuilder.editAria": "Редактиране на {{name}}",
 	"commandBuilder.deleteConfirm": "Всеки присвоен към нея пряк път ще спре да работи.",
 	"commandBuilder.newTitle": "Нова команда",
@@ -258,8 +257,6 @@ export const bg: Record<string, string> = {
 	"notice.autocompleteOnAgain":
 		"Автодовършването отново е включено. За да го изключите, отворете Настройки → Callout Studio → {{page}} и изключете „{{setting}}“.",
 	"notice.openHotkeysFailed": "Не може да се отворят настройките за клавишни комбинации на Obsidian.",
-	"notice.filterHotkeysFailed":
-		"Клавишните комбинации на Obsidian са отворени, но не може да се приложи филтърът на Callout Studio.",
 	"editor.editCallout": "Редактиране на callout",
 	"editor.newCallout": "Нов callout",
 	"editor.displayName": "Показвано име",

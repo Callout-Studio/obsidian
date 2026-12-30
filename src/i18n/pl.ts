@@ -178,7 +178,6 @@ export const pl: Record<string, string> = {
 	"commandBuilder.yourCommands": "Twoje polecenia",
 	"commandBuilder.newCommand": "Nowe polecenie",
 	"commandBuilder.empty": "Brak własnych poleceń.",
-	"commandBuilder.unknownCommand": "to polecenie",
 	"commandBuilder.editAria": "Edytuj {{name}}",
 	"commandBuilder.deleteConfirm": "Każdy przypisany do niej skrót przestanie działać.",
 	"commandBuilder.newTitle": "Nowe polecenie",
@@ -271,7 +270,6 @@ export const pl: Record<string, string> = {
 	"notice.autocompleteOnAgain":
 		"Autouzupełnianie jest znowu włączone. Aby je wyłączyć, otwórz Ustawienia → Callout Studio → {{page}} i wyłącz „{{setting}}”.",
 	"notice.openHotkeysFailed": "Nie można otworzyć ustawień skrótów klawiszowych Obsidian.",
-	"notice.filterHotkeysFailed": "Skróty klawiszowe Obsidian otwarte, ale nie można zastosować filtra Callout Studio.",
 
 	"editor.editCallout": "Edytuj callout",
 	"editor.newCallout": "Nowy callout",

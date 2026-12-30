@@ -176,7 +176,6 @@ export const ar: Record<string, string> = {
 	"commandBuilder.yourCommands": "أوامرك",
 	"commandBuilder.newCommand": "أمر جديد",
 	"commandBuilder.empty": "لا توجد أوامر مخصصة بعد.",
-	"commandBuilder.unknownCommand": "هذا الأمر",
 	"commandBuilder.editAria": "تعديل {{name}}",
 	"commandBuilder.deleteConfirm": "سيتوقف أي اختصار مخصص له عن العمل.",
 	"commandBuilder.newTitle": "أمر جديد",
@@ -266,7 +265,6 @@ export const ar: Record<string, string> = {
 	"notice.autocompleteOnAgain":
 		'الإكمال التلقائي مفعّل من جديد. لإيقافه، افتح الإعدادات ← Callout Studio ← {{page}} وأوقف "{{setting}}".',
 	"notice.openHotkeysFailed": "تعذّر فتح إعدادات الاختصارات في Obsidian.",
-	"notice.filterHotkeysFailed": "تم فتح اختصارات Obsidian، لكن تعذّر تطبيق مرشح Callout Studio.",
 
 	"editor.editCallout": "تعديل الـ callout",
 	"editor.newCallout": "callout جديد",

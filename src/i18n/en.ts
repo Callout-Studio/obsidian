@@ -571,7 +571,6 @@ export const en: Record<string, string> = {
 	"commandBuilder.yourCommands": "Your commands",
 	"commandBuilder.newCommand": "New command",
 	"commandBuilder.empty": "No custom commands yet.",
-	"commandBuilder.unknownCommand": "this command",
 	"commandBuilder.editAria": "Edit {{name}}",
 	"commandBuilder.deleteConfirm": "Any shortcut assigned to it will stop working.",
 	"commandBuilder.newTitle": "New command",
@@ -796,7 +795,6 @@ export const en: Record<string, string> = {
 	"notice.autocompleteOnAgain":
 		'Autocomplete is on again. To turn it off, open Settings → Callout Studio → {{page}} and turn off "{{setting}}".',
 	"notice.openHotkeysFailed": "Could not open Obsidian hotkeys settings.",
-	"notice.filterHotkeysFailed": "Opened Obsidian hotkeys, but could not apply the Callout Studio filter.",
 
 	// Callout Editor
 	"editor.editCallout": "Edit callout",

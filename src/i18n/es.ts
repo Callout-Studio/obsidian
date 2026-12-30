@@ -180,7 +180,6 @@ export const es: Record<string, string> = {
 	"commandBuilder.yourCommands": "Sus comandos",
 	"commandBuilder.newCommand": "Nuevo comando",
 	"commandBuilder.empty": "Todavía no hay comandos personalizados.",
-	"commandBuilder.unknownCommand": "este comando",
 	"commandBuilder.editAria": "Editar {{name}}",
 	"commandBuilder.deleteConfirm": "Cualquier atajo asignado dejará de funcionar.",
 	"commandBuilder.newTitle": "Nuevo comando",
@@ -272,8 +271,6 @@ export const es: Record<string, string> = {
 	"notice.autocompleteOnAgain":
 		"El autocompletado vuelve a estar activado. Para desactivarlo, abre Ajustes → Callout Studio → {{page}} y desactiva «{{setting}}».",
 	"notice.openHotkeysFailed": "No se pudo abrir los ajustes de atajos de Obsidian.",
-	"notice.filterHotkeysFailed":
-		"Se abrieron los atajos de Obsidian, pero no se pudo aplicar el filtro de Callout Studio.",
 
 	"editor.editCallout": "Editar callout",
 	"editor.newCallout": "Nuevo callout",

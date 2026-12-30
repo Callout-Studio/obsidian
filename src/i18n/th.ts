@@ -239,7 +239,6 @@ export const th: Record<string, string> = {
 	"commandBuilder.yourCommands": "คำสั่งของคุณ",
 	"commandBuilder.newCommand": "คำสั่งใหม่",
 	"commandBuilder.empty": "ยังไม่มีคำสั่งแบบกำหนดเอง",
-	"commandBuilder.unknownCommand": "คำสั่งนี้",
 	"commandBuilder.editAria": "แก้ไข {{name}}",
 	"commandBuilder.deleteConfirm": "ทางลัดที่กำหนดไว้กับจานสีนี้จะใช้ไม่ได้อีก",
 	"commandBuilder.newTitle": "คำสั่งใหม่",
@@ -329,7 +328,6 @@ export const th: Record<string, string> = {
 	"notice.autocompleteOnAgain":
 		"การเติมข้อความอัตโนมัติเปิดอยู่อีกครั้ง หากต้องการปิด ให้เปิดการตั้งค่า → Callout Studio → {{page}} แล้วปิด “{{setting}}”",
 	"notice.openHotkeysFailed": "ไม่สามารถเปิดการตั้งค่าแป้นพิมพ์ลัดของ Obsidian ได้",
-	"notice.filterHotkeysFailed": "เปิดแป้นพิมพ์ลัด Obsidian แล้ว แต่ไม่สามารถใช้ตัวกรอง Callout Studio ได้",
 
 	"editor.editCallout": "แก้ไข callout",
 	"editor.newCallout": "callout ใหม่",

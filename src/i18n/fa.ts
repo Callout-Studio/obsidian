@@ -178,7 +178,6 @@ export const fa: Record<string, string> = {
 	"commandBuilder.yourCommands": "دستورات شما",
 	"commandBuilder.newCommand": "دستور جدید",
 	"commandBuilder.empty": "هنوز دستور سفارشی وجود ندارد.",
-	"commandBuilder.unknownCommand": "این دستور",
 	"commandBuilder.editAria": "ویرایش {{name}}",
 	"commandBuilder.deleteConfirm": "هر میان‌بری که به آن اختصاص داده شده باشد دیگر کار نخواهد کرد.",
 	"commandBuilder.newTitle": "دستور جدید",
@@ -270,7 +269,6 @@ export const fa: Record<string, string> = {
 	"notice.autocompleteOnAgain":
 		"تکمیل خودکار دوباره روشن است. برای خاموش کردن آن، به تنظیمات ← Callout Studio ← {{page}} بروید و «{{setting}}» را خاموش کنید.",
 	"notice.openHotkeysFailed": "باز کردن تنظیمات میانبرهای Obsidian امکان‌پذیر نبود.",
-	"notice.filterHotkeysFailed": "میانبرهای Obsidian باز شدند، اما اعمال فیلتر Callout Studio امکان‌پذیر نبود.",
 
 	"editor.editCallout": "ویرایش callout",
 	"editor.newCallout": "callout جدید",

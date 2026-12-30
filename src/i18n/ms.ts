@@ -173,7 +173,6 @@ export const ms: Record<string, string> = {
 	"commandBuilder.yourCommands": "Arahan anda",
 	"commandBuilder.newCommand": "Arahan baharu",
 	"commandBuilder.empty": "Belum ada arahan tersuai.",
-	"commandBuilder.unknownCommand": "arahan ini",
 	"commandBuilder.editAria": "Sunting {{name}}",
 	"commandBuilder.deleteConfirm": "Sebarang pintasan yang ditetapkan kepadanya akan berhenti berfungsi.",
 	"commandBuilder.newTitle": "Arahan baharu",
@@ -265,7 +264,6 @@ export const ms: Record<string, string> = {
 	"notice.autocompleteOnAgain":
 		"Autolengkap dihidupkan semula. Untuk mematikannya, buka Tetapan → Callout Studio → {{page}} dan matikan “{{setting}}”.",
 	"notice.openHotkeysFailed": "Tidak dapat membuka tetapan pintasan Obsidian.",
-	"notice.filterHotkeysFailed": "Pintasan Obsidian dibuka, tetapi penapis Callout Studio tidak dapat digunakan.",
 	"editor.editCallout": "Sunting callout",
 	"editor.newCallout": "Callout baharu",
 	"editor.displayName": "Nama paparan",

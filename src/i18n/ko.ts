@@ -178,7 +178,6 @@ export const ko: Record<string, string> = {
 	"commandBuilder.yourCommands": "내 명령어",
 	"commandBuilder.newCommand": "새 명령어",
 	"commandBuilder.empty": "아직 사용자 정의 명령어가 없습니다.",
-	"commandBuilder.unknownCommand": "이 명령어",
 	"commandBuilder.editAria": "{{name}} 편집",
 	"commandBuilder.deleteConfirm": "할당된 단축키는 더 이상 작동하지 않습니다.",
 	"commandBuilder.newTitle": "새 명령어",
@@ -270,7 +269,6 @@ export const ko: Record<string, string> = {
 	"notice.autocompleteOnAgain":
 		'자동 완성이 다시 켜졌습니다. 끄려면 설정 → Callout Studio → {{page}}에서 "{{setting}}"을(를) 끄세요.',
 	"notice.openHotkeysFailed": "Obsidian 단축키 설정을 열 수 없습니다.",
-	"notice.filterHotkeysFailed": "Obsidian 단축키를 열었지만 Callout Studio 필터를 적용할 수 없습니다.",
 
 	"editor.editCallout": "callout 편집",
 	"editor.newCallout": "새 callout",

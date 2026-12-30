@@ -179,7 +179,6 @@ export const it: Record<string, string> = {
 	"commandBuilder.yourCommands": "I tuoi comandi",
 	"commandBuilder.newCommand": "Nuovo comando",
 	"commandBuilder.empty": "Nessun comando personalizzato ancora.",
-	"commandBuilder.unknownCommand": "questo comando",
 	"commandBuilder.editAria": "Modifica {{name}}",
 	"commandBuilder.deleteConfirm": "Qualsiasi scorciatoia assegnata smetterà di funzionare.",
 	"commandBuilder.newTitle": "Nuovo comando",
@@ -275,8 +274,6 @@ export const it: Record<string, string> = {
 	"notice.autocompleteOnAgain":
 		"Il completamento automatico è di nuovo attivo. Per disattivarlo, apri Impostazioni → Callout Studio → {{page}} e disattiva “{{setting}}”.",
 	"notice.openHotkeysFailed": "Impossibile aprire le impostazioni scorciatoie di Obsidian.",
-	"notice.filterHotkeysFailed":
-		"Impostazioni scorciatoie di Obsidian aperte, ma impossibile applicare il filtro Callout Studio.",
 
 	"editor.editCallout": "Modifica callout",
 	"editor.newCallout": "Nuovo callout",

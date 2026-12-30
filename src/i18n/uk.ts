@@ -248,7 +248,6 @@ export const uk: Record<string, string> = {
 	"commandBuilder.yourCommands": "Ваші команди",
 	"commandBuilder.newCommand": "Нова команда",
 	"commandBuilder.empty": "Користувацьких команд ще немає.",
-	"commandBuilder.unknownCommand": "цю команду",
 	"commandBuilder.editAria": "Редагувати {{name}}",
 	"commandBuilder.deleteConfirm": "Будь-яке призначене їй сполучення клавіш перестане працювати.",
 	"commandBuilder.newTitle": "Нова команда",
@@ -342,8 +341,6 @@ export const uk: Record<string, string> = {
 	"notice.autocompleteOnAgain":
 		"Автодоповнення знову ввімкнено. Щоб вимкнути його, відкрийте Налаштування → Callout Studio → {{page}} і вимкніть «{{setting}}».",
 	"notice.openHotkeysFailed": "Не вдалося відкрити налаштування гарячих клавіш Obsidian.",
-	"notice.filterHotkeysFailed":
-		"Налаштування гарячих клавіш відкрито, але фільтр Callout Studio застосувати не вдалося.",
 
 	"editor.editCallout": "Редагувати callout",
 	"editor.newCallout": "Новий callout",

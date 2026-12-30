@@ -248,7 +248,6 @@ export const pt: Record<string, string> = {
 	"commandBuilder.yourCommands": "Seus comandos",
 	"commandBuilder.newCommand": "Novo comando",
 	"commandBuilder.empty": "Ainda não há comandos personalizados.",
-	"commandBuilder.unknownCommand": "este comando",
 	"commandBuilder.editAria": "Editar {{name}}",
 	"commandBuilder.deleteConfirm": "Qualquer atalho atribuído a ela deixará de funcionar.",
 	"commandBuilder.newTitle": "Novo comando",
@@ -340,8 +339,6 @@ export const pt: Record<string, string> = {
 	"notice.autocompleteOnAgain":
 		"O preenchimento automático está ativado novamente. Para desativá-lo, abra Configurações → Callout Studio → {{page}} e desative “{{setting}}”.",
 	"notice.openHotkeysFailed": "Não foi possível abrir as configurações de atalhos do Obsidian.",
-	"notice.filterHotkeysFailed":
-		"Atalhos do Obsidian abertos, mas não foi possível aplicar o filtro do Callout Studio.",
 
 	"editor.editCallout": "Editar callout",
 	"editor.newCallout": "Novo callout",

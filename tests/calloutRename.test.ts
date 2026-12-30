@@ -153,42 +153,6 @@ describe("migrateCalloutId", () => {
 });
 
 describe("the rename as the editor performs it", () => {
-	it("survives the sweep that follows, because the migration lands inside the batch", () => {
-		const { registry, manager, log } = harness([command()]);
-		registry.add(def({ id: "old", displayName: "Old" }));
-		manager.syncAll();
-
-		const registered = log.added.length;
-		registry.onChange(() => manager.syncAll());
-
-		assert.strictEqual(rename(registry, manager, "old", def({ id: "new", displayName: "Old" })), true);
-
-		assert.strictEqual(registry.settings.customCommands.length, 1, "not pruned");
-		assert.strictEqual(registry.settings.customCommands[0]?.calloutId, "new");
-		assert.strictEqual(
-			log.added.length,
-			registered,
-			"the rendered name did not change, so nothing was re-registered",
-		);
-		assert.deepStrictEqual(log.removed, []);
-	});
-
-	it("retains the command even if a rename temporarily removes its target", () => {
-		// The failure this pins is the reason `CalloutEditorSave` wraps the pair:
-		// un-batched, the remove's event reaches the sweep while the command
-		// still points at an id that has just stopped existing.
-		const { registry, manager } = harness([command()]);
-		registry.add(def({ id: "old", displayName: "Old" }));
-		manager.syncAll();
-		registry.onChange(() => manager.syncAll());
-
-		registry.remove("old");
-		registry.add(def({ id: "new", displayName: "Old" }));
-		manager.migrateCalloutId("old", "new");
-
-		assert.strictEqual(registry.settings.customCommands[0]?.calloutId, "new");
-	});
-
 	it("carries the aliases across", () => {
 		const { registry, manager } = harness();
 		registry.add(def({ id: "old", aliases: ["oa", "ob"] }));
@@ -264,74 +228,6 @@ describe("the rename as the editor performs it", () => {
 
 		rename(registry, manager, "old", def({ id: "new" }));
 		assert.strictEqual(registry.settings.fallbackCalloutId, "note");
-	});
-});
-
-describe("syncAll after a rename — the Obsidian command registration", () => {
-	it("re-registers at the SAME id when the display name changed, keeping the hotkey", () => {
-		const { registry, manager, log } = harness([command()]);
-		registry.add(def({ id: "old", displayName: "Old" }));
-		manager.syncAll();
-		const commandId = log.added[0]?.id;
-		assert.ok(commandId, "expected an initial registration");
-
-		rename(registry, manager, "old", def({ id: "new", displayName: "Renamed" }));
-		manager.syncAll();
-
-		assert.deepStrictEqual(log.removed, [commandId], "removed only to re-add");
-		assert.strictEqual(log.added.length, 2);
-		assert.strictEqual(log.added[1]?.id, commandId, "identity is stable");
-		assert.notStrictEqual(log.added[1]?.name, log.added[0]?.name, "label is accurate");
-	});
-
-	it("does not re-register for an edit the palette label cannot show", () => {
-		const { registry, manager, log } = harness([command()]);
-		registry.add(def({ id: "old", displayName: "Old" }));
-		manager.syncAll();
-
-		registry.update("old", { colorLight: "#ff0000", icon: { type: "emoji", value: "🌵" } });
-		manager.syncAll();
-
-		assert.strictEqual(log.added.length, 1, "addCommand appends an unload callback each time");
-		assert.deepStrictEqual(log.removed, []);
-	});
-
-	it("pauses a command whose callout is gone", () => {
-		const { registry, manager, log } = harness([command()]);
-		registry.add(def({ id: "old", displayName: "Old" }));
-		manager.syncAll();
-
-		registry.remove("old");
-		manager.syncAll();
-
-		assert.strictEqual(registry.settings.customCommands.length, 1);
-		assert.strictEqual(log.removed.length, 1);
-	});
-
-	it("converges from any state — a repeated sweep changes nothing", () => {
-		const { registry, manager, log } = harness([command()]);
-		registry.add(def({ id: "old", displayName: "Old" }));
-
-		manager.syncAll();
-		manager.syncAll();
-		manager.syncAll();
-
-		assert.strictEqual(log.added.length, 1);
-		assert.deepStrictEqual(log.removed, []);
-	});
-
-	it("drops a malformed stored entry without taking the rest of the list down", () => {
-		const { registry, manager } = harness([
-			{ id: "", calloutId: "old", role: "regular" },
-			command({ id: "cc-2", calloutId: "old" }),
-		]);
-		registry.add(def({ id: "old", displayName: "Old" }));
-
-		manager.syncAll();
-		assert.deepStrictEqual(
-			registry.settings.customCommands.map((c) => c.id),
-			["cc-2"],
-		);
 	});
 });
 

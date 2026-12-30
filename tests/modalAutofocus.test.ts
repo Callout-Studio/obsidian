@@ -145,15 +145,13 @@ const CREATE_ONLY: Array<{
 
 /**
  * Search surfaces with no create/edit gate. The icon picker has separate
- * panels for bundled packs and user images. The last entry is the fallback
- * filter for Obsidian's Hotkeys settings opened from this plugin.
+ * panels for bundled packs and user images.
  */
 const SEARCH_SURFACES: string[] = [
 	"src/settings/QuickInsertModal.ts",
 	"src/settings/ReplaceCalloutModal.ts",
 	"src/settings/iconpicker/PackPanel.ts",
 	"src/settings/iconpicker/ImagePanel.ts",
-	"src/settings/hotkeyLink.ts",
 ];
 
 /** Every plugin window that places the cursor in a text field on open. */

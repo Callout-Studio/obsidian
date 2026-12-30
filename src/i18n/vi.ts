@@ -246,7 +246,6 @@ export const vi: Record<string, string> = {
 	"commandBuilder.yourCommands": "Lệnh của bạn",
 	"commandBuilder.newCommand": "Lệnh mới",
 	"commandBuilder.empty": "Chưa có lệnh tùy chỉnh nào.",
-	"commandBuilder.unknownCommand": "lệnh này",
 	"commandBuilder.editAria": "Chỉnh sửa {{name}}",
 	"commandBuilder.deleteConfirm": "Mọi phím tắt được gán cho nó sẽ ngừng hoạt động.",
 	"commandBuilder.newTitle": "Lệnh mới",
@@ -340,7 +339,6 @@ export const vi: Record<string, string> = {
 	"notice.autocompleteOnAgain":
 		"Tự động hoàn thành đã được bật lại. Để tắt, hãy mở Cài đặt → Callout Studio → {{page}} rồi tắt “{{setting}}”.",
 	"notice.openHotkeysFailed": "Không thể mở cài đặt phím tắt Obsidian.",
-	"notice.filterHotkeysFailed": "Đã mở phím tắt Obsidian, nhưng không thể áp dụng bộ lọc Callout Studio.",
 
 	"editor.editCallout": "Chỉnh sửa callout",
 	"editor.newCallout": "Callout mới",

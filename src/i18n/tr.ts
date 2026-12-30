@@ -244,7 +244,6 @@ export const tr: Record<string, string> = {
 	"commandBuilder.yourCommands": "Komutlarınız",
 	"commandBuilder.newCommand": "Yeni komut",
 	"commandBuilder.empty": "Henüz özel komut yok.",
-	"commandBuilder.unknownCommand": "bu komut",
 	"commandBuilder.editAria": "{{name}} düzenle",
 	"commandBuilder.deleteConfirm": "Ona atanmış tüm kısayollar çalışmayı durduracak.",
 	"commandBuilder.newTitle": "Yeni komut",
@@ -335,7 +334,6 @@ export const tr: Record<string, string> = {
 	"notice.autocompleteOnAgain":
 		'Otomatik tamamlama yeniden açık. Kapatmak için Ayarlar → Callout Studio → {{page}} sayfasını açın ve "{{setting}}" seçeneğini kapatın.',
 	"notice.openHotkeysFailed": "Obsidian kısayol ayarları açılamadı.",
-	"notice.filterHotkeysFailed": "Obsidian kısayolları açıldı, ancak Callout Studio filtresi uygulanamadı.",
 
 	"editor.editCallout": "Callout düzenle",
 	"editor.newCallout": "Yeni callout",

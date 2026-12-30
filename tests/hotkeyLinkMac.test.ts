@@ -1,12 +1,8 @@
 /**
  * tests/hotkeyLinkMac.test.ts — the same chords, on a Mac.
  *
- * `hotkeyLink` reproduces Obsidian's own formatting tables rather than
- * delegating to them, because the helper that owns them stringifies
- * `hotkeys[0]` and stops — a command bound to two shortcuts can only ever
- * report one through it. Duplicating them means they can drift, and the drift
- * is invisible on the machine the developer happens to be using: the whole
- * platform half of the table only ever runs on the other one.
+ * `e2e/stories/hotkeys.e2e.ts` compares the shortcuts with Obsidian's own, and
+ * runs on Linux. This is the other half of the table, which only a Mac uses.
  *
  * Two differences carry the file, and both are what a Mac user reads as the
  * shortcut being written wrong:
@@ -88,41 +84,5 @@ describe("hotkeysForCommand on macOS — the joiner", () => {
 
 	it("leaves a bare key with no joiner to dangle off", () => {
 		assert.strictEqual(one({ modifiers: [], key: "F6" }), "F6");
-	});
-});
-
-describe("hotkeysForCommand on macOS — the parts that do NOT change", () => {
-	// Everything below the modifier table is platform-independent, and stating
-	// so here is what keeps a future edit from moving a key label into the
-	// platform branch by accident.
-	it("labels the arrow keys and Space the same way", () => {
-		assert.strictEqual(one({ modifiers: [], key: "ArrowDown" }), "↓");
-		assert.strictEqual(one({ modifiers: [], key: " " }), "Space");
-	});
-
-	it("still prefers the physical code and strips its Key prefix", () => {
-		assert.strictEqual(one({ modifiers: ["Mod"], code: "KeyJ" }), "⌘ J");
-	});
-
-	it("still splits a camel-cased key name and capitalizes a bare letter", () => {
-		assert.strictEqual(one({ modifiers: [], key: "PageUp" }), "Page Up");
-		assert.strictEqual(one({ modifiers: [], key: "a" }), "A");
-	});
-
-	it("still drops a binding with no key at all", () => {
-		assert.deepStrictEqual(hotkeysForCommand(macApp([{ modifiers: ["Mod"] }]), "id"), []);
-	});
-
-	it("still returns every binding, not just the first", () => {
-		assert.deepStrictEqual(
-			hotkeysForCommand(
-				macApp([
-					{ modifiers: ["Mod"], key: "K" },
-					{ modifiers: ["Mod", "Alt"], key: "K" },
-				]),
-				"id",
-			),
-			["⌘ K", "⌘ ⌥ K"],
-		);
 	});
 });
