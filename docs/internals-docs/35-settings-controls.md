@@ -80,6 +80,7 @@ Obsidian shows every `aria-label` as a tooltip, so the user would see the label 
 - Text that was refused stays in the field, with the reason under it.
 - Pasting a list adds all of it.
 - A pill has a tooltip only when its text is cut short.
+- Escape on a pill goes back to the field, and does not close the window.
 
 **Colors.** `createColorSwatchInput()` is a plain color input. Obsidian's own
 `ColorComponent` reports a color only when the picker closes, and we need every change

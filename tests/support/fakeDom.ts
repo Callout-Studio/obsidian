@@ -102,11 +102,6 @@ export class FakeText {
 		this.text = nodeValue;
 	}
 
-	/** Obsidian puts its cross-window `instanceof` on every Node, text included. */
-	instanceOf(type: abstract new (...args: never[]) => unknown): boolean {
-		return this instanceof type;
-	}
-
 	get nodeValue(): string {
 		return this.text;
 	}
@@ -149,14 +144,6 @@ export class FakeText {
 
 	get nextSibling(): FakeNode | null {
 		return siblingOf(this, 1);
-	}
-
-	get previousSibling(): FakeNode | null {
-		return siblingOf(this, -1);
-	}
-
-	get ownerDocument(): FakeDocument {
-		return this.parentElement?.ownerDocument ?? sharedDocument;
 	}
 
 	/**
@@ -238,21 +225,6 @@ export class FakeDocumentFragment {
 	/** Hand over every child and empty out — what an insertion does to it. */
 	drain(): FakeNode[] {
 		return this.childNodes.splice(0, this.childNodes.length);
-	}
-
-	/**
-	 * A detached copy, the whole subtree when `deep`. Obsidian's settings
-	 * renderer copies a description fragment before every draw, so the same
-	 * definition can be drawn again (`cM` in app.js).
-	 */
-	cloneNode(deep = false): FakeDocumentFragment {
-		const copy = new FakeDocumentFragment();
-		if (deep) {
-			for (const child of this.childNodes) {
-				copy.appendChild(child.nodeType === NODE_TEXT ? new FakeText(child.nodeValue) : child.cloneNode(true));
-			}
-		}
-		return copy;
 	}
 }
 
@@ -404,11 +376,6 @@ export class FakeElement {
 		return this.classList.value;
 	}
 
-	set className(value: string) {
-		this.classList.remove(...this.classList.toArray());
-		this.classList.add(...value.split(/\s+/).filter(Boolean));
-	}
-
 	/**
 	 * A real alias of the `id` attribute, for the same reason {@link className}
 	 * is one of `class`: code sets it through `attr: { id }` and reads it back
@@ -531,16 +498,6 @@ export class FakeElement {
 			.join("");
 	}
 
-	/**
-	 * Element children only, like the real DOM. Present because code guards on
-	 * `childElementCount === 0` to detect "mounted nothing", and an absent
-	 * property answers `undefined` — which is never `0`, so such a guard would
-	 * silently never fire under test.
-	 */
-	get childElementCount(): number {
-		return this.children.length;
-	}
-
 	get firstChild(): FakeNode | null {
 		return this.childNodes[0] ?? null;
 	}
@@ -555,17 +512,6 @@ export class FakeElement {
 
 	get nextSibling(): FakeNode | null {
 		return siblingOf(this, 1);
-	}
-
-	get previousSibling(): FakeNode | null {
-		return siblingOf(this, -1);
-	}
-
-	/** The element just before this one under the same parent, text skipped, like the real DOM. */
-	get previousElementSibling(): FakeElement | null {
-		const siblings = this.parentElement?.children ?? [];
-		const at = siblings.indexOf(this);
-		return at > 0 ? (siblings[at - 1] ?? null) : null;
 	}
 
 	appendChild<T extends FakeNode>(node: T): T {
@@ -603,10 +549,6 @@ export class FakeElement {
 		this.parentElement?.removeChild(this);
 	}
 
-	replaceWith(...nodes: Array<FakeNode | FakeDocumentFragment>): void {
-		replaceNode(this, nodes);
-	}
-
 	detach(): void {
 		this.parentElement?.removeChild(this);
 	}
@@ -627,34 +569,6 @@ export class FakeElement {
 			}
 		}
 		return copy;
-	}
-
-	/**
-	 * Merge adjacent text children and drop empty ones, recursively — what
-	 * `clearGradientChars` calls to put a title back to the single text node it
-	 * was before the per-grapheme wrapping.
-	 */
-	normalize(): void {
-		for (let i = this.childNodes.length - 1; i >= 0; i--) {
-			const child = this.childNodes[i];
-			if (!child) continue;
-			if (child.nodeType === NODE_ELEMENT) {
-				child.normalize();
-				continue;
-			}
-			const text = child;
-			if (text.nodeValue === "") {
-				this.childNodes.splice(i, 1);
-				text.parentElement = null;
-				continue;
-			}
-			const prev = this.childNodes[i - 1];
-			if (prev && prev.nodeType === NODE_TEXT) {
-				prev.nodeValue += text.nodeValue;
-				this.childNodes.splice(i, 1);
-				text.parentElement = null;
-			}
-		}
 	}
 
 	contains(node: FakeNode | null): boolean {
@@ -744,14 +658,6 @@ export class FakeElement {
 	 */
 	readonly migrationListeners: Array<(win: FakeWindow) => void> = [];
 
-	onWindowMigrated(listener: (win: FakeWindow) => void): () => void {
-		this.migrationListeners.push(listener);
-		return () => {
-			const at = this.migrationListeners.indexOf(listener);
-			if (at >= 0) this.migrationListeners.splice(at, 1);
-		};
-	}
-
 	toggleClass(classes: string | string[], value: boolean): void {
 		for (const cls of Array.isArray(classes) ? classes : [classes]) {
 			this.classList.toggle(cls, value);
@@ -799,27 +705,6 @@ export class FakeElement {
 	}
 	hide(): void {
 		this.setCssProps({ display: "none" });
-	}
-
-	/** Obsidian's `toggle(show)`: `show()` when true, `hide()` when false. */
-	toggle(show: boolean): void {
-		if (show) this.show();
-		else this.hide();
-	}
-
-	/**
-	 * Obsidian's `isShown()`: neither this element nor any ancestor is hidden.
-	 * (The real one asks the layout; here, with no layout, `display: none` is
-	 * the only way to be hidden.)
-	 */
-	isShown(): boolean {
-		if (this.cssProps.get("display") === "none") return false;
-		return this.parentElement ? this.parentElement.isShown() : true;
-	}
-
-	/** A click on this element, heard by it and its ancestors, as `HTMLElement.click()`. */
-	click(): void {
-		this.dispatchEvent({ type: "click", bubbles: true });
 	}
 
 	/**
@@ -915,10 +800,6 @@ export class FakeElement {
 	 */
 	scrollIntoView(): void {}
 
-	getClientRects(): { length: number } {
-		return { length: this.rects };
-	}
-
 	getBoundingClientRect(): DOMRect {
 		return {
 			x: 0,
@@ -931,14 +812,6 @@ export class FakeElement {
 			left: 0,
 			toJSON: () => ({}),
 		};
-	}
-
-	getContext(type: "2d"): CanvasRenderingContext2D | null {
-		if (this.tagName !== "CANVAS" || type !== "2d") return null;
-		return {
-			font: "",
-			measureText: (text: string) => ({ width: text.length * 8 }),
-		} as CanvasRenderingContext2D;
 	}
 
 	/* ---- events ---- */
@@ -1363,18 +1236,6 @@ export class FakeDocument {
 
 	createElement(tag: string): FakeElement {
 		return new FakeElement(tag, this);
-	}
-
-	getElementById(id: string): FakeElement | null {
-		return this.querySelectorAll(`#${id}`)[0] ?? null;
-	}
-
-	createTextNode(text: string): FakeText {
-		return new FakeText(text);
-	}
-
-	createDocumentFragment(): FakeDocumentFragment {
-		return new FakeDocumentFragment();
 	}
 
 	/* ---- selectors ---- */

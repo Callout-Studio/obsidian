@@ -286,15 +286,6 @@ export function importButton(h: Harness): FakeElement {
  * The invariant itself: one control in the whole window reads as Import, it is
  * the footer's, and nothing in the body is a primary button.
  */
-export function assertOneImport(h: Harness): FakeElement {
-	const btn = importButton(h);
-	const importish = h.modalEl
-		.querySelectorAll("button")
-		.filter((b) => b.textContent === IMPORT || b.textContent === t("import.importing"));
-	assert.deepEqual(importish, [btn], "no second button labelled Import");
-	return btn;
-}
-
 export function ready(btn: FakeElement): boolean {
 	return btn.getAttribute("aria-disabled") === "false" && !btn.hasClass("cs-btn-disabled");
 }
@@ -327,10 +318,6 @@ export function option(h: Harness, name: Option): FakeElement {
 	const el = group(h).querySelector(name === "vault" ? ".cs-import-vault" : ".cs-import-manual");
 	assert.ok(el, `the ${name} option is on screen`);
 	return el;
-}
-
-export function optionTitle(h: Harness, name: Option): string {
-	return option(h, name).querySelector(".cs-option-box-title")?.textContent ?? "";
 }
 
 /** The card's status line. */

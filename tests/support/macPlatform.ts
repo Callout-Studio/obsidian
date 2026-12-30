@@ -21,5 +21,4 @@
  */
 (globalThis as unknown as { __CS_MACOS__?: boolean }).__CS_MACOS__ = true;
 
-/** Imported for its side effect above; exported so the import is never elided. */
-export const IS_MAC_SEAM_SET = true;
+export {};

@@ -43,10 +43,6 @@ export class FakeEditor {
 		return this.lines.length;
 	}
 
-	lastLine(): number {
-		return this.lines.length - 1;
-	}
-
 	getLine(n: number): string {
 		return this.lines[n] ?? "";
 	}
@@ -73,16 +69,6 @@ export class FakeEditor {
 		return offset + pos.ch;
 	}
 
-	offsetToPos(offset: number): EditorPosition {
-		let remaining = offset;
-		for (let line = 0; line < this.lines.length; line++) {
-			const width = this.getLine(line).length;
-			if (remaining <= width) return { line, ch: remaining };
-			remaining -= width + 1;
-		}
-		return { line: this.lastLine(), ch: this.getLine(this.lastLine()).length };
-	}
-
 	/* ---- writes ---- */
 
 	replaceRange(text: string, from: EditorPosition, to?: EditorPosition): void {
@@ -100,17 +86,6 @@ export class FakeEditor {
 	transaction({ changes = [], selection }: EditorTransaction): void {
 		for (const { text, from, to } of changes) this.replaceRange(text, from, to);
 		if (selection) this.setCursor(selection.from);
-	}
-
-	focus(): void {
-		this.focusCount++;
-	}
-
-	/** The buffer with `|` put back where the cursor ended up. */
-	valueWithCursor(): string {
-		const offset = this.posToOffset(this.cursor);
-		const value = this.getValue();
-		return `${value.slice(0, offset)}|${value.slice(offset)}`;
 	}
 }
 

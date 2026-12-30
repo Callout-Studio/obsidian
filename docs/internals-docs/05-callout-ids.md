@@ -35,6 +35,10 @@ To check whether two IDs are the same callout:
 calloutIdentity(a) === calloutIdentity(b);
 ```
 
+`sanitizeCalloutIdInput()` keeps letters, digits, and the marks that belong to letters: in
+Hindi, Thai and other scripts the vowels are such marks, and a word without them is another
+word.
+
 ## The pipe
 
 Obsidian splits the text at the first `|`. `[!note|wide]` is the callout `note`

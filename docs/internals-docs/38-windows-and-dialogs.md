@@ -30,6 +30,8 @@ class MyModal extends Modal {
   window below gets darker.
 
 Leave out `footer` for a window with no buttons. Always set a title: a test checks it.
+How a window looks and closes is checked by the [story](46-build-and-test.md#stories-in-the-real-obsidian)
+that opens it.
 
 Two windows do not use the shell: the plain question below, and the welcome window.
 

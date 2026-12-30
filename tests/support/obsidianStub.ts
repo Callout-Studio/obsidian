@@ -206,20 +206,12 @@ export class ConfirmationButton {
 		this.buttonEl.textContent = text;
 		return this;
 	}
-	setCta(): this {
-		this.buttonEl.addClass("mod-cta");
-		return this;
-	}
 	setDestructive(): this {
 		this.buttonEl.addClass("mod-destructive");
 		return this;
 	}
 	setCancel(): this {
 		this.buttonEl.addClass("mod-cancel");
-		return this;
-	}
-	setSecondary(): this {
-		this.buttonEl.addClass("mod-secondary");
 		return this;
 	}
 	setInitialFocus(): this {
@@ -299,18 +291,6 @@ export class ConfirmationModal extends Modal {
 		this.titleEl.setText(title);
 		return this;
 	}
-	addClass(cls: string): this {
-		this.modalEl.addClass(cls);
-		return this;
-	}
-
-	addCheckbox(label: string, cb: (value: boolean) => unknown): this {
-		const labelEl = this.buttonContainerEl.createEl("label", { cls: "mod-checkbox" });
-		const input = labelEl.createEl("input", { type: "checkbox", attr: { tabindex: "-1" } });
-		input.addEventListener("change", () => cb(input.checked));
-		labelEl.appendText(label);
-		return this;
-	}
 
 	addButton(cb: (button: ConfirmationButton) => unknown): this {
 		cb(new ConfirmationButton(this.buttonContainerEl, () => this.close()));
@@ -330,15 +310,32 @@ export class ConfirmationModal extends Modal {
 		this.onClose();
 		this.containerEl.remove();
 	}
-
 	onOpen(): void {}
 	onClose(): void {}
 }
 export class Editor {}
 
-// The settings tab and sub-page base classes, with the parts of Obsidian 1.13's
-// declarative settings the tests drive: tests/support/settingsTabStub.ts.
-export { PluginSettingTab, SettingPage } from "./settingsTabStub";
+/** The settings tab's base class. Its pages are checked in the real Obsidian (e2e/). */
+export class PluginSettingTab {
+	constructor(
+		readonly app: unknown,
+		readonly plugin: unknown,
+	) {}
+}
+/** A sub-page of the settings: its elements, made on first use, since some suites have no fake DOM. */
+export class SettingPage {
+	title = "";
+	private root: HTMLElement | null = null;
+	private container: HTMLElement | null = null;
+
+	get rootEl(): HTMLElement {
+		return (this.root ??= createDiv({ cls: "setting-page vertical-tab-content" }));
+	}
+	get containerEl(): HTMLElement {
+		return (this.container ??= this.rootEl.createDiv({ cls: "setting-page-content" }));
+	}
+}
+
 /** Menus retain one hide callback, as Obsidian does; later registrations replace it. */
 export const createdMenus: Menu[] = [];
 /** What a stub menu item was told, in the order the builder added it. */
@@ -354,24 +351,11 @@ export interface MenuItemRecord {
 	checked: boolean;
 	click?: () => unknown;
 }
-/** Where `showAtPosition` was asked to put a menu (Obsidian's `MenuPositionDef`). */
-export interface MenuPositionRecord {
-	x: number;
-	y: number;
-	width?: number;
-	overlap?: boolean;
-	left?: boolean;
-}
 export class Menu extends Component {
 	readonly items: MenuItemRecord[] = [];
 	shown = false;
 	hideCalls = 0;
 	delayHideCallback = false;
-	showEvent?: MouseEvent;
-	/** Set by `showAtPosition`: where the menu was asked to open. */
-	showPosition?: MenuPositionRecord;
-	/** Set by `setNoIcon`: the menu draws no icon column. */
-	noIcon = false;
 	/** Set by `setParentElement`: the element the menu belongs to. */
 	parentEl?: HTMLElement;
 	private hidden?: () => void;
@@ -380,10 +364,6 @@ export class Menu extends Component {
 		createdMenus.push(this);
 	}
 	setUseNativeMenu(_native: boolean): this {
-		return this;
-	}
-	setNoIcon(): this {
-		this.noIcon = true;
 		return this;
 	}
 	setParentElement(el: HTMLElement): this {
@@ -437,33 +417,16 @@ export class Menu extends Component {
 		this.items.push(record);
 		return this;
 	}
-	addSeparator(): this {
-		return this;
-	}
 	onHide(callback: () => void): void {
 		this.hidden = callback;
 	}
-	showAtMouseEvent(event: MouseEvent): this {
-		this.unload();
-		this.shown = true;
-		this.showEvent = event;
-		this.load();
-		return this;
-	}
 	/** As Obsidian does, marks the parent element `has-active-menu` while shown. */
-	showAtPosition(position: MenuPositionRecord, _doc?: Document): this {
+	showAtPosition(_position: unknown, _doc?: Document): this {
 		this.unload();
 		this.shown = true;
-		this.showPosition = position;
 		this.parentEl?.addClass("has-active-menu");
 		this.load();
 		return this;
-	}
-	/** A click on an item: runs its handler, then closes the menu, as Obsidian does. */
-	clickItem(title: string): void {
-		const index = this.items.findIndex((record) => record.title === title);
-		if (index < 0) throw new Error(`no menu item titled ${title}`);
-		this.clickItemAt(index);
 	}
 	/** The same click, on the item at `index` (0 is the first). */
 	clickItemAt(index: number): void {
@@ -483,12 +446,6 @@ export class Menu extends Component {
 	/** Phone close animation delivers this later than the component teardown. */
 	finishHide(): void {
 		this.hidden?.();
-	}
-	/** A menu hidden before its deferred load only delivers onHide. */
-	earlyHide(): void {
-		this.shown = false;
-		this.hideCalls++;
-		this.finishHide();
 	}
 }
 export class WorkspaceLeaf {}
@@ -520,9 +477,6 @@ export class ItemView {
 	registerDomEvent(el: EventTarget, name: string, listener: EventListener): void {
 		el.addEventListener(name, listener);
 		this.register(() => el.removeEventListener(name, listener));
-	}
-	setState(_state: unknown, _result: unknown): Promise<void> {
-		return Promise.resolve();
 	}
 	unload(): void {
 		this.disposers.splice(0).forEach((dispose) => dispose());
@@ -584,8 +538,6 @@ type ElementLike = {
  */
 export const createdSliders: SliderComponent[] = [];
 
-export const createdToggles: ToggleComponent[] = [];
-
 /**
  * Obsidian's search field, in the DOM app.js builds for it:
  * `div.search-input-container > input[type=search] + div.search-input-clear-button`.
@@ -609,32 +561,18 @@ export class SearchComponent {
 		});
 	}
 
+	private onChanged(): void {
+		this.changeCb?.(this.inputEl.value);
+	}
+
 	setPlaceholder(text: string): this {
 		this.inputEl.setAttribute("placeholder", text);
-		return this;
-	}
-
-	setValue(value: string): this {
-		this.inputEl.value = value;
-		return this;
-	}
-
-	getValue(): string {
-		return this.inputEl.value;
-	}
-
-	setDisabled(disabled: boolean): this {
-		this.inputEl.disabled = disabled;
 		return this;
 	}
 
 	onChange(cb: (value: string) => unknown): this {
 		this.changeCb = cb;
 		return this;
-	}
-
-	onChanged(): void {
-		this.changeCb?.(this.inputEl.value);
 	}
 }
 
@@ -644,69 +582,6 @@ export class TextComponent {
 
 	constructor(containerEl: HTMLElement) {
 		this.inputEl = containerEl.createEl("input", { type: "text" });
-	}
-
-	setPlaceholder(text: string): this {
-		this.inputEl.setAttribute("placeholder", text);
-		return this;
-	}
-
-	setValue(value: string): this {
-		this.inputEl.value = value;
-		return this;
-	}
-
-	setDisabled(disabled: boolean): this {
-		this.inputEl.disabled = disabled;
-		return this;
-	}
-
-	onChange(cb: (value: string) => unknown): this {
-		this.inputEl.addEventListener("input", () => void cb(this.inputEl.value));
-		return this;
-	}
-}
-
-/** Settings reset tests need the displayed value as well as the change event. */
-export class ToggleComponent {
-	readonly toggleEl: ElementLike;
-	private value = false;
-	private changeCb: ((value: boolean) => unknown) | null = null;
-
-	constructor(containerEl: ElementLike) {
-		this.toggleEl = containerEl.createDiv({ cls: "checkbox-container" });
-		createdToggles.push(this);
-	}
-
-	setValue(value: boolean): this {
-		this.value = value;
-		return this;
-	}
-
-	getValue(): boolean {
-		return this.value;
-	}
-
-	/** Obsidian's toggle marks itself `is-disabled`; `Setting.setDisabled` reaches it. */
-	disabled = false;
-	setDisabled(disabled: boolean): this {
-		this.disabled = disabled;
-		return this;
-	}
-
-	setTooltip(text: string): this {
-		setTooltip(this.toggleEl, text);
-		return this;
-	}
-
-	onChange(cb: (value: boolean) => unknown): this {
-		this.changeCb = cb;
-		return this;
-	}
-
-	commit(value: boolean): unknown {
-		this.setValue(value);
-		return this.changeCb?.(value);
 	}
 }
 
@@ -738,11 +613,6 @@ export class DropdownComponent {
 
 	getValue(): string {
 		return this.value;
-	}
-
-	setDisabled(disabled: boolean): this {
-		this.disabled = disabled;
-		return this;
 	}
 
 	onChange(cb: (value: string) => unknown): this {
@@ -798,21 +668,6 @@ export class SliderComponent {
 		return this;
 	}
 
-	setDynamicTooltip(): this {
-		return this;
-	}
-
-	setInstant(): this {
-		return this;
-	}
-
-	/** `Setting.setDisabled` reaches every component of the row, this one too. */
-	disabled = false;
-	setDisabled(disabled: boolean): this {
-		this.disabled = disabled;
-		return this;
-	}
-
 	setDisplayFormat(format: (value: number) => string): this {
 		this.displayFormat = format;
 		return this;
@@ -841,7 +696,7 @@ export class ButtonLike {
 		this.buttonEl = containerEl.createDiv({ cls: "clickable-icon" });
 		this.extraSettingsEl = this.buttonEl;
 		this.buttonEl.addEventListener?.("click", () => {
-			if (!this.disabled) this.click?.();
+			this.click?.();
 		});
 	}
 
@@ -860,35 +715,15 @@ export class ButtonLike {
 		return this;
 	}
 
-	/** Obsidian's accent button class. */
-	setCta(): this {
-		this.buttonEl.addClass?.("mod-cta");
-		return this;
-	}
-
 	/** Obsidian 1.13's red button class (`setWarning` is now `setDestructive().setCta()`). */
 	setDestructive(): this {
 		this.buttonEl.addClass?.("mod-destructive");
 		return this;
 	}
 
-	/** Recorded as `aria-disabled`, and a disabled button's press does nothing. */
-	setDisabled(disabled: boolean): this {
-		this.disabled = disabled;
-		this.buttonEl.setAttribute?.("aria-disabled", String(disabled));
-		return this;
-	}
-
-	private disabled = false;
-
 	onClick(cb: () => void): this {
 		this.click = cb;
 		return this;
-	}
-
-	/** For a test that wants to press it. */
-	press(): void {
-		if (!this.disabled) this.click?.();
 	}
 }
 
@@ -905,20 +740,6 @@ export class Setting {
 	readonly sliders: SliderComponent[] = [];
 	/** Extra buttons are exposed so component tests can press their callbacks. */
 	readonly extraButtons: ButtonLike[] = [];
-	/** Obsidian 1.13's error line under the control; made by `setErrorMessage`. */
-	errorEl: ElementLike | null = null;
-	/**
-	 * Every component the row made (buttons, toggles, sliders, …), as
-	 * Obsidian keeps them: `setDisabled` reaches each one, and `clear` forgets
-	 * them.
-	 */
-	components: Array<{ setDisabled?(disabled: boolean): unknown }> = [];
-	/** Whether `setDisabled(true)` is in force. */
-	disabled = false;
-	/** The icon slot `setIcon` makes, first in the row; null until then. */
-	iconEl: ElementLike | null = null;
-	/** What a click on the whole row does (`setAction`, `setNavigable`). */
-	private rowClick: (() => void) | null = null;
 
 	constructor(containerEl: ElementLike) {
 		this.settingEl = containerEl.createDiv({ cls: "setting-item" });
@@ -958,114 +779,6 @@ export class Setting {
 		return this;
 	}
 
-	setDesc(desc?: string | DocumentFragment): this {
-		if (desc === undefined || typeof desc === "string") {
-			this.descEl.textContent = desc ?? "";
-		} else {
-			// A fragment's children move in, as they do in Obsidian — a
-			// description with line breaks arrives this way.
-			this.descEl.textContent = "";
-			for (const child of Array.from(desc.childNodes)) this.descEl.appendChild?.(child);
-		}
-		if (this.settingEl.dataset) this.settingEl.dataset.csDesc = this.descEl.textContent;
-		return this;
-	}
-
-	setClass(cls: string): this {
-		this.settingEl.addClass?.(cls);
-		return this;
-	}
-
-	/**
-	 * Obsidian 1.13: a message shows `controlEl > div.setting-item-error` with
-	 * that text and marks the row `is-invalid`; `null` or "" hides the line and
-	 * drops the mark, as app.js does.
-	 */
-	setErrorMessage(message: string | null): this {
-		if (message) {
-			this.errorEl ??= this.controlEl.createDiv({ cls: "setting-item-error" });
-			this.errorEl.textContent = message;
-			this.errorEl.show?.();
-			this.settingEl.addClass?.("is-invalid");
-		} else {
-			this.errorEl?.hide?.();
-			this.settingEl.removeClass?.("is-invalid");
-		}
-		return this;
-	}
-
-	setHeading(): this {
-		this.settingEl.addClass?.("setting-item-heading");
-		return this;
-	}
-
-	/**
-	 * Obsidian 1.13's `clear()`, as the declarative renderer uses it before
-	 * drawing a reused row again: the controls go (with the components and the
-	 * error line); the name, description and icon stay.
-	 */
-	clear(): this {
-		(this.controlEl as unknown as { empty(): void }).empty();
-		this.components = [];
-		this.extraButtons.length = 0;
-		this.sliders.length = 0;
-		this.errorEl = null;
-		this.settingEl.removeClass?.("is-invalid");
-		return this;
-	}
-
-	/** Marks the row `is-disabled` and disables every component it made. */
-	setDisabled(disabled: boolean): this {
-		this.disabled = disabled;
-		if (disabled) this.settingEl.addClass?.("is-disabled");
-		else this.settingEl.removeClass?.("is-disabled");
-		for (const component of this.components) component.setDisabled?.(disabled);
-		return this;
-	}
-
-	/**
-	 * The icon at the start of the row: a `div.setting-item-icon`, made on the
-	 * first call and put before everything else, as Obsidian's runtime-only
-	 * `setIcon` does. `null` leaves the slot empty. (Nothing is drawn here; the
-	 * icon's name is kept in `data-cs-icon`.)
-	 */
-	setIcon(icon: string | null): this {
-		if (!this.iconEl) {
-			const row = this.settingEl as ElementLike & {
-				insertBefore(node: unknown, ref: unknown): unknown;
-				firstChild: unknown;
-			};
-			this.iconEl = this.settingEl.createDiv({ cls: "setting-item-icon" });
-			row.insertBefore(this.iconEl, row.firstChild);
-		}
-		if (this.iconEl.dataset) this.iconEl.dataset.csIcon = icon ?? "";
-		return this;
-	}
-
-	/** A row that is a button as a whole (Obsidian's `setAction`). */
-	setAction(onClick: () => void): this {
-		this.settingEl.addClass?.("mod-action", "tappable");
-		return this.setRowClick(onClick);
-	}
-
-	/** A row that opens a page, with a chevron at its end (Obsidian's `setNavigable`). */
-	setNavigable(onClick: () => void): this {
-		this.settingEl.addClass?.("mod-navigable", "tappable");
-		this.controlEl.createDiv({ cls: "setting-item-chevron" });
-		return this.setRowClick(onClick);
-	}
-
-	/** One click listener on the row, which a disabled row ignores. */
-	private setRowClick(onClick: () => void): this {
-		if (!this.rowClick) {
-			this.settingEl.addEventListener?.("click", () => {
-				if (!this.disabled) this.rowClick?.();
-			});
-		}
-		this.rowClick = onClick;
-		return this;
-	}
-
 	/**
 	 * Enough of a button for a section to *build* — the sections under test here
 	 * are exercised for what they render, not for what their buttons do, and a
@@ -1073,66 +786,21 @@ export class Setting {
 	 */
 	addButton(cb: (button: ButtonLike) => unknown): this {
 		const button = new ButtonLike(this.controlEl);
-		this.components.push(button);
 		cb(button);
-		return this;
-	}
-
-	/**
-	 * Obsidian 1.13.1's read-only value: a `div.setting-item-value` in the
-	 * control area, holding the text `setValue` gives it.
-	 */
-	addDisplayValue(cb: (value: { setValue(text: string): unknown }) => unknown): this {
-		const valueEl = this.controlEl.createDiv({ cls: "setting-item-value" });
-		cb({
-			setValue(text: string) {
-				valueEl.textContent = text ?? "";
-				return this;
-			},
-		});
 		return this;
 	}
 
 	addExtraButton(cb: (button: ButtonLike) => unknown): this {
 		const button = new ButtonLike(this.controlEl);
 		this.extraButtons.push(button);
-		this.components.push(button);
 		cb(button);
-		return this;
-	}
-
-	addText(cb: (text: TextComponent) => unknown): this {
-		const text = new TextComponent(this.controlEl as unknown as HTMLElement);
-		this.components.push(text);
-		cb(text);
 		return this;
 	}
 
 	addSlider(cb: (slider: SliderComponent) => unknown): this {
 		const slider = new SliderComponent(this.controlEl);
 		this.sliders.push(slider);
-		this.components.push(slider);
 		cb(slider);
-		return this;
-	}
-
-	addDropdown(cb: (dropdown: DropdownComponent) => unknown): this {
-		const dropdown = new DropdownComponent(this.controlEl);
-		this.components.push(dropdown);
-		cb(dropdown);
-		return this;
-	}
-
-	addToggle(cb: (toggle: ToggleComponent) => unknown): this {
-		const toggle = new ToggleComponent(this.controlEl);
-		this.components.push(toggle);
-		cb(toggle);
-		return this;
-	}
-
-	/** Obsidian 1.11's `addComponent`: the callback builds a component in the control area. */
-	addComponent<T extends { setDisabled?(disabled: boolean): unknown }>(cb: (controlEl: ElementLike) => T): this {
-		this.components.push(cb(this.controlEl));
 		return this;
 	}
 }
@@ -1146,11 +814,8 @@ export class Setting {
 export class SettingGroup {
 	readonly groupEl: ElementLike;
 	readonly listEl: ElementLike;
-	/**
-	 * Every row added through `addSetting`, in order. Obsidian's declarative
-	 * renderer replaces the array after each draw, so it is writable.
-	 */
-	settings: Setting[] = [];
+	/** Every row added through `addSetting`, in order. */
+	readonly settings: Setting[] = [];
 	/** The heading's buttons, so a test can press them. */
 	readonly extraButtons: ButtonLike[] = [];
 	private headerEl: ElementLike | null = null;
@@ -1194,51 +859,6 @@ export class SettingGroup {
 		return this;
 	}
 
-	/** The search field Obsidian puts above the rows (`div.setting-group-search`). */
-	searchEl: ElementLike | null = null;
-
-	addSearch(cb: (search: SearchComponent) => unknown): this {
-		const group = this.groupEl as ElementLike & { insertBefore(node: unknown, ref: unknown): unknown };
-		this.searchEl = this.groupEl.createDiv({ cls: "setting-group-search" });
-		group.insertBefore(this.searchEl, this.listEl);
-		cb(new SearchComponent(this.searchEl as unknown as HTMLElement));
-		return this;
-	}
-
-	private deleteItemCb: ((index: number) => void) | null = null;
-	private reorderItemCb: ((from: number, to: number) => void) | null = null;
-	/** The index `focusNearestItem` was last asked for, so a test can check it. */
-	focusedIndex: number | null = null;
-
-	/** Delete or Backspace on a focused row calls this with the row's index. */
-	onDeleteItem(cb: (index: number) => void): this {
-		this.deleteItemCb = cb;
-		return this;
-	}
-
-	/** Alt+↑ or Alt+↓ on a focused row calls this with its index and the next one. */
-	onReorderItem(cb: (from: number, to: number) => void): this {
-		this.reorderItemCb = cb;
-		return this;
-	}
-
-	focusNearestItem(index: number): void {
-		this.focusedIndex = index;
-	}
-
-	/** Test seam: Delete pressed on the row at `index`, as Obsidian handles it. */
-	pressDelete(index: number): void {
-		if (index < 0 || index >= this.settings.length) return;
-		this.deleteItemCb?.(index);
-		this.focusNearestItem(index);
-	}
-
-	/** Test seam: Alt+↑ (`-1`) or Alt+↓ (`1`) on the row at `index`, clamped as Obsidian clamps it. */
-	pressAltArrow(index: number, step: -1 | 1): void {
-		const to = Math.min(this.settings.length - 1, Math.max(0, index + step));
-		if (to !== index) this.reorderItemCb?.(index, to);
-	}
-
 	addClass(...classes: string[]): this {
 		this.groupEl.addClass?.(...classes);
 		return this;
@@ -1248,13 +868,6 @@ export class SettingGroup {
 		const setting = new Setting(this.listEl);
 		this.settings.push(setting);
 		cb(setting);
-		return this;
-	}
-
-	addExtraButton(cb: (button: ButtonLike) => unknown): this {
-		const button = new ButtonLike(this.header().controlEl);
-		this.extraButtons.push(button);
-		cb(button);
 		return this;
 	}
 }
@@ -1333,10 +946,6 @@ export class EditorSuggest<T> {
 	suggestions?: { useSelectedItem(evt: KeyboardEvent): boolean };
 
 	constructor(public app: unknown) {}
-
-	close(): void {
-		this.closedCount++;
-	}
 
 	/** Present so `EditorSuggest<T>` is not an unused type parameter. */
 	declare protected readonly __suggestion?: T;
