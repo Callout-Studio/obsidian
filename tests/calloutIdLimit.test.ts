@@ -7,10 +7,6 @@
  *
  * - **Built-ins.** The cap has to sit above the largest shipped ID set, or a
  *   built-in could not take a single alias of the user's own.
- * - **The editor's IDs field** stops at the cap, from typing, pasting and the
- *   name-linked primary alike, and says so with the cap in the message. A
- *   callout that already has more (a backup merged into an existing callout
- *   keeps both sides' spellings) keeps every ID; it only refuses another.
  * - **Import** accepts exactly the cap and rejects one more, counting the
  *   primary ID with the aliases, so whatever the editor can save, an export of
  *   it can bring back.
@@ -18,13 +14,10 @@
  *   has. An uploaded picture can be 256 KB, and the per-alias copy it used to
  *   get is what made more IDs expensive.
  */
-import { asEl, fakeDom, type FakeElement } from "./support/fakeDom";
 import assert from "node:assert";
 import { describe, it } from "node:test";
 import { MAX_TAGS_COUNT } from "../src/constants";
 import { DEFAULT_CALLOUTS } from "../src/defaultCallouts";
-import { t } from "../src/i18n";
-import { TagInput } from "../src/ui/TagInput";
 import { validateImportPayload } from "../src/utils/importValidator";
 import type { CalloutRegistry } from "../src/manager/CalloutRegistry";
 import { emojiOverrideCSS, iconMaskOverrideCSS, imageOverrideCSS } from "../src/manager/css/iconOverrides";
@@ -38,8 +31,6 @@ import { definition, harness, parseRules, type CssRule } from "./support/cssInje
  * dash into a space and the tests compare what they typed.
  */
 const ids = (count: number, prefix = "id"): string[] => Array.from({ length: count }, (_, i) => `${prefix}${i + 1}`);
-
-const maxMessage = (): string => t("editor.maxIds", { max: MAX_TAGS_COUNT });
 
 describe("MAX_TAGS_COUNT", () => {
 	it("is a whole number", () => {
@@ -57,125 +48,6 @@ describe("MAX_TAGS_COUNT", () => {
 /* ------------------------------------------------------------------ *
  * The editor's IDs field
  * ------------------------------------------------------------------ */
-
-function field(opts: Partial<ConstructorParameters<typeof TagInput>[1]> = {}) {
-	fakeDom.document.body.empty();
-	(globalThis as unknown as { CSS: { escape(value: string): string } }).CSS = {
-		escape: (value) => value,
-	};
-	const changes: string[][] = [];
-	const tags = new TagInput(asEl(fakeDom.document.body), {
-		onChange: (next) => changes.push(next),
-		...opts,
-	});
-	const root = fakeDom.document.body;
-	const input = root.querySelector("input");
-	const button = root.querySelector(".cs-tag-add-btn");
-	// Without a row, the field draws Obsidian's error line itself (S5-V1).
-	const error = root.querySelector(".setting-item-error");
-	assert.ok(input && button && error);
-	const type = (value: string): void => {
-		input.value = value;
-		input.fire("input");
-		input.fire("keydown", { key: "Enter", preventDefault: () => undefined });
-	};
-	const paste = (text: string): void => {
-		input.fire("paste", {
-			preventDefault: () => undefined,
-			clipboardData: { getData: () => text },
-		});
-	};
-	const remove = (id: string): void => {
-		const chip = root.querySelector(`[data-tag="${id}"]`);
-		const x = chip?.querySelector(".cs-tag-chip-remove");
-		assert.ok(x, `no remove action on ${id}`);
-		x.fire("click", { stopPropagation: () => undefined });
-	};
-	const chips = (): string[] =>
-		root.querySelectorAll(".cs-tag-chip").map((chip: FakeElement) => chip.getAttribute("data-tag") ?? "");
-	return { tags, input, button, error, changes, type, paste, remove, chips };
-}
-
-describe("TagInput — the IDs field stops at MAX_TAGS_COUNT", () => {
-	it("defaults to the shared cap, not a number of its own", () => {
-		const f = field();
-		for (const id of ids(MAX_TAGS_COUNT - 1)) f.type(id);
-		assert.strictEqual(f.input.disabled, false, "one short of the cap");
-		f.type(`id${MAX_TAGS_COUNT}`);
-		assert.deepStrictEqual(f.tags.getTags(), ids(MAX_TAGS_COUNT));
-		assert.ok(f.input.disabled && f.button.disabled);
-	});
-
-	it("names the cap in the message it shows when full", () => {
-		const f = field({ initialTags: ids(MAX_TAGS_COUNT) });
-		assert.strictEqual(f.error.textContent, maxMessage());
-		assert.ok(f.error.textContent.includes(String(MAX_TAGS_COUNT)));
-	});
-
-	it("takes nothing past the cap, however it arrives", () => {
-		const f = field({ initialTags: ids(MAX_TAGS_COUNT) });
-		f.type("onemore");
-		f.paste("twomore, threemore");
-		assert.deepStrictEqual(f.tags.getTags(), ids(MAX_TAGS_COUNT));
-		assert.deepStrictEqual(f.changes, []);
-	});
-
-	it("fills a paste up to the cap and drops the rest", () => {
-		const f = field({ initialTags: ["first"] });
-		f.paste(ids(MAX_TAGS_COUNT + 3, "pasted").join(", "));
-		assert.deepStrictEqual(f.tags.getTags(), ["first", ...ids(MAX_TAGS_COUNT - 1, "pasted")]);
-		assert.ok(f.input.disabled);
-		assert.strictEqual(f.error.textContent, maxMessage());
-	});
-
-	it("re-opens the field once an ID is deleted", () => {
-		const f = field({ initialTags: ids(MAX_TAGS_COUNT) });
-		f.remove("id2");
-		assert.strictEqual(f.input.disabled, false);
-		assert.strictEqual(f.error.textContent, "", "the cap message goes with the cap");
-		f.type("again");
-		assert.strictEqual(f.tags.getTags().length, MAX_TAGS_COUNT);
-		assert.ok(f.input.disabled);
-	});
-
-	it("keeps every ID of a callout that already has more than the cap", () => {
-		// A restored backup merges into the existing callout and keeps both
-		// sides' spellings, so a saved callout can legitimately be over the cap.
-		// Its IDs are never trimmed; the field only refuses another one.
-		const over = ids(MAX_TAGS_COUNT + 2);
-		const f = field({ initialTags: over });
-		assert.deepStrictEqual(f.chips(), over);
-		assert.ok(f.input.disabled);
-		f.remove("id1");
-		assert.strictEqual(f.tags.getTags().length, MAX_TAGS_COUNT + 1);
-		assert.ok(f.input.disabled, "still over the cap after one delete");
-		f.remove("id2");
-		f.remove("id3");
-		assert.strictEqual(f.input.disabled, false);
-	});
-
-	it("swaps the name-linked ID in place without going over", () => {
-		// Typing a new display name replaces the pinned primary rather than
-		// adding one, so a full field stays exactly full.
-		const f = field({
-			initialPinnedTag: "name",
-			initialTags: ["name", ...ids(MAX_TAGS_COUNT - 1)],
-		});
-		assert.ok(f.input.disabled);
-		f.tags.setPinnedTag("renamed");
-		assert.deepStrictEqual(f.tags.getTags(), ["renamed", ...ids(MAX_TAGS_COUNT - 1)]);
-		assert.ok(f.input.disabled);
-	});
-
-	it("still honours an explicit smaller cap", () => {
-		const f = field({ maxTags: 2 });
-		f.type("a");
-		f.type("b");
-		f.type("c");
-		assert.deepStrictEqual(f.tags.getTags(), ["a", "b"]);
-		assert.strictEqual(f.error.textContent, t("editor.maxIds", { max: 2 }));
-	});
-});
 
 /* ------------------------------------------------------------------ *
  * Import

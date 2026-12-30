@@ -64,14 +64,17 @@ export async function readDrawn(selector: string): Promise<string[]> {
 
 		const read = (node: Node): string => {
 			if (node.nodeType === Node.TEXT_NODE) return (node.textContent ?? "").replace(/\s+/g, " ");
-			if (!(node instanceof Element) || !isDrawn(node)) return "";
+			// Not instanceof: what the settings show can come from the main window, whose Element is another one.
+			if (node.nodeType !== Node.ELEMENT_NODE) return "";
+			const element = node as Element;
+			if (!isDrawn(element)) return "";
 			for (const [selector, form] of Object.entries(FORMS)) {
-				if (node.matches(selector)) return readCallout(form, node);
+				if (element.matches(selector)) return readCallout(form, element);
 			}
-			if (node.matches("code, .cm-inline-code")) return `\`${node.textContent?.trim()}\``;
-			if (node.matches(".math")) return "$…$";
-			if (node.matches(".cs-ref-token")) return `<${head("link", node, node)}>${inside(node)}`;
-			return inside(node);
+			if (element.matches("code, .cm-inline-code")) return `\`${element.textContent?.trim()}\``;
+			if (element.matches(".math")) return "$…$";
+			if (element.matches(".cs-ref-token")) return `<${head("link", element, element)}>${inside(element)}`;
+			return inside(element);
 		};
 
 		const lines = Array.from(document.querySelectorAll(wanted));

@@ -10,6 +10,7 @@
  */
 import { $, browser } from "@wdio/globals";
 import type { PluginSettingTab } from "obsidian";
+import { Key } from "webdriverio";
 import type { ChainablePromiseElement } from "webdriverio";
 import { obsidianPage } from "wdio-obsidian-service";
 import { pressMenuItem, rightClick } from "./menu";
@@ -135,6 +136,14 @@ export async function pressBoxReset(name: string): Promise<void> {
 /** Flip the switch at the end of the row called `name`. */
 export async function pressSwitch(name: string): Promise<void> {
 	await press($(rowCalled(name)).$(".checkbox-container"));
+}
+
+/** Move the slider of a row to its end, with the keyboard. */
+export async function slideToEnd(row: ChainablePromiseElement): Promise<void> {
+	const slider = row.$("input[type=range]");
+	await slider.scrollIntoView({ block: "center" });
+	await browser.execute((range: HTMLElement) => range.focus(), await slider);
+	await browser.keys(Key.End);
 }
 
 /** Press the row called `name` on the main page, and wait for its page. */

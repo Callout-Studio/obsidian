@@ -183,6 +183,10 @@ describe("sanitizeCalloutIdInput", () => {
 		assert.equal(sanitizeCalloutIdInput("Привет Мир"), "привет мир");
 		assert.equal(sanitizeCalloutIdInput("注意 2"), "注意 2");
 		assert.equal(sanitizeCalloutIdInput("Ärger"), "ärger");
+		// Their vowels are marks, not letters.
+		assert.equal(sanitizeCalloutIdInput("हिन्दी"), "हिन्दी");
+		assert.equal(sanitizeCalloutIdInput("ที่นี่"), "ที่นี่");
+		assert.equal(sanitizeCalloutIdInput("Cafe\u0301"), "caf\u00e9");
 	});
 
 	it("drops emoji and punctuation entirely", () => {
