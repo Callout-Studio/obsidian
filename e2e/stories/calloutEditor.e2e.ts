@@ -36,7 +36,17 @@ import {
 	rowCalled,
 	slideToEnd,
 } from "../support/settingsScreen";
-import { eventually, eventuallyEach, isPhone, pasteInField, press, readTexts, story, text } from "../support/story";
+import {
+	eventually,
+	eventuallyEach,
+	isPhone,
+	pasteInField,
+	press,
+	readTexts,
+	settled,
+	story,
+	text,
+} from "../support/story";
 
 const NOTE = "## [!quiet] Q\n\nA [!quiet]\n\n> [!quiet] Q\n\n> [!other] An ID of Mine";
 const PREVIEW = ".cs-live-preview-container";
@@ -123,6 +133,9 @@ story("The window that edits a callout", () => {
 
 	it("gives a new callout an ID from its name", async () => {
 		await pressAddCallout();
+		// Ready to type in, where that brings up no keyboard over the window.
+		const readFocus = (): Promise<string | undefined> => browser.execute(() => document.activeElement?.tagName);
+		assert.equal((await settled(async () => [(await readFocus()) ?? ""]))[0] === "INPUT", !(await isPhone()));
 		await eventuallyEach(NAMES, async (name) => {
 			await typeName(name);
 			return async () => (await readIds()).join();
