@@ -181,8 +181,11 @@ export class DeclarativeSettings {
 		// Obsidian 1.14 opens the settings in a window of their own, with its
 		// own copy of the theme: its previews must not show what the switch took away.
 		plugin.themeCalloutsOff?.ensure(containerEl.ownerDocument);
-		// A language that is still not on the device is told once per visit.
-		tellMissingLanguage(plugin, () => this.ctx.redraw());
+		// A language that is still not on the device is told once per visit, and
+		// only once the visit lasts: "open the settings" opens the tab that was open
+		// last, and the tab that was asked for right after it, in the same moment.
+		// Where both are this one, that is a visit that ends as it begins.
+		const telling = window.setTimeout(() => tellMissingLanguage(plugin, () => this.ctx.redraw()));
 		// A vault that looks published is offered the website export. Looking
 		// takes file reads, so the answer comes a moment later, and the page is
 		// drawn again only if it changed (manager/web/webOffer.ts). A phone sets
@@ -209,6 +212,7 @@ export class DeclarativeSettings {
 		// one to life as it is drawn, here or on a sub-page (ui/mascot/mascotPlaces.ts).
 		const stopMascots = watchEmptyListMascots(contentArea);
 		this.endVisit = () => {
+			window.clearTimeout(telling);
 			endHistoryVisit?.();
 			releaseEscape();
 			stopMascots();

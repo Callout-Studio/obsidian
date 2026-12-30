@@ -162,7 +162,7 @@ describe("editor rename work survives failed saves and partial note rewrites", (
 		// The saved half of "download a library, apply one of its icons, delete
 		// the library": once Save has run, the registry — not just the editor —
 		// holds the icon, and deleting the library has to ask about the callout.
-		// (Before Save only the editor knows; see iconLibrariesModal.test.ts.)
+		// (Before Save only the editor knows; see e2e/stories/iconLibraries.e2e.ts.)
 		const h = recoveryHarness();
 		assert.deepEqual(calloutNamesUsingLibrary(h.registry.getCommitted(), "octicons"), []);
 		assert.ok(await h.save({ icon: { type: "octicons", value: "alert" } }));

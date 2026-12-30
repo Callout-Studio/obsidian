@@ -11,7 +11,7 @@ import { readDrawing } from "../support/drawing";
 import { DATA_FILE, readConfigFile, writeConfigFile } from "../support/files";
 import { closeWelcome } from "../support/firstLaunch";
 import { repositoryFile, setInternet } from "../support/internet";
-import { dismissNotices, noticeIsShown } from "../support/notices";
+import { dismissNotices, noticeIsShown, noticeSays } from "../support/notices";
 import { closeMenu, pressMenuItem } from "../support/menu";
 import { openNote, readWriting, showNote, writeAt } from "../support/notes";
 import type { Point } from "../support/pointer";
@@ -126,6 +126,10 @@ story("Another language", () => {
 		await setInternet({});
 		await openSettings();
 		await chooseLanguage("Français");
+		await noticeSays(text("locale.notDownloaded", { name: "Français" }));
+		// It is still missing, so the next time the settings open they say so again.
+		await closeSettings();
+		await openSettings();
 		await noticeIsShown(text("locale.notDownloaded", { name: "Français" }));
 		await inMainWindow(async () => setInternet({ [file]: await repositoryFile(file) }));
 		await press($(".notice .notice-cta"));
