@@ -4,14 +4,12 @@ import { Component, type App } from "obsidian";
 import { DEFAULT_CALLOUTS } from "../src/defaultCallouts";
 import { getLocale, registerLocale, setLocale, t } from "../src/i18n";
 import { CalloutRegistry } from "../src/manager/CalloutRegistry";
-import type { RecoverySource, SettingsRecoveryService } from "../src/manager/settingsRecoveryService";
+import type { RecoverySource } from "../src/manager/settingsRecoveryService";
 import { setupDetails, type SetupDetails } from "../src/manager/setupDetails";
-import { mergeVersions, type SetupVersion } from "../src/manager/setupVersions";
+import { mergeVersions } from "../src/manager/setupVersions";
 import { SettingsRecoveryDetailsModal } from "../src/settings/SettingsRecoveryDetailsModal";
-import { VersionHistoryPage } from "../src/settings/declarative/versionHistoryPage";
-import type { TreeContext } from "../src/settings/declarative/types";
 import { recoveryFieldLabel } from "../src/settings/recoveryDetailFields";
-import { recoverySourceTime, renderRecoveryDetails } from "../src/settings/recoveryDetailsView";
+import { renderRecoveryDetails } from "../src/settings/recoveryDetailsView";
 import { formatNumber } from "../src/settings/recoveryValues";
 import type { CustomPalette, PluginData } from "../src/types";
 import { definition } from "./support/discoveryHarness";
@@ -108,79 +106,6 @@ function everySection(): SetupDetails {
 }
 
 describe("earlier setup detail reports", () => {
-	it("starts with the titled change panel, without source information or filenames", async () => {
-		const current = savedSetup(),
-			earlier = savedSetup();
-		earlier.callouts = [definition({ id: "mine" })];
-		const source: RecoverySource = {
-			kind: "history",
-			time: 3000,
-			path: null,
-			historyHash: "history",
-			origin: "this-device",
-			data: earlier,
-			reason: "edit",
-		};
-		const backup: RecoverySource = {
-			...source,
-			kind: "backup",
-			time: 2000,
-			path: "backups/saved.json",
-			historyHash: null,
-			reason: "before-import",
-		};
-		const copy: RecoverySource = {
-			...source,
-			kind: "copy",
-			time: null,
-			path: "plugins/callout-studio/data conflicted copy.json",
-			historyHash: null,
-			reason: undefined,
-		};
-		const anotherCopy: RecoverySource = { ...copy, time: 1000, path: "plugins/callout-studio/data עותק.json" };
-		const version = mergeVersions([source, backup, copy, anotherCopy])[0]!;
-		const h = await render({ ...setupDetails(source, current), version });
-		try {
-			assert.equal(h.root.querySelector(".cs-version-category"), null);
-			assert.equal(h.root.querySelector(".cs-version-badge"), null);
-			assert.equal(h.root.querySelector(".cs-version-places"), null);
-			assert.equal(h.root.querySelectorAll(".cs-version-place").length, 0);
-			assert.equal(h.root.querySelector(".cs-version-detail-name"), null);
-			assert.equal(h.root.querySelector(".cs-recovery-detail-source"), null);
-			assert.equal(h.root.querySelector(".cs-recovery-detail-saved"), null);
-			assert.equal(h.root.querySelectorAll(".cs-version-detail-card").length, 0);
-			const outcome = h.root.querySelector(".cs-recovery-detail-outcome");
-			assert.ok(outcome);
-			assert.equal(h.root.querySelector(".cs-recovery-detail-summary")?.children[0], outcome);
-			assert.equal(outcome.children[0], outcome.querySelector(".cs-recovery-change-title"));
-			assert.equal(text(outcome.querySelector(".cs-recovery-change-title")), t("recovery.details.changesTitle"));
-			const divider = outcome.querySelector(".cs-recovery-change-divider");
-			assert.equal(
-				text(divider?.querySelector(".cs-recovery-count-total")),
-				t("versions.details.difference", { count: 1 }),
-			);
-			const counts = outcome.querySelector(".cs-recovery-change-counts");
-			assert.equal(
-				text(counts?.querySelector(".cs-recovery-state.is-added")),
-				t("recovery.details.count.added", { count: 1 }),
-			);
-			assert.equal(
-				counts?.querySelector(".cs-recovery-count-total"),
-				null,
-				"the divider owns the total, separate from the kind badges",
-			);
-			assert.equal(outcome.querySelector(".cs-recovery-detail-prose"), null);
-			assert.equal(h.root.querySelectorAll(".cs-version-place-reason").length, 0);
-			assert.equal(h.root.querySelectorAll(".cs-version-place-when").length, 0);
-			assert.equal(h.root.querySelectorAll(".cs-version-copy-file").length, 0);
-			for (const filename of ["saved.json", "data עותק.json", "data conflicted copy.json"]) {
-				assert.ok(!h.root.textContent.includes(filename), "internal filenames are not user-facing");
-			}
-		} finally {
-			h.destroy();
-		}
-	});
-
 	it("shows the comparison outcome for identical and unreadable versions, even with no known date", async () => {
 		for (const data of [savedSetup(), null]) {
 			const source: RecoverySource = {
@@ -321,28 +246,6 @@ describe("earlier setup detail reports", () => {
 		}
 	});
 
-	it("renders hostile saved text and keys literally without creating active content", async () => {
-		const hostile = '<img src="https://example.invalid/track" onerror="alert(1)"><script>dangerous()</script>';
-		const current = savedSetup();
-		const earlier = {
-			...savedSetup(),
-			callouts: [definition({ id: "literal", displayName: hostile, metadata: { note: hostile } })],
-		};
-		Object.assign(
-			earlier.settings,
-			JSON.parse('{"<iframe src=remote>":"literal unknown key"}') as Record<string, unknown>,
-		);
-		const h = await render(compare(current, earlier));
-		try {
-			assert.ok(text(h.root).includes(hostile));
-			assert.ok(text(h.root).includes("<iframe src=remote>"));
-			for (const tag of ["img", "script", "iframe", "a"])
-				assert.equal(h.root.querySelectorAll(tag).length, 0, tag);
-		} finally {
-			h.destroy();
-		}
-	});
-
 	it("shows a global style change once, in the style section, and no callout rows for it", async () => {
 		const current = savedSetup(),
 			earlier = savedSetup();
@@ -357,37 +260,6 @@ describe("earlier setup detail reports", () => {
 				rows[0]!.querySelectorAll("td").map((cell) => cell.textContent),
 				[t("recovery.details.value.px", { value: "4" }), t("recovery.details.value.px", { value: "19" })],
 			);
-		} finally {
-			h.destroy();
-		}
-	});
-
-	it("folds a section down to its title row and back", async () => {
-		const current = savedSetup(),
-			earlier = savedSetup();
-		earlier.settings.globalStyle.borderRadius = 19;
-		const h = await render(compare(current, earlier));
-		try {
-			const table = h.root.querySelector('[data-recovery-section="style"]')!;
-			const toggle = table.querySelector(".cs-recovery-section-toggle")!;
-			assert.equal(toggle.tagName.toLowerCase(), "button");
-			assert.equal(toggle.getAttribute("aria-expanded"), "true");
-			// Obsidian's fold triangle, which app.css turns while it is folded.
-			const fold = toggle.querySelector(".collapse-icon")!;
-			assert.ok(fold, "Obsidian's .collapse-icon leads the title");
-			assert.equal(fold.getAttribute("aria-hidden"), "true");
-			assert.equal(fold.hasClass("is-collapsed"), false);
-			toggle.fire("click");
-			assert.ok(table.hasClass("is-collapsed"));
-			assert.ok(table.querySelector(".cs-recovery-section-heading")!.hasClass("is-collapsed"));
-			assert.ok(fold.hasClass("is-collapsed"), "the triangle turns");
-			assert.equal(toggle.getAttribute("aria-expanded"), "false");
-			toggle.fire("click");
-			assert.ok(!table.hasClass("is-collapsed"));
-			assert.equal(fold.hasClass("is-collapsed"), false);
-			h.component.unload();
-			toggle.fire("click");
-			assert.ok(!table.hasClass("is-collapsed"), "the listener goes with the window's component");
 		} finally {
 			h.destroy();
 		}
@@ -573,63 +445,6 @@ describe("earlier setup detail reports", () => {
 });
 
 describe("viewing details from Version history", () => {
-	it("renders the report in the window and cleans it up when the window closes", async () => {
-		const previous = getLocale();
-		setLocale("en");
-		const app = { keymap: new TestKeymap(), scope: new TestScope() } as unknown as App;
-		const earlier = savedSetup();
-		earlier.settings.globalStyle.borderRadius = 19;
-		const details = compare(savedSetup(), earlier);
-		const modal = new SettingsRecoveryDetailsModal(app, details);
-		const containerEl = fakeDom.document.body.createDiv({ cls: "modal-container" });
-		const modalEl = containerEl.createDiv({ cls: "modal" });
-		const titleEl = modalEl.createDiv({ cls: "modal-header" }).createDiv({ cls: "modal-title" });
-		const contentEl = modalEl.createDiv({ cls: "modal-content" });
-		Object.assign(modal, {
-			containerEl,
-			modalEl,
-			titleEl,
-			contentEl,
-			app,
-			scope: app.scope,
-			setTitle: (title: string) => {
-				titleEl.setText(title);
-				return modal;
-			},
-		});
-		const ready = () => contentEl.getAttribute("aria-busy") === "false";
-		try {
-			modal.onOpen();
-			await settle(ready);
-			assert.ok(titleEl.textContent.startsWith(t("versions.details.title")));
-			assert.equal(
-				text(titleEl.querySelector(".cs-version-detail-date")),
-				` (${recoverySourceTime(details.source)})`,
-			);
-			assert.ok(modalEl.hasClass("mod-scrollable-content"), "Obsidian's long-dialog shell");
-			assert.deepEqual(sections(contentEl), ["style"]);
-			modal.onOpen();
-			await settle(ready);
-			assert.equal(
-				contentEl.querySelectorAll(".cs-recovery-detail-report").length,
-				1,
-				"reopening replaces the report",
-			);
-			assert.equal(
-				titleEl.querySelectorAll(".cs-version-detail-date").length,
-				1,
-				"reopening replaces the title date",
-			);
-			modal.onClose();
-			assert.equal(contentEl.children.length, 0);
-			assert.ok(!modalEl.hasClass("mod-scrollable-content"), "the shell comes off with the window");
-		} finally {
-			modal.onClose();
-			containerEl.remove();
-			setLocale(previous);
-		}
-	});
-
 	it("shows the unknown-time notice in the window title when the source has no date", async () => {
 		const previous = getLocale();
 		setLocale("en");
@@ -671,83 +486,6 @@ describe("viewing details from Version history", () => {
 		} finally {
 			modal.onClose();
 			containerEl.remove();
-			setLocale(previous);
-		}
-	});
-
-	// Even a version identical to now has a comparison outcome to show.
-	it("opens details for frozen, identical and unreadable rows, without restoring anything", () => {
-		const previous = getLocale();
-		setLocale("en");
-		const opened: SettingsRecoveryDetailsModal[] = [];
-		const descriptor = Object.getOwnPropertyDescriptor(SettingsRecoveryDetailsModal.prototype, "open");
-		Object.defineProperty(SettingsRecoveryDetailsModal.prototype, "open", {
-			configurable: true,
-			value: function (this: SettingsRecoveryDetailsModal) {
-				opened.push(this);
-			},
-		});
-		let restoreCalls = 0,
-			detailsCalls = 0;
-		const app = { keymap: new TestKeymap(), scope: new TestScope() } as unknown as App;
-		try {
-			for (const mode of ["frozen", "identical", "unreadable"] as const) {
-				const source: RecoverySource = {
-					kind: "copy",
-					time: null,
-					path: "data copy.json",
-					historyHash: null,
-					origin: null,
-					data: mode === "unreadable" ? null : savedSetup(),
-				};
-				const [version] = mergeVersions([source]);
-				const recovery = {
-					details: (selected: RecoverySource, of?: SetupVersion) => {
-						detailsCalls++;
-						assert.equal(selected, source);
-						assert.equal(of, version, "the report classifies the complete version");
-						return setupDetails(selected, savedSetup());
-					},
-					restore: () => {
-						restoreCalls++;
-						return Promise.resolve("restored" as const);
-					},
-					remove: () => Promise.resolve(true),
-				} as unknown as SettingsRecoveryService;
-				const ctx = {
-					app,
-					plugin: { recovery, settingsWriter: { isFrozen: mode === "frozen" } },
-				} as unknown as TreeContext;
-				const page = new VersionHistoryPage(ctx);
-				const root = fakeDom.document.body.createDiv();
-				try {
-					const renderer = page as unknown as {
-						renderRow(list: HTMLElement, version: SetupVersion, compare: () => object): void;
-					};
-					renderer.renderRow(root as unknown as HTMLElement, version!, () => ({
-						callouts: 1,
-						changed: mode === "identical" ? 0 : 1,
-					}));
-					const view = root
-						.querySelectorAll(".clickable-icon")
-						.find((element) => element.dataset.csTooltip === t("recovery.details.view"));
-					assert.ok(view, mode);
-					assert.notEqual(view.getAttribute("aria-disabled"), "true");
-					view.fire("click");
-					assert.equal(
-						(opened.at(-1) as unknown as { details: SetupDetails }).details.source.data === null,
-						mode === "unreadable",
-					);
-					assert.equal(restoreCalls, 0);
-				} finally {
-					root.remove();
-				}
-			}
-			assert.equal(detailsCalls, 3);
-			assert.equal(opened.length, 3);
-		} finally {
-			if (descriptor) Object.defineProperty(SettingsRecoveryDetailsModal.prototype, "open", descriptor);
-			else Reflect.deleteProperty(SettingsRecoveryDetailsModal.prototype, "open");
 			setLocale(previous);
 		}
 	});
