@@ -182,9 +182,10 @@ it by itself. For your own `git blame`, run this once:
 `lint.yml` runs on every push to `master` and on every pull request, with Node 22 and 24:
 build, check that the language files are up to date, lint, formatting, tests.
 
-`obsidian.yml` runs the stories: on the same pushes and pull requests, and once a day. The
-daily run is there because Obsidian changes when this repository does not. You can also start
-it by hand on the Actions page, with the versions you want.
+`obsidian.yml` runs the stories: on every pull request, and once a day. The daily run is there
+because Obsidian changes when this repository does not. You can also start it by hand on the
+Actions page, with the version you want. When a step fails, the run keeps a picture of the
+screen under **Artifacts**. On your own computer it is in `e2e/.screens/`.
 
 Once a week, Dependabot opens a pull request if there is a new version of `obsidian` or
 `eslint-plugin-obsidianmd`. The plugin store checks with these two, so new problems show up
