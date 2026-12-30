@@ -1,0 +1,178 @@
+/**
+ * e2e/stories/globalStyle.e2e.ts — Global styling: every slider and switch of the three
+ * formats, moved with the keyboard, and what each does to the note that is open. Only
+ * its own format may change, and ↺ takes the change back.
+ */
+import { $, browser } from "@wdio/globals";
+import assert from "node:assert/strict";
+import { Key } from "webdriverio";
+import { closeWelcome } from "../support/firstLaunch";
+import { openNote, showNote } from "../support/notes";
+import {
+	inMainWindow,
+	leavePage,
+	openPage,
+	openSettings,
+	pressBoxReset,
+	pressSwitch,
+	rowCalled,
+} from "../support/settingsScreen";
+import { eventually, press, readTexts, story, text } from "../support/story";
+
+const NOTE = "> [!note] Block\n> text\n\nWords\n\n## [!tip] Heading\n\nWords [!info]{pill} words";
+const NOW = ".markdown-reading-view";
+const PREVIEW = ".cs-style-preview";
+const FORMS = {
+	block: ".callout",
+	"block's title": ".callout .callout-title-inner",
+	"block's text": ".callout .callout-content p",
+	heading: ".cs-heading-callout",
+	pill: ".cs-inline-callout",
+};
+type Form = keyof typeof FORMS;
+type Looks = Record<Form, Record<string, string>>;
+
+/** The parts of a form's look that Global styling reaches. */
+const PARTS = [
+	"borderTopLeftRadius",
+	"borderTopWidth",
+	"borderInlineEndWidth",
+	"borderBottomWidth",
+	"borderInlineStartWidth",
+	"paddingTop",
+	"paddingBottom",
+	"fontSize",
+] as const;
+
+const readLooks = (where: string): Promise<Looks> =>
+	browser.execute(
+		(host, forms, parts) =>
+			Object.fromEntries(
+				Object.entries(forms).map(([form, selector]) => {
+					const element = document.querySelector(`${host} ${selector}`);
+					const look = element ? getComputedStyle(element) : null;
+					return [form, Object.fromEntries(parts.map((part) => [part, look?.[part] ?? "not there"]))];
+				}),
+			) as Looks,
+		where,
+		FORMS,
+		PARTS,
+	);
+
+const readNote = (): Promise<Looks> => inMainWindow(() => readLooks(NOW));
+
+/** Which parts of which forms differ from `before`. */
+async function readChanges(before: Looks): Promise<string[]> {
+	const now = await readNote();
+	return (Object.keys(FORMS) as Form[]).flatMap((form) =>
+		PARTS.filter((part) => now[form][part] !== before[form][part]).map(
+			(part) => `${form}: ${part} ${now[form][part]}`,
+		),
+	);
+}
+
+/** Move the slider of the row called `name` to its end, with the keyboard. */
+async function slideToEnd(name: string): Promise<void> {
+	const slider = $(rowCalled(name).replace(".//", "//")).$("input[type=range]");
+	await slider.scrollIntoView({ block: "center" });
+	await browser.execute((range: HTMLElement) => range.focus(), await slider);
+	await browser.keys(Key.End);
+}
+
+const pressReset = (name: string): Promise<void> => press($(`aria/${text("settings.resetAction")}: ${name}`));
+
+story("Global styling", () => {
+	let before: Looks;
+	const page = (role: "Regular" | "Heading" | "Inline"): Promise<void> =>
+		openPage(text(`settings.calloutType${role}`));
+	/** What moving the slider `name` changes; ↺ then takes it back. */
+	const slider = async (name: string, changes: string[]): Promise<void> => {
+		await slideToEnd(name);
+		await eventually(() => readChanges(before), changes);
+		await pressReset(name);
+		await eventually(() => readChanges(before), []);
+	};
+
+	it("rounds the corners of one format only", async () => {
+		await closeWelcome();
+		await openNote("Style.md", NOTE, "reading");
+		await $(`${NOW} .cs-inline-callout`).waitForDisplayed();
+		before = await readLooks(NOW);
+		await openSettings();
+		const rounding = text("settings.borderRadius");
+		await page("Regular");
+		await slider(rounding, ["block: borderTopLeftRadius 24px"]);
+		await leavePage();
+		await page("Heading");
+		await slider(rounding, ["heading: borderTopLeftRadius 24px"]);
+		await leavePage();
+		await page("Inline");
+		await slider(rounding, ["pill: borderTopLeftRadius 25px"]);
+	});
+
+	it("draws borders, as thick as they are set to", async () => {
+		await pressSwitch(text("settings.borderTop"));
+		await eventually(
+			async () => (await readChanges(before)).some((change) => change.includes("borderTopWidth")),
+			true,
+		);
+		await slideToEnd(text("settings.borderWidth"));
+		await eventually(() => readNote().then(({ pill }) => pill["borderTopWidth"]), "4px");
+		assert.equal((await readNote()).block["borderTopWidth"], before.block["borderTopWidth"]);
+		await pressBoxReset(text("settings.border"));
+		await eventually(() => readChanges(before), []);
+		assert.equal(await $(rowCalled(text("settings.borderWidth")).replace(".//", "//")).isDisplayed(), false);
+	});
+
+	it("shows the same in the preview over the controls", async () => {
+		await slideToEnd(text("settings.borderRadius"));
+		await eventually(() => readLooks(PREVIEW).then(({ pill }) => pill["borderTopLeftRadius"]), "25px");
+		await pressReset(text("settings.borderRadius"));
+		await leavePage();
+	});
+
+	it("scales the title and the text of a block apart", async () => {
+		await page("Regular");
+		const grown = (form: Form): string => `${form}: fontSize ${parseFloat(before[form]["fontSize"]!) * 1.5}px`;
+		await slider(text("settings.titleScale"), [grown("block's title")]);
+		await slider(text("settings.contentScale"), [grown("block's text")]);
+		await leavePage();
+	});
+
+	it("gives the title of a heading more room, above and below alike", async () => {
+		await page("Heading");
+		await slideToEnd(text("settings.headingPadVertical"));
+		await eventually(async () => {
+			const { heading } = await readNote();
+			return (
+				heading["paddingTop"] === heading["paddingBottom"] &&
+				heading["paddingTop"] !== before.heading["paddingTop"]
+			);
+		}, true);
+		await pressBoxReset(text("settings.headingSpacingGroup"));
+		await eventually(() => readChanges(before), []);
+	});
+
+	it("takes the fold arrow off the preview, and puts it back", async () => {
+		const arrow = (): Promise<boolean> =>
+			readTexts(`${PREVIEW} .cs-fold-arrow`).then((arrows) => arrows.length > 0);
+		assert.equal(await arrow(), true);
+		await pressSwitch(text("settings.headingFoldArrow"));
+		await eventually(arrow, false);
+		await leavePage();
+	});
+
+	it("is still there after Obsidian starts again", async () => {
+		await page("Regular");
+		await slideToEnd(text("settings.borderRadius"));
+		await eventually(() => readChanges(before), ["block: borderTopLeftRadius 24px"]);
+		await browser.pause(1000);
+		await browser.switchToWindow((await browser.getWindowHandles())[0]!);
+		await browser.reloadObsidian();
+		await $(`${NOW} .callout`).waitForDisplayed();
+		await eventually(() => readLooks(NOW).then(({ block }) => block["borderTopLeftRadius"]), "24px");
+		await showNote("Style.md", "live preview");
+		await $(".markdown-source-view .cs-heading-callout").waitForDisplayed();
+		assert.equal(await $(".markdown-source-view .cs-fold-arrow").isExisting(), false);
+	});
+});

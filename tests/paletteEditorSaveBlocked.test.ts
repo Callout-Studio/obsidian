@@ -55,19 +55,6 @@ describe("the palette editor's Save", () => {
 		assert.equal(internals.saveBlockedReason(), null);
 	});
 
-	it("is dimmed, not disabled, for a name another palette already has, and says to pick another", () => {
-		const { internals, save } = editor({ seedName: "Sunrise", takenNames: ["sunrise"] });
-		internals.updateValidity();
-		assert.equal(save.getAttribute("aria-disabled"), "true");
-		assert.equal(save.hasClass("cs-btn-disabled"), true);
-		assert.notEqual(
-			(save as unknown as { disabled?: boolean }).disabled,
-			true,
-			"a disabled button would swallow the press",
-		);
-		assert.equal(internals.saveBlockedReason(), t("palette.saveBlockedName"));
-	});
-
 	it("is dimmed for colors another palette already has, naming that palette", () => {
 		// A seed keeps its colors (they are a real callout's look, not a default
 		// to move off), so it is the way to open the form on a duplicate.

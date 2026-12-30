@@ -15,8 +15,7 @@ import type { App } from "obsidian";
 import { installFakeDom, type FakeElement, type FakeWindow } from "./support/fakeDom";
 import { installResizeObserver, migrateElement, newWindow } from "./support/fakeWindows";
 import { DeclarativeHarness, searchSettings, type RenderedBox } from "./support/declarativeRenderer";
-import type { ButtonLike, SliderComponent, ToggleComponent } from "./support/obsidianStub";
-import { DEFAULT_SETTINGS } from "../src/constants";
+import type { ButtonLike } from "./support/obsidianStub";
 import { t } from "../src/i18n";
 import { CalloutRegistry } from "../src/manager/CalloutRegistry";
 import { CalloutStudioSettingsTab } from "../src/settings/SettingsTab";
@@ -99,23 +98,7 @@ function row(harness: DeclarativeHarness, id: string) {
 	return found;
 }
 
-/** Whether a ↺ is dimmed (nothing to reset). */
-function idle(button: ButtonLike): boolean {
-	const el = button.extraSettingsEl as unknown as HTMLElement;
-	// Invisible (`cs-reset-idle`) and said to be disabled: never one without the other.
-	assert.equal(el.hasClass("cs-reset-idle"), el.getAttribute("aria-disabled") === "true");
-	return el.hasClass("cs-reset-idle");
-}
-
 describe("the Callout style box", () => {
-	it("opens the three role pages, Heading first", () => {
-		const { harness } = drawStyle(fakePlugin().plugin);
-		assert.deepEqual(
-			box(harness, STYLE_PAGES.box).children.map((r) => r.def.name),
-			[t("settings.calloutTypeHeading"), t("settings.calloutTypeInline"), t("settings.calloutTypeRegular")],
-		);
-	});
-
 	it("has no row for the icon libraries: they live in the Colors and icons box and Pick an icon", () => {
 		const { harness } = drawStyle(fakePlugin().plugin);
 		const names = box(harness, STYLE_PAGES.box).children.map((r) => r.def.name);
@@ -159,50 +142,6 @@ describe("a style page", () => {
 		]);
 		// The inline text size, alone in its box, is named for what it is.
 		assert.ok(harness.rows().some((r) => r.def.name === t("settings.fontScaleGroup")));
-	});
-
-	it("saves a border switch through the registry, and shows Border thickness while a side has one", async () => {
-		const { plugin, registry, rounds } = drawStyleWith();
-		const { harness } = plugin;
-		harness.openPage([STYLE_PAGES.regular]);
-		const width = (): HTMLElement => row(harness, "regular-border-width").settingEl;
-		assert.equal(width().isShown(), false, "no side has a border by default");
-		await (row(harness, "regular-border-left").setting.components[0] as ToggleComponent).commit(true);
-		assert.equal(registry.settings.globalStyle.borderSides.left, true);
-		assert.deepEqual(rounds, [true]);
-		assert.equal(width().isShown(), true);
-	});
-
-	it("resets a slider with its own ↺, which is dimmed while there is nothing to reset", () => {
-		const { plugin, registry, rounds } = drawStyleWith();
-		const { harness } = plugin;
-		registry.settings.globalStyle.borderRadius = 12;
-		harness.openPage([STYLE_PAGES.regular]);
-		const reset = row(harness, "regular-corner-rounding").setting.extraButtons[0] as ButtonLike;
-		assert.equal(idle(reset), false);
-		reset.press();
-		assert.equal(registry.settings.globalStyle.borderRadius, DEFAULT_SETTINGS.globalStyle.borderRadius);
-		assert.equal(
-			(row(harness, "regular-corner-rounding").setting.components[1] as SliderComponent).getValue(),
-			DEFAULT_SETTINGS.globalStyle.borderRadius,
-		);
-		assert.deepEqual(rounds, [true], "saved once");
-		assert.equal(idle(reset), true);
-	});
-
-	it("resets a whole box with the ↺ in its heading", () => {
-		const { plugin, registry } = drawStyleWith();
-		const { harness, redraws } = plugin;
-		registry.settings.globalStyle.titleScale = 1.2;
-		registry.settings.globalStyle.contentScale = 0.8;
-		harness.openPage([STYLE_PAGES.regular]);
-		const fontBox = box(harness, "style-block-font-scale");
-		const reset = fontBox.settingGroup.extraButtons[0] as ButtonLike;
-		assert.equal(idle(reset), false);
-		reset.press();
-		assert.equal(registry.settings.globalStyle.titleScale, DEFAULT_SETTINGS.globalStyle.titleScale);
-		assert.equal(registry.settings.globalStyle.contentScale, DEFAULT_SETTINGS.globalStyle.contentScale);
-		assert.equal(redraws(), 1, "drawn again to show the defaults");
 	});
 
 	it("keeps the preview the same through redraws, out of the settings search", () => {

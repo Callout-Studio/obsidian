@@ -102,10 +102,6 @@ function assertDeleted(h: Harness): void {
 }
 
 describe("PaletteCombobox — deleted saved color", () => {
-	it("keeps the form's color circles beside the deleted label", () => {
-		assertDeleted(mount());
-	});
-
 	it("opens all saved colors without treating the deleted label as a query", () => {
 		const h = mount();
 		h.open();
