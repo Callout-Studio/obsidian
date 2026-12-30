@@ -207,6 +207,38 @@ story("Converting callouts to standard Markdown", () => {
 		);
 	});
 
+	it("explains what becomes of each form, in a window that changes nothing", async () => {
+		const chosen = await readSummary();
+		await press($(VIEW).$(`aria/${text("portable.help")}`));
+		await eventually(async () => (await readTexts(".modal tbody tr")).length, 4);
+		await browser.keys(Key.Escape);
+		await $(".modal").waitForExist({ reverse: true });
+		assert.equal(await readSummary(), chosen);
+	});
+
+	it("lets one of two headings that a link could not tell apart be chosen, and not both", async () => {
+		await obsidianPage.write("Same.md", "# Same [!tip]\n\n# Same [!warning]\n\n[[#Same tip]] [[#Same warning]]");
+		const [first, second] = ["# Same [!tip]", "# Same [!warning]"] as const;
+		await eventually(async () => (await readRows()).filter((change) => change.startsWith("# ")).length, 2);
+		const readTicks = async (): Promise<boolean[]> => [
+			await $(`${row(first)}//input[@type="checkbox"]`).isSelected(),
+			await $(`${row(second)}//input[@type="checkbox"]`).isSelected(),
+		];
+		assert.deepEqual(await readTicks(), [false, false]);
+		await tick(first);
+		await eventually(readTicks, [true, false]);
+		await tick(second);
+		await eventually(async () => (await $(VIEW).getText()).includes(text("portable.selectionConflict")), true);
+		assert.deepEqual(await readTicks(), [true, false]);
+	});
+
+	it("shows what looks like HTML as it is written, and draws nothing of it", async () => {
+		const html = 'See <img src="x" onerror="alert(1)"> <b>bold</b>';
+		await obsidianPage.write("Html.md", `[!note]{${html}}`);
+		await eventually(async () => (await readRows()).includes(`[!note]{${html}} → ${html}`), true);
+		assert.equal(await $(`${VIEW} .cs-portable-row img`).isExisting(), false);
+	});
+
 	it("waits for a note that is being typed in", async () => {
 		await closeDrawer();
 		await showNote("Links.md", "live preview");

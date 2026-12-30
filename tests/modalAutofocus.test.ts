@@ -1,119 +1,17 @@
 /**
  * tests/modalAutofocus.test.ts — where the cursor lands when a window opens.
  *
- * Three promises about focus when a window opens:
+ * - **A window that creates or searches takes the cursor on a computer**, so the first
+ *   key goes into its name or search field.
+ * - **No window does on a phone or tablet**, where the keyboard would come up over it.
+ * - **A window that edits does not anywhere**: it is already filled in.
  *
- * - **create and search windows take the cursor on desktop.** The first
- *   keystroke can go into their name or search field immediately.
- * - **no window takes a text cursor on a phone or tablet.** The soft keyboard
- *   stays closed until the user taps a field.
- * - **an edit window does not, on any device.** The form is already filled in
- *   and the user came to change some other part of it. This is the half that was
- *   wrong once: the callout editor focused the name on every *custom* callout,
- *   edit included, because it asked `!isBuiltIn` — a question about whether the
- *   field is editable, not about whether the window is creating anything.
- * Desktop focus refuses a scroll via `preventScroll`.
- *
- * The create/edit gate is a one-line conditional inside a modal this suite has
- * no way to construct — the editors want a plugin, a registry, an app and an
- * embedded CodeMirror. So it is pinned as a source rule at the bottom instead,
- * against the same expression each window's *title* already asks.
+ * Checked as rules about the source, so that they hold for the next window too. That the
+ * cursor is really there is in e2e/stories/calloutEditor.e2e.ts and quickInsert.e2e.ts.
  */
 import assert from "node:assert";
 import { describe, it } from "node:test";
-import { Platform } from "obsidian";
-import { installFakeDom } from "./support/fakeDom";
-import { autofocusOnDesktop } from "../src/settings/modalAutofocus";
 import { blankLiterals, readRepoFile, report } from "./support/sourceScan";
-
-const fakeDom = installFakeDom();
-
-/* -------------------------------------------------------------------------- */
-/* A window, reduced to the one element the helper touches                     */
-/* -------------------------------------------------------------------------- */
-
-interface Harness {
-	/** Stands in for the name or search field. */
-	input: HTMLInputElement;
-	/** What the last `focus()` was passed, or undefined if it took no options. */
-	focusOptions(): { preventScroll?: boolean } | undefined;
-	focusCount(): number;
-}
-
-function openWindow(): Harness {
-	// One document serves every test in the file, so the previous window's
-	// cursor is still in it — and "focused nothing" is an assertion about
-	// `activeElement` being empty, which a leak would satisfy by accident.
-	fakeDom.document.activeElement = null;
-	const scroller = fakeDom.document.body.createDiv({ cls: "modal-content" });
-	const input = scroller.createEl("input");
-	// Cast once, here: the fake DOM is structurally a DOM but is not typed as
-	// one, and every assertion below reads its recording fields back off it.
-	const probe = input as unknown as {
-		focusCount: number;
-		lastFocusOptions: { preventScroll?: boolean } | undefined;
-	};
-	return {
-		input: input as unknown as HTMLInputElement,
-		focusOptions: () => probe.lastFocusOptions,
-		focusCount: () => probe.focusCount,
-	};
-}
-
-/**
- * Run `body` as though the vault were open on the given kind of device.
- *
- * `Platform.isMobile` is read at *call* time by the helper under test, not at
- * module scope, which is what lets both devices be exercised from one file —
- * unlike `Platform.isMacOS`, which needs the import-order seam in
- * `support/macPlatform.ts`.
- */
-function onDevice(isMobile: boolean, body: () => void): void {
-	const was = Platform.isMobile;
-	Platform.isMobile = isMobile;
-	try {
-		body();
-	} finally {
-		Platform.isMobile = was;
-	}
-}
-
-/* -------------------------------------------------------------------------- */
-/* 100 — modal-open text focus depends on the device                           */
-/* -------------------------------------------------------------------------- */
-
-describe("the field a window opens on", () => {
-	it("takes the cursor on desktop", () => {
-		const win = openWindow();
-		onDevice(false, () => autofocusOnDesktop(win.input));
-		assert.strictEqual(win.focusCount(), 1);
-		assert.strictEqual(fakeDom.document.activeElement, win.input);
-	});
-
-	it("asks for the focus WITHOUT a scroll", () => {
-		const win = openWindow();
-		onDevice(false, () => autofocusOnDesktop(win.input));
-		assert.deepStrictEqual(win.focusOptions(), { preventScroll: true });
-	});
-
-	it("leaves the cursor alone on a phone or tablet", () => {
-		const win = openWindow();
-		onDevice(true, () => autofocusOnDesktop(win.input));
-		assert.strictEqual(win.focusCount(), 0);
-		assert.strictEqual(fakeDom.document.activeElement, null);
-	});
-
-	it("focuses nothing when handed no field, on either device", () => {
-		for (const isMobile of [false, true]) {
-			const win = openWindow();
-			onDevice(isMobile, () => {
-				autofocusOnDesktop(null);
-				autofocusOnDesktop(undefined);
-			});
-			assert.strictEqual(win.focusCount(), 0);
-		}
-	});
-});
 
 /* -------------------------------------------------------------------------- */
 /* 110 — which window calls the helper, as a source rule                        */
