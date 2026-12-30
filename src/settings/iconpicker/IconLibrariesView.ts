@@ -701,6 +701,7 @@ export class IconLibrariesView {
 	}
 
 	private setHidden(id: IconSourceId, hidden: boolean): void {
+		if (blockedWhilePaused(this.host.settingsWriter)) return;
 		const prefs = this.host.settings.iconLibraries;
 		prefs.hidden = hidden ? [...new Set([...prefs.hidden, id])] : prefs.hidden.filter((entry) => entry !== id);
 		this.changed = true;
@@ -787,6 +788,11 @@ export class IconLibrariesView {
 
 	/** A drag or an arrow key reordered the libraries above the line. */
 	private saveOrder(): void {
+		if (blockedWhilePaused(this.host.settingsWriter)) {
+			// The rows have moved already: back to the order that is saved.
+			this.refresh();
+			return;
+		}
 		const prefs = this.host.settings.iconLibraries;
 		const shown = this.rows.filter((row) => row.shown).map((row) => row.id);
 		prefs.order = savedLibraryOrder(prefs.order, reorderShown(libraryOrder(prefs), shown));
@@ -824,14 +830,11 @@ export class IconLibrariesView {
 	 * one by one, each row sliding below the line as its files are removed.
 	 */
 	private async reset(): Promise<void> {
-		if (this.resetting) return;
+		if (this.resetting || blockedWhilePaused(this.host.settingsWriter)) return;
 		const doomed = this.installedLibraries();
 		if (doomed.length > 0) {
 			// Only a reset that deletes something waits for an open editor.
 			if (explainIfBlocked(this.editorOpenReason())) return;
-			// The copy of their icons has to reach the disk before the files go.
-			if (doomed.some((id) => this.usersOf(id).length > 0) && blockedWhilePaused(this.host.settingsWriter))
-				return;
 			if (!(await askResetLibraries(this.host.app, doomed))) return;
 		}
 		this.resetting = true;

@@ -6,8 +6,10 @@
 import { $, browser } from "@wdio/globals";
 import assert from "node:assert/strict";
 import type { ChainablePromiseElement } from "webdriverio";
+import { addCalloutIn, ownCallout } from "../support/callouts";
 import { closeWelcome } from "../support/firstLaunch";
 import { openNote, showNote } from "../support/notes";
+import { drag, type Point } from "../support/pointer";
 import {
 	inMainWindow,
 	leavePage,
@@ -121,6 +123,19 @@ story("Global styling", () => {
 	it("shows the same in the preview over the controls", async () => {
 		await slideToEnd(rowOf(text("settings.borderRadius")));
 		await eventually(() => readLooks(PREVIEW).then(({ pill }) => pill["borderTopLeftRadius"]), "25px");
+		await pressReset(text("settings.borderRadius"));
+		await leavePage();
+	});
+
+	it("leaves a slider under the finger while a change arrives from elsewhere", async () => {
+		await page("Regular");
+		const track = rowOf(text("settings.borderRadius")).$("input[type=range]");
+		await track.scrollIntoView({ block: "center" });
+		await addCalloutIn(500, ownCallout("arrives", "Arrives"));
+		const [{ x, y }, { width, height }] = [await track.getLocation(), await track.getSize()];
+		const at = (part: number): Point => ({ x: Math.round(x + width * part), y: Math.round(y + height / 2) });
+		await drag(at(0.2), at(1), 2500);
+		await eventually(() => readChanges(before), ["block: borderTopLeftRadius 24px"]);
 		await pressReset(text("settings.borderRadius"));
 		await leavePage();
 	});

@@ -14,8 +14,8 @@
  *
  * A row's cleanup cannot tell a redraw (the row comes straight back) from the
  * user leaving the page (it does not). So the cleanup calls
- * {@link PersistentParts.releaseLater}: a moment later, a part whose element is
- * back on the page is kept, and one whose element is not is disposed. Leaving
+ * {@link PersistentParts.releaseLater}: a part that a row takes back is kept, and
+ * one that no row took is disposed once its page is out of sight. Leaving
  * the settings disposes everything ({@link PersistentParts.disposeAll}).
  */
 
@@ -26,8 +26,8 @@ export interface PersistentPart {
 }
 
 /**
- * How long a released part waits before it is checked. Longer than Obsidian's
- * 150ms page slide, so a part on the page sliding in is already back.
+ * How long a released part waits before it is checked, and checked again while
+ * its page still slides away: Obsidian 1.16 slides for longer than this.
  */
 const RELEASE_DELAY_MS = 300;
 
@@ -36,6 +36,8 @@ export type Later = (run: () => void) => void;
 
 export class PersistentParts {
 	private readonly parts = new Map<string, PersistentPart>();
+	/** The parts whose row was taken down, and that no row has taken back yet. */
+	private readonly released = new Set<string>();
 
 	/** @param later How to wait before checking a released part. */
 	constructor(
@@ -59,6 +61,7 @@ export class PersistentParts {
 	 * part kept under it has that type, which is what the `as` says.)
 	 */
 	mount<Part extends PersistentPart>(id: string, parent: HTMLElement, create: (parent: HTMLElement) => Part): Part {
+		this.released.delete(id);
 		let part = this.parts.get(id) as Part | undefined;
 		if (!part) {
 			part = create(parent);
@@ -82,14 +85,15 @@ export class PersistentParts {
 		return this.parts.has(id);
 	}
 
-	/**
-	 * The row showing part `id` is being taken down. If, a moment later, the
-	 * part's element is not on the page again, dispose of it.
-	 */
+	/** The row showing part `id` is being taken down: dispose of the part unless a row takes it back. */
 	releaseLater(id: string): void {
+		this.released.add(id);
 		this.later(() => {
 			const part = this.parts.get(id);
-			if (!part || part.el.isConnected) return;
+			if (!part || !this.released.has(id)) return;
+			// Still on the page that slides away.
+			if (part.el.isConnected) return this.releaseLater(id);
+			this.released.delete(id);
 			this.parts.delete(id);
 			disposeQuietly(part);
 		});
@@ -99,6 +103,7 @@ export class PersistentParts {
 	disposeAll(): void {
 		const all = [...this.parts.values()];
 		this.parts.clear();
+		this.released.clear();
 		for (const part of all) disposeQuietly(part);
 	}
 }

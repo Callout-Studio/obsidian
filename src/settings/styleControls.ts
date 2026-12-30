@@ -104,6 +104,9 @@ async function paintAndSave(plugin: SettingsTabPlugin): Promise<void> {
 	await plugin.saveSettings();
 }
 
+/** On a slider from the moment it is pressed until it is let go. */
+export const HELD_SLIDER_CLASS = "is-held";
+
 /**
  * Wire `slider` to the live-update contract described in the module header:
  * a drag paints at most once a frame, and the release commits.
@@ -138,19 +141,22 @@ export function wireStyleSlider(
 		});
 	};
 
-	// Drag-lifecycle notifications for callers that swap in a bespoke preview
-	// while the thumb is held. `dragging` dedupes the several DOM events that
-	// can each signal a start/end (pointer vs. keyboard) into one start + one
-	// end per drag.
+	// A slider that is held says so with a class: the page is not redrawn under
+	// the finger (declarative/treeUpdater.ts), and a caller can swap in a preview
+	// of its own meanwhile. `:active` would not do, touch does not set it.
+	// `dragging` dedupes the several DOM events that can each signal a start/end
+	// (pointer vs. keyboard) into one start + one end per drag.
 	let dragging = false;
 	const beginDrag = (): void => {
 		if (dragging) return;
 		dragging = true;
+		slider.sliderEl.addClass(HELD_SLIDER_CLASS);
 		spec.onDragStart?.();
 	};
 	const endDrag = (): void => {
 		if (!dragging) return;
 		dragging = false;
+		slider.sliderEl.removeClass(HELD_SLIDER_CLASS);
 		spec.onDragEnd?.();
 	};
 
@@ -165,11 +171,9 @@ export function wireStyleSlider(
 		spec.set(v);
 		scheduleLiveInject();
 	});
-	if (spec.onDragStart || spec.onDragEnd) {
-		slider.sliderEl.addEventListener("pointerdown", beginDrag);
-		slider.sliderEl.addEventListener("pointerup", endDrag);
-		slider.sliderEl.addEventListener("pointercancel", endDrag);
-	}
+	slider.sliderEl.addEventListener("pointerdown", beginDrag);
+	slider.sliderEl.addEventListener("pointerup", endDrag);
+	slider.sliderEl.addEventListener("pointercancel", endDrag);
 	// Obsidian's `setValue` calls the change callback when the value differs,
 	// so showing a value again (below) would commit it a second time. While
 	// `syncing`, the callback lets that call pass.
