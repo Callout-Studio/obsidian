@@ -15,10 +15,17 @@ import { en } from "../../src/i18n/en";
  * One story. It also fails when anything wrote an error to the console, in
  * Obsidian's window or in the settings': the plugin catches most of its own
  * errors, so a step can look fine after one.
+ *
+ * `only` leaves a story out where there is nothing to do: a phone has no right-click.
  */
-export function story(name: string, steps: () => void): void {
+export function story(name: string, steps: () => void, { only }: { only?: "computer" } = {}): void {
 	describe(name, function () {
 		this.bail(true);
+		if (only === "computer") {
+			before(async function () {
+				if (await isPhone()) this.skip();
+			});
+		}
 		steps();
 		afterEach("nothing wrote an error to the console", async () => {
 			const lines = (await browser.getLogs("browser")) as { level: string; message: string }[];
@@ -45,6 +52,27 @@ export async function eventually<T>(read: () => Promise<T>, expected: T): Promis
 }
 
 /**
+ * Check every row of a table, and then show all that are wrong together. `read`
+ * gives what a row comes to; it is asked again until it is what the table says.
+ */
+export async function eventuallyEach<T>(
+	table: Record<string, T>,
+	prepare: (row: string) => Promise<() => Promise<T>>,
+): Promise<void> {
+	const actual: Record<string, T> = {};
+	for (const [row, expected] of Object.entries(table)) {
+		const read = await prepare(row);
+		await browser
+			.waitUntil(async () => isDeepStrictEqual((actual[row] = await read()), expected), { timeout: ROW_MS })
+			.catch(() => undefined);
+	}
+	assert.deepEqual(actual, table);
+}
+
+/** Every wrong row of a table costs this once, and a table has many. */
+const ROW_MS = 2_000;
+
+/**
  * Click `target` once it has stopped moving. Obsidian slides windows and pages
  * in, and WebDriver clicks the place where the element was when it asked.
  */
@@ -59,6 +87,11 @@ export async function typeInto(field: ChainablePromiseElement, words: string): P
 	await browser.keys(["Control", "a"]);
 	await browser.keys("Backspace");
 	if (words) await browser.keys([...words]);
+}
+
+/** Whether this run has Obsidian's phone interface. */
+export async function isPhone(): Promise<boolean> {
+	return browser.executeObsidian(({ obsidian }) => obsidian.Platform.isPhone);
 }
 
 /** Whether the running Obsidian is older than `version`, for what Obsidian itself does differently. */

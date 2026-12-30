@@ -12,11 +12,12 @@ import { $, browser } from "@wdio/globals";
 import type { PluginSettingTab } from "obsidian";
 import type { ChainablePromiseElement } from "webdriverio";
 import { obsidianPage } from "wdio-obsidian-service";
+import { pressMenuItem, rightClick } from "./menu";
 import { eventually, press, text, typeInto } from "./story";
 
 const PLUGIN_ID = "callout-studio";
 /** What {@link readPageTitle} calls the page the settings open on, which has no title of its own. */
-const MAIN_PAGE = "the main page";
+export const MAIN_PAGE = "the main page";
 /** The page's ←: in the page on a computer, in the settings' own title bar on a phone. */
 const BACK = "body:not(.is-phone) .setting-page-back-button, .is-phone .modal-setting-back-button";
 
@@ -79,8 +80,32 @@ export async function pageNames(): Promise<string[]> {
 }
 
 /** Where the row called `name` is. */
-function rowCalled(name: string): string {
-	return `.//*[contains(@class, "setting-item-name")][normalize-space()="${name}"]/ancestor::*[contains(@class, "setting-item ")][1]`;
+export function rowCalled(name: string): string {
+	return `.//*[contains(@class, "setting-item-name")][normalize-space()="${name}"]/ancestor::*[contains(concat(@class, " "), "setting-item ")][1]`;
+}
+
+/** The box of rows under the heading `name`, on the page that is open. */
+export function box(name: string): ChainablePromiseElement {
+	const heading = `*[contains(@class, "setting-item-heading")]//*[normalize-space()="${name}"]`;
+	return $(`//*[contains(concat(@class, " "), "setting-group ")][./${heading}]`);
+}
+
+/** The names of the rows in the box under the heading `name`; none while it is hidden. */
+export async function readBox(name: string): Promise<string[]> {
+	if (!(await box(name).isDisplayed())) return [];
+	return box(name)
+		.$$(".setting-items .setting-item-name")
+		.map((row) => row.getText());
+}
+
+/** Press the button called `button` on the row called `row`, in the box under the heading `name`. */
+export async function pressInBox(name: string, row: string, button: string): Promise<void> {
+	await press(box(name).$(rowCalled(row)).$(`aria/${button}`));
+}
+
+/** Flip the switch at the end of the row called `name`. */
+export async function pressSwitch(name: string): Promise<void> {
+	await press($(rowCalled(name)).$(".checkbox-container"));
 }
 
 /** Press the row called `name` on the main page, and wait for its page. */
@@ -138,7 +163,7 @@ export async function readRowIcons(): Promise<number[]> {
 /** Open the menu of the callout row called `name` with a right-click; with ⋮ on a phone, which has no right button. */
 export async function openRowMenu(name: string): Promise<void> {
 	if (await $("body.is-phone").isExisting()) await pressRowMenuButton(name);
-	else await $(".setting-page").$(`.cs-row-name=${name}`).click({ button: "right" });
+	else await rightClick($(".setting-page").$(`.cs-row-name=${name}`));
 	await $(".menu").waitForDisplayed();
 }
 
@@ -149,14 +174,14 @@ async function pressRowMenuButton(name: string): Promise<void> {
 /** Press ⋮ on the row called `name`, and `item` in its menu. */
 export async function chooseFromRowMenu(name: string, item: string): Promise<void> {
 	await pressRowMenuButton(name);
-	await press($(".menu").$(`.menu-item-title=${item}`));
+	await pressMenuItem(item);
 }
 
 /**
  * The title of the page on screen; {@link MAIN_PAGE} on the main one. While one
  * page slides over the other both are there, and the answer is neither.
  */
-async function readPageTitle(): Promise<string> {
+export async function readPageTitle(): Promise<string> {
 	return browser.execute((mainPage) => {
 		const pages = Array.from(document.querySelectorAll<HTMLElement>(".vertical-tab-content"));
 		const titles = pages

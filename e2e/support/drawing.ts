@@ -5,8 +5,8 @@
  * Works in Obsidian's main window, for Reading view and Live Preview alike.
  */
 import { browser } from "@wdio/globals";
-import assert from "node:assert/strict";
 import { type NoteView, openNote } from "./notes";
+import { eventuallyEach } from "./story";
 
 /**
  * What is on screen in the open note, a line for each paragraph. Text stands as
@@ -87,34 +87,27 @@ export type Drawings = Record<string, string | Record<NoteView, string>>;
 
 /** Open each piece of Markdown as a note, in both views, and check that it is drawn as it says. */
 export async function expectDrawings(expected: Drawings): Promise<void> {
-	const actual: Drawings = {};
-	for (const [markdown, drawing] of Object.entries(expected)) {
-		const both = typeof drawing === "string" ? { reading: drawing, "live preview": drawing } : drawing;
-		const reading = await drawingOf(markdown, "reading", both.reading);
-		const livePreview = await drawingOf(markdown, "live preview", both["live preview"]);
-		actual[markdown] = reading === livePreview ? reading : { reading, "live preview": livePreview };
+	for (const view of ["reading", "live preview"] as const) {
+		const table: Record<string, string> = {};
+		for (const [markdown, drawing] of Object.entries(expected)) {
+			table[markdown] = typeof drawing === "string" ? drawing : drawing[view];
+		}
+		await eventuallyEach(table, (markdown) => openDrawing(markdown, view));
 	}
-	assert.deepEqual(actual, expected);
 }
 
-/** How long a note may take to be drawn. Every wrong drawing in a table costs this once. */
-const DRAWING_MS = 2_000;
 let notesDrawn = 0;
 
-/** How `markdown` is drawn, once it is as `expected`; what is on screen instead, when it never is. */
-async function drawingOf(markdown: string, view: NoteView, expected: string): Promise<string> {
+/** Open `markdown` as a note of its own, and give what reads how it is drawn. */
+async function openDrawing(markdown: string, view: NoteView): Promise<() => Promise<string>> {
 	// The cursor starts in the first line, and shows what it touches as source. The
-	// number tells this note from the one that was on screen before it.
+	// number tells this note from the one that was on screen before it. It is a new
+	// note each time: Reading view keeps a paragraph whose HTML did not change, and
+	// two pieces can differ in a backslash alone.
 	const firstLine = `Note ${++notesDrawn}`;
-	// A note of its own each time: Reading view keeps a paragraph whose HTML did not
-	// change, and two pieces can differ in a `\\` alone.
 	await openNote(`${firstLine}.md`, `${firstLine}\n\n${markdown}\n`, view);
-	let drawing = "";
-	const isAsExpected = async (): Promise<boolean> => {
+	return async () => {
 		const [first, ...lines] = await readDrawing();
-		drawing = first === firstLine ? lines.join("\n") : "(the note before it)";
-		return drawing === expected;
+		return first === firstLine ? lines.join("\n") : "(the note before it)";
 	};
-	await browser.waitUntil(isAsExpected, { timeout: DRAWING_MS }).catch(() => undefined);
-	return drawing;
 }

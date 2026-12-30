@@ -3,6 +3,7 @@
  * with the mouse and the keyboard. Works in the window the settings are in.
  */
 import { $ } from "@wdio/globals";
+import type { ChainablePromiseElement } from "webdriverio";
 import { addButton } from "./settingsScreen";
 import { press, text, typeInto } from "./story";
 
@@ -20,8 +21,23 @@ export async function pressEditCallout(name: string): Promise<void> {
 	await $(EDITOR).waitForDisplayed();
 }
 
+function nameField(): ChainablePromiseElement {
+	return $(`${EDITOR} [placeholder="${text("editor.displayNamePlaceholder")}"]`);
+}
+
 export async function typeName(name: string): Promise<void> {
-	await typeInto($(`${EDITOR} [placeholder="${text("editor.displayNamePlaceholder")}"]`), name);
+	await typeInto(nameField(), name);
+}
+
+/** The name in the open editor; what a new callout is called when it opens. */
+export async function readName(): Promise<string> {
+	return nameField().getValue();
+}
+
+/** Close the window without saving. */
+export async function cancelCallout(): Promise<void> {
+	await press($(EDITOR).$(`button=${text("editor.cancel")}`));
+	await $(EDITOR).waitForExist({ reverse: true });
 }
 
 /** Open the Color list, search it for `color`, and press it. */

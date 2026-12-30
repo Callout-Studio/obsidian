@@ -2,7 +2,9 @@
  * e2e/support/notes.ts — a note open in Obsidian: what is written in it, and what
  * its callouts look like on screen. Works in Obsidian's main window.
  */
-import { browser } from "@wdio/globals";
+import { $, browser } from "@wdio/globals";
+import type { ChainablePromiseElement } from "webdriverio";
+import { Key } from "webdriverio";
 import { obsidianPage } from "wdio-obsidian-service";
 
 export type NoteView = "reading" | "live preview";
@@ -10,13 +12,22 @@ export type NoteView = "reading" | "live preview";
 export type NoteMode = NoteView | "source";
 
 /** Write `markdown` to the note at `path`, and open it. */
-export async function openNote(path: string, markdown: string, view: NoteView): Promise<void> {
+export async function openNote(path: string, markdown: string, mode: NoteMode): Promise<void> {
 	await obsidianPage.write(path, markdown);
-	await showNote(path, view);
+	await showNote(path, mode);
+}
+
+/** The view that is on screen. Obsidian keeps the other one in the page, hidden. */
+let view = "";
+
+/** The element that matches `selector` in the note on screen. */
+export function inNote(selector: string): ChainablePromiseElement {
+	return $(`.workspace-leaf.mod-active ${view}`).$(selector);
 }
 
 /** Show the note at `path` in the open tab, as `mode`. */
 export async function showNote(path: string, mode: NoteMode): Promise<void> {
+	view = mode === "reading" ? ".markdown-reading-view" : ".markdown-source-view";
 	await browser.executeObsidian(
 		async ({ app, obsidian }, notePath, shown) => {
 			const file = app.vault.getAbstractFileByPath(notePath);
@@ -35,9 +46,48 @@ export async function focusNote(): Promise<void> {
 	await browser.executeObsidian(({ app }) => app.workspace.activeEditor?.editor?.focus());
 }
 
+/** Where the cursor is, in a text that says so. */
+const CURSOR = "‸";
+let notesWritten = 0;
+
+/** Open a note with the keyboard in it. The cursor is at the `‸` of `markdown`, and a second one ends a selection. */
+export async function writeAt(markdown: string): Promise<void> {
+	const [before = "", ...rest] = markdown.split(CURSOR);
+	// A new note each time: Obsidian saves what is typed a little later, and would merge
+	// it into the next text of the same note.
+	await openNote(`Writing ${++notesWritten}.md`, before + rest.join(""), "live preview");
+	await browser.executeObsidian(
+		({ app }, from, length) => {
+			const editor = app.workspace.activeEditor!.editor!;
+			editor.setSelection(editor.offsetToPos(from), editor.offsetToPos(from + length));
+			editor.focus();
+		},
+		before.length,
+		rest.length === 2 ? rest[0]!.length : 0,
+	);
+}
+
+/** The text of the open note, with a `‸` where the cursor is, or around what is selected. */
+export async function readWriting(): Promise<string> {
+	return browser.executeObsidian(({ app }, cursor) => {
+		const editor = app.workspace.activeEditor?.editor;
+		if (!editor) return "";
+		const [from, to] = [editor.getCursor("from"), editor.getCursor("to")].map((end) => editor.posToOffset(end));
+		const text = editor.getValue();
+		const selected = from === to ? "" : text.slice(from, to) + cursor;
+		return text.slice(0, from) + cursor + selected + text.slice(to);
+	}, CURSOR);
+}
+
 /** The text of the open note, also what is not saved yet. */
 export async function readSource(): Promise<string> {
 	return browser.executeObsidian(({ app }) => app.workspace.activeEditor?.editor?.getValue() ?? "");
+}
+
+/** Take back the last change to the open note, with the keyboard. */
+export async function undo(): Promise<void> {
+	await focusNote();
+	await browser.keys([Key.Ctrl, "z"]);
 }
 
 /** How a callout is drawn. */
