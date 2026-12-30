@@ -19,13 +19,7 @@
  */
 import assert from "node:assert";
 import { describe, it } from "node:test";
-import {
-	compareText,
-	getSortedCalloutIds,
-	sortCalloutsById,
-	sortCalloutsByDisplayName,
-	sortIds,
-} from "../src/utils/sorting";
+import { compareText, getSortedCalloutIds, sortCalloutsByDisplayName, sortIds } from "../src/utils/sorting";
 import type { CalloutDefinition } from "../src/types";
 
 function def(over: Partial<CalloutDefinition> = {}): CalloutDefinition {
@@ -195,53 +189,6 @@ describe("sortCalloutsByDisplayName", () => {
 	it("handles the empty and single-item cases", () => {
 		assert.deepStrictEqual(sortCalloutsByDisplayName([]), []);
 		assert.equal(sortCalloutsByDisplayName([def()]).length, 1);
-	});
-});
-
-describe("sortCalloutsById", () => {
-	it("orders by id, not by the shown name", () => {
-		const sorted = sortCalloutsById([
-			def({ id: "zzz", displayName: "Apple" }),
-			def({ id: "aaa", displayName: "Zebra" }),
-		]);
-		assert.deepStrictEqual(
-			sorted.map((d) => d.id),
-			["aaa", "zzz"],
-		);
-	});
-
-	it("breaks an id tie on the display name", () => {
-		// Two rows can share an id only transiently (a rename in flight), but the
-		// tie-breaker is what stops the pair from swapping places on every render.
-		const sorted = sortCalloutsById([
-			def({ id: "same", displayName: "Second" }),
-			def({ id: "same", displayName: "First" }),
-		]);
-		assert.deepStrictEqual(
-			sorted.map((d) => d.displayName),
-			["First", "Second"],
-		);
-	});
-
-	it("is the mirror image of sortCalloutsByDisplayName's tie rule", () => {
-		const items = [def({ id: "b", displayName: "A" }), def({ id: "a", displayName: "B" })];
-		assert.deepStrictEqual(
-			sortCalloutsById(items).map((d) => d.id),
-			["a", "b"],
-		);
-		assert.deepStrictEqual(
-			sortCalloutsByDisplayName(items).map((d) => d.id),
-			["b", "a"],
-		);
-	});
-
-	it("does not sort the caller's array in place", () => {
-		const input = [def({ id: "b" }), def({ id: "a" })];
-		sortCalloutsById(input);
-		assert.deepStrictEqual(
-			input.map((d) => d.id),
-			["b", "a"],
-		);
 	});
 });
 

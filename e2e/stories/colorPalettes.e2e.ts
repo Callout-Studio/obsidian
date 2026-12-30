@@ -220,6 +220,8 @@ story("Saved color palettes", () => {
 		await typeInto(field("palette.name").$("input"), "Ocean");
 		await press(save());
 		assert.ok((await readNoteQuestion()).join(" ").includes("ocean"));
+		// The other answer first, and then another mind.
+		await press($$(".cs-option-box")[0]!);
 		await answerNoteQuestion("change");
 		await eventually(() => inMainWindow(() => obsidianPage.read("Colors.md")), NOTE.replace("|sea", "|ocean"));
 		await eventually(readRows, ["Ocean", "Sand"]);

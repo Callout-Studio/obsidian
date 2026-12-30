@@ -8,13 +8,15 @@ import { $, $$, browser } from "@wdio/globals";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { Key } from "webdriverio";
-import { addCalloutIn, addCallouts, ownCallout } from "../support/callouts";
+import { addCalloutIn, addCallouts, ownCallout, removeCallouts } from "../support/callouts";
 import { closeWelcome } from "../support/firstLaunch";
 import { installPlugin } from "../support/otherPlugins";
 import { inE2e } from "../support/stagePlugin";
 import { openNote, readCallouts } from "../support/notes";
 import { closeSettings, inMainWindow, leavePage, openPage, openSettings, pageNames } from "../support/settingsScreen";
 import { eventually, isPhone, press, readTexts, settled, story, text } from "../support/story";
+import { cancelCallout, readName, saveCallout } from "../support/calloutEditor";
+import { chooseByTyping } from "../support/listField";
 
 /** Under each heading, its rows. The first box has no heading, and the last is the foot. */
 const BOXES = {
@@ -112,11 +114,45 @@ story("The main page of the settings", () => {
 		await inMainWindow(() => eventually(readUnknown, "lucide-alert-triangle"));
 	});
 
+	it("keeps to the keyboard while the mouse rests where the list opens", async () => {
+		if (await isPhone()) return;
+		await browser.keys([..."a"]);
+		await settled(readChoices);
+		const second = () => $$(`${PICKER} [role=option]`)[1]!;
+		await second().moveTo();
+		await browser.keys([Key.Escape, ..."warn"]);
+		await eventually(readChoices, ["Warning", text("autocomplete.createNew", { name: "warn" })]);
+		// The second row is under the mouse now, and the mouse did not move.
+		await browser.pause(300);
+		assert.equal(await readActive(), "Warning");
+		let xOffset = 0;
+		await eventually(
+			async () => {
+				await second().moveTo({ xOffset: (xOffset = 5 - xOffset) });
+				return readActive();
+			},
+			text("autocomplete.createNew", { name: "warn" }),
+		);
+		await browser.keys(Key.Escape);
+	});
+
 	it("goes back to Note with ↺", async () => {
 		await press($(`aria/${text("settings.resetAction")}: ${text("settings.fallbackCallout")}`));
 		await eventually(readPicked, "Note");
 		await eventually(readResets, []);
 		await inMainWindow(() => eventually(readUnknown, "lucide-pencil"));
+	});
+
+	it("makes a new callout from what was looked for, and chooses it", async () => {
+		await chooseByTyping($(PICKER), "Zebra", text("autocomplete.createNew", { name: "Zebra" }));
+		assert.equal(await readName(), "Zebra");
+		await cancelCallout();
+		assert.equal(await readPicked(), "Note");
+		await chooseByTyping($(PICKER), "Zebra", text("autocomplete.createNew", { name: "Zebra" }));
+		await saveCallout();
+		await eventually(readPicked, "Zebra");
+		await inMainWindow(() => removeCallouts("zebra"));
+		await eventually(readPicked, "Note");
 	});
 
 	it("leaves the list open while a callout arrives from elsewhere", async () => {

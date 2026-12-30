@@ -1,5 +1,5 @@
 /**
- * tests/cssInjectorBackground.test.ts — `bgAlphaFor` / `bgProps` / `bgImageFor`
+ * tests/cssInjectorBackground.test.ts — `resolveBgAlpha` / `bgProps` / `bgImageFor`
  * and the `transparentBg` outline half (`transparentBorderProps`).
  *
  * The single rule this file exists to enforce:
@@ -35,6 +35,7 @@
  */
 import assert from "node:assert";
 import { describe, it } from "node:test";
+import { resolveBgAlpha } from "../src/utils/bgTintAlpha";
 import { hexToRgb } from "../src/utils/colorUtils";
 import { transparentBorderProps } from "../src/manager/css/transparentBorder";
 import { definition, harness, must, parseRules, ruleFor, valueOf } from "./support/cssInjectorHarness";
@@ -51,33 +52,29 @@ const MAX_TINT_ALPHA = 0.6;
 const PALE_LIGHT = "#eef4fa";
 const PALE_DARK = "#16202b";
 
-describe("bgAlphaFor — one alpha per mode", () => {
+describe("resolveBgAlpha — one alpha per mode", () => {
 	it("is null when the def has no background for that mode", () => {
-		const { css } = harness();
 		const def = definition({ bgColorLight: PALE_LIGHT });
-		assert.strictEqual(css.bgAlphaFor(def, "dark"), null);
+		assert.strictEqual(resolveBgAlpha(def, "dark"), null);
 	});
 
 	it("lands inside the plugin's own alpha band for a pale tint", () => {
-		const { css } = harness();
-		const alpha = css.bgAlphaFor(definition({ bgColorLight: PALE_LIGHT }), "light");
+		const alpha = resolveBgAlpha(definition({ bgColorLight: PALE_LIGHT }), "light");
 		assert.ok(alpha !== null);
 		assert.ok(alpha >= MIN_TINT_ALPHA && alpha <= MAX_TINT_ALPHA);
 	});
 
 	it("returns null when no alpha at or below the ceiling can reproduce the colour", () => {
-		const { css } = harness();
 		// Saturated red on a white page: the green channel needs alpha 1.0 to
 		// reach 0, which is past MAX_TINT_ALPHA. Null is the caller's cue to
 		// paint opaque and lose the nesting step for this one callout — the
 		// documented, deliberate fallback.
-		assert.strictEqual(css.bgAlphaFor(definition({ bgColorLight: "#ff0000" }), "light"), null);
+		assert.strictEqual(resolveBgAlpha(definition({ bgColorLight: "#ff0000" }), "light"), null);
 	});
 
 	it("makes a gradient's two stops share the alpha that clears BOTH", () => {
-		const { css } = harness();
-		const near = css.bgAlphaFor(definition({ bgColorLight: PALE_LIGHT }), "light");
-		const withFarStop = css.bgAlphaFor(
+		const near = resolveBgAlpha(definition({ bgColorLight: PALE_LIGHT }), "light");
+		const withFarStop = resolveBgAlpha(
 			definition({
 				bgColorLight: PALE_LIGHT,
 				bgGradient: {
@@ -96,11 +93,10 @@ describe("bgAlphaFor — one alpha per mode", () => {
 	});
 
 	it("returns null when only the gradient's far stop is unreachable", () => {
-		const { css } = harness();
 		// The base stop alone solves fine; the end stop does not. One shared
 		// alpha means the pair fails together rather than tilting the sweep.
 		assert.strictEqual(
-			css.bgAlphaFor(
+			resolveBgAlpha(
 				definition({
 					bgColorLight: PALE_LIGHT,
 					bgGradient: {
@@ -116,7 +112,7 @@ describe("bgAlphaFor — one alpha per mode", () => {
 	});
 });
 
-describe("bgAlphaFor — the cap on how far a nested stack may drift", () => {
+describe("resolveBgAlpha — the cap on how far a nested stack may drift", () => {
 	// The nested-callout readability investigation's own worked example:
 	// bgTintFor("#e93147", false, 0.18). Solving from the background alone needs
 	// only ~0.15, and that reverse-solves a source far more saturated than the
@@ -130,14 +126,13 @@ describe("bgAlphaFor — the cap on how far a nested stack may drift", () => {
 	const BOLD_BG = "#f5a2ac";
 
 	it("raises the alpha to the accent's own intensity", () => {
-		const { css } = harness();
 		const def = definition({
 			colorLight: ACCENT,
 			bgColorLight: DERIVED_BG,
 		});
 		// 0.18 — the amount this background really is its accent at — plus the
 		// solve's rounding headroom. Solving from the colour alone asks 0.15.
-		assert.strictEqual(css.bgAlphaFor(def, "light"), 0.19);
+		assert.strictEqual(resolveBgAlpha(def, "light"), 0.19);
 	});
 
 	it("still recomposites to the exact authored colour — the outer callout is unchanged", () => {
@@ -163,14 +158,12 @@ describe("bgAlphaFor — the cap on how far a nested stack may drift", () => {
 	});
 
 	it("scales with how bold the background really is", () => {
-		const { css } = harness();
-		const alpha = css.bgAlphaFor(definition({ colorLight: ACCENT, bgColorLight: BOLD_BG }), "light");
+		const alpha = resolveBgAlpha(definition({ colorLight: ACCENT, bgColorLight: BOLD_BG }), "light");
 		// The same accent at 45% rather than 18%, and the cap tracks it.
 		assert.strictEqual(alpha, 0.47);
 	});
 
 	it("anchors a gradient's far stop against its own textToColor", () => {
-		const { css } = harness();
 		// The BASE stop here is mild — its own cap sits well under its bare
 		// minTintAlpha, so without a `textToColor*` the pair lands on the FAR
 		// stop's own minimum. That stop is bold enough that its OWN accent asks
@@ -185,8 +178,8 @@ describe("bgAlphaFor — the cap on how far a nested stack may drift", () => {
 				toColorDark: BOLD_BG,
 			},
 		};
-		const withoutOwnAnchor = css.bgAlphaFor(definition(base), "light");
-		const withOwnAnchor = css.bgAlphaFor(
+		const withoutOwnAnchor = resolveBgAlpha(definition(base), "light");
+		const withOwnAnchor = resolveBgAlpha(
 			definition({
 				...base,
 				bgGradient: { ...base.bgGradient, textToColorLight: ACCENT },
@@ -198,13 +191,12 @@ describe("bgAlphaFor — the cap on how far a nested stack may drift", () => {
 	});
 
 	it("leaves a far stop with no textToColor of its own uncapped", () => {
-		const { css } = harness();
 		// A far stop is deliberately a DIFFERENT hue from the primary accent (the
 		// palette editor's suggested default rotates it — see `rotateHue`), so
 		// the primary accent says nothing about how intense that stop may be.
 		// These colours are chosen so the difference shows: capping this far stop
 		// against this primary accent would ask 0.55.
-		const alpha = css.bgAlphaFor(
+		const alpha = resolveBgAlpha(
 			definition({
 				colorLight: "#5a7d9a",
 				bgColorLight: PALE_LIGHT,
@@ -220,7 +212,6 @@ describe("bgAlphaFor — the cap on how far a nested stack may drift", () => {
 	});
 
 	it("leaves the colour's own minimum standing where the cap asks for less", () => {
-		const { css } = harness();
 		// The accent sits well ABOVE the dark backdrop on every channel and the
 		// background well below it — a pairing reachable through the palette
 		// editor's advanced per-channel mode, where the background is nobody's
@@ -230,11 +221,10 @@ describe("bgAlphaFor — the cap on how far a nested stack may drift", () => {
 			colorDark: "#ff8a65",
 			bgColorDark: "#141414",
 		});
-		assert.strictEqual(css.bgAlphaFor(def, "dark"), 0.3);
+		assert.strictEqual(resolveBgAlpha(def, "dark"), 0.3);
 	});
 
 	it("drops a cap it cannot meet rather than paint the callout opaque", () => {
-		const { css } = harness();
 		// `#cccccc` really is `#bbbbbb` at 75%, so the accent cap is
 		// arithmetically right and unreachable — 0.75 is past MAX_TINT_ALPHA.
 		// Handed to the solve as if it were a constraint it returns null, which
@@ -245,7 +235,7 @@ describe("bgAlphaFor — the cap on how far a nested stack may drift", () => {
 			colorLight: "#bbbbbb",
 			bgColorLight: "#cccccc",
 		});
-		assert.strictEqual(css.bgAlphaFor(def, "light"), 0.21);
+		assert.strictEqual(resolveBgAlpha(def, "light"), 0.21);
 	});
 
 	it("emits no alpha at all for a background that is not a hex", () => {
@@ -255,7 +245,7 @@ describe("bgAlphaFor — the cap on how far a nested stack may drift", () => {
 		// pass the value through untouched. Solving it would emit
 		// `color-mix(in oklch, #NaNNaNNaN …)`, which the parser drops.
 		const def = definition({ bgColorLight: "transparent" });
-		assert.strictEqual(css.bgAlphaFor(def, "light"), null);
+		assert.strictEqual(resolveBgAlpha(def, "light"), null);
 		assert.deepStrictEqual(css.bgProps(def, "light"), ["  background-color: transparent;"]);
 	});
 });

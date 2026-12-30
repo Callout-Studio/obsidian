@@ -230,18 +230,3 @@ describe("the rename as the editor performs it", () => {
 		assert.strictEqual(registry.settings.fallbackCalloutId, "note");
 	});
 });
-
-describe("hasCommandFor — a command is a claim on a callout", () => {
-	it("reports the callout a command names, and follows it through a rename", () => {
-		// Discovery's prune pass skips ids a command references, the same way it
-		// skips a customized row — so this answer has to move with the rename.
-		const { registry, manager } = harness([command()]);
-		registry.add(def({ id: "old" }));
-		assert.strictEqual(manager.hasCommandFor("old"), true);
-
-		rename(registry, manager, "old", def({ id: "new" }));
-
-		assert.strictEqual(manager.hasCommandFor("old"), false);
-		assert.strictEqual(manager.hasCommandFor("new"), true);
-	});
-});

@@ -22,7 +22,6 @@ import { convertPortableCallouts } from "../src/utils/portableCallouts";
 import {
 	convertCalloutsToPlainTextInVault,
 	countCalloutUsages,
-	countCalloutUsagesMap,
 	countMetadataWordUsages,
 	normalizeFoldMarkersInVault,
 	replaceCalloutIdsInVault,
@@ -78,7 +77,6 @@ describe("a callout inside a formula is not counted", () => {
 			assert.equal(scanCalloutOccurrences("note.md", source).length, count, name);
 			assert.equal((await scanCalloutOccurrencesAsync("note.md", source, () => true))?.length, count, name);
 			assert.equal((await countCalloutUsages(app, ["fake", "real"])).totalCount, count, name);
-			assert.equal((await countCalloutUsagesMap(app, ["fake"])).get("fake")?.totalCount ?? 0, 0, name);
 			const stats = await scanIdNoteStats(app, ["fake", "real"]);
 			assert.equal(stats.get("fake")?.uses.count ?? 0, 0, name);
 			assert.equal(stats.get("real")?.uses.count ?? 0, count, name);

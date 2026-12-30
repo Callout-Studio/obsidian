@@ -25,6 +25,7 @@ import {
 	readBox,
 	readPageTitle,
 	rowCalled,
+	pressBoxReset,
 } from "../support/settingsScreen";
 import { eventually, eventuallyEach, press, story, text } from "../support/story";
 
@@ -250,6 +251,12 @@ story(
 			await openSettings();
 			await openPage(text("menuCustomize.title"));
 			await press(box(HIDDEN).$(rowCalled(SETTINGS_ROW)));
+			await eventually(() => readBox(MENU), [CREATE_OR_EDIT, SETTINGS_ROW]);
+			await eventually(() => readBox(HIDDEN), []);
+
+			await pressInBox(MENU, CREATE_OR_EDIT, "Delete");
+			await eventually(() => readBox(MENU), [SETTINGS_ROW]);
+			await pressBoxReset(MENU);
 			await eventually(() => readBox(MENU), [CREATE_OR_EDIT, SETTINGS_ROW]);
 			await eventually(() => readBox(HIDDEN), []);
 		});

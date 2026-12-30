@@ -105,7 +105,7 @@ function darkerThanPage(hex: string): boolean {
  * to sweep from.
  *
  * Both stops go through the same tint solve as the flat color above, at the
- * one shared alpha from `bgAlphaFor`. They have to: an opaque gradient
+ * one shared alpha from `resolveBgAlpha`. They have to: an opaque gradient
  * painted over a translucent `background-color` would put the opaque layer
  * back on top and re-hide the backdrop the tint just exposed.
  */

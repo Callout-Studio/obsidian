@@ -35,8 +35,11 @@ import {
 	readBox,
 	readPageTitle,
 	searchAllSettings,
+	MAIN_PAGE,
+	showOpenedSettings,
 } from "../support/settingsScreen";
 import { eventually, eventuallyEach, isPhone, press, readTexts, story, text } from "../support/story";
+import { cancelCallout, typeName } from "../support/calloutEditor";
 
 const MINE = text("commandBuilder.yourCommands");
 const BUILT_IN = text("commandBuilder.builtIn");
@@ -238,5 +241,15 @@ story("The built-in commands", () => {
 		await closeSettings();
 		await writeAt("text‸");
 		assert.equal((await readPalette("Callout Studio")).includes(WRAP), true);
+	});
+
+	it("opens the settings, and the window of a new callout", async () => {
+		await runFromPalette(text("cmd.openSettings"));
+		await showOpenedSettings();
+		await eventually(readPageTitle, MAIN_PAGE);
+		await closeSettings();
+		await runFromPalette(text("cmd.createCallout"));
+		await typeName("From the palette");
+		await cancelCallout();
 	});
 });

@@ -18,6 +18,7 @@ import {
 	openSettings,
 	pageNames,
 	pressRowButton,
+	showOpenedSettings,
 } from "../support/settingsScreen";
 import { eventually, isPhone, press, readTexts, story, text } from "../support/story";
 
@@ -160,7 +161,9 @@ story(
 			await addCallouts(ownCallout("never", "Never"));
 			await browser.pause(1500);
 			assert.equal(await readConfigFile(DATA_FILE), newer);
-			await openSettings();
+			// What says so outside of the settings leads there.
+			await press($(".cs-paused-status, .notice-cta"));
+			await showOpenedSettings();
 			await $(BANNER).waitForDisplayed();
 			await eventually(says, true);
 		});
