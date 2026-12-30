@@ -194,10 +194,6 @@ export function resolveTargetEditor(app: App): TargetEditorResult {
  * that now hosts something else still holds a perfectly usable — and completely
  * wrong — `Editor`.
  */
-export function isTargetStillValid(app: App, target: TargetEditor): boolean {
-	return hasTargetIdentity(app, target) && target.view.getMode() === "source";
-}
-
 function hasTargetIdentity(app: App, { view, editor, file }: TargetEditor): boolean {
 	try {
 		return (
