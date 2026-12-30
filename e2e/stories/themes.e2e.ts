@@ -180,6 +180,16 @@ story("A theme that styles callouts", () => {
 		await writeAt("‸");
 		await browser.keys([..."> [!recipe|wid"]);
 		await eventually(async () => (await readDrawn(".suggestion-item"))[0]?.startsWith("wide"), true);
+		// The groups are told apart, and the row that is lit says how it goes with the rest.
+		const readNote = (): Promise<string> => readTexts(".cs-meta-suggestion-footer").then((lines) => lines.join());
+		await writeAt("‸");
+		await browser.keys([..."> [!recipe|"]);
+		await eventually(() => readTexts(".cs-meta-suggestion-heading"), [text("metadataSuggest.colors"), THEME]);
+		await browser.keys([..."pink wid"]);
+		await eventually(readNote, `${THEME} · ${text("metadataSuggest.needsSpace")}`);
+		await writeAt("> [!recipe|pink ‸]");
+		await browser.keys([..."purpl"]);
+		await eventually(readNote, text("metadataSuggest.replaces", { word: "pink" }));
 	});
 
 	it("does not offer them once that is switched off, and does not call their names free either", async () => {

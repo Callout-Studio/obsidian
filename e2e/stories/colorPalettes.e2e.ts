@@ -2,7 +2,7 @@
  * e2e/stories/colorPalettes.e2e.ts — the colors the user saves: made, used by a callout
  * and by a word after `|`, changed, renamed and deleted, with a note open all along.
  */
-import { $, browser } from "@wdio/globals";
+import { $, $$, browser } from "@wdio/globals";
 import assert from "node:assert/strict";
 import { Key } from "webdriverio";
 import type { ChainablePromiseElement } from "webdriverio";
@@ -110,8 +110,9 @@ story("Saved color palettes", () => {
 	it("draws a gradient, and nothing at all, behind a callout", async () => {
 		await pressEditPalette("Sea");
 		await chooseFromField(field("palette.bgStyle"), text("palette.bgGradient"));
+		await press($("aria/135°"));
 		await saveCompletely();
-		await eventually(async () => (await readLook("recipe")).image.includes("linear-gradient"), true);
+		await eventually(async () => (await readLook("recipe")).image.includes("linear-gradient(135deg"), true);
 		await pressEditPalette("Sea");
 		await chooseFromField(field("palette.bgStyle"), text("palette.bgTransparent"));
 		await saveCompletely();
@@ -129,6 +130,37 @@ story("Saved color palettes", () => {
 		await eventually(isDark, true);
 		await press($(`${EDITOR}//button[normalize-space()="${text("editor.cancel")}"]`));
 		await eventually(isDark, false);
+	});
+
+	it("has colors of its own for light and for dark, and says when the text is hard to read", async () => {
+		const readWarnings = (): Promise<string[]> => readTexts(".cs-palette-contrast-line");
+		const pressAria = (name: string): Promise<void> => press($(`${EDITOR}//*[@aria-label="${text(name)}"]`));
+		await pressEditPalette("Sea");
+		await chooseFromField(field("palette.bgStyle"), text("palette.bgSolid"));
+		await pressAria("palette.colorViewAdvanced");
+		await setColor("palette.accentColor", "#003355");
+		await setColor("palette.backgroundColorChannel", "#ddeeff");
+		await eventually(readWarnings, []);
+		await setColor("palette.textColorChannel", "#ccddee");
+		await eventually(readWarnings, [text("editor.contrastWarning")]);
+		assert.equal((await $$(".cs-contrast-badge:not(.cs-hidden)").getElements()).length, 1);
+		await setColor("palette.textColorChannel", "#112233");
+		await eventually(readWarnings, []);
+		await pressAria("palette.showDarkMode");
+		await setColor("palette.accentColor", "#99ccff");
+		await saveCompletely();
+		await eventually(() => colorOf("recipe"), "rgb(0, 51, 85)");
+		const light = await readLook("recipe");
+		await inMainWindow(() => browser.execute(() => document.body.classList.replace("theme-light", "theme-dark")));
+		await eventually(() => colorOf("recipe"), "rgb(153, 204, 255)");
+		assert.notEqual((await readLook("recipe")).back, light.back);
+		await inMainWindow(() => browser.execute(() => document.body.classList.replace("theme-dark", "theme-light")));
+		// One base color again, as before.
+		await pressEditPalette("Sea");
+		await pressAria("palette.colorViewSimple");
+		await setColor("palette.baseColor", "#884400");
+		await saveCompletely();
+		await eventually(() => colorOf("recipe"), "rgb(136, 68, 0)");
 	});
 
 	it("is not saved under a name or with colors that are taken", async () => {
