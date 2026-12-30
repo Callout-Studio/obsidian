@@ -6,7 +6,6 @@ import { scanCalloutOccurrencesAsync, yieldOccurrenceScan } from "./scanCalloutO
 import type {
 	CalloutOccurrence,
 	CalloutOccurrenceQuery,
-	OccurrenceIndexSnapshot,
 	OccurrenceIndexStatus,
 	OccurrenceScanFailure,
 } from "./occurrenceTypes";
@@ -50,17 +49,6 @@ export class CalloutOccurrenceIndex {
 
 	get scannedFileCount(): number {
 		return this.records.size;
-	}
-
-	getSnapshot(): OccurrenceIndexSnapshot {
-		return {
-			status: this.status,
-			revision: this.revision,
-			dataRevision: this.dataRevision,
-			failures: this.failures,
-			markdownFileCount: this.markdownFileCount,
-			scannedFileCount: this.scannedFileCount,
-		};
 	}
 
 	query(ids?: readonly string[], role?: CalloutRenderRole): CalloutOccurrenceQuery {

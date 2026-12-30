@@ -22,7 +22,7 @@
  * background nudged three levels by hand).
  *
  * `resolveBgAlpha`'s def-shaped behaviour — gradients, the two modes, the
- * `transparentBg` interaction — is exercised through `css.bgAlphaFor` in
+ * `transparentBg` interaction — is exercised in
  * tests/cssInjectorBackground.test.ts, where the rest of the injector's use of it
  * lives.
  */

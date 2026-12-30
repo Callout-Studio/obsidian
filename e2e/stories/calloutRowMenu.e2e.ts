@@ -14,7 +14,7 @@ import { closeWelcome } from "../support/firstLaunch";
 import { chooseByTyping } from "../support/listField";
 import { closeMenu } from "../support/menu";
 import { openNote, readCallouts } from "../support/notes";
-import { noticeIsShown, noticeSays, undoFromNotice } from "../support/notices";
+import { noticeIsShown, noticeSays, undoFromNotice, dismissNotices } from "../support/notices";
 import { answerQuestion } from "../support/questions";
 import {
 	chooseFromRowMenu,
@@ -115,7 +115,12 @@ story("The menu of a callout's row", () => {
 		const says = text("notice.fallbackStyleApplied", { name: "Recipe" });
 		await noticeIsShown(says);
 		await eventually(() => readColors("recipe"), await readColors("nobody"));
-		await undoFromNotice(says);
+		if (await isPhone()) await undoFromNotice(says);
+		else {
+			await browser.execute((undo: HTMLElement) => undo.focus(), await $(".notice .notice-cta"));
+			await browser.keys(Key.Enter);
+			await dismissNotices();
+		}
 		await eventually(() => readColors("recipe"), own);
 		await eventually(() => inMainWindow(readSavedCallouts), before);
 	});

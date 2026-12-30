@@ -103,6 +103,26 @@ story("Quick insert", () => {
 		await eventually(async () => (await readSource()).split("\n")[0], asMarkdown(second!));
 	});
 
+	it("walks through the list with the arrows also under a mouse that rests on it", async () => {
+		if (await isPhone()) return;
+		await writeAt("‸");
+		await openQuickInsert();
+		const readActive = (): Promise<number> =>
+			browser.execute(
+				(rows) => Array.from(document.querySelectorAll(rows)).findIndex((row) => row.matches(".is-active")),
+				ROW,
+			);
+		await $$(ROW)[1]!.moveTo();
+		await eventually(readActive, 1);
+		// Far enough for the list to move under the mouse.
+		for (let row = 2; row < 12; row++) {
+			await browser.keys(Key.ArrowDown);
+			await browser.pause(50);
+			assert.equal(await readActive(), row);
+		}
+		await closeQuickInsert();
+	});
+
 	it("puts what is at the cursor in the callout, and one Undo takes it back", async () => {
 		await eventuallyEach(INSERT, async (row) => {
 			await writeAt(row);

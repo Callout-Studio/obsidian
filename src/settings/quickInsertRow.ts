@@ -94,7 +94,7 @@ export function renderQuickInsertRow(
 
 	// The pointer and the keyboard share one highlight rather than showing two
 	// at once.
-	row.addEventListener("mouseenter", () => handlers.onHover(row));
+	for (const type of ["mouseenter", "mousemove"]) row.addEventListener(type, () => handlers.onHover(row));
 	row.addEventListener("mouseleave", () => handlers.onHover(null));
 	return row;
 }

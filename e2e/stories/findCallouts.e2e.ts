@@ -314,6 +314,16 @@ story("Find callouts", () => {
 		await note.$(".cs-sidebar-matches").waitForDisplayed();
 	});
 
+	it("folds a note with Enter, and out again with Space", async () => {
+		const fold = $(`${TAB} .cs-sidebar-file[data-path="Trip.md"] .cs-sidebar-fold`);
+		const isOpen = (): Promise<string | null> => fold.getAttribute("aria-expanded");
+		await browser.execute((arrow: HTMLElement) => arrow.focus(), await fold);
+		await browser.keys(Key.Enter);
+		await eventually(isOpen, "false");
+		await browser.keys(Key.Space);
+		await eventually(isOpen, "true");
+	});
+
 	it("draws a very long list as it is scrolled", async () => {
 		for (const n of [1, 2, 3]) await obsidianPage.write(`Many ${n}.md`, "> [!recipe] One\n\n".repeat(150));
 		await eventually(

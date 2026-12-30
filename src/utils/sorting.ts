@@ -2,7 +2,7 @@
  * utils/sorting.ts — Locale-aware sorting helpers for callout lists.
  *
  * Exports comparators and sort functions (sortCalloutsByDisplayName,
- * sortCalloutsById, getSortedCalloutIds) that use Intl.Collator with a
+ * getSortedCalloutIds) that use Intl.Collator with a
  * locale chain fallback. Used by CalloutRegistry (initial sort on load), the
  * settings' callout lists (display order), and AutoComplete (suggestion order).
  */
@@ -84,14 +84,6 @@ export const sortCalloutsByDisplayName = (callouts: CalloutDefinition[], locale?
 		const byName = compareText(a.displayName, b.displayName, locale);
 		if (byName !== 0) return byName;
 		return compareText(a.id, b.id, locale);
-	});
-};
-
-export const sortCalloutsById = (callouts: CalloutDefinition[], locale?: string): CalloutDefinition[] => {
-	return [...callouts].sort((a, b) => {
-		const byId = compareText(a.id, b.id, locale);
-		if (byId !== 0) return byId;
-		return compareText(a.displayName, b.displayName, locale);
 	});
 };
 

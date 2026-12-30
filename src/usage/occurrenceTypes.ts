@@ -31,12 +31,3 @@ export interface OccurrenceScanFailure {
 	readonly path: string;
 	readonly message: string;
 }
-
-export interface OccurrenceIndexSnapshot {
-	readonly status: OccurrenceIndexStatus;
-	readonly revision: number;
-	readonly dataRevision: number;
-	readonly failures: readonly OccurrenceScanFailure[];
-	readonly markdownFileCount: number;
-	readonly scannedFileCount: number;
-}

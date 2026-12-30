@@ -11,7 +11,7 @@ import { Key } from "webdriverio";
 import { addCallouts, ownCallout } from "../support/callouts";
 import { pressEditCallout } from "../support/calloutEditor";
 import { closeWelcome } from "../support/firstLaunch";
-import { chooseLibrary, openIconPicker, readIcons, readLibraries, searchIcons } from "../support/iconPicker";
+import { chooseLibrary, openIconPicker, readIcons, readLibraries, searchIcons, pressIcon } from "../support/iconPicker";
 import { pressMenuItem } from "../support/menu";
 import { openPage, openSettings } from "../support/settingsScreen";
 import { eventually, isPhone, press, readTexts, story, text } from "../support/story";
@@ -83,6 +83,19 @@ story("Pick an icon", () => {
 		await eventually(readLibrary, ALL);
 	});
 
+	it("goes to a library by its first letter", async () => {
+		const typeInField = async (letter: string, library: string): Promise<void> => {
+			// On a computer the search takes the keyboard once the icons are there.
+			await eventually(async () => (await readFocus()).includes("search-input"), !(await isPhone()));
+			await browser.execute((field: HTMLElement) => field.focus(), await $(LIBRARY));
+			await browser.keys(letter);
+			await browser.keys(Key.Enter);
+			await eventually(readLibrary, library);
+		};
+		await typeInField("m", name("material"));
+		await typeInField("a", ALL);
+	});
+
 	it("searches every library at once, in their order, and folds one away", async () => {
 		await searchIcons("star");
 		await eventually(readGroups, ["lucide", "material", "emoji"].map(name));
@@ -144,5 +157,14 @@ story("Pick an icon", () => {
 		await eventually(readLibrary, ALL);
 		await searchIcons("star");
 		await eventually(readGroups, [name("material")]);
+	});
+
+	it("leaves the icon as it was after Cancel", async () => {
+		await searchIcons("pets");
+		await pressIcon("pets — " + name("material"));
+		await press($(PICKER).$(`button=${text("iconPicker.cancel")}`));
+		await $(PICKER).waitForExist({ reverse: true });
+		await openIconPicker();
+		await eventually(readChosen, emoji("pushpin"));
 	});
 });

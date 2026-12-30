@@ -75,11 +75,6 @@ export class CustomCommandManager {
 		return this.plugin.settings.customCommands;
 	}
 
-	/** Whether any command depends on this callout. */
-	hasCommandFor(calloutId: string): boolean {
-		return this.plugin.settings.customCommands.some((command) => command.calloutId === calloutId);
-	}
-
 	async add(draft: CustomCommandDraft): Promise<CustomCommand> {
 		const command: CustomCommand = { id: generateCommandId(), ...draft };
 		this.plugin.settings.customCommands.push(command);

@@ -14,7 +14,7 @@ import { openNote } from "../support/notes";
 import { runFromPalette } from "../support/palette";
 import { answerQuestion } from "../support/questions";
 import { chooseFromField } from "../support/listField";
-import { closeSettings, openSettings, readInRow, showOpenedSettings } from "../support/settingsScreen";
+import { closeSettings, openSettings, readInRow, showOpenedSettings, rowCalled } from "../support/settingsScreen";
 import { eventually, press, readTexts, story, text } from "../support/story";
 
 const VIEW = ".workspace-leaf-content[data-type=callout-studio-publish-to-web]";
@@ -54,7 +54,9 @@ story(
 			await closeWelcome();
 			await addCallouts(ownCallout("recipe", "Recipe"));
 			await openNote("Site.md", "Words", "live preview");
-			await runFromPalette(text("web.command"));
+			await openSettings();
+			await press($(rowCalled(text("web.title")).replace(".//", "//")).$(`button=${text("web.setUp")}`));
+			await browser.switchToWindow((await browser.getWindowHandles())[0]!);
 			await eventually(
 				async () => (await readTexts(`${VIEW} .cs-web-choice-name`)).sort(),
 				["web.serviceGarden", "web.servicePublish", "web.serviceQuartz"].map((name) => text(name)).sort(),

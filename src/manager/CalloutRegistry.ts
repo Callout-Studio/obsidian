@@ -1643,10 +1643,6 @@ export class CalloutRegistry {
 		this.iconSvgCache = [];
 	}
 
-	getIconSvgCacheSize(): number {
-		return this.iconSvgCache.reduce((acc, e) => acc + new Blob([e.svg]).size, 0);
-	}
-
 	resetAll(): void {
 		// A reset is the user saying "none of this is mine" — which goes for
 		// another build's fields as much as for their own callouts.

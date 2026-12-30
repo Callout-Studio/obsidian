@@ -17,6 +17,7 @@ import {
 	readOfferedFile,
 	writeConfigFile,
 	type SavedFile,
+	dropFile,
 } from "../support/files";
 import { closeWelcome } from "../support/firstLaunch";
 import { dismissNotices, noticeSays } from "../support/notices";
@@ -291,11 +292,15 @@ story("Taking callouts out of a vault and into one", () => {
 
 	it("imports from Admonition: a file, and what is in the vault", async () => {
 		await openImport("import.sourceAdmonition");
-		await pickFile(
+		await pickFile("wrong.json", JSON.stringify([{ type: "wrong", title: "Wrong", color: "1, 2, 3" }]));
+		await noticeSays(text("import.fileUploaded", { name: "wrong.json" }));
+		// Another file in place of it, dropped this time.
+		await dropFile(
+			$(".callout-studio-adm-import-modal .cs-option-box-desc"),
 			"admonitions.json",
 			JSON.stringify([{ type: "from-file", title: "From a file", color: "1, 2, 3" }]),
 		);
-		await noticeSays(text("import.fileUploaded", { name: "admonitions.json" }));
+		await noticeSays(text("import.fileReplaced", { name: "admonitions.json" }));
 		await press($(".callout-studio-adm-import-modal .mod-cta"));
 		await noticeSays(text("notice.importedAdmonition", { created: "1", updated: "0" }));
 		await writeConfigFile(

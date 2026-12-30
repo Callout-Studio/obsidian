@@ -164,39 +164,6 @@ export async function countCalloutUsages(app: App, ids: string[]): Promise<{ fil
 }
 
 /**
- * Count how many markdown files reference each of the given callout IDs in a
- * single vault pass. Returns a Map keyed by {@link calloutIdentity}. Zero-usage
- * IDs are still present with `{ fileCount: 0, totalCount: 0 }`. Incomplete scans reject.
- */
-export async function countCalloutUsagesMap(
-	app: App,
-	ids: string[],
-): Promise<Map<string, { fileCount: number; totalCount: number }>> {
-	const result = new Map<string, { fileCount: number; totalCount: number }>();
-	for (const id of ids) {
-		result.set(calloutIdentity(id), { fileCount: 0, totalCount: 0 });
-	}
-	if (ids.length === 0) return result;
-
-	await scanVaultFiles(app, async (file) => {
-		const content = await app.vault.cachedRead(file);
-		const seenInFile = new Set<string>();
-		forEachCalloutToken(content, (rawId) => {
-			const id = calloutIdentity(rawId);
-			if (!id) return;
-			const entry = result.get(id);
-			if (!entry) return;
-			entry.totalCount++;
-			seenInFile.add(id);
-		});
-		for (const id of seenInFile) {
-			result.get(id)!.fileCount++;
-		}
-	});
-	return result;
-}
-
-/**
  * Convert every usage of `ids` in the vault into plain text, per render role:
  *
  * - regular  `> [!id] Title` → the block is unwrapped: the header keeps only its

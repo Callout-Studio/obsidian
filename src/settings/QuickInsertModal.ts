@@ -58,6 +58,7 @@ import { SearchMascot } from "../ui/mascot/mascotPlaces";
 import { canLoadOnScroll, LOAD_MORE_SENTINEL, LoadOnScroll } from "../ui/loadOnScroll";
 import type { SettingsTabPlugin } from "./sections/types";
 import { showNotice } from "../ui/mascot/mascotNotices";
+import { RestingPointer } from "../ui/restingPointer";
 
 /**
  * Rows drawn at a time. A little more than a window shows, so the first page
@@ -103,6 +104,7 @@ export class QuickInsertModal extends Modal {
 	private rows: { def: CalloutDefinition; el: HTMLElement }[] = [];
 	private activeIndex = -1;
 	private pointerActive = false;
+	private pointer: RestingPointer | null = null;
 	private previews: QuickInsertPreviews | null = null;
 	private cssChangeRef!: EventRef;
 	private readonly onRegistryChange = (): void => this.queueRefresh();
@@ -139,6 +141,7 @@ export class QuickInsertModal extends Modal {
 		}
 
 		this.listEl = contentEl.createDiv({ cls: "callout-studio-callout-list" });
+		this.pointer = new RestingPointer(this.listEl);
 		this.previews = new QuickInsertPreviews(this.plugin.app, () => this.fillPreviews());
 		this.renderList();
 
@@ -223,6 +226,7 @@ export class QuickInsertModal extends Modal {
 			return;
 		}
 		this.activeIndex = index;
+		if (!pointer) this.pointer?.rest();
 		const row = this.rows[index];
 		row?.el.addClass("is-active");
 		if (!pointer) row?.el.scrollIntoView({ block: "nearest" });
@@ -279,6 +283,7 @@ export class QuickInsertModal extends Modal {
 			this.filter,
 		);
 		listEl.empty();
+		this.pointer?.rest();
 		this.rows = [];
 		this.activeIndex = -1;
 		this.pointerActive = false;
@@ -342,7 +347,7 @@ export class QuickInsertModal extends Modal {
 				onEdit: (target) => void this.edit(target),
 				onInsert: (target) => this.insert(target, matchedId),
 				onHover: (rowEl) => {
-					if (rowEl || this.pointerActive) {
+					if (rowEl ? this.pointer?.moved : this.pointerActive) {
 						this.setActive(
 							this.rows.findIndex((r) => r.el === rowEl),
 							true,

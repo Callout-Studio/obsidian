@@ -170,12 +170,6 @@ export class SelectDropdown {
 		return this.setOptions([...others, { value, label, icon }]);
 	}
 
-	/** Add several options at once, from `{ value: label }`. */
-	addOptions(options: Readonly<Record<string, string>>): this {
-		for (const [value, label] of Object.entries(options)) this.addOption(value, label);
-		return this;
-	}
-
 	/**
 	 * Replace every option. The current value is kept when it is still among
 	 * them; otherwise the first option becomes the value. Neither case calls

@@ -82,6 +82,22 @@ story("Another language", () => {
 		await eventually(readDrawing, DRAWN);
 	});
 
+	it("changes a sidebar that is open", async () => {
+		if (await isPhone()) return;
+		const readPanel = (): Promise<string[]> => readTexts("[data-type=callout-studio-publish-to-web] button");
+		const garden = (words: Words): string => words["web.serviceGarden"]!;
+		await runFromPalette(hebrew["web.command"]!);
+		await eventually(async () => (await readPanel()).join().includes(garden(hebrew)), true);
+		await openSettings();
+		await chooseLanguage("English");
+		await inMainWindow(() =>
+			eventually(async () => (await readPanel()).join().includes(text("web.serviceGarden")), true),
+		);
+		await chooseLanguage("עברית");
+		await inMainWindow(() => eventually(async () => (await readPanel()).join().includes(garden(hebrew)), true));
+		await closeSettings();
+	});
+
 	it("is still there after a restart, and goes back to English", async () => {
 		await browser.reloadObsidian();
 		await openSettings();

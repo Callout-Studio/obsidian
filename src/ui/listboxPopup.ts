@@ -26,6 +26,7 @@ import { wirePopupEvents } from "./listboxPopupEvents";
 import { captureMenuEscape } from "./menuEscape";
 import type { ListboxPopupOptions } from "./listboxPopupTypes";
 import { clearListboxMenuHeightCap, syncListboxMenuHeightCap } from "./listboxPopupLayout";
+import { RestingPointer } from "./restingPointer";
 
 /**
  * Interpolated on purpose: the style ratchet scans literals for class-shaped
@@ -56,6 +57,7 @@ export class ListboxPopup<T> {
 	/** Into `items`, or -1 for "nothing highlighted". */
 	private activeIndex = -1;
 	private pointerActive = false;
+	private readonly pointer: RestingPointer;
 	/** Index in `rowEls` of the "create it" row, when one is drawn. */
 	private createRowIndex: number | null = null;
 	private open = false;
@@ -84,6 +86,7 @@ export class ListboxPopup<T> {
 		this.popupEl = parts.popup;
 		this.inputEl = parts.input;
 		this.menuEl = parts.menu;
+		this.pointer = new RestingPointer(this.menuEl);
 
 		if (!this.inputEl) this.el.addClass("is-select-only");
 		this.wireEvents();
@@ -220,6 +223,7 @@ export class ListboxPopup<T> {
 	/** Redraw for `query`: the search box's text, unless `openMenu` forces `""`. */
 	private rebuild(query = this.inputEl?.value ?? ""): void {
 		this.activeIndex = -1;
+		this.pointer.rest();
 		this.items = this.options.itemsFor(query);
 		const selectedKey = this.selected ? this.options.keyOf(this.selected) : undefined;
 
@@ -288,6 +292,7 @@ export class ListboxPopup<T> {
 		if (this.pointerActive) this.setActive(-1);
 	}
 	private restorePointerHighlight(index: number): void {
+		if (!this.pointer.moved) return;
 		if (!this.pointerActive || this.activeIndex !== index) this.setActive(index, { pointer: true });
 	}
 	private setActive(index: number, opts?: { preview?: boolean; pointer?: boolean }): void {
@@ -355,8 +360,10 @@ export class ListboxPopup<T> {
 			clearPointerHighlight: () => this.clearPointerHighlight(),
 			activeIndex: () => this.activeIndex,
 			labels: () => this.items.map((item) => this.options.labelOf(item)),
-			moveActive: (delta) =>
-				this.setActive(Math.max(0, Math.min(this.activeIndex + delta, this.rowEls.length - 1))),
+			moveActive: (delta) => {
+				this.pointer.rest();
+				this.setActive(Math.max(0, Math.min(this.activeIndex + delta, this.rowEls.length - 1)));
+			},
 			commitActive: () => this.commit(this.activeIndex),
 		});
 	}

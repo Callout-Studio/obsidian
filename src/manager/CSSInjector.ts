@@ -24,7 +24,6 @@ import { createIconResolver } from "../icons/resolver";
 import type { IconResolver } from "../icons/types";
 import { bgGradientCss, DEFAULT_TEXT_COLOR_DARK, DEFAULT_TEXT_COLOR_LIGHT } from "../utils/colorUtils";
 import { accentDeclarations, ownAccentDeclarations, needsDarkBlock } from "./accentDeclarations";
-import { resolveBgAlpha } from "../utils/bgTintAlpha";
 import { OBSIDIAN_CALLOUT_VAR, RESERVED_DEMO_IDS } from "../constants";
 import { applyTitleGradient, clearGradientChars } from "../reading/gradientTitleText";
 import {
@@ -694,17 +693,6 @@ export class CSSInjector {
 			this.studioWeights.dialect(),
 			mode,
 		);
-	}
-
-	/**
-	 * The alpha this def's background is painted at in one mode, or null when it
-	 * is painted opaque — see `resolveBgAlpha` (utils/bgTintAlpha.ts), which owns
-	 * the solve and the cap that keeps a nested stack inside this callout's own
-	 * accent. Its own module per `tests/repoSourceRules.test.ts`, this file being
-	 * one of the oversized ones that ratchet asks to shrink rather than grow.
-	 */
-	private bgAlphaFor(def: CalloutDefinition, mode: "light" | "dark"): number | null {
-		return resolveBgAlpha(def, mode);
 	}
 
 	/**
