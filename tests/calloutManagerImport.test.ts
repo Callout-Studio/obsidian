@@ -253,3 +253,23 @@ describe("planCalloutManagerImport — reports match applied work", () => {
 		assert.equal(issues[0]?.messageKey, "import.err.idBadChar");
 	});
 });
+
+describe("parseCalloutManagerExport — quoted text is only text", () => {
+	for (const [name, css] of [
+		["a comment sign", '.callout[data-callout="x"] { content: "it\'s /* no comment"; --callout-color: 1, 2, 3; }'],
+		[
+			"a semicolon and another quote",
+			'.callout[data-callout="x"] { content: "a\'; --callout-color: 9, 9, 9; b"; --callout-color: 1, 2, 3 }',
+		],
+		["a brace and another quote", '.callout[data-callout="x"] { content: "a\'} b"; --callout-color: 1, 2, 3; }'],
+		["a value with no semicolon after it", '.callout[data-callout="x"] { --callout-color: 1, 2, 3 }'],
+	] as const) {
+		it(name, () => {
+			const entries = parseCalloutManagerExport(css);
+			assert.deepStrictEqual(
+				entries.map((entry) => [entry.id, entry.color]),
+				[["x", "#010203"]],
+			);
+		});
+	}
+});

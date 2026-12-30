@@ -97,6 +97,9 @@ first change. Each point links to the page that explains it.
   `app.customCss`, `app.hotkeyManager`, and the editor in our previews. They can change or
   disappear. Check that they exist, and do something simple when they do not.
 - **It also runs on phones.** Do not use Node or Electron there.
+- **A browser says `mouseenter` also when nobody touched the mouse.** It is enough that a
+  list moved under it. When the mouse and the arrow keys share one highlight, use
+  `src/ui/restingPointer.ts`.
 
 ## Phones
 

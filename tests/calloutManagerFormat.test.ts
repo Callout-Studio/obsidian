@@ -328,3 +328,28 @@ describe("parseCalloutManagerData — which callouts survive", () => {
 		);
 	});
 });
+
+describe("parseCalloutManagerData — and/or keep an unsure part unsure", () => {
+	const DARK = { colorScheme: "dark" };
+	const THEME = { theme: "Minimal" };
+	for (const [name, condition, conditional] of [
+		["sure and unsure", { and: [DARK, THEME] }, true],
+		["unsure and sure", { and: [THEME, DARK] }, true],
+		["sure and sure", { and: [DARK, DARK] }, false],
+		["never or unsure", { or: [{ or: [] }, THEME] }, true],
+		["unsure or never", { or: [THEME, { or: [] }] }, true],
+	] as const) {
+		it(name, () => {
+			const entry = one(dataJson({ note: [{ condition, changes: { color: "1, 2, 3" } }] }), "note");
+			assert.equal(entry?.colorDark, "1, 2, 3");
+			assert.equal(entry?.notes.includes("conditional") ?? false, conditional);
+		});
+	}
+
+	it("a sure icon beats an unsure one, whichever came first", () => {
+		const unsure = { condition: THEME, changes: { icon: "lucide-star" } };
+		const sure = { changes: { icon: "lucide-flame" } };
+		assert.equal(one(dataJson({ note: [unsure, sure] }), "note")?.icon, "lucide-flame");
+		assert.equal(one(dataJson({ note: [sure, unsure] }), "note")?.icon, "lucide-flame");
+	});
+});

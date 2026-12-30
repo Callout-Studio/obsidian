@@ -180,6 +180,18 @@ describe("iconCandidates — the guessing", () => {
 		assert.equal(await resolveIcon(raw, () => true), undefined);
 	});
 
+	it("stores the style that holds the drawing, not the one the file named", async () => {
+		const found = async (type: string, name: string) => {
+			const icon = await resolveIcon({ type, name }, () => true);
+			return icon && icon.type + " " + icon.value;
+		};
+		assert.equal(await found("fas", "square-github"), "fa-brands square-github");
+		assert.equal(await found("fas", "star"), "fa-solid star");
+		assert.equal(await found("far", "star"), "fa-regular star");
+		assert.equal(await found("rpg", "sword"), "rpg-awesome sword");
+		assert.equal(await found("fas", "no-such-drawing"), "fa-solid no-such-drawing");
+	});
+
 	it("offers nothing for a picture — it travels its own way", () => {
 		assert.deepStrictEqual(iconCandidates({ type: "image", name: "data:image/png;base64,AAAA" }), []);
 	});

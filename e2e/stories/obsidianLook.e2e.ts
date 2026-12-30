@@ -37,7 +37,8 @@ const PARTS = [
 ] as const;
 
 /** Obsidian's kinds of button and switch. The plugin's own kinds have none of these classes. */
-const NATIVE = ".clickable-icon, .checkbox-container, .dropdown, button:is(.mod-cta, .mod-warning, .mod-destructive)";
+const NATIVE =
+	".clickable-icon, .checkbox-container, .dropdown, .modal-button-container button, button:is(.mod-cta, .mod-warning, .mod-destructive)";
 
 /**
  * Every button and switch on the screen that looks different because of a class of ours:

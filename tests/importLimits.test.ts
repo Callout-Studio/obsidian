@@ -35,6 +35,7 @@ describe("untrusted import resource budgets", () => {
 		assert.doesNotThrow(() => assertImportTextSize("a".repeat(MAX_IMPORT_BYTES)));
 		assert.throws(() => assertImportTextSize("a".repeat(MAX_IMPORT_BYTES + 1)), ImportLimitError);
 		assert.throws(() => assertImportTextSize("א".repeat(MAX_IMPORT_BYTES / 2 + 1)), ImportLimitError);
+		assert.doesNotThrow(() => assertImportTextSize("א".repeat(MAX_IMPORT_BYTES / 2)));
 		assert.doesNotThrow(() => assertImportTextSize("😀".repeat(MAX_IMPORT_BYTES / 4)));
 		assert.throws(() => assertImportTextSize("😀".repeat(MAX_IMPORT_BYTES / 4 + 1)), ImportLimitError);
 	});
@@ -47,6 +48,15 @@ describe("untrusted import resource budgets", () => {
 		assert.deepEqual(parseImportJson(JSON.stringify({ text })), { text });
 		assert.deepEqual(parseImportJson('\uFEFF{"ok": true}'), { ok: true });
 		assert.throws(() => parseImportJson('{"unterminated":"\\'), SyntaxError);
+	});
+
+	it("knows a name from a value, and an escaped quote from the end of the text", () => {
+		// 30,000 names with a value each: names counted as values would be too many.
+		const list = '"\\"","[","\\\\",[],1'.split(",");
+		const row = "{" + Array.from({ length: 40 }, (_, i) => '"' + i + '":' + list[i % list.length]).join() + "}";
+		assert.equal((parseImportJson("[" + Array(750).fill(row).join() + "]") as unknown[]).length, 750);
+		const opened = '{"text":"\\"' + "[".repeat(MAX_IMPORT_DEPTH + 5) + '"}';
+		assert.deepEqual(parseImportJson(opened), { text: '"' + "[".repeat(MAX_IMPORT_DEPTH + 5) });
 	});
 
 	it("bounds breadth and total values, including unknown fields", () => {

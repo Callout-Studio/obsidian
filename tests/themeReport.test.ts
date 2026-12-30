@@ -308,6 +308,39 @@ describe("the rendered worksheet", () => {
 		);
 	});
 
+	it("fills every column from the theme, and draws a dash where it has nothing", () => {
+		const ids = Array.from({ length: 8 }, (_, i) => "own-" + i);
+		const css = [
+			...ids.map((id) => '.callout[data-callout="' + id + '"] { color: red !important; }'),
+			'.callout[data-callout="note"] { display: grid; }',
+			'.callout[data-callout*="col"] { color: red; }',
+			"." + Array(6).fill("a").join(".") + " .callout { color: red; }",
+			".callout-icon { display: none; }",
+		].join("\n");
+		const cells = (name: string): string[] => {
+			const line = renderThemeReport([analyzeTheme(theme(css, "Full")), analyzeTheme(theme("", "Empty"))], {
+				activeTheme: null,
+				themesPath: "/t",
+			})
+				.split("\n")
+				.find((l) => l.startsWith("| " + name + " "))!;
+			return line.split("|").map((cell) => cell.trim());
+		};
+		const full = cells("Full");
+		assert.match(full[3]!, /^`own-0`, .* \+\d more$/);
+		assert.deepStrictEqual(full.slice(4, 9), ["1", "hidden", "yes", "8", "7"]);
+		assert.deepStrictEqual(cells("Empty").slice(2, 10), ["None", "—", "—", "—", "—", "—", "—", "—"]);
+		const checks = analyzeTheme(theme(css)).checks.join("\n");
+		for (const words of [
+			"Repaints 1 built-in",
+			"Matches [data-callout*=col]",
+			"Hides the callout icon",
+			"Uses !important on 8",
+			"is 7 class units",
+		])
+			assert.ok(checks.includes(words), words + "\n" + checks);
+	});
+
 	it("gives a detail block only to themes that add types", () => {
 		const md = renderThemeReport(rows, {
 			activeTheme: null,

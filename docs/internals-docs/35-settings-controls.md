@@ -155,6 +155,7 @@ button stays for 10. A click closes it.
 | `ui/resetArrow.ts` | ↺ |
 | `ui/selectDropdown.ts` | The plain picker |
 | `ui/listboxPopup.ts` and the files next to it | The searchable list |
+| `ui/restingPointer.ts` | A mouse that nobody moved does not choose a row |
 | `ui/menuEscape.ts` | Escape closes the list first |
 | `ui/TagInput.ts` | The field with pills |
 | `ui/DragSortList.ts` | Dragging rows in the list of icon libraries |
