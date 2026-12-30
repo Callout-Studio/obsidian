@@ -3,14 +3,15 @@
  * pane, and in the list that opens after `[[Note#`. Obsidian has no public way into
  * either, so a new version can break both without a word.
  */
-import { $, browser } from "@wdio/globals";
+import { $, $$, browser } from "@wdio/globals";
+import assert from "node:assert/strict";
 import { Key } from "webdriverio";
 import { addCallouts, changeCallout, ownCallout } from "../support/callouts";
 import { readDrawn } from "../support/drawing";
 import { closeWelcome } from "../support/firstLaunch";
-import { focusNote, openNote, readSource } from "../support/notes";
+import { focusNote, openNote, readSource, readWriting, writeAt } from "../support/notes";
 import { switchForm } from "../support/pluginSettings";
-import { eventually, story } from "../support/story";
+import { eventually, isPhone, press, story } from "../support/story";
 
 const MARKDOWN = [
 	"## [!quiet] Plan",
@@ -100,5 +101,37 @@ story("Heading callouts in the Outline and in links", () => {
 		await eventually(readSource, "[[Plan#[!quiet]|Library Voice]]");
 		await browser.keys([..."Rules"]);
 		await eventually(readSource, "[[Plan#[!quiet]|Rules]]");
+	});
+
+	it("goes to the heading from the icon of a link, and shows the link's source from its name", async () => {
+		const showLinks = (): Promise<void> => writeAt("Go ‸to\n\n[[Plan#[!quiet]]] and [[Plan#[!quiet]|rules]]");
+		const place = (): Promise<string> =>
+			browser.executeObsidian(({ app }) => {
+				const line = app.workspace.activeEditor?.editor?.getCursor().line;
+				return `${app.workspace.getActiveFile()?.path}, line ${line}`;
+			});
+		for (const link of [0, 1]) {
+			await showLinks();
+			await eventually(async () => $$(".cs-ref-token-link").length, 2);
+			await press($$(".cs-ref-token-link")[link]!);
+			await eventually(place, "Plan.md, line 2");
+		}
+		await showLinks();
+		await press($(".cs-ref-link"));
+		await eventually(readWriting, "Go to\n\n[[Plan#[!‸quiet]]] and [[Plan#[!quiet]|rules]]");
+		assert.equal(await $(".cs-ref-link").isExisting(), false);
+	});
+
+	it("opens a link in a new tab with Ctrl", async () => {
+		if (await isPhone()) return;
+		const tabs = (): Promise<number> =>
+			browser.executeObsidian(({ app }) => app.workspace.getLeavesOfType("markdown").length);
+		await writeAt("Go ‸to\n\n[[Plan#[!quiet]]]");
+		const before = await tabs();
+		await $(".cs-ref-link").waitForDisplayed();
+		await browser.action("key").down(Key.Ctrl).perform(true);
+		await press($(".cs-ref-link"));
+		await browser.action("key").up(Key.Ctrl).perform();
+		await eventually(tabs, before + 1);
 	});
 });

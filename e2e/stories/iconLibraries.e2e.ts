@@ -257,4 +257,22 @@ story("Icon libraries", () => {
 		await eventually(readDrawing, drawing);
 		assert.equal((await readOffered())[0], name("octicons"));
 	});
+
+	it("downloads the library of the icon from inside the picker, and can be asked again", async () => {
+		const file = "packs/octicons.json";
+		const pack = await repositoryFile(file);
+		await inMainWindow(() => setInternet({}));
+		await openPage(text("settings.myCalloutTypes"));
+		await pressEditCallout("Recipe");
+		await openIconPicker();
+		const button = (key: string) => $(".callout-studio-icon-picker").$(`button=${text(key)}`);
+		await press(button("iconPack.download"));
+		await button("iconPack.retry").waitForDisplayed();
+		await inMainWindow(() => setInternet({ [file]: pack }));
+		await press(button("iconPack.retry"));
+		// There is nothing to search in until the library is there.
+		await eventually(async () => (await readIcons(1)).length, 1);
+		await searchIcons("beaker");
+		await eventually(async () => (await readIcons())[0], "beaker");
+	});
 });

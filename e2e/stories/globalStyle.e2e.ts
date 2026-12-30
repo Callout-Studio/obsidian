@@ -162,6 +162,46 @@ story("Global styling", () => {
 		await leavePage();
 	});
 
+	it("scales the text of an inline callout", async () => {
+		await page("Inline");
+		const size = parseFloat(before.pill["fontSize"]!);
+		await slideToEnd(rowOf(text("settings.fontScaleGroup")));
+		await eventually(async () => parseFloat((await readNote()).pill["fontSize"]!) > size, true);
+		assert.deepEqual(
+			(await readChanges(before)).filter((change) => !change.startsWith("pill: ")),
+			[],
+		);
+		await pressReset(text("settings.fontScaleGroup"));
+		await eventually(() => readChanges(before), []);
+		await leavePage();
+	});
+
+	it("shows headings under each other while the space between them is dragged", async () => {
+		await page("Heading");
+		const gap = text("settings.headingGap");
+		const space = (): Promise<string> =>
+			inMainWindow(() => $(`${NOW} .cs-heading-callout`).getCSSProperty("margin-top")).then(
+				({ value }) => value as string,
+			);
+		const demo = $(`${PREVIEW} .cs-gap-demo-render`);
+		const natural = await space();
+		const track = rowOf(gap).$("input[type=range]");
+		await track.scrollIntoView({ block: "center" });
+		assert.equal(await demo.isDisplayed(), false);
+		const height = (await $(PREVIEW).getSize()).height;
+		const pointerType = (await isPhone()) ? "touch" : "mouse";
+		await browser.action("pointer", { parameters: { pointerType } }).move({ origin: track }).down().perform(true);
+		await eventually(() => demo.isDisplayed(), true);
+		// The page does not move away under the finger.
+		assert.equal((await $(PREVIEW).getSize()).height, height);
+		await browser.action("pointer", { parameters: { pointerType } }).up().perform();
+		await eventually(() => demo.isDisplayed(), false);
+		await eventually(async () => (await space()) !== natural, true);
+		await pressReset(gap);
+		await eventually(space, natural);
+		await leavePage();
+	});
+
 	it("gives the title of a heading more room, above and below alike", async () => {
 		await page("Heading");
 		await slideToEnd(rowOf(text("settings.headingPadVertical")));

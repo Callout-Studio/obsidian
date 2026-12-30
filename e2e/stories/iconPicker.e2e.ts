@@ -93,6 +93,22 @@ story("Pick an icon", () => {
 		await eventually(readGroups, ["lucide", "material", "emoji"].map(name));
 	});
 
+	it("folds a library back out with the keyboard, and shows more icons when asked", async () => {
+		await browser.execute(
+			(header: HTMLElement) => header.focus(),
+			await $$(`${PICKER} .icon-picker-group-header`)[0]!,
+		);
+		await browser.keys(Key.Enter);
+		await eventually(async () => $$(`${PICKER} .icon-picker-cell`)[0]!.isDisplayed(), true);
+		await searchIcons("a");
+		const cells = async (): Promise<number> => $$(`${PICKER} .icon-picker-cell`).length;
+		const more = $$(`${PICKER} .icon-picker-load-more button`)[0]!;
+		await more.waitForExist();
+		const before = await cells();
+		await press(more);
+		await eventually(async () => (await cells()) > before, true);
+	});
+
 	it("narrows Material down by what is on the icons", async () => {
 		await chooseLibrary(name("material"));
 		const category = async (which: string): Promise<void> => {

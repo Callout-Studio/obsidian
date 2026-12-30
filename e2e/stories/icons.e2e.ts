@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { Key } from "webdriverio";
 import { addCallouts, ownCallout } from "../support/callouts";
 import { pressEditCallout, saveCallout } from "../support/calloutEditor";
-import { DATA_FILE, pickFile, readConfigFile } from "../support/files";
+import { DATA_FILE, dropFile, pickFile, readConfigFile } from "../support/files";
 import { closeWelcome } from "../support/firstLaunch";
 import {
 	chooseLibrary,
@@ -19,11 +19,12 @@ import {
 	searchIcons,
 } from "../support/iconPicker";
 import { setInternet } from "../support/internet";
+import { pressMenuItem } from "../support/menu";
 import { openNote } from "../support/notes";
 import { noticeSays } from "../support/notices";
 import { answerQuestion } from "../support/questions";
 import { inMainWindow, openPage, openSettings } from "../support/settingsScreen";
-import { eventually, press, story, text } from "../support/story";
+import { eventually, press, readTexts, story, text } from "../support/story";
 
 const PICKER = ".callout-studio-icon-picker";
 const LUCIDE = text("iconPicker.lucide");
@@ -78,6 +79,8 @@ const PNG = Buffer.from(
 	"base64",
 );
 const BAD_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" onload="window.hacked = 1"><script>window.hacked = 1</script><path d="M2 2h20v20H2z" onclick="window.hacked = 1"/></svg>`;
+/** One square is colored by the stylesheet, the other by its own style. Every address in it is one too many. */
+const STYLED_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><style>@import url("https://example.com/a.css"); .a { fill: rgb(255, 0, 0); background: url(https://example.com/b.png) } .b { stroke: url(https://example.com/c) }</style><path class="a" d="M3 3h9v9H3z"/><path class="b" style="fill: rgb(0, 128, 0); cursor: url(https://example.com/d), auto" d="M12 12h9v9h-9z"/></svg>`;
 
 story("The icon of a callout", () => {
 	it("is one from Lucide, found by typing", async () => {
@@ -131,6 +134,18 @@ story("The icon of a callout", () => {
 		await eventually(async () => (await readConfigFile(DATA_FILE))!.includes("M0-960h960V0H0z"), true);
 	});
 
+	it("is the same one in another style of Material", async () => {
+		const sharp =
+			'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M9-951h942V-9H9z"/></svg>';
+		await inMainWindow(() => setInternet({ "sharp/pets/wght300/24px.svg": sharp }));
+		await changeIcon(async () => {
+			await press($(`${PICKER} .icon-picker-style-select`));
+			await pressMenuItem(text("iconPicker.materialStyleSharp"));
+			await pressIcon("pets");
+		});
+		await eventually(async () => (await readConfigFile(DATA_FILE))!.includes("M9-951h942V-9H9z"), true);
+	});
+
 	it("is a picture from the computer", async () => {
 		await changeIcon(async () => {
 			await upload("dot.png", PNG);
@@ -152,6 +167,31 @@ story("The icon of a callout", () => {
 		assert.equal(await inMainWindow(() => browser.execute(() => "hacked" in window)), false);
 	});
 
+	it("is an SVG with the colors of its own stylesheet, and none of the addresses in it", async () => {
+		await changeIcon(async () => {
+			await dropFile($(`${PICKER} .icon-picker-grid`), "styled.svg", STYLED_SVG);
+			await eventually(async () => (await readIcons()).includes("styled.svg"), true);
+			await pressIcon("styled.svg");
+		});
+		await eventually(async () => (await readConfigFile(DATA_FILE))!.includes("M3 3h9v9H3z"), true);
+		const saved = (await readConfigFile(DATA_FILE))!;
+		assert.match(saved, /fill: ?rgb\(255, 0, 0\)/);
+		assert.match(saved, /fill: ?rgb\(0, 128, 0\)/);
+		assert.doesNotMatch(saved, /example\.com/);
+	});
+
+	it("is found among the pictures by its name", async () => {
+		await pressEditCallout("Recipe");
+		await openIconPicker();
+		await searchIcons("DOT");
+		await eventually(readIcons, ["dot.png"]);
+		await searchIcons("no such picture");
+		await eventually(() => readTexts(`${PICKER} .icon-picker-notice`), [text("iconPicker.noResults")]);
+		await browser.keys(Key.Escape);
+		await $(PICKER).waitForExist({ reverse: true });
+		await press($(".callout-studio-editor-modal").$(`button=${text("editor.cancel")}`));
+	});
+
 	it("is not a file that is no picture, or that is there already", async () => {
 		await pressEditCallout("Recipe");
 		await openIconPicker();
@@ -161,7 +201,7 @@ story("The icon of a callout", () => {
 		await noticeSays(text("iconPicker.customInvalidSvg", { name: "broken.svg" }));
 		await upload("box.svg", BAD_SVG);
 		await noticeSays(text("iconPicker.customDuplicate", { name: "box.svg" }));
-		assert.deepEqual((await readIcons()).sort(), ["box.svg", "dot.png"]);
+		assert.deepEqual((await readIcons()).sort(), ["box.svg", "dot.png", "styled.svg"]);
 	});
 
 	it("falls back when its picture is deleted, which is asked first", async () => {
@@ -174,10 +214,10 @@ story("The icon of a callout", () => {
 		};
 		await remove();
 		await answerQuestion(text("confirm.cancel"));
-		assert.deepEqual((await readIcons()).sort(), ["box.svg", "dot.png"]);
+		assert.deepEqual((await readIcons()).sort(), ["box.svg", "dot.png", "styled.svg"]);
 		await remove();
 		await answerQuestion(text("confirm.ok"));
-		await eventually(readIcons, ["dot.png"]);
+		await eventually(async () => (await readIcons()).sort(), ["dot.png", "styled.svg"]);
 		await browser.keys(Key.Escape);
 		await $(PICKER).waitForExist({ reverse: true });
 		await press($(".callout-studio-editor-modal").$(`button=${text("editor.cancel")}`));

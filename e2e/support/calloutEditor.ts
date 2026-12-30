@@ -53,12 +53,18 @@ export async function saveCallout(): Promise<void> {
 	await $(EDITOR).waitForExist({ reverse: true });
 }
 
-/** The editor's field for the callout's IDs: type one more, and Enter. */
-export async function addId(id: string): Promise<void> {
+/** Type `id` in the editor's field for the callout's IDs. */
+export async function typeId(id: string): Promise<void> {
 	// Not typeInto: Backspace in the empty field would step onto the last ID.
 	await press($(`${EDITOR} .cs-tag-input-field`));
 	await browser.keys([Key.Ctrl, "a"]);
-	await browser.keys([...id, Key.Enter]);
+	await browser.keys([...id]);
+}
+
+/** Give the callout one more ID. */
+export async function addId(id: string): Promise<void> {
+	await typeId(id);
+	await browser.keys(Key.Enter);
 }
 
 /** Press the ✕ of one of the IDs. */
