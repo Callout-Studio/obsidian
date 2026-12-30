@@ -33,11 +33,23 @@ export function acceptOnKey<T>(suggest: EditorSuggest<T>, modifiers: Modifier[] 
 	suggest.scope.register(modifiers, key, (evt: KeyboardEvent) => {
 		// Mid-composition the key belongs to the input method, not to us.
 		if (evt.isComposing) return true;
-		if (key.length === 1 && (evt.metaKey || (evt.ctrlKey && !evt.altKey))) return true;
+		if (key.length === 1 && (evt.metaKey || (evt.ctrlKey && !evt.altKey) || isBehind(suggest))) return true;
 		const list = (suggest as unknown as { suggestions?: SuggestionList }).suggestions;
 		// `false` consumes the key; anything else lets it do what it would have.
 		return list?.useSelectedItem(evt) ? false : true;
 	});
+}
+
+/**
+ * Whether the list still shows the matches of an earlier key. Obsidian redraws it
+ * a little after each key, so somebody who types fast reaches `|` before it: the
+ * row and the place it would go to belong to a shorter word, and picking it put the
+ * `|` in the middle of the type.
+ */
+function isBehind<T>({ context }: EditorSuggest<T>): boolean {
+	if (!context) return false;
+	const cursor = context.editor.getCursor();
+	return cursor.line !== context.end.line || cursor.ch !== context.end.ch;
 }
 
 /** How a row was accepted, read off the event `selectSuggestion` receives. */
