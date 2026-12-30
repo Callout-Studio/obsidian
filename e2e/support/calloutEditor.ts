@@ -2,11 +2,12 @@
  * e2e/support/calloutEditor.ts — the window that makes and changes a callout, used
  * with the mouse and the keyboard. Works in the window the settings are in.
  */
-import { $ } from "@wdio/globals";
+import { $, browser } from "@wdio/globals";
+import { Key } from "webdriverio";
 import type { ChainablePromiseElement } from "webdriverio";
 import { chooseByTyping } from "./listField";
 import { addButton } from "./settingsScreen";
-import { press, text, typeInto } from "./story";
+import { press, readTexts, text, typeInto } from "./story";
 
 const EDITOR = ".callout-studio-editor-modal";
 
@@ -50,4 +51,31 @@ export async function pickColor(color: string): Promise<void> {
 export async function saveCallout(): Promise<void> {
 	await press($(`${EDITOR} .mod-cta`));
 	await $(EDITOR).waitForExist({ reverse: true });
+}
+
+/** The editor's field for the callout's IDs: type one more, and Enter. */
+export async function addId(id: string): Promise<void> {
+	// Not typeInto: Backspace in the empty field would step onto the last ID.
+	await press($(`${EDITOR} .cs-tag-input-field`));
+	await browser.keys([...id, Key.Enter]);
+}
+
+/** Press the ✕ of one of the IDs. */
+export async function removeId(id: string): Promise<void> {
+	await press($(`${EDITOR} [data-tag="${id}"] .cs-tag-chip-remove`));
+}
+
+/** The IDs in the open editor. */
+export async function readIds(): Promise<string[]> {
+	return readTexts(`${EDITOR} .cs-tag-chip-text`);
+}
+
+/** Wait until the editor is closed. After a question, the notes are written first. */
+export async function editorIsClosed(): Promise<void> {
+	await $(EDITOR).waitForExist({ reverse: true });
+}
+
+/** Press the window's main button, and nothing more: a question may come first. */
+export async function pressSaveCallout(): Promise<void> {
+	await press($(`${EDITOR} > .modal-button-container .mod-cta`));
 }

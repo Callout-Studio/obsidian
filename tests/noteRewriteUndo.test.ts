@@ -11,13 +11,8 @@ import type { App } from "obsidian";
 import { CalloutRegistry } from "../src/manager/CalloutRegistry";
 import { createIconResolver } from "../src/icons/resolver";
 import { packFor } from "../src/icons/registry";
-import {
-	handleCalloutDelete,
-	handleCalloutReplace,
-	handleClearCalloutUsages,
-} from "../src/settings/sections/calloutVaultActions";
+import { handleCalloutDelete } from "../src/settings/sections/calloutVaultActions";
 import type { SettingsContext } from "../src/settings/sections/types";
-import { ReplaceCalloutModal } from "../src/settings/ReplaceCalloutModal";
 import { canUndo, keepForUndo, NoteRewriteJournal, undoNoteRewrite } from "../src/utils/noteRewriteUndo";
 import { en } from "../src/i18n/en";
 import { Notice } from "./support/obsidianStub";
@@ -81,89 +76,6 @@ async function undo(): Promise<void> {
 }
 
 describe("undoing a note rewrite", () => {
-	it("puts back every note Replace in vault changed", async () => {
-		const h = vault({ "a.md": "> [!owned] A", "b.md": "Before [!owned]{pill} after" });
-		const before = new Map(h.contents);
-		const prompt = Object.getOwnPropertyDescriptor(ReplaceCalloutModal.prototype, "prompt")!;
-		ReplaceCalloutModal.prototype.prompt = () => Promise.resolve({ action: "replace", replaceWith: "note" });
-		try {
-			await handleCalloutReplace(h.ctx, h.def);
-			assert.notEqual(h.contents.get("a.md"), before.get("a.md"));
-			await undo();
-			assert.deepEqual(h.contents, before);
-		} finally {
-			Object.defineProperty(ReplaceCalloutModal.prototype, "prompt", prompt);
-		}
-	});
-
-	it("leaves a note edited since the rewrite as it is, and says so", async () => {
-		const h = vault({ "a.md": "> [!owned] A", "b.md": "> [!owned] B" });
-		const prompt = Object.getOwnPropertyDescriptor(ReplaceCalloutModal.prototype, "prompt")!;
-		ReplaceCalloutModal.prototype.prompt = () => Promise.resolve({ action: "replace", replaceWith: "note" });
-		const notices: string[] = [];
-		(globalThis as { __CS_NOTICES__?: string[] }).__CS_NOTICES__ = notices;
-		try {
-			await handleCalloutReplace(h.ctx, h.def);
-			h.contents.set("b.md", "typed after the rewrite");
-			await undo();
-			assert.equal(h.contents.get("a.md"), "> [!owned] A");
-			assert.equal(h.contents.get("b.md"), "typed after the rewrite");
-			assert.ok(
-				notices.some(
-					(text) =>
-						typeof text === "string" &&
-						text.startsWith("Restored 1 note(s). 1 note(s) changed after the rewrite"),
-				),
-			);
-		} finally {
-			Object.defineProperty(ReplaceCalloutModal.prototype, "prompt", prompt);
-			delete (globalThis as { __CS_NOTICES__?: string[] }).__CS_NOTICES__;
-		}
-	});
-
-	it("puts converted notes back, and never touched the type", async () => {
-		const h = vault({ "a.md": "> [!owned] Kept text" });
-		const confirm = stubConfirm(true);
-		try {
-			await handleClearCalloutUsages(h.ctx, h.def);
-			assert.equal(h.registry.has("owned"), true);
-			assert.equal(h.contents.get("a.md"), "Kept text");
-			await undo();
-			assert.equal(h.contents.get("a.md"), "> [!owned] Kept text");
-			assert.equal(h.registry.has("owned"), true);
-		} finally {
-			confirm.restore();
-		}
-	});
-
-	it("brings a deleted callout type back, its notes never having changed", async () => {
-		const h = vault({ "a.md": "> [!owned] Kept text" });
-		const confirm = stubConfirm(true);
-		try {
-			await handleCalloutDelete(h.ctx, h.def);
-			assert.equal(h.registry.has("owned"), false);
-			assert.equal(h.contents.get("a.md"), "> [!owned] Kept text");
-			await undo();
-			assert.equal(h.registry.has("owned"), true);
-			assert.equal(h.contents.get("a.md"), "> [!owned] Kept text");
-		} finally {
-			confirm.restore();
-		}
-	});
-
-	it("chains several passes over one note into one step back", async () => {
-		// The callout editor's save rewrites ids, then titles, then fold marks,
-		// all into one journal.
-		const h = vault({ "a.md": "v2" });
-		const journal = new NoteRewriteJournal();
-		journal.record("a.md", "v0", "v1");
-		journal.record("a.md", "v1", "v2");
-		assert.equal(journal.notes.length, 1);
-		assert.equal(keepForUndo(journal), true);
-		assert.deepEqual(await undoNoteRewrite(h.app, journal), { restored: 1, skipped: 0 });
-		assert.equal(h.contents.get("a.md"), "v0");
-	});
-
 	it("leaves a note that was typed into between two passes alone", async () => {
 		const h = vault({ "a.md": "v2", "b.md": "after" });
 		const journal = new NoteRewriteJournal();

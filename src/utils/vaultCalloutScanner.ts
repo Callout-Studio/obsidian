@@ -109,9 +109,11 @@ function rewriteCalloutLines(
 
 	for (const { lineIndex: i, lineText: line, tokens } of iterateDocumentCalloutLines(content)) {
 		if (tokens.length === 0) continue;
-		const result = rewriteLine(line, tokens);
+		// The `\r` of a note written on Windows is no part of a title, and stays.
+		const text = line.endsWith("\r") ? line.slice(0, -1) : line;
+		const result = rewriteLine(text, tokens);
 		if (result.count === 0) continue;
-		lines[i] = result.line;
+		lines[i] = result.line + line.slice(text.length);
 		total += result.count;
 	}
 
