@@ -22,7 +22,7 @@ import {
 	readLibraries,
 	searchIcons,
 } from "../support/iconPicker";
-import { repositoryFile, setInternet } from "../support/internet";
+import { downloadsArriveOnPress, repositoryFile, setInternet } from "../support/internet";
 import { openNote, showNote } from "../support/notes";
 import { noticeSays } from "../support/notices";
 import { drag } from "../support/pointer";
@@ -249,15 +249,16 @@ story("Icon libraries", () => {
 		await pressLibrary("show", "material");
 		await pressLibrary("show", "emoji");
 		const before = await settled(() => readBox(AVAILABLE));
+		await inMainWindow(() => downloadsArriveOnPress(true));
 		await press($(`aria/${text("iconLibraries.download", { name: octicons })}`));
-		// Longer than the download takes.
 		await dragLibrary(0, before.length - 1, 40, 2500);
 		const [first = "", ...rest] = before;
 		await eventually(
 			async () => (await readBox(AVAILABLE)).filter((library) => library !== octicons),
 			[...rest, first],
 		);
-		assert.ok((await readBox(AVAILABLE)).includes(octicons));
+		await eventually(async () => (await readBox(AVAILABLE)).includes(octicons), true);
+		await inMainWindow(() => downloadsArriveOnPress(false));
 	});
 
 	it("goes back to the libraries the plugin came with", async () => {
