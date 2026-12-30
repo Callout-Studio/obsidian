@@ -1,8 +1,8 @@
 /**
  * e2e/support/notices.ts — the messages Obsidian shows in a corner for a while.
  */
-import { browser } from "@wdio/globals";
-import { eventually, readTexts } from "./story";
+import { $, browser } from "@wdio/globals";
+import { eventually, press, readTexts } from "./story";
 
 const readNotices = (): Promise<string[]> => readTexts(".notice-message");
 
@@ -16,8 +16,23 @@ export async function dismissNotices(): Promise<void> {
 	});
 }
 
+/** Wait for a notice with `words`. It comes up in the window in front, so before a step in another one. */
+export async function noticeIsShown(words: string): Promise<void> {
+	await eventually(async () => (await readNotices()).some((notice) => notice.includes(words)), true);
+}
+
 /** Wait for a notice with `words`, and close it, so that the next one is told apart. */
 export async function noticeSays(words: string): Promise<void> {
-	await eventually(async () => (await readNotices()).some((notice) => notice.includes(words)), true);
+	await noticeIsShown(words);
+	await dismissNotices();
+}
+
+/** Press Undo, the only button, in the notice with `words`, and close what it leaves on the screen. */
+export async function undoFromNotice(words: string): Promise<void> {
+	await press(
+		$(
+			`//*[contains(concat(@class, " "), "notice ")][contains(normalize-space(), '${words}')]//*[contains(@class, "notice-cta")]`,
+		),
+	);
 	await dismissNotices();
 }

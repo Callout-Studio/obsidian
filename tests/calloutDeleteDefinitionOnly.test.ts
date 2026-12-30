@@ -15,7 +15,6 @@ import { CalloutRegistry } from "../src/manager/CalloutRegistry";
 import { handleCalloutDelete, handleClearCalloutUsages } from "../src/settings/sections/calloutVaultActions";
 import { addConvertUsesItem, addDeleteItem } from "../src/settings/sections/rowOwnership";
 import type { SettingsContext } from "../src/settings/sections/types";
-import { DEFAULT_SETTINGS } from "../src/constants";
 import { en } from "../src/i18n/en";
 import { t } from "../src/i18n";
 import { Notice } from "./support/obsidianStub";
@@ -126,44 +125,6 @@ describe("Delete removes only the definition", () => {
 		}
 	});
 
-	it("asks before deleting a callout in use, and leaves every note as it was", async () => {
-		const notes = { "a.md": "> [!owned] Kept\n> body", "b.md": "Text\n\n> [!owned]+ Two" };
-		const h = vault(notes);
-		const confirm = stubConfirm(true),
-			seen = collectNotices();
-		try {
-			await handleCalloutDelete(h.ctx, h.def);
-			assert.deepEqual(confirm.asked, [t("deleteModal.title")]);
-			assert.deepEqual(
-				confirm.subtitles,
-				[t("confirm.subtitleName", { name: "Owned" })],
-				"the name is in the heading, in quotes",
-			);
-			assert.equal(confirm.labels[0], undefined, "the default red Delete");
-			const message = confirm.messages[0] as string;
-			assert.ok(message.includes(t("deleteModal.bodyInUse", { count: "2", files: "2" })));
-			assert.ok(message.includes(en["deleteModal.notesUntouched"]!));
-			assert.equal(h.registry.has("owned"), false);
-			for (const [path, text] of Object.entries(notes)) assert.equal(h.contents.get(path), text);
-			assert.equal(h.refreshes, 1, "the notes keep their callouts, so they are repainted");
-		} finally {
-			confirm.restore();
-			seen.done();
-		}
-	});
-
-	it("keeps the callout when the question is declined", async () => {
-		const h = vault({ "a.md": "> [!owned] Kept" });
-		const confirm = stubConfirm(false);
-		try {
-			await handleCalloutDelete(h.ctx, h.def);
-			assert.equal(h.registry.has("owned"), true);
-			assert.equal(h.saves, 0);
-		} finally {
-			confirm.restore();
-		}
-	});
-
 	it("neither asks nor deletes when the notes could not all be read", async () => {
 		const h = vault({ "a.md": "plain", "b.md": "> [!owned] Kept" }, { unreadable: "b.md" });
 		const confirm = stubConfirm(true),
@@ -179,36 +140,6 @@ describe("Delete removes only the definition", () => {
 			confirm.restore();
 			seen.done();
 			console.warn = warn;
-		}
-	});
-
-	it("asks before deleting the default fallback callout, and Undo makes it the fallback again", async () => {
-		const h = vault({ "a.md": "plain text" });
-		h.registry.settings.fallbackCalloutId = "owned";
-		const confirm = stubConfirm(true),
-			seen = collectNotices();
-		try {
-			await handleCalloutDelete(h.ctx, h.def);
-			assert.equal(confirm.asked.length, 1, "unused, but every unknown callout changes with it");
-			assert.deepEqual(
-				confirm.subtitles,
-				[t("deleteModal.subtitleFallback", { name: "Owned" })],
-				"the heading says it is the fallback",
-			);
-			const message = confirm.messages[0] as string;
-			assert.equal(
-				message,
-				t("deleteModal.fallbackTarget", { fallback: "Note" }),
-				"nothing uses it, so only the fallback line",
-			);
-			assert.equal(h.registry.has("owned"), false);
-			assert.equal(h.registry.settings.fallbackCalloutId, DEFAULT_SETTINGS.fallbackCalloutId);
-			await undo();
-			assert.equal(h.registry.has("owned"), true);
-			assert.equal(h.registry.settings.fallbackCalloutId, "owned");
-		} finally {
-			confirm.restore();
-			seen.done();
 		}
 	});
 

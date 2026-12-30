@@ -22,13 +22,13 @@ import { en } from "../../src/i18n/en";
 export function story(
 	name: string,
 	steps: () => void,
-	{ only, errors = [] }: { only?: "computer"; errors?: string[] } = {},
+	{ only, errors = [] }: { only?: "computer" | "phone"; errors?: string[] } = {},
 ): void {
 	describe(name, function () {
 		this.bail(true);
-		if (only === "computer") {
+		if (only) {
 			before(async function () {
-				if (await isPhone()) this.skip();
+				if ((await isPhone()) !== (only === "phone")) this.skip();
 			});
 		}
 		steps();

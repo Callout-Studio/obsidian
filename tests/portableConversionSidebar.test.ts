@@ -156,96 +156,6 @@ describe("conversion file groups and cards", () => {
 			await h.destroy();
 		}
 	});
-	it("groups source and linked changes by file, in one box per note, with localized row roles", async () => {
-		const h = harness({ "a.md": "# Report [!note]\n[!tip]", "b.md": "[[a#Report note]]" });
-		try {
-			await h.view.onOpen();
-			const groups = h.root.querySelectorAll(".cs-sidebar-file");
-			assert.deepEqual(
-				groups.map((group) => group.dataset.path),
-				["a.md", "b.md"],
-			);
-			assert.deepEqual(
-				groups.map((group) => group.querySelector(".cs-sidebar-file-link")?.textContent),
-				["a 2", "b 1"],
-			);
-			for (const group of groups) {
-				const link = group.querySelector(".cs-sidebar-file-link")!;
-				assert.equal(
-					link.getAttribute("aria-label"),
-					null,
-					"file names rely on visible text without a hover popup",
-				);
-				assert.equal(link.getAttribute("title"), null);
-				assert.equal(
-					link.querySelector(".tree-item-flair")?.getAttribute("aria-hidden"),
-					null,
-					"the count is read out",
-				);
-			}
-			assert.deepEqual(
-				groups.map((group) => group.querySelectorAll(".cs-sidebar-result").length),
-				[2, 1],
-			);
-			assert.equal(groups[0]!.querySelectorAll(".search-result-file-matches").length, 1);
-			// A conversion row is not a control itself, so it is not Obsidian's
-			// match row, whose hover tint would light it up.
-			assert.equal(h.root.querySelectorAll(".search-result-file-match").length, 0);
-			const locations = h.root.querySelectorAll(".cs-portable-change-location");
-			assert.ok(locations[0]!.textContent.includes(t("vaultStats.roleHeading")));
-			assert.ok(locations[1]!.textContent.includes(t("vaultStats.roleInline")));
-			assert.ok(locations[2]!.textContent.includes(t("portable.roleLink")));
-			assert.ok(locations.every((location) => !location.textContent.includes(".md")));
-			assert.equal(h.root.querySelectorAll(".cs-portable-diff-arrow").length, 0);
-			assert.deepEqual(
-				h.root
-					.querySelectorAll(".cs-portable-diff-label")
-					.slice(0, 2)
-					.map((el) => el.textContent),
-				[t("portable.before"), t("portable.after")],
-			);
-			assert.deepEqual(
-				h.root.querySelectorAll(".cs-portable-before").map((el) => el.textContent),
-				["# Report [!note]", "[!tip]", "[[a#Report note]]"],
-			);
-			assert.deepEqual(
-				h.root.querySelectorAll(".cs-portable-after").map((row) => row.textContent),
-				["# Report", "tip", "[[a#Report]]"],
-			);
-		} finally {
-			await h.destroy();
-		}
-	});
-	it("card clicks reveal the exact source line without toggling its independent checkbox or jumping its group", async () => {
-		const h = harness();
-		try {
-			await h.view.onOpen();
-			let groupScrolls = 0;
-			h.root.querySelector(".cs-sidebar-file")!.scrollIntoView = () => {
-				groupScrolls++;
-			};
-			const card = h.root.querySelectorAll('button[data-action="result"]')[1]!;
-			h.root.fire("click", { target: card });
-			await h.settle();
-			assert.deepEqual(h.opened, ["a.md"]);
-			assert.deepEqual(h.revealed, [
-				[
-					{ line: 1, ch: 2 },
-					{ line: 1, ch: 14 },
-				],
-			]);
-			assert.ok(h.inputs().every((input) => input.checked));
-			assert.equal(groupScrolls, 0);
-			assert.equal(h.root.querySelectorAll('[aria-current="true"]').length, 1);
-			h.choose(1, false);
-			h.root.fire("click", { target: h.inputs()[1] });
-			await h.settle();
-			assert.equal(h.inputs()[1]!.checked, false);
-			assert.deepEqual(h.opened, ["a.md"]);
-		} finally {
-			await h.destroy();
-		}
-	});
 	it("keeps a clicked card current until the user moves the caret, then follows the caret", async () => {
 		const h = harness();
 		try {
@@ -347,25 +257,6 @@ describe("conversion file groups and cards", () => {
 				rows.map((row) => row.hasClass("is-active")),
 				[true, false],
 			);
-		} finally {
-			await h.destroy();
-		}
-	});
-	it("keeps a folded note folded when the rows are drawn again, until it is unfolded", async () => {
-		const h = harness({ "a.md": "[!note]\n[!tip]", "b.md": "[!info]" });
-		try {
-			await h.view.onOpen();
-			const sections = (): boolean[] =>
-				Array.from(h.root.querySelectorAll(".cs-sidebar-file"), (section) => section.hasClass("is-collapsed"));
-			assert.deepEqual(sections(), [false, false]);
-			h.root.querySelectorAll(".cs-sidebar-fold")[0]!.fire("click");
-			assert.deepEqual(sections(), [true, false], "folded in place");
-			// A choice redraws every row, which used to put every note back to showing.
-			h.choose(0, false);
-			assert.deepEqual(sections(), [true, false], "still folded after the redraw");
-			h.root.querySelectorAll(".cs-sidebar-fold")[0]!.fire("click");
-			h.choose(0, true);
-			assert.deepEqual(sections(), [false, false]);
 		} finally {
 			await h.destroy();
 		}

@@ -3,71 +3,14 @@ import { describe, it } from "node:test";
 import { type Plugin, type WorkspaceLeaf } from "obsidian";
 import { getLocale, setLocale, registerLocale, t } from "../src/i18n";
 import { he } from "../src/i18n/he";
-import { PortableConversionView, PORTABLE_CONVERSION_VIEW } from "../src/portable/PortableConversionView";
+import { PORTABLE_CONVERSION_VIEW } from "../src/portable/PortableConversionView";
 import {
-	openPortableConversionFromSettings,
 	registerPortableConversionView,
 	refreshPortableConversionViewLocale,
 } from "../src/portable/registerPortableConversionView";
 import { portableConversionViewHarness as harness } from "./support/portableConversionViewHarness";
-import { deferred } from "./support/portableVaultHarness";
 
 describe("portable conversion sidebar", () => {
-	it("only previews on open and disables conversion while reading", async () => {
-		const h = harness(),
-			read = deferred();
-		h.hooks.beforeRead = undefined;
-		h.app.vault.read = async () => {
-			await read.promise;
-			return h.contents.get("a.md")!;
-		};
-		try {
-			const opening = h.view.onOpen();
-			assert.equal(h.blocked("convert"), true);
-			h.click("convert");
-			assert.equal(h.confirmations.length, 0);
-			read.resolve();
-			await opening;
-			assert.equal(h.inputs().length, 2);
-			assert.ok(h.inputs().every((input) => input.checked));
-			assert.equal(h.blocked("convert"), false);
-			assert.deepEqual(h.written, []);
-			assert.equal(h.root.querySelector('button[data-action="refresh"]'), null);
-		} finally {
-			read.resolve();
-			await h.destroy();
-		}
-	});
-	it("gives each inline its own card and applies only selected tokens after a separate confirmation", async () => {
-		const h = harness({ "a.md": "[!note] [!tip]\n[!warning]{Keep me}" });
-		try {
-			await h.view.onOpen();
-			assert.equal(h.inputs().length, 3);
-			assert.deepEqual(
-				h.root.querySelectorAll(".cs-portable-after").map((el) => el.textContent),
-				["note", "tip", "Keep me"],
-			);
-			assert.deepEqual(
-				h.root.querySelectorAll(".cs-portable-before").map((el) => el.textContent),
-				["[!note]", "[!tip]", "[!warning]{Keep me}"],
-			);
-			h.choose(1, false);
-			h.choose(2, false);
-			h.click("convert");
-			await h.tasks[h.tasks.length - 1];
-			assert.equal(h.confirmations.length, 1);
-			assert.deepEqual(h.written, []);
-			h.hooks.confirm = async () => true;
-			h.click("convert");
-			await h.tasks[h.tasks.length - 1];
-			await h.settle();
-			assert.equal(h.contents.get("a.md"), "note [!tip]\n[!warning]{Keep me}");
-			assert.equal(h.blocked("convert"), true);
-			assert.equal(h.inputs()[0]!.checked, false);
-		} finally {
-			await h.destroy();
-		}
-	});
 	it("makes every source line accessible and preserves scroll and checkbox focus", async () => {
 		const h = harness({ "a.md": Array.from({ length: 125 }, (_, i) => `Line ${i} [!note]`).join("\n") });
 		try {
@@ -116,20 +59,6 @@ describe("portable conversion sidebar", () => {
 			assert.equal(codes[0]!.textContent, source);
 			assert.equal(codes[1]!.textContent, source.slice("[!note]{".length, -1));
 			assert.ok(codes.every((code) => code.getAttribute("dir") === "ltr"));
-		} finally {
-			await h.destroy();
-		}
-	});
-	it("updates dependent links when their heading is deselected and keeps them coupled", async () => {
-		const h = harness({ "a.md": "# Report [!note]\n[[#Report note]]", "b.md": "[[a#Report note]]" });
-		try {
-			await h.view.onOpen();
-			assert.equal(h.root.querySelectorAll(".cs-portable-link-change").length, 2);
-			assert.equal(h.root.querySelectorAll(".cs-portable-link-change input").length, 0);
-			h.choose(0, false);
-			assert.equal(h.root.querySelectorAll(".cs-portable-link-change").length, 0);
-			h.choose(0, true);
-			assert.equal(h.root.querySelectorAll(".cs-portable-link-change").length, 2);
 		} finally {
 			await h.destroy();
 		}
@@ -197,40 +126,6 @@ describe("portable conversion sidebar", () => {
 			assert.equal(h.reads.length, reads);
 		} finally {
 			setLocale(previous);
-			await h.destroy();
-		}
-	});
-	it("creates the conversion tab only when opened from settings", async () => {
-		const h = harness(),
-			events: string[] = [],
-			previousLocale = getLocale();
-		try {
-			setLocale("en");
-			Object.assign(h.app, { setting: { close: () => events.push("close") } });
-			const leaf = {
-				loadIfDeferred: async () => {
-					events.push("load");
-				},
-			} as unknown as WorkspaceLeaf;
-			Object.assign(h.app.workspace, {
-				ensureSideLeaf: async (type: string, side: string) => {
-					events.push(`${type}:${side}`);
-					return leaf;
-				},
-				revealLeaf: async (value: WorkspaceLeaf) => {
-					assert.equal(value, leaf);
-					events.push("reveal");
-				},
-			});
-			registerPortableConversionView({ app: h.app, registerView: () => {} } as unknown as Plugin);
-			assert.deepEqual(events, [], "registering the view must not create a conversion tab");
-			await openPortableConversionFromSettings(h.app);
-			assert.deepEqual(events, ["close", `${PORTABLE_CONVERSION_VIEW}:right`, "load", "reveal"]);
-			const view = new PortableConversionView({ app: h.app } as unknown as WorkspaceLeaf);
-			assert.equal(view.getViewType(), PORTABLE_CONVERSION_VIEW);
-			assert.equal(view.getDisplayText(), "Review conversion");
-		} finally {
-			setLocale(previousLocale);
 			await h.destroy();
 		}
 	});

@@ -41,6 +41,11 @@ export async function openSettings(): Promise<void> {
 		app.setting.open();
 		app.setting.openTabById(id);
 	}, PLUGIN_ID);
+	await showOpenedSettings();
+}
+
+/** Go on in the settings that something else has opened. */
+export async function showOpenedSettings(): Promise<void> {
 	await browser.waitUntil(switchToSettings, { timeoutMsg: "the settings did not open" });
 }
 

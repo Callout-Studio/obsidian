@@ -379,20 +379,6 @@ describe("callout row menu lifetime", () => {
 });
 
 describe("where a callout row's menu opens", () => {
-	it("closes, rather than reopens, on a second press of its ⋮ button", async () => {
-		// Obsidian marks the button `has-active-menu` while its menu is open and
-		// closes the menu itself on the press; the opener must not build a
-		// second menu on top (the old close-and-reopen flicker).
-		const h = rowMenuHarness();
-		await h.ready();
-		await h.open();
-		assert.ok(h.anchor.hasClass("has-active-menu"));
-		await h.open();
-		assert.equal(h.builds(), 1, "no second menu");
-		assert.equal(h.menus().length, 1);
-		h.cleanup();
-	});
-
 	it("opens a right-click's menu at the pointer, not tied to the row", async () => {
 		const h = rowMenuHarness();
 		await h.ready();
