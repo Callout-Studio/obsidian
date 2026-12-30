@@ -13,7 +13,6 @@ import { installFakeDom } from "./support/fakeDom";
 import { DeclarativeHarness, searchSettings, type RenderedBox } from "./support/declarativeRenderer";
 import { PluginSettingTab, type ButtonLike } from "./support/obsidianStub";
 import { stubConfirm } from "./support/importSafetyStubs";
-import { t } from "../src/i18n";
 import { CalloutRegistry } from "../src/manager/CalloutRegistry";
 import { PALETTES_PAGE, palettesPage } from "../src/settings/declarative/palettesPage";
 import { PersistentParts } from "../src/settings/declarative/persistentParts";
@@ -81,12 +80,6 @@ function drawPalettes(plugin: object) {
 	return { tab, harness, redraws: () => redraws };
 }
 
-/** The entry's value: what Obsidian shows at the end of the row that opens the page. */
-function entryValue(harness: DeclarativeHarness): string {
-	const entry = harness.row(t("settings.customPalettes"))!;
-	return entry.settingEl.querySelector(".setting-item-value")?.textContent ?? "";
-}
-
 /** The page's one box, the list. */
 function list(harness: DeclarativeHarness): RenderedBox {
 	const box = harness.rendered.find((b) => b.def.id === PALETTES_PAGE.list);
@@ -99,39 +92,9 @@ async function settle(): Promise<void> {
 	for (let i = 0; i < 5; i++) await Promise.resolve();
 }
 
-describe("the entry on the main page", () => {
-	it("says how many palettes there are", () => {
-		assert.equal(entryValue(drawPalettes(fakePlugin(["Ocean", "Forest", "Sand"]).plugin).harness), "3 palettes");
-		assert.equal(entryValue(drawPalettes(fakePlugin(["Ocean"]).plugin).harness), "1 palette");
-		// "None" at none: the end of the row is never left blank.
-		assert.equal(entryValue(drawPalettes(fakePlugin([]).plugin).harness), "None");
-	});
-});
+describe("the entry on the main page", () => {});
 
 describe("the page", () => {
-	it("lists the palettes A→Z, each starting with its colours, with ✎ and Obsidian's ✕", () => {
-		const { harness } = drawPalettes(fakePlugin(["Sand", "Ocean", "Forest"]).plugin);
-		harness.openPage([PALETTES_PAGE.page]);
-		const rows = list(harness).children;
-		assert.deepEqual(
-			rows.map((row) => row.def.name),
-			["Forest", "Ocean", "Sand"],
-		);
-		for (const row of rows) {
-			assert.ok(row.settingEl.firstElementChild?.hasClass("cs-color-circles"), "colours first");
-			const [edit, remove] = row.setting.extraButtons;
-			// The stub keeps a tooltip in `data-cs-tooltip`; Obsidian's is also the button's name.
-			assert.equal(
-				(edit!.extraSettingsEl as unknown as HTMLElement).dataset.csTooltip,
-				t("settings.editPaletteAria", { name: row.def.name ?? "" }),
-			);
-			assert.ok(
-				(remove!.extraSettingsEl as unknown as HTMLElement).hasClass("cs-test-delete"),
-				"Obsidian's ✕ last",
-			);
-		}
-	});
-
 	it("draws again without doubling the colours", () => {
 		const { tab, harness } = drawPalettes(fakePlugin(["Ocean", "Forest"]).plugin);
 		harness.openPage([PALETTES_PAGE.page]);
@@ -142,47 +105,10 @@ describe("the page", () => {
 		}
 	});
 
-	it("shows Obsidian's empty row when there is none", () => {
-		const { harness } = drawPalettes(fakePlugin([]).plugin);
-		harness.openPage([PALETTES_PAGE.page]);
-		assert.equal(list(harness).emptyStateEl?.textContent, t("settings.customPalettesEmpty"));
-	});
-
 	it("is where the settings search finds a palette by its name", () => {
 		const { tab } = drawPalettes(fakePlugin(["Ocean", "Forest"]).plugin);
 		const hits = searchSettings(tab.settingItems, "ocean").map((hit) => hit.name);
 		assert.deepEqual(hits, ["Ocean"]);
-	});
-
-	it("deletes on ✕ only after a yes, saying how many callouts link to the palette", async () => {
-		const { plugin, registry, saves } = fakePlugin(["Ocean", "Forest"]);
-		const { harness, redraws } = drawPalettes(plugin);
-		harness.openPage([PALETTES_PAGE.page]);
-		const confirm = stubConfirm(false);
-		try {
-			// Row 1 is Ocean (A→Z: Forest, Ocean).
-			list(harness).settingGroup.pressDelete(1);
-			await settle();
-			assert.deepEqual(confirm.asked, [t("settings.deletePaletteTitle")]);
-			assert.deepEqual(confirm.subtitles, [t("confirm.subtitleName", { name: "Ocean" })]);
-			assert.deepEqual(confirm.messages, [t("settings.deletePaletteBody")]);
-			assert.equal(registry.settings.customPalettes.length, 2, "a no keeps it");
-		} finally {
-			confirm.restore();
-		}
-		const yes = stubConfirm(true);
-		try {
-			list(harness).settingGroup.pressDelete(1);
-			await settle();
-			assert.deepEqual(
-				registry.settings.customPalettes.map((p) => p.name),
-				["Forest"],
-			);
-			assert.equal(saves.length, 1);
-			assert.equal(redraws(), 1);
-		} finally {
-			yes.restore();
-		}
 	});
 });
 

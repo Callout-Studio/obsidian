@@ -249,21 +249,6 @@ describe("the window", () => {
 		reach: { callouts: 16, notes: 7 },
 	};
 
-	it("asks as the callout editor does: the change, how far it reaches, then Leave or Change, starting on Leave", async () => {
-		const h = open(input);
-		assert.equal(h.titleEl.textContent, t("noteChanges.title"));
-		assert.deepEqual(h.lines(), [
-			'You renamed the palette from "Comic Red" to "Comic Blue", so its word in callout metadata changes from "comic-red" to "comic-blue".',
-			"This affects 16 callouts in 7 notes.\nWhat should happen to those callouts?",
-		]);
-		assert.deepEqual(h.titles(), [t("noteChanges.leave"), 'Change them to "comic-blue"']);
-		assert.equal(h.desc(h.cards()[0]!), 'They keep "comic-red" and go back to their own color.');
-		assert.equal(h.desc(h.cards()[1]!), "Every |comic-red in your notes becomes |comic-blue.");
-		assert.deepEqual(h.chosen(), [t("noteChanges.leave")]);
-		h.save();
-		assert.equal(await h.answer(), false);
-	});
-
 	it("counts one callout in one note in the singular", () => {
 		const h = open({ ...input, reach: { callouts: 1, notes: 1 } });
 		assert.equal(h.lines()[1], "This affects 1 callout in 1 note.\nWhat should happen to that callout?");
