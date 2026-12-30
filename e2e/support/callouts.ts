@@ -33,3 +33,13 @@ export async function removeCallouts(...ids: string[]): Promise<void> {
 		for (const id of removed) plugins.calloutStudio.registry.remove(id);
 	}, ids);
 }
+
+export async function changeCallout(id: string, change: Partial<CalloutDefinition>): Promise<void> {
+	await browser.executeObsidian(
+		({ plugins }, changed, values) => {
+			plugins.calloutStudio.registry.update(changed, values);
+		},
+		id,
+		change,
+	);
+}

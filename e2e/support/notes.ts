@@ -6,6 +6,8 @@ import { browser } from "@wdio/globals";
 import { obsidianPage } from "wdio-obsidian-service";
 
 export type NoteView = "reading" | "live preview";
+/** How the open tab can show a note. */
+export type NoteMode = NoteView | "source";
 
 /** Write `markdown` to the note at `path`, and open it. */
 export async function openNote(path: string, markdown: string, view: NoteView): Promise<void> {
@@ -13,17 +15,29 @@ export async function openNote(path: string, markdown: string, view: NoteView): 
 	await showNote(path, view);
 }
 
-/** Show the note at `path` in the open tab, as `view`. */
-export async function showNote(path: string, view: NoteView): Promise<void> {
+/** Show the note at `path` in the open tab, as `mode`. */
+export async function showNote(path: string, mode: NoteMode): Promise<void> {
 	await browser.executeObsidian(
-		async ({ app, obsidian }, notePath, mode) => {
+		async ({ app, obsidian }, notePath, shown) => {
 			const file = app.vault.getAbstractFileByPath(notePath);
 			if (!(file instanceof obsidian.TFile)) throw new Error(`There is no note ${notePath}`);
-			await app.workspace.getLeaf(false).openFile(file, { state: { mode, source: false } });
+			await app.workspace.getLeaf(false).openFile(file, {
+				state: { mode: shown === "reading" ? "preview" : "source", source: shown === "source" },
+			});
 		},
 		path,
-		view === "reading" ? "preview" : "source",
+		mode,
 	);
+}
+
+/** Put the keyboard in the open note, where its cursor is. */
+export async function focusNote(): Promise<void> {
+	await browser.executeObsidian(({ app }) => app.workspace.activeEditor?.editor?.focus());
+}
+
+/** The text of the open note, also what is not saved yet. */
+export async function readSource(): Promise<string> {
+	return browser.executeObsidian(({ app }) => app.workspace.activeEditor?.editor?.getValue() ?? "");
 }
 
 /** How a callout is drawn. */
@@ -55,4 +69,12 @@ export async function readCallouts(id: string): Promise<CalloutLook[]> {
 				};
 			});
 	}, id);
+}
+
+/** Obsidian's own Fold heading, in its Editor settings. */
+export async function setFoldHeading(on: boolean): Promise<void> {
+	await browser.executeObsidian(({ app, plugins }, value) => {
+		(app.vault as unknown as { setConfig(key: string, value: unknown): void }).setConfig("foldHeading", value);
+		plugins.calloutStudio.refreshCallouts();
+	}, on);
 }

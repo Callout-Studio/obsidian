@@ -14,11 +14,15 @@
  * One Obsidian runs at a time. Two on one screen take the keyboard focus from each
  * other, which closes an open list or menu in the middle of a story.
  */
+import { mkdirSync, rmSync } from "node:fs";
+import path from "node:path";
 import { env } from "node:process";
+import { browser } from "@wdio/globals";
 import { parseObsidianVersions } from "wdio-obsidian-service";
 import { inE2e, STAGED_PLUGIN, stagePlugin } from "./support/stagePlugin";
 
 const cacheDir = inE2e(".cache");
+const SCREENS = inE2e(".screens");
 
 /** Each is "app/installer": the part Obsidian updates by itself, and the program it was installed with. */
 const versions = await parseObsidianVersions(env.OBSIDIAN_VERSIONS || "earliest/earliest latest/latest", {
@@ -62,5 +66,15 @@ export const config: WebdriverIO.Config = {
 	waitforInterval: 50,
 	waitforTimeout: 10_000,
 	logLevel: "warn",
-	onPrepare: stagePlugin,
+	onPrepare: () => {
+		stagePlugin();
+		rmSync(SCREENS, { recursive: true, force: true });
+	},
+	/** What was on screen when a step failed. The stories themselves never compare pictures. */
+	afterTest: async (test, _context, { passed }) => {
+		if (passed) return;
+		mkdirSync(SCREENS, { recursive: true });
+		const name = `${test.parent}, ${test.title}, ${browser.getObsidianVersion()}`.replace(/[^\w.,-]+/g, " ");
+		await browser.saveScreenshot(path.join(SCREENS, `${name}.png`));
+	},
 };
