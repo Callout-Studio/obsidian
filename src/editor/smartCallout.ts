@@ -14,13 +14,14 @@
  * which `pillFits` checks by reading the whole note with the pill in it: the
  * shape that parses is the shape that renders.
  */
-import { type Editor } from "obsidian";
+import { type Editor, type EditorPosition } from "obsidian";
 import { t } from "../i18n";
 import type { PluginSettings } from "../types";
 import { insertEmptyCallout, wrapSelectionInCallout } from "./CalloutBlockTools";
 import { readCalloutTrigger } from "./calloutTriggerContext";
 import { tokenEnd } from "./calloutTokens";
 import { documentCalloutLineAt, type DocumentCalloutLine } from "./documentCallouts";
+import { replaceAndPlace } from "./replaceAndPlace";
 import { normalizeSelection } from "./wrapRange";
 import { showNotice } from "../ui/mascot/mascotNotices";
 
@@ -193,6 +194,7 @@ const writeForm = (editor: Editor, form: CalloutForm, block: () => boolean): boo
 		showNotice("upToDate", t("notice.headingAlreadyCallout"));
 		return false;
 	}
+	const at = (ch: number): EditorPosition => ({ line: form.line, ch });
 	const text = editor.getLine(form.line);
 	if (form.kind === "heading") {
 		const start = HEADING_START_RE.exec(text)!;
@@ -201,13 +203,11 @@ const writeForm = (editor: Editor, form: CalloutForm, block: () => boolean): boo
 		const gap = start[0].slice(hashes.length) || " ";
 		const title = text.slice(start[0].length);
 		const opened = `${hashes}${gap}[!]${title ? ` ${title}` : ""}`;
-		editor.replaceRange(opened, { line: form.line, ch: 0 }, { line: form.line, ch: text.length });
-		editor.setCursor({ line: form.line, ch: hashes.length + gap.length + 2 });
+		replaceAndPlace(editor, opened, at(0), at(text.length), at(hashes.length + gap.length + 2));
 		return true;
 	}
 	const pill = form.from === form.to ? "[!]" : `[!]{${text.slice(form.from, form.to)}}`;
-	editor.replaceRange(pill, { line: form.line, ch: form.from }, { line: form.line, ch: form.to });
-	editor.setCursor({ line: form.line, ch: form.from + 2 });
+	replaceAndPlace(editor, pill, at(form.from), at(form.to), at(form.from + 2));
 	return true;
 };
 

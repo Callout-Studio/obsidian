@@ -3,21 +3,15 @@
  * selection, for the commands whose answer depends on one.
  *
  * `⎸` marks a bare cursor and `«…»` a selection, anchor at `«` and head at
- * `»` — written `»…«` it runs backwards, head first. Not `|`, which
- * `tests/calloutBlockTools.test.ts` uses: the text under test here is full of
- * table cells and `[!id|metadata]`.
- *
- * `edits` counts the writes, because a command is one Undo step only when it
- * is one `replaceRange`.
+ * `»` — written `»…«` it runs backwards, head first. Not `|`: the text under
+ * test is full of table cells and `[!id|metadata]`.
  */
-import type { Editor, EditorPosition } from "obsidian";
+import type { Editor, EditorPosition, EditorTransaction } from "obsidian";
 
 export class SelectionEditor {
 	private text: string;
 	private anchor: EditorPosition = { line: 0, ch: 0 };
 	private head: EditorPosition = { line: 0, ch: 0 };
-	/** How many `replaceRange` calls the editor took. */
-	edits = 0;
 
 	constructor(source: string) {
 		const open = source.indexOf("«");
@@ -77,7 +71,6 @@ export class SelectionEditor {
 	}
 
 	replaceRange(replacement: string, from: EditorPosition, to?: EditorPosition): void {
-		this.edits++;
 		const start = this.offsetOf(from);
 		const end = to ? this.offsetOf(to) : start;
 		this.text = this.text.slice(0, start) + replacement + this.text.slice(end);
@@ -85,6 +78,11 @@ export class SelectionEditor {
 
 	setCursor(pos: EditorPosition): void {
 		this.anchor = this.head = pos;
+	}
+
+	transaction({ changes = [], selection }: EditorTransaction): void {
+		for (const { text, from, to } of changes) this.replaceRange(text, from, to);
+		if (selection) this.setCursor(selection.from);
 	}
 
 	focus(): void {}

@@ -15,7 +15,7 @@
  * Offsets here count one character per newline, exactly as CodeMirror and
  * Obsidian's own `posToOffset` do.
  */
-import type { Editor, EditorPosition } from "obsidian";
+import type { Editor, EditorPosition, EditorTransaction } from "obsidian";
 
 export class FakeEditor {
 	private lines: string[];
@@ -95,6 +95,11 @@ export class FakeEditor {
 
 	setCursor(pos: EditorPosition): void {
 		this.cursor = pos;
+	}
+
+	transaction({ changes = [], selection }: EditorTransaction): void {
+		for (const { text, from, to } of changes) this.replaceRange(text, from, to);
+		if (selection) this.setCursor(selection.from);
 	}
 
 	focus(): void {

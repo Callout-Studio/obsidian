@@ -1,10 +1,10 @@
 /**
  * e2e/support/menu.ts — Obsidian's own pop-up menu, whoever opened it.
  */
-import { $, $$, browser } from "@wdio/globals";
+import { $, browser } from "@wdio/globals";
 import { Key } from "webdriverio";
 import type { ChainablePromiseElement } from "webdriverio";
-import { press } from "./story";
+import { press, readTexts } from "./story";
 
 const menu = (): ChainablePromiseElement => $(".menu");
 
@@ -16,9 +16,7 @@ export async function rightClick(target: ChainablePromiseElement): Promise<void>
 }
 
 /** What the open menu offers, from top to bottom. */
-export async function readMenu(): Promise<string[]> {
-	return $$(".menu .menu-item-title").map((item) => item.getText());
-}
+export const readMenu = (): Promise<string[]> => readTexts(".menu .menu-item-title");
 
 export async function pressMenuItem(name: string): Promise<void> {
 	await press(menu().$(`.menu-item-title=${name}`));

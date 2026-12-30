@@ -14,6 +14,7 @@ import { convertCalloutLine, type Edit } from "../utils/calloutPlainTextLine";
 import { unwrapCalloutAtSelection } from "./CalloutBlockTools";
 import { tokenEnd, type LineCalloutToken } from "./calloutTokens";
 import { documentCalloutLineAt } from "./documentCallouts";
+import { replaceAndPlace } from "./replaceAndPlace";
 import { showNotice } from "../ui/mascot/mascotNotices";
 
 /**
@@ -78,15 +79,9 @@ export const unwrapCalloutAtCursor = (editor: Editor): boolean => {
 		return false;
 	}
 
-	editor.replaceRange(
-		result.after,
-		{ line: from.line, ch: 0 },
-		{ line: from.line, ch: editor.getLine(from.line).length },
-	);
-	const at = head.line === from.line ? head.ch : from.ch;
-	editor.setCursor({
-		line: from.line,
-		ch: Math.min(mapCh(at, result.edits, target), result.after.length),
-	});
+	const at = (ch: number): EditorPosition => ({ line: from.line, ch });
+	const place = head.line === from.line ? head.ch : from.ch;
+	const cursor = Math.min(mapCh(place, result.edits, target), result.after.length);
+	replaceAndPlace(editor, result.after, at(0), at(editor.getLine(from.line).length), at(cursor));
 	return true;
 };

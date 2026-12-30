@@ -52,6 +52,36 @@ export async function eventually<T>(read: () => Promise<T>, expected: T): Promis
 }
 
 /**
+ * The text of everything on screen that matches, read in one go: Obsidian takes
+ * notices and rows away by itself, between two questions of WebDriver.
+ */
+export const readTexts = (selector: string): Promise<string[]> =>
+	browser.execute(
+		(css) =>
+			Array.from(document.querySelectorAll<HTMLElement>(css))
+				.filter((el) => el.isShown())
+				.map((el) => el.innerText.trim()),
+		selector,
+	);
+
+/**
+ * What a list shows once it stands still: the same twice, and not empty. A list
+ * that follows the typing is drawn again a little after the last key.
+ */
+export async function settled(readList: () => Promise<string[]>): Promise<string[]> {
+	let last: string[] = [];
+	await browser.waitUntil(
+		async () => {
+			const before = last;
+			last = await readList();
+			return last.length > 0 && isDeepStrictEqual(before, last);
+		},
+		{ timeoutMsg: "the list stays empty, or never stands still" },
+	);
+	return last;
+}
+
+/**
  * Check every row of a table, and then show all that are wrong together. `read`
  * gives what a row comes to; it is asked again until it is what the table says.
  */
