@@ -10,12 +10,15 @@ import { addCallouts, ownCallout } from "../support/callouts";
 import { readDrawing } from "../support/drawing";
 import { DATA_FILE, readConfigFile, writeConfigFile } from "../support/files";
 import { closeWelcome } from "../support/firstLaunch";
-import { pressMenuItem } from "../support/menu";
+import { repositoryFile, setInternet } from "../support/internet";
+import { dismissNotices, noticeIsShown } from "../support/notices";
+import { closeMenu, pressMenuItem } from "../support/menu";
 import { openNote, readWriting, showNote, writeAt } from "../support/notes";
+import type { Point } from "../support/pointer";
 import { isInPalette, runFromPalette } from "../support/palette";
 import { closeSettings, inMainWindow, openSettings, pageNames, rowCalled } from "../support/settingsScreen";
 import { inE2e } from "../support/stagePlugin";
-import { eventually, press, readTexts, story, text } from "../support/story";
+import { eventually, isPhone, press, readTexts, story, text } from "../support/story";
 
 type Words = Record<string, string>;
 
@@ -37,12 +40,16 @@ async function putOnDevice(language: string): Promise<Words> {
 	return (JSON.parse(file) as { strings: Words }).strings;
 }
 
-const chooseLanguage = async (name: string): Promise<void> => {
+async function openLanguages(): Promise<void> {
 	const field = $(".cs-footer-tiles .cs-select-button");
 	await field.scrollIntoView({ block: "center" });
 	await press(field);
+}
+
+async function chooseLanguage(name: string): Promise<void> {
+	await openLanguages();
 	await pressMenuItem(name);
-};
+}
 
 /** Start Obsidian again in `language`, as after choosing it in Obsidian's own settings. */
 async function startObsidianIn(language: string): Promise<void> {
@@ -85,6 +92,47 @@ story("Another language", () => {
 			(JSON.parse((await readConfigFile(DATA_FILE))!) as { settings: Words }).settings["language"],
 			"auto",
 		);
+		await closeSettings();
+	});
+
+	it("is chosen from a list that moves with the wheel, and not under the mouse", async () => {
+		if (await isPhone()) return;
+		await openSettings();
+		await openLanguages();
+		const list = $(".menu .menu-scroll");
+		const readTop = async (): Promise<number> => browser.execute((menu: HTMLElement) => menu.scrollTop, await list);
+		const top = await readTop();
+		const { x, y } = await list.getLocation();
+		const { width, height } = await list.getSize();
+		const at = (part: number): Point => ({ x: Math.round(x + width / 2), y: Math.round(y + height * part) });
+		await browser
+			.action("pointer")
+			.move(at(0.2))
+			.move({ ...at(0.8), duration: 300 })
+			.perform();
+		assert.equal(await readTop(), top);
+		await browser
+			.action("wheel")
+			.scroll({ ...at(0.5), deltaY: 100, duration: 100 })
+			.perform();
+		await eventually(async () => (await readTop()) > top, true);
+		await closeMenu();
+		await closeSettings();
+	});
+
+	it("is downloaded when it is chosen, and can be tried again while that does not work", async () => {
+		const file = "locales/fr.json";
+		const french = JSON.parse(await repositoryFile(file)) as { strings: Words };
+		await setInternet({});
+		await openSettings();
+		await chooseLanguage("Français");
+		await noticeIsShown(text("locale.notDownloaded", { name: "Français" }));
+		await inMainWindow(async () => setInternet({ [file]: await repositoryFile(file) }));
+		await press($(".notice .notice-cta"));
+		await eventually(async () => (await pageNames()).includes(french.strings["settings.myCalloutTypes"]!), true);
+		await chooseLanguage("English");
+		await eventually(async () => (await pageNames()).includes(text("settings.myCalloutTypes")), true);
+		await dismissNotices();
 		await closeSettings();
 	});
 
