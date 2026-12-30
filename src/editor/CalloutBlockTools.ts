@@ -29,6 +29,7 @@ import {
 	stripLeadingQuoteTokens,
 } from "./quotePrefix";
 import { appendAfterFrontmatter, findFrontmatterEnd } from "./frontmatter";
+import { replaceAndPlace } from "./replaceAndPlace";
 import { planWrap } from "./wrapRange";
 import { showNotice } from "../ui/mascot/mascotNotices";
 
@@ -447,20 +448,13 @@ export const insertInlineCallout = (
 		hasBalancedBraces(selected)
 	) {
 		const token = buildInlineContentToken(def, selected.trim());
-		editor.replaceRange(token, from, to);
-		editor.setCursor({ line: from.line, ch: from.ch + token.length });
+		replaceAndPlace(editor, token, from, to, { line: from.line, ch: from.ch + token.length });
 		return true;
 	}
 
 	const token = buildInlineToken(def);
-	editor.replaceRange(token, from, from);
-
-	const afterCh = from.ch + token.length;
-	const newLine = editor.getLine(from.line);
-	if (newLine[afterCh] !== " ") {
-		editor.replaceRange(" ", { line: from.line, ch: afterCh });
-	}
-	editor.setCursor({ line: from.line, ch: afterCh + 1 });
+	const spaced = editor.getLine(from.line)[from.ch] === " " ? token : `${token} `;
+	replaceAndPlace(editor, spaced, from, from, { line: from.line, ch: from.ch + token.length + 1 });
 
 	return true;
 };

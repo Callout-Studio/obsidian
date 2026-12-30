@@ -5,7 +5,7 @@
  *
  * On a computer only: a phone has no right-click, and its long press selects text.
  */
-import { $, browser } from "@wdio/globals";
+import { browser } from "@wdio/globals";
 import assert from "node:assert/strict";
 import { Key } from "webdriverio";
 import type { ChainablePromiseElement } from "webdriverio";
@@ -13,6 +13,7 @@ import { addCallouts, ownCallout } from "../support/callouts";
 import { cancelCallout, readName, saveCallout } from "../support/calloutEditor";
 import { closeWelcome } from "../support/firstLaunch";
 import { closeMenu, pressMenuItem, readMenu, rightClick } from "../support/menu";
+import { noticeSays } from "../support/notices";
 import { inNote, openNote, readSource, showNote, undo } from "../support/notes";
 import {
 	box,
@@ -187,7 +188,7 @@ story(
 				clipboard.writeText = () => Promise.reject(new Error("refused"));
 			});
 			await choose(heading(), CUT);
-			await $(`.notice*=${text("notice.clipboardWriteFailed")}`).waitForDisplayed();
+			await noticeSays(text("notice.clipboardWriteFailed"));
 			assert.equal(await readSource(), MARKDOWN);
 			await browser.executeObsidian(() => {
 				delete (navigator.clipboard as unknown as { writeText?: unknown }).writeText;

@@ -5,7 +5,6 @@
  * In the tables, a row is what is typed: the text that is there, the words, and the
  * keys that choose. Beside it is the note afterwards. `‸` is the cursor.
  */
-import { isDeepStrictEqual } from "node:util";
 import { $, browser } from "@wdio/globals";
 import { Key } from "webdriverio";
 import { addCallouts, ownCallout } from "../support/callouts";
@@ -14,7 +13,7 @@ import { closeWelcome } from "../support/firstLaunch";
 import { readWriting, writeAt } from "../support/notes";
 import { saveCallout } from "../support/calloutEditor";
 import { closeSettings, openPage, openSettings, pressSwitch } from "../support/settingsScreen";
-import { eventually, eventuallyEach, press, story, text, typeInto } from "../support/story";
+import { eventually, eventuallyEach, press, settled, story, text, typeInto } from "../support/story";
 
 const KEYS: Record<string, string> = { "⏎": Key.Enter, "⇥": Key.Tab, "⎋": Key.Escape };
 
@@ -26,22 +25,10 @@ async function type(start: string, words: string): Promise<void> {
 	await browser.keys([...words]);
 }
 
-/** Wait until a list is open and has caught up with what was typed: it is the same twice in a row. */
-async function listSettles(row: string): Promise<void> {
-	let before: string[] = [];
-	const isSettled = async (): Promise<boolean> => {
-		const now = await readRows();
-		const same = now.length > 0 && isDeepStrictEqual(before, now);
-		before = now;
-		return same;
-	};
-	await browser.waitUntil(isSettled, { timeoutMsg: `no list opens for ${row}` });
-}
-
 async function typeRow(row: string): Promise<() => Promise<string>> {
 	const [start = "", words = "", keys = ""] = row.split(" + ");
 	await type(start, words);
-	await listSettles(row);
+	await settled(readRows);
 	for (const key of keys) await browser.keys(KEYS[key] ?? key);
 	return readWriting;
 }
