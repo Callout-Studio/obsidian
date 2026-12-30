@@ -184,12 +184,22 @@ function findLeadingTextNode(h: HTMLElement): Text | null {
 }
 
 /**
+ * True when the heading stands in a quote or a block callout (`> # [!id] Title`).
+ * Such a line starts with `>`, so it is no heading callout anywhere in the plugin:
+ * its token is an inline callout. A note embedded in a callout starts afresh.
+ */
+function isQuoted(h: HTMLElement): boolean {
+	return h.closest("blockquote, .callout, .markdown-embed")?.matches("blockquote, .callout") ?? false;
+}
+
+/**
  * Restyle `# [!id] title` headings in place. The block's first source line
  * is authoritative when available: it rejects escaped tokens (`# \[!id]`),
  * heading-like lines inside callouts (`> # [!id]` — those are inline callouts),
  * and link syntax (`# [!id](url)`).
  */
 function transformHeading(h: HTMLElement, host: ReadingRenderHost, getSectionLines: () => string[] | null): void {
+	if (isQuoted(h)) return;
 	const textNode = findLeadingTextNode(h);
 	if (!textNode) return;
 	const renderedMatch = RENDERED_HEADING_TOKEN_RE.exec(textNode.textContent ?? "");
@@ -433,10 +443,12 @@ function decorateAliasedHeadingRef(anchor: HTMLAnchorElement, href: string, host
  * reading view that pilled it instead would make the same note read two
  * different ways. Switching the role off must stop the *bar*, not swap it for a
  * pill.
+ *
+ * A heading in a quote or a callout is the exception: see {@link isQuoted}.
  */
 function isHeadingLeadingTextNode(node: Text): boolean {
 	const h = node.parentElement?.closest<HTMLElement>("h1,h2,h3,h4,h5,h6");
-	if (!h) return false;
+	if (!h || isQuoted(h)) return false;
 	return findLeadingTextNode(h) === node;
 }
 
