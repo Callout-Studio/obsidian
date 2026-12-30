@@ -25,8 +25,9 @@ export function inNote(selector: string): ChainablePromiseElement {
 	return $(`.workspace-leaf.mod-active ${view}`).$(selector);
 }
 
-/** Show the note at `path` in the open tab, as `mode`. */
+/** Show the note at `path` in the open tab, as `mode`. A phone's drawer goes away first. */
 export async function showNote(path: string, mode: NoteMode): Promise<void> {
+	await closeDrawer();
 	view = mode === "reading" ? ".markdown-reading-view" : ".markdown-source-view";
 	await browser.executeObsidian(
 		async ({ app, obsidian }, notePath, shown) => {
@@ -39,6 +40,14 @@ export async function showNote(path: string, mode: NoteMode): Promise<void> {
 		path,
 		mode,
 	);
+}
+
+/** Slide a phone's right drawer away from the note. There is nothing to do on a computer. */
+export async function closeDrawer(): Promise<void> {
+	await browser.executeObsidian(({ app, obsidian }) => {
+		if (obsidian.Platform.isPhone) app.workspace.rightSplit.collapse();
+	});
+	await $(".workspace-drawer.mod-right").waitForDisplayed({ reverse: true });
 }
 
 /** Put the keyboard in the open note, where its cursor is. */

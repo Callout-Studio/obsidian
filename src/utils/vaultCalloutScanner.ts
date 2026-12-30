@@ -5,8 +5,7 @@
  * discovering unknown callout IDs, counting usages, bulk-replacing callout IDs
  * or titles, converting callouts to plain text, and normalizing fold markers.
  * Used by ManualCalloutDiscovery (explicit scans), backupImport,
- * and CalloutRowActions (pre-delete counts). The user-facing usage report lives
- * next door in vaultCalloutStats.ts.
+ * and CalloutRowActions (pre-delete counts).
  *
  * Both the read-only scanners (unknown discovery, usage counting) and the write
  * operations (bulk id/title replacement, plain-text conversion) go through the

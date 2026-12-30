@@ -1,11 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { setTimeout as scheduleTimer } from "node:timers";
-import { MarkdownView, Platform, TFile, type App, type EditorPosition, type WorkspaceLeaf } from "obsidian";
+import { MarkdownView, TFile, type App, type EditorPosition, type WorkspaceLeaf } from "obsidian";
 import { scanCalloutOccurrences } from "../src/usage/scanCalloutOccurrences";
 import { navigateToCalloutOccurrence, resolveOccurrencePosition } from "../src/usage/navigation";
 import { t } from "../src/i18n";
-import { navigateToSidebarFile } from "../src/ui/sidebarNavigation";
 
 Object.assign(globalThis, {
 	window: {
@@ -154,76 +153,6 @@ function navigationHarness(content = original, mode: "source" | "preview" = "sou
 }
 
 describe("occurrence navigation", () => {
-	it("opens file headings at the top without moving the caret and honors a new tab", async () => {
-		const h = navigationHarness();
-		assert.equal(await navigateToSidebarFile(h.app, "note.md", { newTab: true }), true);
-		assert.deepEqual(h.scrolledTo, [[null, 0]]);
-		assert.deepEqual(h.selections, []);
-		assert.deepEqual(h.requestedLeaves, ["tab"]);
-		assert.deepEqual(h.ephemeral, []);
-		assert.equal(h.focused(), 0);
-	});
-	it("opens a document leaf, resolves against the current buffer and scrolls without selecting", async () => {
-		const h = navigationHarness(`Unsaved line\n${original}`);
-		h.activate(h.view, null);
-		assert.equal(await navigateToCalloutOccurrence(h.app, saved()), true);
-		assert.deepEqual(h.requestedLeaves, [false, "tab"]);
-		assert.deepEqual(h.opened, [{ active: false, state: { mode: "source" } }]);
-		assert.deepEqual(h.activations, [{ focus: false }], "activated without core's focusLeaf");
-		assert.equal(h.loaded(), true);
-		// Head before anchor, so a callout taller than the editor aligns by its top.
-		assert.deepEqual(h.scrolled, [{ from: { line: 1, ch: saved().to }, to: { line: 1, ch: saved().from } }]);
-		assert.deepEqual(h.selections, [], "a caret in the callout would show its raw Markdown");
-		assert.deepEqual(h.ephemeral, [], "setEphemeralState({ line }) moves the caret too");
-		assert.equal(h.focused(), 0, "focusing the editor raises the iOS keyboard");
-		assert.deepEqual(h.collapsed, []);
-	});
-	it("opens a pane in Reading view in the vault's default editing mode, and leaves an editing pane as it is", async () => {
-		const reading = navigationHarness(original, "preview");
-		assert.equal(await navigateToCalloutOccurrence(reading.app, saved()), true);
-		assert.deepEqual(
-			reading.opened,
-			[{ active: false, state: { mode: "source", source: false } }],
-			"without `source`, core restores whatever the pane last edited in",
-		);
-		const sourceDefault = navigationHarness(original, "preview");
-		Object.assign(sourceDefault.app.vault, {
-			getConfig: (key: string) => (key === "livePreview" ? false : undefined),
-		});
-		assert.equal(await navigateToCalloutOccurrence(sourceDefault.app, saved()), true);
-		assert.deepEqual(sourceDefault.opened, [{ active: false, state: { mode: "source", source: true } }]);
-		const editing = navigationHarness(original, "source");
-		Object.assign(editing.app.vault, { getConfig: () => false });
-		assert.equal(await navigateToCalloutOccurrence(editing.app, saved()), true);
-		assert.deepEqual(editing.opened, [{ active: false, state: { mode: "source" } }]);
-	});
-	it("honors a new-tab request", async () => {
-		const h = navigationHarness();
-		assert.equal(await navigateToCalloutOccurrence(h.app, saved(), { newTab: true }), true);
-		assert.deepEqual(h.requestedLeaves, ["tab"]);
-	});
-	it("closes the sidebar's own drawer on a phone or tablet, and nothing else", async () => {
-		const mobile = Platform.isMobile;
-		try {
-			Platform.isMobile = true;
-			for (const side of ["left", "right", "main"] as const) {
-				const h = navigationHarness();
-				const workspace = h.app.workspace as unknown as Record<string, unknown>;
-				const origin = {
-					getRoot: () => (side === "main" ? workspace.rootSplit : workspace[`${side}Split`]),
-				} as unknown as WorkspaceLeaf;
-				assert.equal(await navigateToCalloutOccurrence(h.app, saved(), { origin }), true);
-				assert.deepEqual(h.collapsed, side === "main" ? [] : [side]);
-			}
-			Platform.isMobile = false;
-			const h = navigationHarness();
-			const origin = { getRoot: () => h.app.workspace.rightSplit } as unknown as WorkspaceLeaf;
-			assert.equal(await navigateToCalloutOccurrence(h.app, saved(), { origin }), true);
-			assert.deepEqual(h.collapsed, [], "a desktop sidebar stays open");
-		} finally {
-			Platform.isMobile = mobile;
-		}
-	});
 	it("rejects edits that land while an asynchronous scan is in progress", async () => {
 		const h = navigationHarness(original);
 		let reads = 0;

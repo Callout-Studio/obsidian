@@ -206,7 +206,10 @@ export function createCalloutViewPlugin(host: LivePreviewHost) {
 			update(update: ViewUpdate): void {
 				if (update.selectionSet || update.docChanged) {
 					const editor = update.state.field(editorInfoField, false)?.editor;
-					if (editor) notifySidebarEditorSelection(editor, update.docChanged);
+					// Obsidian writes the same text again when a code block's colours
+					// have loaded. That is no edit.
+					const edited = update.docChanged && !update.startState.doc.eq(update.state.doc);
+					if (editor) notifySidebarEditorSelection(editor, edited);
 				}
 				const mousedown = update.view.plugin(livePreviewState)?.mousedown ?? false;
 				const refreshed = update.transactions.some((tr) => tr.effects.some((e) => e.is(calloutStudioRefresh)));

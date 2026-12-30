@@ -120,7 +120,8 @@ export const calloutFlashField = StateField.define<FlashState>({
 /**
  * The `.callout` element a Live Preview block widget draws for `extent`: the
  * widget itself for a top-level callout, the matching nested `.callout` inside
- * it for a nested one. Null while the widget is not drawn yet.
+ * it for a nested one, or what a folded callout around it leaves on screen. Null
+ * while the widget is not drawn yet.
  */
 export function renderedBlockCallout(view: EditorView, extent: CalloutExtent): HTMLElement | null {
 	const doc = view.state.doc;
@@ -150,8 +151,15 @@ export function renderedBlockCallout(view: EditorView, extent: CalloutExtent): H
 	)?.rawId;
 	const nested = callouts[index];
 	if (nested && rawId !== undefined && nested.getAttribute("data-callout") === obsidianCalloutAttrId(rawId))
-		return nested;
+		return onScreen(nested);
 	return callouts[0] ?? null;
+}
+
+/** `callout`, or the nearest one around it that is drawn: a folded callout hides what is in it. */
+function onScreen(callout: HTMLElement): HTMLElement | null {
+	let shown: HTMLElement | null = callout;
+	while (shown && shown.getClientRects().length === 0) shown = shown.parentElement?.closest(".callout") ?? null;
+	return shown;
 }
 
 /** Ends each flash on time, and lights up the one thing decorations cannot reach. */

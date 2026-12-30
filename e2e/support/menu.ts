@@ -16,7 +16,10 @@ export async function rightClick(target: ChainablePromiseElement): Promise<void>
 }
 
 /** What the open menu offers, from top to bottom. */
-export const readMenu = (): Promise<string[]> => readTexts(".menu .menu-item-title");
+export async function readMenu(): Promise<string[]> {
+	const items = await readTexts(".menu .menu-item-title");
+	return items.map((item) => item.replace(/\s+/g, " "));
+}
 
 export async function pressMenuItem(name: string): Promise<void> {
 	await press(menu().$(`.menu-item-title=${name}`));

@@ -62,6 +62,7 @@ function harness() {
 	});
 	const file = { path: "note.md", stat: { mtime: 1, size: 7 } };
 	const app = {
+		workspace: { getLeavesOfType: () => [] },
 		vault: {
 			getMarkdownFiles: () => {
 				enumerations++;

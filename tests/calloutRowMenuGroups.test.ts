@@ -46,6 +46,7 @@ function vault(notes: Record<string, string>) {
 	const contents = new Map(Object.entries(notes));
 	const files = [...contents.keys()].map((path) => ({ path, stat: { mtime: 1, size: 1 } }));
 	const app = {
+		workspace: { getLeavesOfType: () => [] },
 		vault: {
 			getMarkdownFiles: () => files,
 			getAbstractFileByPath: (path: string) => files.find((file) => file.path === path) ?? null,

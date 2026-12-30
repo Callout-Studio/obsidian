@@ -18,13 +18,11 @@ function editorHarness(initial: Record<string, string>) {
 	const h = occurrenceVault(initial);
 	for (const file of h.files.values()) file.extension = "md";
 	const views: MarkdownView[] = [];
-	let active: MarkdownView | null = null;
 	let bufferReads = 0;
 	const events = new Map<string, (...args: unknown[]) => void>();
 	const disposers: Array<() => void> = [];
 	h.app.workspace = {
 		getLeavesOfType: () => views.map((view) => ({ view })),
-		getActiveViewOfType: () => active,
 		on: (name: string, cb: (...args: unknown[]) => void) => {
 			events.set(name, cb);
 			return {};
@@ -34,6 +32,7 @@ function editorHarness(initial: Record<string, string>) {
 		events.set(name, cb);
 		return {};
 	}) as typeof h.app.vault.on;
+	/** A tab with `file`, in which `initialText` was typed. */
 	function open(file: TFile, initialText: string) {
 		let text = initialText;
 		const view = Object.assign(new MarkdownView({} as WorkspaceLeaf), {
@@ -46,15 +45,20 @@ function editorHarness(initial: Record<string, string>) {
 			},
 		});
 		views.push(view);
-		active = view;
+		const typed = (): void => getCalloutOccurrenceIndex(h.app).trackEditorChange(view.file, view.editor);
+		typed();
 		return {
 			view,
 			edit: (next: string) => {
 				text = next;
+				typed();
+			},
+			/** The tab goes to `next`, whose text comes in a moment later. */
+			goTo: (next: TFile) => {
+				view.file = next;
 			},
 			close: () => {
 				views.splice(views.indexOf(view), 1);
-				if (active === view) active = null;
 			},
 		};
 	}
@@ -70,9 +74,6 @@ function editorHarness(initial: Record<string, string>) {
 		events,
 		get bufferReads() {
 			return bufferReads;
-		},
-		blur: () => {
-			active = null;
 		},
 		dispose: () => disposers.forEach((cb) => cb()),
 	};
@@ -134,7 +135,7 @@ describe("live editor occurrence source", () => {
 		const editor = h.open(h.files.get("a.md")!, "[!buffer]");
 		const index = getCalloutOccurrenceIndex(h.app);
 		await index.ensureFresh();
-		editor.view.file = h.files.get("b.md")!;
+		editor.goTo(h.files.get("b.md")!);
 		editor.edit("[!second-buffer]");
 		index.editorsChanged();
 		await index.ensureFresh();
@@ -149,24 +150,24 @@ describe("live editor occurrence source", () => {
 		index.dispose();
 	});
 
-	it("uses the active editor if two leaves briefly have different text and avoids duplicate rows", async () => {
-		const h = editorHarness({ "a.md": "[!saved]" });
-		h.open(h.files.get("a.md")!, "[!older]");
-		h.open(h.files.get("a.md")!, "[!active]");
+	it("leaves out the text of the note before, while a tab goes to another", async () => {
+		const h = editorHarness({ "a.md": "[!saved]", "b.md": "[!other]" });
+		const editor = h.open(h.files.get("a.md")!, "[!typed]");
 		const index = getCalloutOccurrenceIndex(h.app);
+		editor.goTo(h.files.get("b.md")!);
 		await index.ensureFresh();
-		assert.equal(index.query().totalCount, 1);
-		assert.equal(index.query(["active"]).totalCount, 1);
+		assert.equal(index.query(["other"]).totalCount, 1);
+		assert.equal(index.query(["typed"]).totalCount, 0);
 		index.dispose();
 	});
-	it("keeps the last edited split authoritative after focus moves to the sidebar", async () => {
+
+	it("takes the split that was typed in last", async () => {
 		const h = editorHarness({ "a.md": "[!saved]" });
 		const first = h.open(h.files.get("a.md")!, "[!first]");
 		h.open(h.files.get("a.md")!, "[!stale-other-view]");
 		const index = getCalloutOccurrenceIndex(h.app);
 		first.edit("[!latest]");
 		index.trackEditorChange(first.view.file, first.view.editor);
-		h.blur();
 		await index.ensureFresh();
 		assert.equal(index.query(["latest"]).totalCount, 1);
 		assert.equal(index.query(["stale-other-view"]).totalCount, 0);
