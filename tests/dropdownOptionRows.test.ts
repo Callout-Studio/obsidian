@@ -14,7 +14,7 @@
  * - **The id line's ellipsis.** Code counted the ids that would fit and drew
  *   `...`, while `text-overflow: ellipsis` drew a `…` of its own on top, so one
  *   list showed clean dots, a glued `…` and the two overlapping. The cut is now
- *   the browser's alone (the markup half is in `calloutCombobox.test.ts`).
+ *   the browser's alone (the counting is in `idsLineFit.test.ts`).
  *
  * Read from `styles.css` because layout is not observable here; the rendered
  * result was checked in Chrome against Obsidian's real `app.css`.

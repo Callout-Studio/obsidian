@@ -6,22 +6,13 @@
  * Obsidian's default `setControlValue` writes `plugin.settings[key]` and calls
  * `plugin.saveData(plugin.settings)`, which in Callout Studio would overwrite
  * data.json with the settings alone and lose every callout. These tests pin
- * the replacement: dotted keys into the nested settings, a refusal while saving
- * is paused, the change announced through the registry (whose change round
- * repaints and saves), and `saveData` never called. They also draw a real control row through the test renderer, so the
- * whole path Obsidian takes is covered.
+ * the replacement: dotted keys into the nested settings, a refusal while saving is
+ * paused, and an announcement only for what was written. That every control of the real
+ * settings goes this way is in e2e/stories/savingPaused.e2e.ts and globalStyle.e2e.ts.
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import type { App } from "obsidian";
-import { installFakeDom } from "./support/fakeDom";
-import { DeclarativeHarness } from "./support/declarativeRenderer";
 import { readSettingAt, writeControlValue, writeSettingAt } from "../src/settings/declarative/controlBinding";
-import { CalloutStudioSettingsTab } from "../src/settings/SettingsTab";
-import type { SettingsTabPlugin } from "../src/settings/sections/types";
-import type { ToggleComponent } from "./support/obsidianStub";
-
-installFakeDom();
 
 /** Settings nested the way the plugin's are. */
 function nestedSettings() {
@@ -98,37 +89,5 @@ describe("writeControlValue", () => {
 			onRefused: () => log.push("refused"),
 		});
 		assert.deepEqual(log, []);
-	});
-});
-
-describe("the settings tab's control binding", () => {
-	/** A tab drawing one toggle bound to a nested key, through the test renderer. */
-	function tabWithToggle(paused = false) {
-		const { plugin, log } = recordingPlugin(paused);
-		const tab = new CalloutStudioSettingsTab({} as App, plugin as unknown as SettingsTabPlugin);
-		tab.getSettingDefinitions = () => [
-			{ name: "Align", control: { type: "toggle", key: "globalStyle.block.alignContentWithTitle" } },
-		];
-		const harness = new DeclarativeHarness(tab);
-		tab.update();
-		const toggle = harness.row("Align")!.setting.components[0] as ToggleComponent;
-		return { plugin, log, tab, toggle };
-	}
-
-	it("reads a nested key, and announces the change through the registry, never saveData", async () => {
-		const { plugin, log, toggle } = tabWithToggle();
-		assert.equal(toggle.getValue(), false);
-		await toggle.commit(true);
-		assert.equal(plugin.settings.globalStyle.block.alignContentWithTitle, true);
-		assert.deepEqual(log, ["settingsChanged"]);
-	});
-
-	it("puts a refused change back by redrawing the page", async () => {
-		const { plugin, log, tab, toggle } = tabWithToggle(true);
-		const updates = (tab as unknown as { updateCount: number }).updateCount;
-		await toggle.commit(true);
-		assert.equal(plugin.settings.globalStyle.block.alignContentWithTitle, false);
-		assert.deepEqual(log, []);
-		assert.equal((tab as unknown as { updateCount: number }).updateCount, updates + 1);
 	});
 });

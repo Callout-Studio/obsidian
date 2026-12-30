@@ -13,8 +13,8 @@
  * - **A service that turns up later is offered then** — a site started long
  *   after the plugin was installed.
  *
- * The row that shows the offer is in declarativeBannerRows.test.ts; the window
- * it opens, in webSetupModal.test.ts.
+ * The row that shows the offer is in e2e/stories/settingsMainPage.e2e.ts; the panel
+ * it leads to, in publishToWeb.e2e.ts.
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
