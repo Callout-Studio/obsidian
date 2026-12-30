@@ -9,7 +9,7 @@ import { obsidianPage } from "wdio-obsidian-service";
 import { addCallouts, ownCallout } from "../support/callouts";
 import { cancelCallout, pickColor, pressEditCallout, saveCallout } from "../support/calloutEditor";
 import { closeWelcome } from "../support/firstLaunch";
-import { pressMenuItem } from "../support/menu";
+import { chooseFromField } from "../support/listField";
 import { openNote } from "../support/notes";
 import { dismissNotices, noticeSays } from "../support/notices";
 import { answerNoteQuestion, answerQuestion, readNoteQuestion } from "../support/questions";
@@ -108,13 +108,11 @@ story("Saved color palettes", () => {
 
 	it("draws a gradient, and nothing at all, behind a callout", async () => {
 		await pressEditPalette("Sea");
-		await press(field("palette.bgStyle").$(".dropdown"));
-		await pressMenuItem(text("palette.bgGradient"));
+		await chooseFromField(field("palette.bgStyle"), text("palette.bgGradient"));
 		await saveCompletely();
 		await eventually(async () => (await readLook("recipe")).image.includes("linear-gradient"), true);
 		await pressEditPalette("Sea");
-		await press(field("palette.bgStyle").$(".dropdown"));
-		await pressMenuItem(text("palette.bgTransparent"));
+		await chooseFromField(field("palette.bgStyle"), text("palette.bgTransparent"));
 		await saveCompletely();
 		await eventually(
 			() => readLook("recipe").then(({ back, image }) => [back, image]),

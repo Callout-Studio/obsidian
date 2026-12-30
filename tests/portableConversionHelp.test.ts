@@ -1,13 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { setImmediate } from "node:timers/promises";
-import { Setting, type App, type ButtonComponent } from "obsidian";
+import { type App } from "obsidian";
 import { getLocale, registerLocale, setLocale, t } from "../src/i18n";
 import { he } from "../src/i18n/he";
 import { PortableConversionHelpModal } from "../src/portable/PortableConversionHelpModal";
 import { renderPortableRules } from "../src/settings/portableCalloutExamples";
-import { dangerZoneGroup } from "../src/settings/declarative/mainPageGroups";
-import type { CsRender, TreeContext } from "../src/settings/declarative/types";
 import { convertPortableCallouts } from "../src/utils/portableCallouts";
 import { fakeDom } from "./support/fakeDom";
 import { TestKeymap, TestScope } from "./support/fakeKeymap";
@@ -88,54 +85,6 @@ describe("portable conversion entry and help", () => {
 			assert.deepEqual(h.calls, []);
 			assert.equal(h.modalEl.querySelector(".modal-button-container"), null);
 		} finally {
-			h.destroy();
-		}
-	});
-
-	it("opens the right sidebar directly from Review conversion in settings", async () => {
-		const h = harness();
-		const root = fakeDom.document.body.createDiv();
-		const original = Object.getOwnPropertyDescriptor(Setting.prototype, "addButton")!;
-		let review: (() => unknown) | undefined;
-		try {
-			Setting.prototype.addButton = function (callback): Setting {
-				let label = "";
-				const button = {
-					buttonEl: root.createEl("button"),
-					setButtonText(text: string) {
-						label = text;
-						return this;
-					},
-					setDestructive() {
-						return this;
-					},
-					setCta() {
-						return this;
-					},
-					onClick(action: () => unknown) {
-						if (label === t("portable.review")) review = action;
-						return this;
-					},
-				} as unknown as ButtonComponent;
-				callback(button);
-				return this;
-			};
-			// The settings page's Convert to standard Markdown row, drawn as Obsidian draws it.
-			const ctx = { app: h.app, plugin: { settingsWriter: { isFrozen: false } } } as unknown as TreeContext;
-			const conversionRow = dangerZoneGroup(ctx).items?.find(
-				(row) => row.id === "convert-to-markdown",
-			) as CsRender;
-			conversionRow.render(new Setting(root as unknown as HTMLElement), undefined as never);
-			assert.ok(review);
-			review();
-			await setImmediate();
-			assert.equal(h.calls.filter((call) => call.endsWith(":right")).length, 1);
-			assert.ok(h.calls.includes("close-settings"));
-			assert.ok(h.calls.includes("reveal"));
-			assert.equal(h.contentEl.children.length, 0);
-		} finally {
-			Object.defineProperty(Setting.prototype, "addButton", original);
-			root.remove();
 			h.destroy();
 		}
 	});

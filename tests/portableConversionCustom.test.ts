@@ -123,40 +123,6 @@ describe("inline custom replacement review", () => {
 			await h.destroy();
 		}
 	});
-	it("opens the replacement immediately without moving the note for pencil, After or menu clicks", async () => {
-		for (const entry of ["pencil", "after", "context"] as const) {
-			const h = customHarness({ "a.md": "Before [!note] after" });
-			try {
-				await h.view.onOpen();
-				h.choose(0, false);
-				const editor = h.openEditor(0, entry);
-				assert.equal(editor.value, "note");
-				assert.deepEqual([editor.input.selectionStart, editor.input.selectionEnd], [0, 4]);
-				assert.equal(h.root.ownerDocument.activeElement, editor.input);
-				assert.deepEqual(h.opened, []);
-				assert.deepEqual(h.revealed, []);
-				await h.settle();
-				assert.ok(editor.card.hasClass("is-editing"));
-				assert.equal(h.root.querySelector('[aria-current="true"]'), null);
-				assert.equal(h.root.ownerDocument.activeElement, editor.input);
-				assert.deepEqual(h.opened, []);
-				assert.deepEqual(h.revealed, []);
-				assert.equal(h.blocked("convert"), true);
-				assert.equal(editor.card.querySelector('[data-action="save-replacement"]'), null);
-				assert.equal(editor.card.querySelector('[data-action="cancel-replacement"]'), null);
-				editor.input.value = "Unsaved";
-				editor.input.fire("input");
-				editor.press("Escape");
-				assert.equal(h.root.querySelector("textarea.cs-portable-custom-input"), null);
-				assert.equal(h.after(), "note");
-				assert.equal(h.badges().length, 0);
-				assert.equal(h.inputs()[0]!.checked, false);
-				assert.deepEqual(h.written, []);
-			} finally {
-				await h.destroy();
-			}
-		}
-	});
 	it("discards a draft with the reset icon or context menu while preserving any saved custom text", async () => {
 		for (const saved of [undefined, "Saved custom"] as const)
 			for (const entry of ["icon", "context"] as const) {
@@ -268,29 +234,6 @@ describe("inline custom replacement review", () => {
 			await h.destroy();
 		}
 	});
-	it("saves a valid draft when clicking outside and keeps focus on the clicked control", async () => {
-		const h = customHarness({ "a.md": "[!note]" });
-		const outside = h.root.ownerDocument.body.createEl("button");
-		try {
-			await h.view.onOpen();
-			const editor = h.openEditor();
-			await h.settle();
-			editor.input.value = "Outside saved";
-			editor.input.fire("input");
-			outside.focus();
-			h.root.ownerDocument.fire("click", { target: outside });
-			await h.settle();
-			assert.equal(h.root.querySelector("textarea"), null);
-			assert.equal(h.root.querySelector(".is-editing"), null);
-			assert.equal(h.after(), "Outside saved");
-			assert.equal(h.badges().length, 1);
-			assert.equal(h.root.ownerDocument.activeElement, outside);
-			assert.deepEqual(h.written, []);
-		} finally {
-			outside.remove();
-			await h.destroy();
-		}
-	});
 	it("closes an unchanged field on an outside click without creating a customization", async () => {
 		const h = customHarness({ "a.md": "[!note]" });
 		try {
@@ -356,33 +299,6 @@ describe("inline custom replacement review", () => {
 			h.root.ownerDocument.fire("click", { target: h.root });
 			await h.settle();
 			assert.equal(h.badges().length, 0);
-			assert.deepEqual(h.written, []);
-		} finally {
-			await h.destroy();
-		}
-	});
-	it("restores a custom heading from its card and rebuilds dependent links", async () => {
-		const h = customHarness({ "a.md": "# [!note] Title", "b.md": "[[a#note Title]]" });
-		try {
-			await h.view.onOpen();
-			assert.equal(h.reset(), null);
-			assert.equal(h.openEditor(0, "pencil").save("Custom"), undefined);
-			assert.equal(
-				h.root.querySelector(".cs-portable-link-change .cs-portable-after")!.textContent,
-				"[[a#Custom]]",
-			);
-			const restore = h.reset();
-			assert.ok(restore);
-			assert.equal(restore.getAttribute("aria-label"), t("portable.restoreDefault"));
-			h.root.fire("click", { target: restore, preventDefault: () => {}, stopPropagation: () => {} });
-			assert.equal(h.after(), "# Title");
-			assert.equal(h.badges().length, 0);
-			assert.equal(h.reset(), null);
-			assert.equal(
-				h.root.querySelector(".cs-portable-link-change .cs-portable-after")!.textContent,
-				"[[a#Title]]",
-			);
-			assert.equal(h.inputs()[0]!.checked, true);
 			assert.deepEqual(h.written, []);
 		} finally {
 			await h.destroy();

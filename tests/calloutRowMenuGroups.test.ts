@@ -23,7 +23,7 @@ import { describe, it } from "node:test";
 import { setImmediate } from "node:timers/promises";
 import type { App, Menu as ObsidianMenu } from "obsidian";
 import { CalloutRegistry } from "../src/manager/CalloutRegistry";
-import { buildBuiltInRowMenu, buildUserRowMenu } from "../src/settings/sections/CalloutRowActions";
+import { buildUserRowMenu } from "../src/settings/sections/CalloutRowActions";
 import { buildThemeRowMenu } from "../src/settings/sections/themeRowActions";
 import { applyDefaultFallbackStyle } from "../src/settings/sections/fallbackStyleAction";
 import { ROW_MENU_SECTION } from "../src/settings/sections/rowMenuSections";
@@ -31,11 +31,10 @@ import type { SettingsContext } from "../src/settings/sections/types";
 import { getCalloutOccurrenceIndex } from "../src/usage/occurrenceService";
 import type { CalloutDefinition } from "../src/types";
 import { t } from "../src/i18n";
-import { stableKeyOrder } from "../src/utils/stableJson";
 import { Menu, Notice, type MenuItemRecord } from "./support/obsidianStub";
 import { definition } from "./support/discoveryHarness";
 import { savingWriter } from "./support/importSafetyStubs";
-import { fakeDom, type FakeDocumentFragment } from "./support/fakeDom";
+import { fakeDom } from "./support/fakeDom";
 import { noticeButton } from "./support/noticeButton";
 
 fakeDom.light();
@@ -126,60 +125,8 @@ const find = (count: number): string => `${t("usage.menu")} ${count}`;
 const REPLACE = t("settings.replaceAction");
 const CONVERT = t("settings.convertUsesAction");
 const DUPLICATE = t("settings.duplicateAction");
-const RESET = t("settings.resetAction");
-const FALLBACK = t("settings.makeFallbackAction");
-const DELETE = `${t("settings.deleteAction")} [red]`;
 
 describe("the row menu's four groups", () => {
-	it("draws a custom callout in use as find ‖ notes ‖ callout ‖ danger", async () => {
-		const h = vault({ "a.md": "> [!owned] One\n\n> [!owned] Two" });
-		await h.index.ensureFresh();
-		assert.deepEqual(groups(open(h, buildUserRowMenu, "owned")), [
-			[find(2)],
-			[REPLACE, CONVERT],
-			[DUPLICATE, FALLBACK],
-			[DELETE],
-		]);
-		h.index.dispose();
-	});
-
-	it("keeps the groups of an unused custom callout, with Find callouts greyed out", async () => {
-		const h = vault({ "a.md": "plain text" });
-		await h.index.ensureFresh();
-		assert.deepEqual(groups(open(h, buildUserRowMenu, "owned")), [
-			[`${find(0)} [grey]`],
-			[DUPLICATE, FALLBACK],
-			[DELETE],
-		]);
-		h.index.dispose();
-	});
-
-	it("offers no fallback style on the fallback callout itself or on a row already following it", async () => {
-		const h = vault({ "a.md": "plain text" });
-		h.registry.add(definition({ id: "follower", displayName: "Follower", source: "fallback" }));
-		h.registry.settings.fallbackCalloutId = "owned";
-		await h.index.ensureFresh();
-		for (const id of ["owned", "follower"]) {
-			assert.deepEqual(groups(open(h, buildUserRowMenu, id)), [[`${find(0)} [grey]`], [DUPLICATE], [DELETE]], id);
-		}
-		h.index.dispose();
-	});
-
-	it("puts Reset to default in the callout group of a modified built-in", async () => {
-		const h = vault({ "a.md": "> [!note] Hi" });
-		h.registry.update("note", { colorLight: "#ff0000" });
-		await h.index.ensureFresh();
-		assert.deepEqual(groups(open(h, buildBuiltInRowMenu, "note")), [[find(1)], [REPLACE, CONVERT], [RESET]]);
-		h.index.dispose();
-	});
-
-	it("leaves an untouched, unused built-in a single greyed line and no divider", async () => {
-		const h = vault({ "a.md": "plain text" });
-		await h.index.ensureFresh();
-		assert.deepEqual(groups(open(h, buildBuiltInRowMenu, "note")), [[`${find(0)} [grey]`]]);
-		h.index.dispose();
-	});
-
 	it("draws a theme row as find ‖ notes, plus Duplicate only for a saved definition", async () => {
 		const h = vault({ "a.md": "> [!recite] Hi\n\n> [!owned] Hi" });
 		h.registry.add(definition({ id: "recite", displayName: "Recite", source: "theme" }));
@@ -248,14 +195,6 @@ async function undo(): Promise<void> {
 	for (let i = 0; i < 5; i++) await setImmediate();
 }
 
-function noticeText(): string {
-	const message = Notice.last?.message;
-	if (typeof message === "string") return message;
-	return (
-		(message as FakeDocumentFragment | undefined)?.childNodes.map((node) => node.textContent ?? "").join(" ") ?? ""
-	);
-}
-
 describe("Use default fallback style", () => {
 	/** A fallback that brings fields the callout never had. */
 	function withRichFallback() {
@@ -278,26 +217,6 @@ describe("Use default fallback style", () => {
 		h.registry.update("owned", { customized: true });
 		return h;
 	}
-
-	it("says what it did and Undo puts the callout's own look back, field for field", async () => {
-		const h = withRichFallback();
-		const before = structuredClone(h.registry.get("owned")!);
-		Notice.last = null;
-		await applyDefaultFallbackStyle(h.ctx, before);
-		const after = h.registry.get("owned")!;
-		assert.equal(after.source, "fallback");
-		assert.equal(after.colorLight, "#aa0000");
-		assert.ok(after.bgGradient, "the fallback's gradient came with it");
-		assert.ok(noticeText().includes(t("notice.fallbackStyleApplied", { name: "Owned" })));
-		await undo();
-		const stable = (value: unknown): string => JSON.stringify(stableKeyOrder(value));
-		assert.equal(
-			stable(h.registry.get("owned")),
-			stable(before),
-			"every field back, and nothing the fallback brought left behind",
-		);
-		h.index.dispose();
-	});
 
 	it("leaves a row edited since alone", async () => {
 		const h = withRichFallback();

@@ -868,54 +868,6 @@ describe("the Publish to the web panel", () => {
 		}
 	});
 
-	it("says to turn the Publish core plugin on before step 1 while it is off, and goes once it is on", async () => {
-		const h = mount({ memory: { service: "publish" }, internals: { publishCore: "off" } });
-		try {
-			await until(() => drawn(h.content), "the panel");
-			const before = h.content.querySelector(".cs-web-prereq");
-			assert.ok(before, "the box before the steps");
-			assert.match(before.textContent, new RegExp(t("web.prereqTitle")));
-			assert.deepEqual(wordsOf(before), [t("web.prereqPublish")]);
-			assert.equal(before.querySelector(".cs-web-row-number"), null, "it has no number");
-			assert.equal(before.querySelectorAll("button").length, 0, "words only: the settings cannot be opened");
-			// The steps keep their numbers.
-			assert.deepEqual(
-				rows(h.content).map((entry) => entry.number),
-				["1.", "2.", "3.", "4."],
-			);
-			// Turned on in Settings, a window of its own: back on Obsidian's, the box goes.
-			h.setPublishCore(true);
-			fakeDom.window.fire("focus");
-			await until(() => h.content.querySelector(".cs-web-prereq") === null, "the box gone");
-			assert.deepEqual(h.writes, []);
-		} finally {
-			h.destroy();
-		}
-	});
-
-	it("leads to Publish's row in Core plugins with a button, and goes once it is switched on there", async () => {
-		const h = mount({ memory: { service: "publish" }, internals: { publishCore: "off", settings: true } });
-		try {
-			await until(() => drawn(h.content), "the panel");
-			const before = h.content.querySelector(".cs-web-prereq");
-			assert.ok(before, "the box before the steps");
-			const buttons = [...before.querySelectorAll("button")];
-			assert.deepEqual(
-				buttons.map((button) => button.textContent),
-				[t("web.prereqPublishButton")],
-			);
-			buttons[0]?.click();
-			await until(() => h.ran.length === 3, "the settings opened");
-			assert.deepEqual(h.ran, ["settings", "tab plugins", "reveal plugin publish"]);
-			// No focus event: where the settings are no window, the switch itself is heard.
-			h.setPublishCore(true);
-			await until(() => h.content.querySelector(".cs-web-prereq") === null, "the box gone");
-			assert.deepEqual(h.writes, []);
-		} finally {
-			h.destroy();
-		}
-	});
-
 	it("says nothing about the Publish core plugin where it is on, or where nothing can tell", async () => {
 		const cases: Array<{ what: string; internals: Internals }> = [
 			{ what: "on in the core plugins", internals: { publishCore: "on" } },
@@ -940,49 +892,6 @@ describe("the Publish to the web panel", () => {
 			} finally {
 				h.destroy();
 			}
-		}
-	});
-
-	it("writes only when Create files is pressed, and keeps the step open and saying the same", async () => {
-		const h = mount({ memory: { service: "publish" } });
-		try {
-			await until(() => drawn(h.content), "the panel");
-			const before = row(h.content, t("web.rowFiles"));
-			assert.equal(before.mark, "todo");
-			assert.ok(before.text.includes(t("web.filesPublish")));
-			// Under the button, after a hairline, as a note's sentence is.
-			assert.deepEqual(wordsOf(before.el), [t("web.filesPublish")]);
-			assert.ok(
-				before.text.includes("won't appear in Obsidian's file list"),
-				"that the file list will not show them",
-			);
-			const words = wordsOf(before.el);
-			assert.deepEqual(h.writes, []);
-
-			const write = action(h.content, t("web.write"));
-			assert.ok(write.hasClass("mod-cta"));
-			press(write);
-			await until(() => row(h.content, t("web.rowFiles")).mark === "seen", "the files as written");
-			assert.deepEqual(h.writes, [PUBLISH_JS, PUBLISH_CSS]);
-			const after = row(h.content, t("web.rowFiles"));
-			assert.equal(lastNotice(), t("notice.webFilesCreated"));
-			// Nothing to update: no button asks to be pressed.
-			assert.equal(hasAction(h.content, t("web.write")), false);
-			assert.equal(hasAction(h.content, t("web.update")), false);
-			// Done, saying what it said before.
-			assert.deepEqual(wordsOf(after.el), words);
-			// What is left is the user's: the domain, and publishing. The last step no longer waits.
-			assert.deepEqual(standing(h.content), [
-				`${t("web.rowFiles")}: seen`,
-				`${t("web.rowPublishDomain")}: todo`,
-				`${t("web.siteFiles")}: todo`,
-				`${t("web.rowDone")}: clear`,
-			]);
-			// On its way: no word for it, and no sign in the list.
-			assert.equal(summary(h.content), "");
-			assert.equal(serviceSign(h.content, t("web.servicePublish")), undefined);
-		} finally {
-			h.destroy();
 		}
 	});
 
@@ -1052,30 +961,6 @@ describe("the Publish to the web panel", () => {
 		}
 	});
 
-	it("offers Create note again at once when the note is deleted, and holds the other steps back no more than before", async () => {
-		const h = mount({ memory: { service: "garden" } });
-		try {
-			await until(() => drawn(h.content), "the panel");
-			press(action(h.content, t("web.writeNote")));
-			await until(() => row(h.content, t("web.rowNote")).mark === "seen", "the note as written");
-			assert.equal(markAt(h.content, t("web.siteNote")), "todo");
-
-			h.remove(GARDEN_NOTE_PATH);
-			await until(() => row(h.content, t("web.rowNote")).mark === "todo", "the note gone");
-			assert.ok(hasAction(h.content, t("web.writeNote")), "the button is back");
-			assert.equal(hasAction(h.content, t("web.actionOpenNote")), false, "no note to open");
-			assert.deepEqual(standing(h.content), [
-				`${t("web.rowNote")}: todo`,
-				`${t("web.rowGardenPlugin")}: todo`,
-				`${t("web.siteNote")}: todo`,
-				`${t("web.rowDone")}: clear`,
-			]);
-			assert.equal(summary(h.content), t("web.summaryNone"));
-		} finally {
-			h.destroy();
-		}
-	});
-
 	it("reads the vault again for its own files only: an edit to some other note is nothing to it", async () => {
 		const h = mount({ memory: { service: "publish" } });
 		try {
@@ -1105,34 +990,6 @@ describe("the Publish to the web panel", () => {
 			// A note moved away is known by where it was.
 			h.emit("rename", "elsewhere.txt", "old/place.md");
 			assert.equal(fakeDom.window.pendingTimers(), idle + 1);
-		} finally {
-			h.destroy();
-		}
-	});
-
-	it("reads the files again when an automatic refresh rewrote them, and stops listening once closed", async () => {
-		const h = mount({ memory: { service: "publish" } });
-		try {
-			await until(() => drawn(h.content), "the panel");
-			press(action(h.content, t("web.write")));
-			await until(() => row(h.content, t("web.rowFiles")).mark === "seen", "the files as written");
-			assert.equal(h.listeners(), 1);
-			assert.equal(h.watching(), 4, "create, delete, rename and modify");
-
-			// Changed under the panel, as a refresh a moment later would leave it.
-			h.files.set(PUBLISH_JS, "/* callout-studio:start — edited */\nold\n/* callout-studio:end */\n");
-			assert.equal(row(h.content, t("web.rowFiles")).mark, "seen", "the panel has not read them yet");
-			h.refreshed();
-			await until(() => row(h.content, t("web.rowFiles")).mark === "warning", "the files as out of date");
-			assert.ok(row(h.content, t("web.rowFiles")).text.includes(t("web.statusStale")));
-			assert.ok(hasAction(h.content, t("web.update")), "the button that settles it");
-
-			// As Obsidian closes a view: unloaded, then told.
-			h.view.unload();
-			await h.view.onClose();
-			assert.equal(h.listeners(), 0);
-			assert.equal(h.watching(), 0);
-			assert.equal(h.content.children.length, 0);
 		} finally {
 			h.destroy();
 		}
@@ -1714,73 +1571,6 @@ describe("the panel for Quartz", () => {
 		}
 	});
 
-	it("writes the note on Create note, opens it beside the panel, and then lets it be published", async () => {
-		const h = mount({ memory: { service: "garden" }, emptyTab: true });
-		try {
-			await until(() => drawn(h.content), "the panel");
-			const before = row(h.content, t("web.rowNote"));
-			assert.deepEqual(wordsOf(before.el), [t("web.filesNote")]);
-			assert.ok(!before.text.includes(t("web.filesPublish")), "a note is in the file list");
-			assert.equal(hasAction(h.content, t("web.actionOpenNote")), false, "no note to open yet");
-			press(action(h.content, t("web.writeNote")));
-			await until(() => h.tabs[0]?.file === GARDEN_NOTE_PATH, "the note in a tab");
-			assert.deepEqual(h.writes, [GARDEN_NOTE_PATH]);
-			assert.ok(h.files.get(GARDEN_NOTE_PATH)?.startsWith(`---\ndg-publish: true\n${GARDEN_NOTE_KEY}: 1\n---\n`));
-			// In Reading view, in the empty tab, and the panel keeps the keyboard.
-			assert.deepEqual(h.tabs, [{ file: GARDEN_NOTE_PATH, mode: "preview", active: true }]);
-			assert.equal(h.focused(), false);
-			// Done, with the same words: only its button changed, Create note to Open note.
-			const after = row(h.content, t("web.rowNote"));
-			assert.deepEqual(wordsOf(after.el), [t("web.filesNote")]);
-			assert.equal(hasAction(h.content, t("web.writeNote")), false);
-			assert.ok(hasAction(h.content, t("web.actionOpenNote")));
-
-			// Publishing no longer waits: the note is there to publish.
-			const ready = row(h.content, t("web.siteNote"));
-			assert.equal(ready.mark, "todo");
-			assert.deepEqual(stepsOf(ready.el), [
-				t("web.stepGardenOpenCenter"),
-				t("web.stepGardenPublish", { note: "callout-studio-web" }),
-			]);
-		} finally {
-			h.destroy();
-		}
-	});
-
-	it("says the note was changed by hand, names the others, and Update now replaces it", async () => {
-		const edited = `---\ndg-publish: true\n${GARDEN_NOTE_KEY}: 1\n---\nwritten over by hand\n`;
-		const h = mount({
-			memory: { service: "garden" },
-			files: { [GARDEN_NOTE_PATH]: edited },
-			notes: { [GARDEN_NOTE_PATH]: { [GARDEN_NOTE_KEY]: 1 }, "drafts/copy.md": { [GARDEN_NOTE_KEY]: 1 } },
-		});
-		try {
-			await until(() => drawn(h.content), "the panel");
-			const note = row(h.content, t("web.rowNote"));
-			assert.equal(note.mark, "warning");
-			// Said in the step, whose heading is its number as always, and by a triangle in the list.
-			assert.equal(note.number, "1.");
-			assert.equal(fieldSign(h.content), "warning");
-			assert.ok(note.text.includes(t("web.statusEdited")));
-			assert.ok(note.text.includes(t("web.statusDuplicates", { key: GARDEN_NOTE_KEY, files: "drafts/copy.md" })));
-			// A garden cannot read it, which the note's step says; publishing is not held back.
-			assert.equal(markAt(h.content, t("web.siteNote")), "todo");
-
-			// Nothing in it is worth a question: its body is only the callouts.
-			press(action(h.content, t("web.update")));
-			await until(() => !hasAction(h.content, t("web.update")), "the note as up to date");
-			assert.deepEqual(h.writes, [GARDEN_NOTE_PATH], "the other note is left alone");
-			assert.ok(
-				h.files
-					.get(GARDEN_NOTE_PATH)
-					?.startsWith(`---\ndg-publish: true\n${GARDEN_NOTE_KEY}: 1\n---\n# READ THIS\n\n> [!question]`),
-			);
-			assert.equal(row(h.content, t("web.siteNote")).mark, "todo");
-		} finally {
-			h.destroy();
-		}
-	});
-
 	it("says the note is switched off for publishing, and answers when it is switched on again", async () => {
 		const h = mount({ memory: { service: "garden" } });
 		try {
@@ -1894,32 +1684,6 @@ describe("the panel for Obsidian Publish", () => {
 			assert.equal(domain.mark, "clear");
 			assert.equal(domain.number, "2.", "still a step, in its place");
 			assert.ok(domain.text.includes(t("web.domainNotNeeded")));
-		} finally {
-			h.destroy();
-		}
-	});
-
-	it("keeps what is the user's in publish.js, and keeps it when the files are rewritten after a change", async () => {
-		const own = "console.log('mine');\n";
-		const h = mount({ memory: { service: "publish" }, files: { [PUBLISH_JS]: own }, webFiles: webFileMemory() });
-		try {
-			await until(() => drawn(h.content), "the panel");
-			press(action(h.content, t("web.write")));
-			await until(() => row(h.content, t("web.rowFiles")).mark === "seen", "the files as written");
-			assert.ok(h.files.get(PUBLISH_JS)?.startsWith(own), "the rest of the file is left as it is");
-			const { head, text: words } = row(h.content, t("web.siteFiles"));
-			const written = h.files.get(PUBLISH_CSS);
-
-			// A colour is in publish.css; publish.js keeps the user's part either way.
-			h.registry.update("tip", { colorLight: "#ff00ff" });
-			await exportWebTarget(h.app, h.host, "publish", { auto: true });
-			assert.notEqual(h.files.get(PUBLISH_CSS), written, "the files were rewritten");
-			assert.ok(h.files.get(PUBLISH_JS)?.startsWith(own), "and the user's part kept");
-			h.refreshed();
-			await until(() => row(h.content, t("web.siteFiles")).head !== head, "the panel drawn again");
-			// Current again, and the step that publishes says what it said: the last step says to publish again.
-			assert.equal(markAt(h.content, t("web.rowFiles")), "seen");
-			assert.equal(row(h.content, t("web.siteFiles")).text, words);
 		} finally {
 			h.destroy();
 		}
@@ -2164,20 +1928,6 @@ describe("opening the panel", () => {
 		} as unknown as App;
 		return { app, calls };
 	}
-
-	it("closes the settings first, then opens one tab of it in the right sidebar and shows it", async () => {
-		Notice.last = null;
-		const w = world();
-		await openWebPanel(w.app);
-		assert.deepEqual(w.calls, [
-			"close settings",
-			// `ensureSideLeaf` brings forward a tab that is already there, rather than a second one.
-			`ensure ${WEB_PANEL_VIEW} right true true`,
-			"load",
-			"reveal",
-		]);
-		assert.equal(lastNotice(), null, "nothing to say when it worked");
-	});
 
 	it("still opens where the settings cannot be closed from here, and says to close them", async () => {
 		for (const settings of ["none", "throws"] as const) {

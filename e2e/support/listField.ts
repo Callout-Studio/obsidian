@@ -1,8 +1,9 @@
 /**
- * e2e/support/listField.ts — a field that opens a list with a search in it, as the
- * plugin's fields for a callout and for a colour do.
+ * e2e/support/listField.ts — the plugin's two kinds of field: one that opens a list with
+ * a search in it, as for a callout and for a colour, and one that opens Obsidian's menu.
  */
 import type { ChainablePromiseElement } from "webdriverio";
+import { pressMenuItem } from "./menu";
 import { press, typeInto } from "./story";
 
 /** Open the field in `host`, search its list for `words`, and press the choice called `name`. */
@@ -10,4 +11,10 @@ export async function chooseByTyping(host: ChainablePromiseElement, words: strin
 	await press(host.$(".cs-dropdown-field"));
 	await typeInto(host.$("input"), words);
 	await press(host.$(`.//*[@role="option"][descendant-or-self::*[normalize-space()="${name}"]]`));
+}
+
+/** Open the field in `host` that has no search, and press the choice called `name` in its menu. */
+export async function chooseFromField(host: ChainablePromiseElement, name: string): Promise<void> {
+	await press(host.$(".dropdown"));
+	await pressMenuItem(name);
 }
