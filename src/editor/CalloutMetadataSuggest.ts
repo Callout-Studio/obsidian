@@ -282,7 +282,7 @@ export class CalloutMetadataSuggest extends EditorSuggest<MetadataSuggestion> {
 		const slot = this.slot;
 		const ctx = this.context;
 		if (!slot || !ctx) return;
-		if (evt instanceof KeyboardEvent) {
+		if ("key" in evt) {
 			evt.preventDefault();
 			evt.stopPropagation();
 		}

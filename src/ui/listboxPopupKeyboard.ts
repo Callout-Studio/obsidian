@@ -33,6 +33,9 @@ export function createFieldKeyHandler(popup: PopupEventTarget): (ev: KeyboardEve
 			popup.open();
 			popup.seedQuery(ev.key);
 		} else return;
+		// A tablet leaves the search box alone when the list opens, to keep its own
+		// keyboard down. Here one is in use already, and the next keys are for the box.
+		popup.inputEl.focus({ preventScroll: true });
 		ev.preventDefault();
 		ev.stopPropagation();
 	};

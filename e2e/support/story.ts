@@ -12,6 +12,13 @@ import type { ChainablePromiseElement } from "webdriverio";
 import { en } from "../../src/i18n/en";
 
 /**
+ * What an Obsidian from an old installer writes when the settings' window closes with
+ * the mouse still over a switch, also without this plugin. An error of anybody's
+ * code says more: what was thrown stands after it.
+ */
+const WINDOW_CLOSED = /0:0 Uncaught$/;
+
+/**
  * One story. It also fails when anything wrote an error to the console, in
  * Obsidian's window or in the settings': the plugin catches most of its own
  * errors, so a step can look fine after one.
@@ -34,12 +41,9 @@ export function story(
 		steps();
 		afterEach("nothing wrote an error to the console", async () => {
 			const lines = (await browser.getLogs("browser")) as { level: string; message: string }[];
+			const written = lines.filter(({ level }) => level === "SEVERE").map(({ message }) => message);
 			assert.deepEqual(
-				lines
-					.filter(
-						({ level, message }) => level === "SEVERE" && !errors.some((part) => message.includes(part)),
-					)
-					.map(({ message }) => message),
+				written.filter((line) => !WINDOW_CLOSED.test(line) && !errors.some((part) => line.includes(part))),
 				[],
 			);
 		});

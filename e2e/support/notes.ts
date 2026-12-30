@@ -121,10 +121,14 @@ export async function readCallouts(id: string): Promise<CalloutLook[]> {
 			.map((callout) => {
 				const icon = callout.querySelector(".callout-icon");
 				const drawing = icon?.querySelector("svg")?.getAttribute("class") ?? "";
+				// An emoji is drawn over the icon that Obsidian put there. Obsidian itself writes
+				// a space with no width there.
+				const over = icon ? getComputedStyle(icon, "::after").content : "";
+				const emoji = /^"([^\u200b]+)"$/.exec(over)?.[1];
 				return {
 					title: callout.querySelector(".callout-title-inner")?.textContent ?? "",
 					accent: hex(getComputedStyle(callout.querySelector(".callout-title")!).color),
-					icon: drawing.match(/lucide-[\w-]+/)?.[0] ?? icon?.textContent ?? "",
+					icon: emoji ?? drawing.match(/lucide-[\w-]+/)?.[0] ?? "",
 				};
 			});
 	}, id);

@@ -27,7 +27,7 @@ import { openNote, showNote } from "../support/notes";
 import { noticeSays } from "../support/notices";
 import { answerQuestion } from "../support/questions";
 import { closeSettings, inMainWindow, leavePage, openPage, openSettings, readBox } from "../support/settingsScreen";
-import { eventually, press, readTexts, story, text } from "../support/story";
+import { eventually, isPhone, press, readTexts, story, text } from "../support/story";
 
 const PACKS = "plugins/callout-studio/icon-packs";
 const NOTE = "Library.md";
@@ -51,6 +51,27 @@ const readDrawing = (): Promise<string> =>
 	);
 
 const openLibraries = (): Promise<void> => openPage(text("iconLibraries.title"));
+
+/** Drag the library at `from` by its handle to the place of the one at `to`, and `past` it. */
+async function dragLibrary(from: number, to: number, past = 0): Promise<void> {
+	await $(".cs-icon-library-available").scrollIntoView({ block: "center" });
+	const handles = await browser.execute(() =>
+		Array.from(document.querySelectorAll(".cs-icon-library-available .cs-drag-handle")).map((handle) => {
+			const { left, top, width, height } = handle.getBoundingClientRect();
+			return { x: Math.round(left + width / 2), y: Math.round(top + height / 2) };
+		}),
+	);
+	const [start, end] = [handles[from]!, handles[to]!];
+	const bottom = await browser.execute(() => innerHeight - 5);
+	await browser
+		.action("pointer", { parameters: { pointerType: (await isPhone()) ? "touch" : "mouse" } })
+		.move(start)
+		.down()
+		.move({ x: end.x, y: Math.min(end.y + past, bottom), duration: 200 })
+		.pause(50)
+		.up()
+		.perform();
+}
 
 /** What the field of libraries in Pick an icon offers for Recipe. */
 async function readOffered(): Promise<string[]> {
@@ -126,6 +147,23 @@ story("Icon libraries", () => {
 			(await readOffered()).filter((library) => ["material", "lucide"].map(name).includes(library)),
 			[name("material"), name("lucide")],
 		);
+	});
+
+	it("puts them in another order when one is dragged, with the mouse or a finger", async () => {
+		await openLibraries();
+		const before = await readBox(AVAILABLE);
+		await dragLibrary(2, 0, -20);
+		const [first = "", second = "", third = "", ...rest] = before;
+		await eventually(() => readBox(AVAILABLE), [third, first, second, ...rest]);
+		// To the end of the list, and past it.
+		await dragLibrary(0, before.length - 1, 100);
+		await eventually(() => readBox(AVAILABLE), [first, second, ...rest, third]);
+		// Let go where it was.
+		await dragLibrary(1, 1);
+		assert.deepEqual(await readBox(AVAILABLE), [first, second, ...rest, third]);
+		assert.equal(await $("body.is-grabbing").isExisting(), false);
+		await leavePage();
+		assert.deepEqual((await readOffered()).slice(1), [first, second, ...rest, third]);
 	});
 
 	it("keeps at least one library", async () => {

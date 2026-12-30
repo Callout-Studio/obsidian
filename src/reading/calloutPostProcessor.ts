@@ -131,6 +131,7 @@ export function createCalloutReadingPostProcessor(
 			return sectionLines;
 		};
 
+		const sweeps: TitleSweeps = new Map();
 		// Both heading passes answer to the one setting, so one branch carries
 		// them — a second `if (headingEnabled)` reads as a second condition.
 		if (headingEnabled) {
@@ -141,7 +142,7 @@ export function createCalloutReadingPostProcessor(
 			// trust the rendered text there.
 			const linesGetter = headings.length === 1 ? getSectionLines : () => null;
 			for (const h of Array.from(headings)) {
-				transformHeading(h, host, linesGetter);
+				transformHeading(h, host, linesGetter, sweeps);
 			}
 			transformHeadingRefLinks(el, host);
 		}
@@ -155,9 +156,10 @@ export function createCalloutReadingPostProcessor(
 				PILL_EXCLUDE_SELECTOR,
 				isHeadingLeadingTextNode,
 			);
-			if (host.settings.inlineCallouts.allowContent) transformContentPills(el, host, escapes);
-			transformInlinePills(el, host, escapes);
+			if (host.settings.inlineCallouts.allowContent) transformContentPills(el, host, escapes, sweeps);
+			transformInlinePills(el, host, escapes, sweeps);
 		}
+		for (const [title, def] of sweeps) applyTitleGradient(title, def);
 	};
 }
 
@@ -198,7 +200,12 @@ function isQuoted(h: HTMLElement): boolean {
  * heading-like lines inside callouts (`> # [!id]` — those are inline callouts),
  * and link syntax (`# [!id](url)`).
  */
-function transformHeading(h: HTMLElement, host: ReadingRenderHost, getSectionLines: () => string[] | null): void {
+function transformHeading(
+	h: HTMLElement,
+	host: ReadingRenderHost,
+	getSectionLines: () => string[] | null,
+	sweeps: TitleSweeps,
+): void {
 	if (isQuoted(h)) return;
 	const textNode = findLeadingTextNode(h);
 	if (!textNode) return;
@@ -229,7 +236,7 @@ function transformHeading(h: HTMLElement, host: ReadingRenderHost, getSectionLin
 	// rendered it, `[!id]` prefix and all. Before the first classList.add, so
 	// nothing of ours reaches the element.
 	if (!shouldRenderToken(resolved)) return;
-	const { def, unknown } = resolved;
+	const { unknown } = resolved;
 	h.classList.add(CSS_HEADING_LINE);
 	if (unknown) h.classList.add(CSS_UNKNOWN);
 	// This hN is created fresh with the bar class, so the Live Preview
@@ -270,22 +277,30 @@ function transformHeading(h: HTMLElement, host: ReadingRenderHost, getSectionLin
 		while (titleEl.nextSibling) titleEl.appendChild(titleEl.nextSibling);
 	}
 
-	// PDF export: bake the swept title's per-grapheme fallback colors now,
-	// while these nodes exist. This post-processor is registered AFTER the
-	// one that runs CSSInjector.paintIcons, so paintIcons already swept the
-	// container before the heading token/title were built — it never sees
-	// them during export. (Regular-callout titles are Obsidian's own DOM,
-	// present when paintIcons runs, and are handled there instead.) On screen
-	// the sweep is pure CSS and these spans stay inert. See gradientTitleText.
-	// The colour is this heading's own: a `|colour` in its metadata may bring a
-	// sweep the definition does not have, or replace the one it does.
-	const instance = def && !unknown ? paintedDefinition(def, metadata, host) : null;
-	if (instance?.bgGradient?.textGradient) {
-		const swept = hasTitle
-			? h.querySelector<HTMLElement>(`.${CSS_HEADING_TITLE}`)
-			: tokenEl.querySelector<HTMLElement>(`.${CSS_TOKEN_NAME}`);
-		if (swept) applyTitleGradient(swept, instance);
-	}
+	const title = h.querySelector<HTMLElement>(`.${hasTitle ? CSS_HEADING_TITLE : CSS_TOKEN_NAME}`);
+	if (title) planSweep(sweeps, title, resolved, metadata, host);
+}
+
+/**
+ * The titles this pass built whose color runs from one to another, each with the
+ * colors it is written in. PDF export needs them on every letter (see
+ * gradientTitleText), and `CSSInjector.paintIcons` cannot do it: it ran before these
+ * titles were built. The letters are colored when all the passes are done, because a
+ * title cut into letters no longer has the text of a callout inside it to find.
+ */
+type TitleSweeps = Map<HTMLElement, CalloutDefinition>;
+
+/** Add `title` to `sweeps` when its callout, or the color this one names, asks for it. */
+function planSweep(
+	sweeps: TitleSweeps,
+	title: HTMLElement,
+	{ def, unknown }: ReturnType<typeof resolveCalloutDef>,
+	metadata: string,
+	host: ReadingRenderHost,
+): void {
+	if (!def || unknown) return;
+	const painted = paintedDefinition(def, metadata, host);
+	if (painted.bgGradient?.textGradient) sweeps.set(title, painted);
 }
 
 /**
@@ -539,6 +554,7 @@ function spliceContentPill(
 	rawId: string,
 	metadata: string,
 	escapes: InlineEscapePlan,
+	sweeps: TitleSweeps,
 ): void {
 	// Identity, before any split: splitText keeps the original node as the head
 	// and returns a new tail, so `end.node === openNode` only reads true here.
@@ -576,6 +592,7 @@ function spliceContentPill(
 		if (text.data.endsWith("}")) text.data = text.data.slice(0, -1);
 		if (text.data === "") text.remove();
 	}
+	planSweep(sweeps, payload, resolveCalloutDef(host.registry, rawId), metadata, host);
 }
 
 /**
@@ -588,7 +605,12 @@ function spliceContentPill(
  *
  * The shared escape plan follows split text across both passes.
  */
-function transformContentPills(el: HTMLElement, host: ReadingRenderHost, escapes: InlineEscapePlan): number {
+function transformContentPills(
+	el: HTMLElement,
+	host: ReadingRenderHost,
+	escapes: InlineEscapePlan,
+	sweeps: TitleSweeps,
+): number {
 	const doc = el.ownerDocument;
 	let built = 0;
 
@@ -628,7 +650,17 @@ function transformContentPills(el: HTMLElement, host: ReadingRenderHost, escapes
 				}
 				const end = findContentEnd(text, braceOffset);
 				if (!end) continue;
-				spliceContentPill(host, text, token.from, braceOffset, end, token.rawId, token.metadata, escapes);
+				spliceContentPill(
+					host,
+					text,
+					token.from,
+					braceOffset,
+					end,
+					token.rawId,
+					token.metadata,
+					escapes,
+					sweeps,
+				);
 				built++;
 				spliced = true;
 				break;
@@ -654,7 +686,12 @@ interface PillCandidate {
  * Runs after the heading transform, so a heading's own token is already
  * consumed and only genuine inline occurrences remain.
  */
-function transformInlinePills(el: HTMLElement, host: ReadingRenderHost, escapes: InlineEscapePlan): void {
+function transformInlinePills(
+	el: HTMLElement,
+	host: ReadingRenderHost,
+	escapes: InlineEscapePlan,
+	sweeps: TitleSweeps,
+): void {
 	const doc = el.ownerDocument;
 	const walker = doc.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
 		acceptNode: (node) => {
@@ -721,16 +758,7 @@ function transformInlinePills(el: HTMLElement, host: ReadingRenderHost, escapes:
 			showName: true,
 		});
 		tokenPart.replaceWith(pill);
-
-		// PDF export: bake the pill label's per-grapheme colors now (same
-		// reason as the heading token above — paintIcons ran before this pill
-		// existed). The sweep lives on the pill root but the text is in its
-		// name span, so that is what gets wrapped.
-		const { def, unknown } = resolved;
-		const instance = def && !unknown ? paintedDefinition(def, c.metadata, host) : null;
-		if (instance?.bgGradient?.textGradient) {
-			const nameEl = pill.querySelector<HTMLElement>(`.${CSS_TOKEN_NAME}`);
-			if (nameEl) applyTitleGradient(nameEl, instance);
-		}
+		const name = pill.querySelector<HTMLElement>(`.${CSS_TOKEN_NAME}`);
+		if (name) planSweep(sweeps, name, resolved, c.metadata, host);
 	}
 }
