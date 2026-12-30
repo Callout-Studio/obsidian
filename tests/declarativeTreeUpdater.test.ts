@@ -10,12 +10,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { fakeDom, installFakeDom, type FakeWindow } from "./support/fakeDom";
-import {
-	TreeUpdater,
-	interactionInProgress,
-	nextFrameOrSoon,
-	type Scheduler,
-} from "../src/settings/declarative/treeUpdater";
+import { TreeUpdater, nextFrameOrSoon, type Scheduler } from "../src/settings/declarative/treeUpdater";
 
 installFakeDom();
 
@@ -95,10 +90,14 @@ describe("TreeUpdater", () => {
 		assert.equal(updates(), 1);
 	});
 
-	it("does not wait for ever on something that never ends", () => {
+	it("does not wait for ever on something that never ends, and counts time, not frames", (t) => {
+		t.mock.timers.enable({ apis: ["Date"] });
 		const { updater, clock, updates } = updaterFor({ signature: "a", busy: true });
 		updater.request();
-		for (let i = 0; i < 100 && updates() === 0; i++) clock.tick();
+		for (let i = 0; i < 1000; i++) clock.tick();
+		assert.equal(updates(), 0, "a visible window has a thousand frames in seventeen seconds");
+		t.mock.timers.tick(60_000);
+		clock.tick();
 		assert.equal(updates(), 1);
 	});
 
@@ -145,38 +144,5 @@ describe("nextFrameOrSoon", () => {
 		win().flushFrames();
 		win().flushTimers();
 		assert.equal(runs, 0);
-	});
-});
-
-describe("interactionInProgress", () => {
-	it("sees an open menu, an open picker list and a drag, and nothing else", () => {
-		const doc = fakeDom.document as unknown as Document;
-		assert.equal(interactionInProgress(doc), false);
-		const hiddenList = fakeDom.document.body.createDiv({ cls: "cs-combobox-popup cs-combobox-popup-hidden" });
-		assert.equal(interactionInProgress(doc), false, "a closed picker list does not count");
-		hiddenList.removeClass("cs-combobox-popup-hidden");
-		assert.equal(interactionInProgress(doc), true);
-		hiddenList.remove();
-		const menu = fakeDom.document.body.createDiv({ cls: "menu" });
-		assert.equal(interactionInProgress(doc), true);
-		menu.remove();
-		fakeDom.document.body.addClass("is-grabbing");
-		assert.equal(interactionInProgress(doc), true);
-		fakeDom.document.body.removeClass("is-grabbing");
-	});
-
-	it("sees a field being typed in or slid on a settings page, and only there", () => {
-		const doc = fakeDom.document as unknown as Document;
-		const page = fakeDom.document.body.createDiv({ cls: "vertical-tab-content" });
-		const slider = page.createEl("input", { attr: { type: "range" } });
-		slider.focus();
-		assert.equal(interactionInProgress(doc), true);
-		const note = fakeDom.document.body.createEl("input");
-		note.focus();
-		assert.equal(interactionInProgress(doc), false, "a field outside the settings does not count");
-		page.createDiv({ cls: "setting-item" }).focus();
-		assert.equal(interactionInProgress(doc), false, "a focused row is not a field");
-		page.remove();
-		note.remove();
 	});
 });

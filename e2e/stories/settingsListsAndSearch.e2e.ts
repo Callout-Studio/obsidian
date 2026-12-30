@@ -9,8 +9,9 @@
  */
 import { $, $$, browser } from "@wdio/globals";
 import assert from "node:assert/strict";
-import { addCallouts, ownCallout, removeCallouts } from "../support/callouts";
+import { addCalloutIn, addCallouts, ownCallout, removeCallouts } from "../support/callouts";
 import { closeWelcome } from "../support/firstLaunch";
+import { closeMenu } from "../support/menu";
 import {
 	inMainWindow,
 	leavePage,
@@ -27,7 +28,7 @@ import {
 	searchAllSettings,
 	searchFor,
 } from "../support/settingsScreen";
-import { eventually, isOlderThan, story, text } from "../support/story";
+import { eventually, eventuallyEach, isOlderThan, readTexts, story, text } from "../support/story";
 
 const MY_CALLOUTS = text("settings.myCalloutTypes");
 const BUILT_IN = text("settings.builtInCallouts");
@@ -176,5 +177,37 @@ story("Settings: lists and their search", () => {
 		await searchAllSettings("poem");
 		await pressSettingsResult("Recite");
 		await eventually(readList, found("", ["Recite"]));
+	});
+
+	it("lets Obsidian's search find every setting by its name, and no built-in callout", async () => {
+		await leavePage();
+		const names = [
+			text("iconLibraries.title"),
+			text("settings.importTitle"),
+			text("settings.borderRadius"),
+			text("web.title"),
+			text("settings.resetAll"),
+		];
+		await eventuallyEach(
+			Object.fromEntries([...names.map((name) => [name, true]), ["Abstract", false]]) as Record<string, boolean>,
+			async (name) => {
+				await searchAllSettings(name);
+				const results = ".setting-search-result-item, .setting-search-result-tab-label";
+				// On a phone, Obsidian 1.16 puts each word that matches on a line of its own.
+				return async () => (await readTexts(results)).some((row) => row.replaceAll("\n", " ").includes(name));
+			},
+		);
+		await searchAllSettings("");
+		await inMainWindow(openSettings);
+	});
+
+	it("leaves a menu open when the list behind it changes, and draws it anew after", async () => {
+		await openPage(MY_CALLOUTS);
+		await addCalloutIn(2000, ownCallout("later", "Later"));
+		await openRowMenu("Recite");
+		await browser.pause(3000);
+		assert.ok(await $(".menu").isDisplayed());
+		await closeMenu();
+		await eventually(async () => (await readList()).shown.includes("Later"), true);
 	});
 });

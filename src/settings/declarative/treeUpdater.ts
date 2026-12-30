@@ -24,6 +24,7 @@
  *   be current when the settings open again: opening them draws the last tree
  *   stored, it does not ask for a new one.
  */
+import { HELD_SLIDER_CLASS } from "../styleControls";
 import { cancelFrame, requestFrameFor, type FrameHandle } from "../../utils/elementFrame";
 
 /** Starts a wait; returns what cancels it. */
@@ -33,10 +34,11 @@ export type Scheduler = (run: () => void) => () => void;
 const BACKUP_DELAY_MS = 250;
 
 /**
- * How many ticks an update may be held before it runs anyway: about ten
- * seconds, so a menu element that never went away cannot stop updates for good.
+ * How long an update may be held before it runs anyway, so that a menu element
+ * that never went away cannot stop updates for good. It is a time and not a
+ * count of ticks: a visible window ticks sixty times a second, a hidden one four.
  */
-const MAX_HELD_TICKS = 40;
+const MAX_HELD_MS = 60_000;
 
 /** What the updater is told by the tab. */
 export interface TreeUpdaterOptions {
@@ -57,8 +59,8 @@ export class TreeUpdater {
 	private cancelWait: (() => void) | null = null;
 	/** Whether a waiting request must run even if the signature has not moved. */
 	private forced = false;
-	/** How many ticks in a row the update has been held. */
-	private heldTicks = 0;
+	/** Since when the waiting update is held; null while it is not. */
+	private heldSince: number | null = null;
 
 	constructor(private readonly options: TreeUpdaterOptions) {}
 
@@ -87,18 +89,20 @@ export class TreeUpdater {
 		this.cancelWait?.();
 		this.cancelWait = null;
 		this.forced = false;
-		this.heldTicks = 0;
+		this.heldSince = null;
 	}
 
 	/** One chance to run: wait again if the user is busy, else update if needed. */
 	private tick(): void {
 		this.cancelWait = null;
-		if (this.options.isBusy() && this.heldTicks < MAX_HELD_TICKS) {
-			this.heldTicks++;
-			this.request();
-			return;
+		if (this.options.isBusy()) {
+			this.heldSince ??= Date.now();
+			if (Date.now() - this.heldSince < MAX_HELD_MS) {
+				this.request();
+				return;
+			}
 		}
-		this.heldTicks = 0;
+		this.heldSince = null;
 		const signature = this.options.signature();
 		const changed = signature !== this.drawnSignature;
 		if (!changed && !this.forced) return;
@@ -151,31 +155,33 @@ const PICKER_LISTS = [{ list: "cs-combobox-popup", closed: "cs-combobox-popup-hi
 /**
  * Whether the user is in the middle of something in `doc` that a redraw would
  * cut short: a drag (Obsidian and the plugin both put `is-grabbing` on the
- * body while dragging), an open Obsidian menu, an open picker list, or a field
- * of the settings they are typing in or sliding.
+ * body while dragging), an open Obsidian menu, an open picker list, a field of
+ * the settings they are typing in, or a slider they hold.
  */
 export function interactionInProgress(doc: Document): boolean {
 	if (doc.body.hasClass("is-grabbing")) return true;
 	if (doc.querySelector(".menu")) return true;
-	if (settingsFieldFocused(doc)) return true;
+	if (settingsFieldInUse(doc)) return true;
 	return PICKER_LISTS.some(({ list, closed }) =>
 		Array.from(doc.querySelectorAll(`.${list}`)).some((el) => !el.hasClass(closed)),
 	);
 }
 
-/** The tags of the fields a person types into, or slides. */
-const FIELD_TAGS = new Set(["INPUT", "TEXTAREA", "SELECT"]);
+/**
+ * The fields a person types into. A search field is not among them: Obsidian and
+ * the plugin keep it through a redraw, and its list has to follow the callouts.
+ */
+const TYPED_INTO = ":is(input:not([type=search], [type=checkbox], [type=range]), textarea, [contenteditable=true])";
 
 /**
- * Whether the focus is in a field on a settings page (a text field, a slider,
- * the style pages' preview editor). Obsidian keeps a focused *control* row as
- * it is through a redraw, but not a render row, whose field a redraw would
- * take away from under the cursor. (Every settings page, sub-pages too, is
- * inside a `.vertical-tab-content`.)
+ * Whether someone types in a field on a settings page (a word of the user's own,
+ * the style pages' preview editor), or holds a slider. Obsidian keeps a focused
+ * *control* row as it is through a redraw, but not a render row, whose field a
+ * redraw would take away from under the cursor. A switch or a slider also has
+ * the focus after it was used, and then there is nothing to cut short. (Every
+ * settings page, sub-pages too, is inside a `.vertical-tab-content`.)
  */
-function settingsFieldFocused(doc: Document): boolean {
-	const el = doc.activeElement as HTMLElement | null;
-	if (!el) return false;
-	const isField = FIELD_TAGS.has(el.tagName) || el.isContentEditable;
-	return isField && el.closest(".vertical-tab-content") !== null;
+function settingsFieldInUse(doc: Document): boolean {
+	const typing = doc.activeElement?.matches(`.vertical-tab-content ${TYPED_INTO}`);
+	return typing === true || doc.querySelector(`.vertical-tab-content .${HELD_SLIDER_CLASS}`) !== null;
 }

@@ -5,6 +5,7 @@
  */
 import { browser } from "@wdio/globals";
 import type { CalloutDefinition } from "../../src/types";
+import { inMainWindow } from "./settingsScreen";
 
 /** One of the user's own callouts; `aliases` are its other IDs. */
 export function ownCallout(id: string, displayName: string, aliases: string[] = []): CalloutDefinition {
@@ -26,6 +27,22 @@ export async function addCallouts(...callouts: CalloutDefinition[]): Promise<voi
 	await browser.executeObsidian(({ plugins }, added) => {
 		for (const callout of added) plugins.calloutStudio.registry.add(callout);
 	}, callouts);
+}
+
+/**
+ * Add a callout in `ms`, as when another device's file arrives in the middle of
+ * something: going to the main window at that moment would close a menu.
+ */
+export async function addCalloutIn(ms: number, callout: CalloutDefinition): Promise<void> {
+	await inMainWindow(() =>
+		browser.executeObsidian(
+			({ plugins }, added, wait) => {
+				window.setTimeout(() => plugins.calloutStudio.registry.add(added), wait);
+			},
+			callout,
+			ms,
+		),
+	);
 }
 
 export async function removeCallouts(...ids: string[]): Promise<void> {

@@ -16,6 +16,7 @@ import {
 	leavePage,
 	openPage,
 	openSettings,
+	pageNames,
 	pressRowButton,
 } from "../support/settingsScreen";
 import { eventually, isPhone, press, readTexts, story, text } from "../support/story";
@@ -30,6 +31,40 @@ const readIds = async (): Promise<string[]> => {
 	const data = JSON.parse((await readConfigFile(DATA_FILE)) ?? "{}") as { callouts?: { id: string }[] };
 	return (data.callouts ?? []).map(({ id }) => id);
 };
+
+/** All that the plugin works with now, saved or not. */
+const readSetup = (): Promise<string> =>
+	inMainWindow(() =>
+		browser.executeObsidian(({ plugins: { calloutStudio } }) =>
+			JSON.stringify([calloutStudio.settings, calloutStudio.registry.getAll()]),
+		),
+	);
+
+/**
+ * Use every control of the open page that changes something, also one that looks
+ * switched off: press it, or move its row with the keyboard. Gives those that
+ * opened a window or a menu.
+ */
+const useEveryControl = (): Promise<string[]> =>
+	browser.execute(async () => {
+		const page = document.querySelector(".setting-page")!;
+		const controls = page.querySelectorAll<HTMLElement>(
+			".checkbox-container, button, .clickable-icon, .mod-add-item, .setting-item.mod-action, input:enabled",
+		);
+		const LEAVES_IT = "[class*=back-button], .callout-studio-more-btn";
+		const countOpen = (): number => document.querySelectorAll(".modal, .menu").length;
+		const open = countOpen();
+		const opened: string[] = [];
+		for (const control of Array.from(controls).filter((each) => !each.matches(LEAVES_IT))) {
+			if (control.matches(".mod-drag-handle")) {
+				const down = { key: "ArrowDown", altKey: true, bubbles: true };
+				control.dispatchEvent(new KeyboardEvent("keydown", down));
+			} else control.click();
+			await new Promise((done) => window.setTimeout(done, 20));
+			if (countOpen() !== open) opened.push(control.getAttribute("aria-label") ?? control.innerText);
+		}
+		return opened;
+	});
 
 story(
 	"Saving that is paused",
@@ -64,6 +99,18 @@ story(
 			await chooseFromRowMenu("Recipe", text("settings.deleteAction"));
 			await noticeSays(refused);
 			await leavePage();
+		});
+
+		it("changes nothing, and opens nothing, from any page", async () => {
+			const history = text("settings.versionHistory");
+			for (const page of (await pageNames()).filter((name) => name !== history)) {
+				await openPage(page);
+				const before = await readSetup();
+				const opened = await useEveryControl();
+				assert.deepEqual({ page, opened, setup: await readSetup() }, { page, opened: [], setup: before });
+				await dismissNotices();
+				await leavePage();
+			}
 		});
 
 		it("replaces the broken file after a yes, and keeps a copy of it", async () => {

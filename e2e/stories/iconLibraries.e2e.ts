@@ -25,9 +25,10 @@ import {
 } from "../support/iconPicker";
 import { openNote, showNote } from "../support/notes";
 import { noticeSays } from "../support/notices";
+import { drag } from "../support/pointer";
 import { answerQuestion } from "../support/questions";
 import { closeSettings, inMainWindow, leavePage, openPage, openSettings, readBox } from "../support/settingsScreen";
-import { eventually, isPhone, press, readTexts, story, text } from "../support/story";
+import { eventually, press, readTexts, story, text } from "../support/story";
 
 const PACKS = "plugins/callout-studio/icon-packs";
 const NOTE = "Library.md";
@@ -63,14 +64,7 @@ async function dragLibrary(from: number, to: number, past = 0): Promise<void> {
 	);
 	const [start, end] = [handles[from]!, handles[to]!];
 	const bottom = await browser.execute(() => innerHeight - 5);
-	await browser
-		.action("pointer", { parameters: { pointerType: (await isPhone()) ? "touch" : "mouse" } })
-		.move(start)
-		.down()
-		.move({ x: end.x, y: Math.min(end.y + past, bottom), duration: 200 })
-		.pause(50)
-		.up()
-		.perform();
+	await drag(start, { x: end.x, y: Math.min(end.y + past, bottom) });
 }
 
 /** What the field of libraries in Pick an icon offers for Recipe. */

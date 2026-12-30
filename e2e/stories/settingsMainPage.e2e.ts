@@ -8,7 +8,7 @@ import { $, $$, browser } from "@wdio/globals";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { Key } from "webdriverio";
-import { addCallouts, ownCallout } from "../support/callouts";
+import { addCalloutIn, addCallouts, ownCallout } from "../support/callouts";
 import { writeConfigFile } from "../support/files";
 import { closeWelcome } from "../support/firstLaunch";
 import { inE2e } from "../support/stagePlugin";
@@ -125,6 +125,19 @@ story("The main page of the settings", () => {
 		await eventually(readPicked, "Note");
 		await eventually(readResets, []);
 		await inMainWindow(() => eventually(readUnknown, "lucide-pencil"));
+	});
+
+	it("leaves the list open while a callout arrives from elsewhere", async () => {
+		await addCalloutIn(1500, ownCallout("arrives", "Arrives"));
+		await press($(`${PICKER} .cs-dropdown-field`));
+		await browser.pause(2500);
+		assert.ok((await readChoices()).includes("Note"));
+		await browser.keys(Key.Escape);
+		await press($(`${PICKER} .cs-dropdown-field`));
+		const offered = (): Promise<string[]> => readTexts(`${PICKER} [role=option]`);
+		await eventually(async () => (await offered()).some((choice) => choice.includes("Arrives")), true);
+		await browser.keys(Key.Escape);
+		await eventually(readChoices, []);
 	});
 
 	it("opens a long list inside the window, however small that is", async () => {

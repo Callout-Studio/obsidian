@@ -168,7 +168,7 @@ export async function readRowValue(name: string): Promise<string> {
 /** Type `words` in Obsidian's own search over all the settings. */
 export async function searchAllSettings(words: string): Promise<void> {
 	const overThePages = $(".is-phone .modal-setting-back-button");
-	if (await overThePages.isExisting()) await press(overThePages);
+	if (await overThePages.isDisplayed()) await press(overThePages);
 	await typeInto($(".setting-search-container input"), words);
 }
 
