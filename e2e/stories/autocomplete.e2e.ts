@@ -12,8 +12,19 @@ import { readDrawn } from "../support/drawing";
 import { closeWelcome } from "../support/firstLaunch";
 import { readWriting, writeAt } from "../support/notes";
 import { saveCallout } from "../support/calloutEditor";
+import { runFromPalette } from "../support/palette";
 import { closeSettings, openPage, openSettings, pressSwitch } from "../support/settingsScreen";
-import { eventually, eventuallyEach, press, settled, story, text, typeInto } from "../support/story";
+import {
+	eventually,
+	eventuallyEach,
+	pasteInField,
+	press,
+	readTexts,
+	settled,
+	story,
+	text,
+	typeInto,
+} from "../support/story";
 
 const KEYS: Record<string, string> = { "⏎": Key.Enter, "⇥": Key.Tab, "⎋": Key.Escape };
 
@@ -151,12 +162,22 @@ story("The lists that open while a callout is typed", () => {
 		await openPage(text("settings.autocompleteAndMetadata"));
 		await typeInto($(`[placeholder="${text("settings.metadataWordsPlaceholder")}"]`), "wide");
 		await browser.keys(Key.Enter);
+		// A space ends a word, and pasted text is as many words as it holds.
+		await browser.keys([..."tall "]);
+		await pasteInField("50, center|wide");
+		await eventually(() => readTexts(".cs-tag-chip-text"), ["wide", "tall", "50", "center"]);
 		await pressSwitch(text("settings.calloutAutocomplete"));
 		await closeSettings();
 
 		await type("‸", "> [!warn");
 		await eventually(readWriting, "> [!warn‸]");
 		await eventually(readRows, []);
+		// The command asks for the list, so there it still opens.
+		await writeAt("‸");
+		await runFromPalette(text("cmd.insertEmptyCallout"));
+		await eventually(async () => (await readRows()).length > 0, true);
+		await browser.keys([..."warn"]);
+		await eventually(async () => (await readRows())[0], "Warningwarning");
 		await type("‸", "> [!warning|wid");
 		await eventually(async () => (await readRows())[0], "wide");
 

@@ -133,6 +133,15 @@ export async function typeInto(field: ChainablePromiseElement, words: string): P
 	if (words) await browser.keys([...words]);
 }
 
+/** Paste `words` in the field that has the keyboard. The system's own clipboard belongs to every run at once. */
+export async function pasteInField(words: string): Promise<void> {
+	await browser.execute((pasted) => {
+		const clipboardData = new DataTransfer();
+		clipboardData.setData("text", pasted);
+		document.activeElement!.dispatchEvent(new ClipboardEvent("paste", { clipboardData, cancelable: true }));
+	}, words);
+}
+
 /** Whether this run has Obsidian's phone interface. */
 export async function isPhone(): Promise<boolean> {
 	return browser.executeObsidian(({ obsidian }) => obsidian.Platform.isPhone);

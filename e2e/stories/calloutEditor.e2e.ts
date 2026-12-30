@@ -36,7 +36,7 @@ import {
 	rowCalled,
 	slideToEnd,
 } from "../support/settingsScreen";
-import { eventually, eventuallyEach, isPhone, press, readTexts, story, text } from "../support/story";
+import { eventually, eventuallyEach, isPhone, pasteInField, press, readTexts, story, text } from "../support/story";
 
 const NOTE = "## [!quiet] Q\n\nA [!quiet]\n\n> [!quiet] Q\n\n> [!other] An ID of Mine";
 const PREVIEW = ".cs-live-preview-container";
@@ -185,13 +185,7 @@ story("The window that edits a callout", () => {
 
 	it("adds every ID that is pasted, until there is no room", async () => {
 		await press($(".cs-tag-input-field"));
-		await browser.execute(() => {
-			const pasted = new DataTransfer();
-			pasted.setData("text", Array.from({ length: 12 }, (_, i) => `pasted ${i}`).join("\n"));
-			document.activeElement!.dispatchEvent(
-				new ClipboardEvent("paste", { clipboardData: pasted, cancelable: true }),
-			);
-		});
+		await pasteInField(Array.from({ length: 12 }, (_, i) => `pasted ${i}`).join("\n"));
 		await eventually(async () => (await readIds()).length, 10);
 		await eventually(readIdMessage, text("editor.maxIds", { max: "10" }));
 		assert.equal(await $(".cs-tag-input-field").isEnabled(), false);
