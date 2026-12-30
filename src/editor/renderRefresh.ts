@@ -30,6 +30,8 @@ export interface RefreshHost {
 	cssInjector: { inject(force?: boolean): void };
 	/** Asked after the repaint, so a reload of the registry reaches reading view. */
 	readingStructure?: { check(): void };
+	/** Settings from another device change callouts without a registry event, and the Outline shows them too. */
+	outlineDecorator?: { refreshAll(): void };
 }
 
 /**
@@ -46,6 +48,7 @@ export function refreshCallouts(host: RefreshHost): void {
 	// look like. Dropped before the rebuild below re-renders them.
 	clearContentPillCache();
 	refreshAllCalloutEditors();
+	host.outlineDecorator?.refreshAll();
 	host.readingStructure?.check();
 }
 
