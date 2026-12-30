@@ -4975,7 +4975,8 @@ body:not(.is-phone) .cs-choice-row {
 	position: absolute;
 	inset-block-start: 0;
 	inset-inline: var(--cs-web-box-padding);
-	border-block-start: var(--setting-items-divider-width) solid var(--setting-items-divider-color);
+	border-block-start: var(--setting-items-divider-width) solid
+		var(--setting-items-divider-color, var(--background-modifier-border));
 }
 
 /* What a step says, in the normal text colour, at the size of the step's
@@ -8678,7 +8679,7 @@ body:not(.is-mobile) .modal .modal-header.cs-confirm-heading {
    (eyes over bristles, mouth over stripe), and where two see-through strokes
    cross, the crossing shows darker. The paint stays the accent. */
 .notice .cs-mascot {
-	color: var(--notice-color);
+	color: var(--notice-color, inherit);
 }
 
 /* The brush in a banner is in the banner's colour (`.cs-banner-warning`,

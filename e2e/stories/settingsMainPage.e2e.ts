@@ -9,8 +9,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { Key } from "webdriverio";
 import { addCalloutIn, addCallouts, ownCallout } from "../support/callouts";
-import { writeConfigFile } from "../support/files";
 import { closeWelcome } from "../support/firstLaunch";
+import { installPlugin } from "../support/otherPlugins";
 import { inE2e } from "../support/stagePlugin";
 import { openNote, readCallouts } from "../support/notes";
 import { closeSettings, inMainWindow, leavePage, openPage, openSettings, pageNames } from "../support/settingsScreen";
@@ -68,14 +68,6 @@ const FOOT = ".cs-footer-tiles";
 const OFFER = ".cs-competitor-import-banner";
 /** The icon of the open note's unknown callout, which is that of the callout it is drawn as. */
 const readUnknown = async (): Promise<string> => (await readCallouts("nobody"))[0]?.icon ?? "";
-const ADMONITION = {
-	id: "obsidian-admonition",
-	name: "Admonition",
-	version: "1.0.0",
-	minAppVersion: "1.0.0",
-	description: "",
-	author: "",
-};
 
 story("The main page of the settings", () => {
 	before(async () => {
@@ -160,18 +152,11 @@ story("The main page of the settings", () => {
 
 	it("offers to import from a plugin that is there, and leads to where that is", async () => {
 		await closeSettings();
-		await writeConfigFile(`plugins/${ADMONITION.id}/manifest.json`, JSON.stringify(ADMONITION));
-		await writeConfigFile(
-			`plugins/${ADMONITION.id}/main.js`,
+		await installPlugin(
+			"obsidian-admonition",
+			"Admonition",
 			"module.exports = class extends require('obsidian').Plugin {};",
 		);
-		await browser.executeObsidian(async ({ app }, id) => {
-			const { plugins } = app as unknown as {
-				plugins: { loadManifests(): Promise<void>; enablePluginAndSave(id: string): Promise<boolean> };
-			};
-			await plugins.loadManifests();
-			await plugins.enablePluginAndSave(id);
-		}, ADMONITION.id);
 		await openSettings();
 		await eventually(
 			() => readTexts(`${OFFER}-message`),
