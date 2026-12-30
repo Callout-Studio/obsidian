@@ -44,7 +44,7 @@ function tokenBracketEnd(token: LineCalloutToken): number {
 
 /** The `|metadata` suffix to re-emit for a token, or "" when it had none. */
 function metadataSuffix(token: LineCalloutToken): string {
-	return token.hasMetadata ? `|${token.metadata}` : "";
+	return token.separator + token.metadata;
 }
 
 /**
@@ -435,7 +435,7 @@ function withMetadataWord(line: string, token: LineCalloutToken, word: string, r
 		metadata = metadata.slice(0, w.from) + replacement + metadata.slice(w.to);
 		hit = true;
 	}
-	return hit ? `[!${parts.id}|${metadata}]` : null;
+	return hit ? `[!${parts.id}${parts.separator}${metadata}]` : null;
 }
 
 /**

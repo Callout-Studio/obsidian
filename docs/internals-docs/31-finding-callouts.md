@@ -12,7 +12,8 @@ The sidebar reads the notes each time it opens, also at startup if it was left o
 ## One way to read a note
 
 `iterateDocumentCalloutLines` (`src/editor/documentCallouts.ts`) goes over a note and
-returns its callouts. It skips code, comments, frontmatter and math.
+returns its callouts. It skips code, comments, frontmatter, math and the inside of an HTML tag,
+as in `<a title="[!tip]">`.
 
 Everything that counts or changes callouts in notes uses it. So the number in a menu, the rows
 in the sidebar and the changes made by *Replace in vault* always agree. Drawing does not use
@@ -36,9 +37,11 @@ the `>`, the bullets and the spaces at the start of a line:
 `markdownExclusions.ts` uses `notePrefix` to find the code. `markdownMath.ts` reads quotes and
 lists with its own code (`placeOf`). If you change a rule for lists, check both.
 
-The examples are in `tests/documentCallouts.test.ts`, under `lists`. If Obsidian reads a note
-in another way, look at the note in Reading view, add it to the examples, and then change the
-code.
+The rules are only right if Obsidian reads a note in the same way. So
+`e2e/stories/markdownAgreement.e2e.ts` opens about 120 short notes in the real Obsidian and
+compares what is drawn with what the plugin finds. If you find a note that they read
+differently, add it there first, and then change the code. Examples that say exactly what is
+found are in `tests/documentCallouts.test.ts`.
 
 ### Math and prices
 

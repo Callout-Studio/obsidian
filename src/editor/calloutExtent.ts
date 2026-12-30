@@ -10,6 +10,7 @@
  */
 import type { CalloutRenderRole } from "../types";
 import { scanLineForCalloutTokens, tokenEnd } from "./calloutTokens";
+import { markdownPrefix, opensQuoteBelow } from "./markdownContainers";
 import { countQuoteMarkers, opensCallout, stripLeadingQuoteTokens } from "./quotePrefix";
 
 /** A document read line by line: an Editor, a CodeMirror doc, or split text. */
@@ -70,7 +71,8 @@ export function isBlockHeaderLine(lines: SourceLines, line: number): boolean {
 export function calloutExtentAt(lines: SourceLines, line: number, from: number, to = from): CalloutExtent | null {
 	if (line < 0 || line >= lines.lineCount()) return null;
 	const text = lines.getLine(line);
-	const tokens = scanLineForCalloutTokens(text);
+	const above = line > 0 ? lines.getLine(line - 1) : "";
+	const tokens = scanLineForCalloutTokens(text, { opensQuote: opensQuoteBelow(markdownPrefix(text), above) });
 	const token =
 		tokens.find((candidate) => candidate.from === from) ??
 		tokens.find((candidate) => candidate.from < Math.max(to, from + 1) && tokenEnd(candidate) > from);

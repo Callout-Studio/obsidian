@@ -18,7 +18,6 @@ import { type Editor, type EditorPosition } from "obsidian";
 import { t } from "../i18n";
 import type { PluginSettings } from "../types";
 import { insertEmptyCallout, wrapSelectionInCallout } from "./CalloutBlockTools";
-import { readCalloutTrigger } from "./calloutTriggerContext";
 import { tokenEnd } from "./calloutTokens";
 import { documentCalloutLineAt, type DocumentCalloutLine } from "./documentCallouts";
 import { replaceAndPlace } from "./replaceAndPlace";
@@ -80,7 +79,7 @@ const contentRange = (lexed: DocumentCalloutLine): [number, number] => {
 
 /**
  * Whether a pill — `[!]{text}` over `from`–`to`, or a bare `[!]` at `from` —
- * would be a pill there, and one the autocomplete would finish as a pill.
+ * would be a pill there.
  */
 const pillFits = (
 	editor: Editor,
@@ -119,11 +118,7 @@ const pillFits = (
 	const written = documentCalloutLineAt(lines.join("\n"), lexed.lineIndex);
 	const found = written?.tokens.find((token) => token.from === from);
 	if (found?.role !== "inline") return false;
-	if (from === to ? found.content || found.contentOpen : found.content?.text !== selected) return false;
-	// The popover reads the role from the text before `[!`, not from the
-	// lexer — `>  [!` is a block header to it, and a header is not a pill.
-	const empty = line.slice(0, from) + (from === to ? "[!]" : `[!]{${selected}}`) + line.slice(to);
-	return readCalloutTrigger(empty, from + 2, settings)?.role === "inline";
+	return from === to ? !found.content && !found.contentOpen : found.content?.text === selected;
 };
 
 /** The heading callout a line becomes, or the notice that it already is one. */

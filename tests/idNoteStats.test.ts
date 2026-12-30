@@ -28,7 +28,7 @@ function vault(notes: Record<string, string>, unreadable: string[] = []) {
 describe("scanIdNoteStats", () => {
 	const notes = {
 		"a.md": "> [!test] Test\n> body\n> [!test]- Folded\nAnd an [!test] pill.",
-		"b.md": "## [!test] Test\n> [!a b]+ Old name\n> [!a-b] Old name",
+		"b.md": "## [!test] Test\n> [!a b]+ Old name\n\n> [!a-b] Old name",
 		"c.md": "```\n> [!test] in code\n```\n---\n> [!other] Test",
 	};
 

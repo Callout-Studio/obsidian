@@ -38,6 +38,12 @@ export interface CalloutIdParts {
 	metadata: string;
 	/** True when a `|` was present, so `[!x|]` stays distinguishable from `[!x]`. */
 	hasMetadata: boolean;
+	/**
+	 * What stands between the two in the source: `|`, or `\|` in a table cell,
+	 * where a bare pipe would end the cell. "" without metadata. Whoever writes a
+	 * token anew puts it back as it was.
+	 */
+	separator: "" | "|" | "\\|";
 }
 
 /**
@@ -55,11 +61,13 @@ export interface CalloutIdParts {
  */
 export const splitCalloutMetadata = (raw: string): CalloutIdParts => {
 	const pipe = raw.indexOf("|");
-	if (pipe === -1) return { id: raw, metadata: "", hasMetadata: false };
+	if (pipe === -1) return { id: raw, metadata: "", hasMetadata: false, separator: "" };
+	const separator = raw[pipe - 1] === "\\" ? "\\|" : "|";
 	return {
-		id: raw.slice(0, pipe),
+		id: raw.slice(0, pipe + 1 - separator.length),
 		metadata: raw.slice(pipe + 1),
 		hasMetadata: true,
+		separator,
 	};
 };
 

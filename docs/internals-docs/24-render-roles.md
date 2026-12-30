@@ -28,6 +28,8 @@ scanLineForCalloutTokens("text [!tip|red] text");
 | Line | Result |
 | --- | --- |
 | `> [!tip] Title` | One block callout. The rest of the line is not scanned. |
+| `>  [!tip]`, `> [!tip]Title` | A pill. Obsidian allows one space before a block callout, and needs one after it. |
+| `[!tip\|red]` in a table | A pill. The backslash is not part of the ID. |
 | `## [!tip] Title` | One heading callout, then any pills in its title |
 | `## Title [!tip]` | A pill. A heading callout must start the heading. |
 | `> ## [!tip] Title` | A pill. Heading callouts do not work inside a quote. |
@@ -39,16 +41,18 @@ scanLineForCalloutTokens("text [!tip|red] text");
 > Never write a new regular expression for `[!…]`. Use this parser. Every place that
 > had its own pattern sooner or later gave a different answer.
 
-The parser reads one line. It cannot know that `> [!tip]` in the middle of a quote is
-only body text, because Obsidian looks at the first line of the quote. Code that needs
-to know asks `isBlockHeaderLine` in `calloutExtent.ts`.
+The parser reads one line, and that is not enough for a quote. Obsidian draws a block
+callout only on the first line of a quote. On a later line `> [!tip]` is a pill. So a caller
+that has the line above says with `opensQuote` if a quote starts here:
+`opensQuoteBelow(prefix, lineAbove)` in `markdownContainers.ts`. Without it, the parser takes
+the line as the first one.
 
 ### Reading a whole note
 
 One line is not enough to know if it is code, an item of a list, or part of a formula. In
 `$[!tip]$`, for example, the parser finds a callout. For a whole note, use
 `iterateDocumentCallouts(text)` from `documentCallouts.ts`. It skips the frontmatter, code,
-comments and math. How it reads a note is in
+comments, HTML tags and math. How it reads a note is in
 [Finding callouts](31-finding-callouts.md#one-way-to-read-a-note).
 
 ### Where a token ends

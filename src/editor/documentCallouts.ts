@@ -1,6 +1,7 @@
 /** Read-only source occurrences. Registration/settings are deliberately absent. */
 import type { CalloutRenderRole } from "../types";
 import { scanLineForCalloutTokens, type LineCalloutToken, type ScanLineOptions } from "./calloutTokens";
+import { htmlTagEnd } from "./htmlTags";
 import { iterateMathSourceSteps, type MathSourceLine } from "./markdownMath";
 
 /** To scan the text of such a line again, pass `withoutMath` as `visibleLine`, and `mathHidden`. */
@@ -14,11 +15,48 @@ export interface DocumentCallout {
 	lineOffset: number;
 }
 
+/** Longer than any tag that a person writes. It keeps the search linear. */
+const LONGEST_TAG = 4096;
+
+/**
+ * Finds the raw HTML of a note, line after line. A `[!type]` is not on the page
+ * inside of a tag, as in `<a title="[!tip]">`, in a `<!-- comment -->`, or in a
+ * block whose text the browser takes as it is, like `<pre>`.
+ */
+class RawHtml {
+	/** Where the last tag that was found ends in the note. */
+	private end = 0;
+
+	constructor(private readonly content: string) {}
+
+	/** The tokens of a line that are on the page. Every line has to come by, in order. */
+	onPage(
+		{ lineOffset, lineText, withoutMath, html }: MathSourceLine,
+		tokens: LineCalloutToken[],
+	): LineCalloutToken[] {
+		const hidden: [from: number, to: number][] = [[0, this.end - lineOffset]];
+		if (html instanceof RegExp) {
+			const close = html.exec(lineText);
+			hidden.push([0, close ? close.index + close[0].length : lineText.length]);
+		}
+		for (let at = withoutMath.indexOf("<"); at !== -1; at = withoutMath.indexOf("<", at + 1)) {
+			const from = lineOffset + at;
+			if (from < this.end) continue;
+			const length = htmlTagEnd(this.content.slice(from, from + LONGEST_TAG), 0);
+			if (length === -1) continue;
+			this.end = from + length;
+			hidden.push([at, at + length]);
+		}
+		return tokens.filter((token) => !hidden.some(([from, to]) => from <= token.from && token.from < to));
+	}
+}
+
 /** Null steps let async consumers yield during preparation and very long lines. */
 export function* iterateDocumentCalloutSteps(
 	content: string,
 	options: ScanLineOptions = {},
 ): Generator<DocumentCalloutLine | null> {
+	const rawHtml = content.includes("<") ? new RawHtml(content) : null;
 	for (const line of iterateMathSourceSteps(content)) {
 		if (!line) {
 			yield null;
@@ -30,10 +68,10 @@ export function* iterateDocumentCalloutSteps(
 					visibleLine: line.withoutMath,
 					mathHidden: true,
 					contentFrom: line.prefix.from,
-					blockQuote: line.prefix.lastContainer === "quote",
+					opensQuote: line.opensQuote,
 				})
 			: [];
-		yield { ...line, tokens };
+		yield { ...line, tokens: rawHtml ? rawHtml.onPage(line, tokens) : tokens };
 	}
 }
 

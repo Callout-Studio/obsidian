@@ -38,7 +38,7 @@ function withoutHeader(
 			visibleLine: shown,
 			mathHidden: true,
 			contentFrom: from,
-			blockQuote: false,
+			opensQuote: false,
 		}),
 		prefix: { from, quoteDepth: outer ? 0 : prefix.quoteDepth },
 	};

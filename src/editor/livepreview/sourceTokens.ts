@@ -2,7 +2,7 @@
 import type { EditorState, Text } from "@codemirror/state";
 import { language, syntaxTree } from "@codemirror/language";
 import { scanLineForCalloutTokens, tokenEnd, type LineCalloutToken, type ScanLineOptions } from "../calloutTokens";
-import { markdownPrefix } from "../markdownContainers";
+import { markdownPrefix, opensQuoteBelow } from "../markdownContainers";
 import { iterateMarkdownSourceLines, type MarkdownSourceLine } from "../markdownExclusions";
 
 const contexts = new WeakMap<Text, Map<number, MarkdownSourceLine>>();
@@ -41,6 +41,12 @@ export function excludedEditorRange(state: EditorState, from: number, to: number
 	return false;
 }
 
+/** The text of the line above the one at `from`. */
+function lineAbove(state: EditorState, from: number): string {
+	const { number } = state.doc.lineAt(from);
+	return number > 1 ? state.doc.line(number - 1).text : "";
+}
+
 export function editorLineCalloutTokens(
 	state: EditorState,
 	from: number,
@@ -54,7 +60,7 @@ export function editorLineCalloutTokens(
 					...options,
 					visibleLine: context.visible,
 					contentFrom: context.prefix.from,
-					blockQuote: context.prefix.lastContainer === "quote",
+					opensQuote: context.opensQuote,
 				})
 			: [];
 	}
@@ -67,6 +73,6 @@ export function editorLineCalloutTokens(
 		...options,
 		visibleLine: inline?.visible.slice(2) ?? "",
 		contentFrom: indent + prefix.from,
-		blockQuote: prefix.lastContainer === "quote",
+		opensQuote: opensQuoteBelow(prefix, lineAbove(state, from)),
 	}).filter((token) => !excludedEditorRange(state, from + token.from, from + tokenEnd(token)));
 }

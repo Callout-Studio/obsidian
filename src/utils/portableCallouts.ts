@@ -40,13 +40,13 @@ export function convertPortableCallouts(
 	if (!source.includes("[!")) return result;
 	const lines = Array.from(iterateDocumentCalloutLines(source));
 	const masks = portableCalloutMasks(lines);
-	const output = lines.map(({ lineText: line, prefix, lineIndex, tokens: originalTokens }) => {
+	const output = lines.map(({ lineText: line, prefix, opensQuote, lineIndex, tokens: originalTokens }) => {
 		const visible = masks[lineIndex]!;
 		const rescanned = scanLineForCalloutTokens(line, {
 			visibleLine: visible,
 			mathHidden: true,
 			contentFrom: prefix.from,
-			blockQuote: prefix.lastContainer === "quote",
+			opensQuote,
 		});
 		const tokens = originalTokens.filter(
 			(token) => visible.slice(token.from, token.to) === line.slice(token.from, token.to),

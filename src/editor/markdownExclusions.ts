@@ -1,4 +1,4 @@
-import { markdownPrefix, notePrefix, type MarkdownPrefix, type OpenListItem } from "./markdownContainers";
+import { markdownPrefix, notePrefix, opensQuote, type MarkdownPrefix, type OpenListItem } from "./markdownContainers";
 
 export interface MarkdownSourceLine {
 	lineIndex: number;
@@ -9,6 +9,8 @@ export interface MarkdownSourceLine {
 	/** Inline code remains meaningful title content, unlike excluded blocks/comments. */
 	hasInlineCode?: boolean;
 	prefix: MarkdownPrefix;
+	/** Whether a `[!type]` at the start of the text is a block callout: see `opensQuote`. */
+	opensQuote: boolean;
 }
 
 /** Odd backslashes escape syntax; an even run leaves it active. */
@@ -103,6 +105,8 @@ export function* iterateMarkdownSourceSteps(content: string, alone = false): Gen
 		// A paragraph in a list item can go on in a line without the indentation or the `>`.
 		const left = prefix.lastContainer === "list" || !text.trim() ? undefined : items[prefix.items.length];
 		const lazy = paragraph && left && left.quoteDepth >= prefix.quoteDepth && !BLOCK_START.test(text);
+		// Of a line that is read alone, nobody knows what is above it.
+		const startsQuote = opensQuote(prefix, alone ? 0 : previousQuote);
 		if (prefix.quoteDepth !== previousQuote) {
 			paragraph = false;
 			indented = false;
@@ -220,7 +224,7 @@ export function* iterateMarkdownSourceSteps(content: string, alone = false): Gen
 				(/^#{1,6}(?:[ \t]|$)/.test(shown) || (prefix.lastContainer === "quote" && shown.startsWith("[!")));
 			paragraph = goesOn || (!title && Boolean(shown.replace(/\0/g, "").trim()));
 		}
-		yield { lineIndex, lineOffset, lineText, visible, prefix, hasInlineCode };
+		yield { lineIndex, lineOffset, lineText, visible, prefix, opensQuote: startsQuote, hasInlineCode };
 	}
 }
 
