@@ -256,7 +256,7 @@ export class CalloutAutoComplete extends EditorSuggest<CalloutSuggestion> {
 	selectSuggestion(item: CalloutSuggestion, evt: MouseEvent | KeyboardEvent): void {
 		const ctx = this.context;
 		if (!ctx) return;
-		if (evt instanceof KeyboardEvent) {
+		if ("key" in evt) {
 			evt.preventDefault();
 			evt.stopPropagation();
 		}

@@ -13,8 +13,15 @@ interface CustomCss {
 	setCssEnabledStatus(name: string, on: boolean): void;
 }
 
-/** Install the theme `name`. */
+/**
+ * Install the theme `name`. Obsidian makes the folders, as when it installs one: when
+ * another program makes both at once it sometimes doesn't watch the inner one, and a
+ * later change to the theme goes unseen (17 times of 100).
+ */
 export async function installTheme(name: string, css: string): Promise<void> {
+	await browser.executeObsidian(async ({ app: { vault } }, theme) => {
+		for (const folder of ["themes", `themes/${theme}`]) await vault.adapter.mkdir(`${vault.configDir}/${folder}`);
+	}, name);
 	await writeConfigFile(
 		`themes/${name}/manifest.json`,
 		JSON.stringify({ name, version: "1.0.0", minAppVersion: "1.0.0", author: "A story" }),

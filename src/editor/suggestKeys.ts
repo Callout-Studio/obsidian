@@ -56,7 +56,9 @@ function isBehind<T>({ context }: EditorSuggest<T>): boolean {
 export type PickKey = "enter" | "tab" | "pipe";
 
 export function pickKeyOf(evt: MouseEvent | KeyboardEvent): PickKey {
-	if (!(evt instanceof KeyboardEvent)) return "enter";
+	// Not instanceof: in a note that has a window of its own, the key is of that
+	// window's KeyboardEvent, which is another one.
+	if (!("key" in evt)) return "enter";
 	if (evt.key === "Tab") return "tab";
 	if (evt.key === "|") return "pipe";
 	return "enter";

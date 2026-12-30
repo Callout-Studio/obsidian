@@ -6328,6 +6328,10 @@ button.cs-portable-after-button:focus-visible {
 	   emoji; everywhere else it re-states the initial value and does
 	   nothing. */
 	-webkit-text-fill-color: currentColor;
+	/* An emoji has no bold and no italic of its own, and a made-up one is lost
+	   in a PDF from an Obsidian of an old installer. */
+	font-weight: normal;
+	font-style: normal;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;

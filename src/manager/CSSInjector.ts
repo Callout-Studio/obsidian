@@ -28,6 +28,7 @@ import { resolveBgAlpha } from "../utils/bgTintAlpha";
 import { OBSIDIAN_CALLOUT_VAR, RESERVED_DEMO_IDS } from "../constants";
 import { applyTitleGradient, clearGradientChars } from "../reading/gradientTitleText";
 import {
+	CSS_CALLOUT_PAYLOAD,
 	CSS_CM_WIDGET,
 	CSS_FOLD_ARROW,
 	CSS_HEADING_LINE,
@@ -1644,12 +1645,6 @@ export class CSSInjector {
 	}
 
 	/**
-	 * Every document the workspace currently draws into: the main renderer
-	 * window plus one per pop-out. `activeDocument` alone is not enough — it
-	 * follows focus, so a full sweep driven by it repaints one window and
-	 * leaves the others stale.
-	 */
-	/**
 	 * Put Obsidian's own icon and title back on every callout that is drawn, now
 	 * that no rule of this plugin's is left. Obsidian draws a callout's icon once
 	 * and keeps the element: a note's hidden Live Preview, and a card on a
@@ -1666,6 +1661,12 @@ export class CSSInjector {
 		}
 	}
 
+	/**
+	 * Every document the workspace currently draws into: the main renderer
+	 * window plus one per pop-out. `activeDocument` alone is not enough — it
+	 * follows focus, so a full sweep driven by it repaints one window and
+	 * leaves the others stale.
+	 */
 	private openDocuments(): Document[] {
 		const docs = new Set<Document>();
 		docs.add(this.app.workspace.containerEl.ownerDocument);
@@ -1715,8 +1716,10 @@ export class CSSInjector {
 				this.iconMemo.record(iconEl, drawn ? key : null);
 			}
 		}
+		// The name, or the text written for this one callout, `[!id]{text}`.
 		const nameEl = tokenEl.querySelector<HTMLElement>(`.${CSS_TOKEN_NAME}`);
-		if (!nameEl) return;
+		const textEl = nameEl ?? tokenEl.querySelector<HTMLElement>(`.${CSS_CALLOUT_PAYLOAD}`);
+		if (!textEl) return;
 		// Unknown tokens keep showing the raw id the user typed. Known ones
 		// get the same label the builder drew, read off `data-callout`, which
 		// keeps an alias token's alias (see calloutDomId) — so a NAME change
@@ -1725,7 +1728,7 @@ export class CSSInjector {
 		// concatenates descendants — while a real rename rewrites the node and
 		// strips them, which is why the gradient sync below runs after it.)
 		const label = calloutTokenLabel(def, id);
-		if (!unknown && nameEl.textContent !== label) {
+		if (nameEl && !unknown && nameEl.textContent !== label) {
 			nameEl.textContent = label;
 		}
 		// Per-grapheme print colors for the swept name (PDF export — see
@@ -1733,9 +1736,9 @@ export class CSSInjector {
 		// holds the text; the heading token sweeps its name directly. Unknown
 		// ids get no sweep CSS, so they must not get print colors either.
 		if (unknown) {
-			clearGradientChars(nameEl);
+			clearGradientChars(textEl);
 		} else {
-			this.syncTitleGradient(nameEl, painted(def, tokenEl));
+			this.syncTitleGradient(textEl, painted(def, tokenEl));
 		}
 	}
 
