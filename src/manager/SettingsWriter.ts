@@ -55,6 +55,8 @@ export class SettingsWriter {
 
 	/** Frozen with `notify: false`: a new install's provisional pause, not news. */
 	private quietFreeze = false;
+	/** A save was asked for during that pause; {@link endQuietFreeze} makes it. */
+	private askedWhileQuiet = false;
 
 	private readonly stale: StaleWriteGuard;
 	private readonly sync: SettingsSync | null;
@@ -87,6 +89,7 @@ export class SettingsWriter {
 		if (this.destroyed || this.closing) return Promise.resolve();
 		// Nothing this session may reach the file — see freeze().
 		if (this.frozen) {
+			if (this.quietFreeze) this.askedWhileQuiet = true;
 			if (!this.frozenNotified) {
 				this.frozenNotified = true;
 				this.host.onFrozenSave?.();
@@ -380,6 +383,7 @@ export class SettingsWriter {
 	freeze(reason: SettingsSaveReason = "unreadable", notify = true): void {
 		this.frozen = true;
 		this.quietFreeze = !notify;
+		this.askedWhileQuiet = false;
 		this.revision++;
 		this.frozenNotified = !notify;
 		this.status.freeze(reason);
@@ -388,6 +392,19 @@ export class SettingsWriter {
 	thaw(): void {
 		this.frozen = false;
 		this.status.thaw();
+	}
+
+	/**
+	 * End the provisional pause of a launch that really was fresh. A change the
+	 * user made during it was held back, and is saved now. A save that has
+	 * nothing of theirs in it stays unwritten: a vault gets no settings file
+	 * before there is something to keep.
+	 */
+	async endQuietFreeze(): Promise<void> {
+		const asked = this.askedWhileQuiet;
+		this.askedWhileQuiet = false;
+		this.thaw();
+		if (asked && !this.host.isUntouched?.(this.host.build())) await this.save();
 	}
 
 	get busy(): boolean {

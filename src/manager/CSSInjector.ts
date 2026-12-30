@@ -1649,6 +1649,23 @@ export class CSSInjector {
 	 * follows focus, so a full sweep driven by it repaints one window and
 	 * leaves the others stale.
 	 */
+	/**
+	 * Put Obsidian's own icon and title back on every callout that is drawn, now
+	 * that no rule of this plugin's is left. Obsidian draws a callout's icon once
+	 * and keeps the element: a note's hidden Live Preview, and a card on a
+	 * canvas, would otherwise keep the copy made for print, in plain sight.
+	 */
+	private giveCalloutsBack(): void {
+		for (const doc of this.openDocuments()) {
+			for (const callout of Array.from(doc.querySelectorAll<HTMLElement>(".callout[data-callout]"))) {
+				const icon = callout.querySelector<HTMLElement>(".callout-title .callout-icon");
+				const title = callout.querySelector<HTMLElement>(".callout-title .callout-title-inner");
+				if (icon) restoreCoreIcon(callout, icon);
+				if (title) clearGradientChars(title);
+			}
+		}
+	}
+
 	private openDocuments(): Document[] {
 		const docs = new Set<Document>();
 		docs.add(this.app.workspace.containerEl.ownerDocument);
@@ -2092,6 +2109,7 @@ export class CSSInjector {
 		if (this.destroyed) return;
 		this.destroyed = true;
 		this.sheets.destroy();
+		this.giveCalloutsBack();
 		this.lastCssText = null;
 		this.preview.destroy();
 		// The next launch's snapshot, if a pass was still waiting to write it.

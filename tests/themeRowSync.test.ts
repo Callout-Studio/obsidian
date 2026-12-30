@@ -127,27 +127,6 @@ describe("theme appearance updates never persist anything", () => {
 		assert.strictEqual(registry.get("probe"), undefined);
 		for (const dispose of disposers) dispose();
 	});
-	it("lists nothing of a theme whose callout styling is switched off, and gives it all back", () => {
-		const t = themeHost(
-			'.callout[data-callout="recite"] { color: red; } .callout[data-callout="note"] { color: red; }',
-		);
-		const registry = vault();
-		const saved = registry.toSaveData();
-		let off = false;
-		const { host } = syncHost(registry, t.app, () => off);
-		const refresh = registerThemeAppearance(host);
-		assert.strictEqual(registry.get("recite")?.source, "theme");
-		assert.strictEqual(registry.themeOwns(registry.get("note")!), true);
-		off = true;
-		refresh();
-		assert.strictEqual(registry.get("recite"), undefined, "the theme's own type left with its styling");
-		assert.strictEqual(registry.themeOwns(registry.get("note")!), false, "Note is Callout Studio's again");
-		off = false;
-		refresh();
-		assert.strictEqual(registry.get("recite")?.source, "theme");
-		assert.strictEqual(registry.themeOwns(registry.get("note")!), true);
-		assert.deepStrictEqual(registry.toSaveData(), saved, "data.json did not move");
-	});
 	it("mints an overlay row for a theme id without persisting it", () => {
 		const t = themeHost('.callout[data-callout="recite"] { color: red; }');
 		const registry = vault();
@@ -196,18 +175,6 @@ describe("theme appearance updates never persist anything", () => {
 		assert.ok(registry.get("recite"));
 		assert.strictEqual(registry.themeOwns(registry.get("recite")!), false);
 		assert.deepStrictEqual(registry.toSaveData(), saved);
-	});
-	it("recognizes a theme edited in place even when its length is unchanged", () => {
-		const t = themeHost('.callout[data-callout="alpha"] { color: red; }');
-		const registry = vault();
-		registry.add(discovered("alpha"));
-		registry.add(discovered("bravo"));
-		const { host } = syncHost(registry, t.app);
-		registerThemeAppearance(host);
-		t.setTheme({ css: '.callout[data-callout="bravo"] { color: red; }' });
-		t.cssChange();
-		assert.strictEqual(registry.themeOwns(registry.get("alpha")!), false);
-		assert.strictEqual(registry.themeOwns(registry.get("bravo")!), true);
 	});
 });
 

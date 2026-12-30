@@ -97,10 +97,15 @@ export function reparseTheme(app: App): void {
  * never reach the text, so this is the exact original, whatever was changed.
  * The element mutates, so Obsidian's window relay copies it to every window
  * that holds a clone of it.
+ *
+ * Emptied first: the browser of an older Obsidian installer (Chrome 120) does
+ * nothing at all when an element is given the text it already has.
  */
 export function reparseStyle(el: { textContent?: string | null }): void {
 	const text = el.textContent;
-	if (typeof text === "string") el.textContent = text;
+	if (typeof text !== "string") return;
+	el.textContent = "";
+	el.textContent = text;
 }
 
 /** Whether the theme's `<style>` can be reached at all — the switch's precondition. */
