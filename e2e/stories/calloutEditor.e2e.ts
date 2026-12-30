@@ -369,4 +369,24 @@ story("The window that edits a callout", () => {
 			"<block other: An ID of Mine>",
 		]);
 	});
+
+	it("still shows a preview in an Obsidian whose editor it cannot use", async () => {
+		await browser.reloadObsidian();
+		await browser.executeObsidian(({ app }) => {
+			const { embedRegistry } = app as unknown as { embedRegistry: { embedByExtension: { md?: unknown } } };
+			delete embedRegistry.embedByExtension.md;
+		});
+		await openSettings();
+		await openPage(text("settings.myCalloutTypes"));
+		// Without the emoji before a name.
+		const readTitles = async (): Promise<string[]> =>
+			(await readTexts(`${PREVIEW} :is(.callout-title-inner, .cs-heading-title, .cs-inline-callout)`)).map(
+				(title) => title.split("\n").at(-1)!,
+			);
+		await pressEditCallout("Mine");
+		await eventually(readTitles, ["Mine", "Mine", "Mine"]);
+		await typeName("Plain");
+		await eventually(readTitles, ["Plain", "Plain", "Plain"]);
+		await cancelCallout();
+	});
 });

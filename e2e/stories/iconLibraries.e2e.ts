@@ -36,7 +36,7 @@ import {
 	readBox,
 	readRowValue,
 } from "../support/settingsScreen";
-import { eventually, press, readTexts, story, text } from "../support/story";
+import { eventually, press, readTexts, story, text, settled } from "../support/story";
 
 const PACKS = "plugins/callout-studio/icon-packs";
 const NOTE = "Library.md";
@@ -62,7 +62,7 @@ const readDrawing = (): Promise<string> =>
 const openLibraries = (): Promise<void> => openPage(text("iconLibraries.title"));
 
 /** Drag the library at `from` by its handle to the place of the one at `to`, and `past` it. */
-async function dragLibrary(from: number, to: number, past = 0): Promise<void> {
+async function dragLibrary(from: number, to: number, past = 0, duration = 200): Promise<void> {
 	await $(".cs-icon-library-available").scrollIntoView({ block: "center" });
 	const handles = await browser.execute(() =>
 		Array.from(document.querySelectorAll(".cs-icon-library-available .cs-drag-handle")).map((handle) => {
@@ -72,7 +72,7 @@ async function dragLibrary(from: number, to: number, past = 0): Promise<void> {
 	);
 	const [start, end] = [handles[from]!, handles[to]!];
 	const bottom = await browser.execute(() => innerHeight - 5);
-	await drag(start, { x: end.x, y: Math.min(end.y + past, bottom) });
+	await drag(start, { x: end.x, y: Math.min(end.y + past, bottom) }, duration);
 }
 
 /** What the field of libraries in Pick an icon offers for Recipe. */
@@ -239,6 +239,25 @@ story("Icon libraries", () => {
 		await leavePage();
 		assert.ok((await readOffered()).includes(octicons));
 		await openLibraries();
+	});
+
+	it("leaves a library under the pointer while another one arrives", async () => {
+		const octicons = name("octicons");
+		await pressLibrary("delete", "octicons");
+		await answerQuestion(text("confirm.ok"));
+		await eventually(async () => (await readBox(AVAILABLE)).includes(octicons), false);
+		await pressLibrary("show", "material");
+		await pressLibrary("show", "emoji");
+		const before = await settled(() => readBox(AVAILABLE));
+		await press($(`aria/${text("iconLibraries.download", { name: octicons })}`));
+		// Longer than the download takes.
+		await dragLibrary(0, before.length - 1, 40, 2500);
+		const [first = "", ...rest] = before;
+		await eventually(
+			async () => (await readBox(AVAILABLE)).filter((library) => library !== octicons),
+			[...rest, first],
+		);
+		assert.ok((await readBox(AVAILABLE)).includes(octicons));
 	});
 
 	it("goes back to the libraries the plugin came with", async () => {
