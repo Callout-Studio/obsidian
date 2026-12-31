@@ -84,6 +84,8 @@ export const uk: Record<string, string> = {
 	"cmd.customWrapInline": "Обгорнути у вбудований callout {{name}}",
 	"cmd.customInsertInline": "Вставити вбудований callout {{name}}",
 	"cmd.openQuickInsert": "Швидка вставка блокового callout",
+	"cmd.saveNoteCopy": "Зберегти копію для інших застосунків",
+	"noteCopy.fileName": "{{name}} (копія)",
 
 	"autocomplete.createNew": 'Створити "{{name}}"',
 	"metadataSuggest.finish": "Готово",
@@ -1113,6 +1115,12 @@ export const uk: Record<string, string> = {
 	"notice.exportCssFailed": "Не вдалося зберегти фрагмент CSS. Докладніше дивіться в консолі розробника.",
 	"notice.exportCssEnabled":
 		"Цей фрагмент увімкнено в цьому vault. Callout Studio уже стилізує ці callout, а фрагмент зберігає стиль на момент експорту.",
+	"notice.noteCopyNoCallouts": "У цій нотатці немає callout, які можна показати в іншому застосунку.",
+	"notice.noteCopyNeedsCss":
+		"Іншому застосунку потрібен ще й CSS ваших callout: «Налаштування → Callout Studio → {{export}} → {{format}}».",
+	"notice.noteCopyFailed": "Не вдалося створити копію цієї нотатки. Докладніше дивіться в консолі розробника.",
+	"notice.fileNotSaved":
+		"Не вдалося зберегти файл. Оновіть Obsidian і спробуйте ще раз або зробіть це на комп’ютері.",
 	"notice.webFilesCreated": "Файли сайту збережено.",
 	"notice.webFilesUpdated": "Файли сайту оновлено.",
 	"notice.webFilesUnchanged": "Файли сайту вже актуальні.",
@@ -1135,6 +1143,9 @@ export const uk: Record<string, string> = {
 	"export.formatCssDesc":
 		"Для вебсайтів або vault, де Callout Studio не працює. Охоплює лише блокові callout і після змін має бути експортований повторно.",
 	"export.formatCssAction": "Експортувати",
+	"export.formatOtherApps": "CSS для інших застосунків",
+	"export.formatOtherAppsDesc":
+		"Для Markdown-застосунків, які приймають CSS, як-от VS Code. Показує callout у нотатках, збережених командою «{{command}}» з меню нотатки; після змін експортуйте знову.",
 	"web.title": "Опублікувати в вебі",
 	"web.command": "Опублікувати в вебі",
 	"web.desc": "Показуйте свої callout так, як ви їх налаштували, в Obsidian Publish, Quartz або Digital Garden.",

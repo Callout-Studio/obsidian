@@ -16,6 +16,8 @@ export const ko: Record<string, string> = {
 	"cmd.customWrapInline": "{{name}} 인라인 callout으로 감싸기",
 	"cmd.customInsertInline": "{{name}} 인라인 callout 삽입",
 	"cmd.openQuickInsert": "블록 callout 빠른 삽입",
+	"cmd.saveNoteCopy": "다른 앱용 사본 저장",
+	"noteCopy.fileName": "{{name}} (사본)",
 
 	"autocomplete.createNew": '만들기 "{{name}}"',
 	"metadataSuggest.finish": "완료",
@@ -1037,6 +1039,12 @@ export const ko: Record<string, string> = {
 	"notice.exportCssFailed": "CSS 스니펫을 저장하지 못했습니다. 자세한 내용은 개발자 콘솔을 확인하세요.",
 	"notice.exportCssEnabled":
 		"이 스니펫은 이 vault에서 켜져 있습니다. Callout Studio가 이미 이 callout을 스타일링하며, 스니펫은 내보낼 당시의 스타일을 유지합니다.",
+	"notice.noteCopyNoCallouts": "이 노트에는 다른 앱에서 표시할 callout이 없습니다.",
+	"notice.noteCopyNeedsCss":
+		"다른 앱에는 callout의 CSS도 필요합니다: 설정 → Callout Studio → {{export}} → {{format}}.",
+	"notice.noteCopyFailed": "이 노트의 사본을 만들지 못했습니다. 자세한 내용은 개발자 콘솔을 확인하세요.",
+	"notice.fileNotSaved":
+		"파일을 저장하지 못했습니다. Obsidian을 업데이트한 후 다시 시도하거나 컴퓨터에서 진행하세요.",
 	"notice.webFilesCreated": "웹사이트 파일을 저장했습니다.",
 	"notice.webFilesUpdated": "웹사이트 파일을 업데이트했습니다.",
 	"notice.webFilesUnchanged": "웹사이트 파일이 이미 최신 상태입니다.",
@@ -1059,6 +1067,9 @@ export const ko: Record<string, string> = {
 	"export.formatCssDesc":
 		"Callout Studio가 실행되지 않는 웹사이트나 vault에서 사용합니다. 블록 callout만 포함하며 변경 후에는 다시 내보내야 합니다.",
 	"export.formatCssAction": "내보내기",
+	"export.formatOtherApps": "다른 앱용 CSS",
+	"export.formatOtherAppsDesc":
+		'VS Code처럼 CSS를 사용할 수 있는 Markdown 앱에서 사용합니다. 노트 메뉴의 "{{command}}"(으)로 저장한 노트의 callout을 표시하며, 변경 후에는 다시 내보내야 합니다.',
 	"web.title": "웹에 게시",
 	"web.command": "웹에 게시",
 	"web.desc": "Obsidian Publish, Quartz 또는 Digital Garden에서 설정한 대로 callout을 표시합니다.",

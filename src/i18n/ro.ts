@@ -84,6 +84,8 @@ export const ro: Record<string, string> = {
 	"cmd.customWrapInline": "Înfășoară în callout inline {{name}}",
 	"cmd.customInsertInline": "Inserează callout inline {{name}}",
 	"cmd.openQuickInsert": "Inserare rapidă de callout bloc",
+	"cmd.saveNoteCopy": "Salvează o copie pentru alte aplicații",
+	"noteCopy.fileName": "{{name}} (copie)",
 
 	"autocomplete.createNew": 'Creează "{{name}}"',
 	"metadataSuggest.finish": "Gata",
@@ -1111,6 +1113,13 @@ export const ro: Record<string, string> = {
 	"notice.exportCssFailed": "Fragmentul CSS nu a putut fi salvat. Verifică consola dezvoltatorului pentru detalii.",
 	"notice.exportCssEnabled":
 		"Acest fragment este activat în acest vault. Callout Studio stilizează deja aceste callouturi, iar fragmentul păstrează stilul din momentul exportului.",
+	"notice.noteCopyNoCallouts": "Această notă nu are callout-uri de afișat în altă aplicație.",
+	"notice.noteCopyNeedsCss":
+		"Cealaltă aplicație are nevoie și de CSS-ul callout-urilor tale: Setări → Callout Studio → {{export}} → {{format}}.",
+	"notice.noteCopyFailed":
+		"Nu s-a putut crea o copie a acestei note. Verifică consola dezvoltatorului pentru detalii.",
+	"notice.fileNotSaved":
+		"Fișierul nu a putut fi salvat. Actualizează Obsidian și încearcă din nou sau fă acest lucru pe un computer.",
 	"notice.webFilesCreated": "Fișierele site-ului au fost salvate.",
 	"notice.webFilesUpdated": "Fișierele site-ului au fost actualizate.",
 	"notice.webFilesUnchanged": "Fișierele site-ului sunt deja la zi.",
@@ -1134,6 +1143,9 @@ export const ro: Record<string, string> = {
 	"export.formatCssDesc":
 		"Pentru site-uri web sau vaulturi în care Callout Studio nu rulează. Include numai callouturi de tip bloc și trebuie exportat din nou după modificări.",
 	"export.formatCssAction": "Exportă",
+	"export.formatOtherApps": "CSS pentru alte aplicații",
+	"export.formatOtherAppsDesc":
+		"Pentru aplicațiile Markdown care acceptă CSS, cum ar fi VS Code. Afișează callout-urile din notele pe care le salvezi cu „{{command}}” din meniul notei; exportă din nou după modificări.",
 	"web.title": "Publică pe web",
 	"web.command": "Publică pe web",
 	"web.desc": "Afișați callout-urile dvs. așa cum le-ați configurat pe Obsidian Publish, Quartz sau Digital Garden.",

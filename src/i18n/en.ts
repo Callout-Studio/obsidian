@@ -13,6 +13,10 @@ export const en: Record<string, string> = {
 	"cmd.calloutWrap": "Wrap in callout",
 	"cmd.calloutUnwrap": "Unwrap from callout",
 	"cmd.openQuickInsert": "Quick insert block callout",
+	// Also an item in the menu of a note.
+	"cmd.saveNoteCopy": "Save a copy for other apps",
+	// The name of the file that this command saves, without ".md".
+	"noteCopy.fileName": "{{name}} (copy)",
 
 	// Commands — names generated for the user's own commands. Obsidian adds
 	// the "Callout Studio: " prefix itself, so these must not repeat it.
@@ -765,6 +769,12 @@ export const en: Record<string, string> = {
 	"notice.exportCssFailed": "Could not save the CSS snippet. Check the developer console for details.",
 	"notice.exportCssEnabled":
 		"This snippet is switched on in this vault. Callout Studio already styles these callouts here, and the snippet keeps the styling it had when you exported.",
+	"notice.noteCopyNoCallouts": "This note has no callouts to show in another app.",
+	"notice.noteCopyNeedsCss":
+		"The other app also needs the CSS of your callouts: Settings → Callout Studio → {{export}} → {{format}}.",
+	"notice.noteCopyFailed": "Could not make a copy of this note. Check the developer console for details.",
+	// Only on a phone or a tablet: on a computer, the system's own window saves the file.
+	"notice.fileNotSaved": "The file could not be saved. Update Obsidian and try again, or do this on a computer.",
 	"notice.webFilesCreated": "Website files saved.",
 	"notice.webFilesUpdated": "Website files updated.",
 	"notice.webFilesUnchanged": "The website files are already up to date.",
@@ -1601,6 +1611,10 @@ export const en: Record<string, string> = {
 		"For another vault without Callout Studio, or a site other than Obsidian Publish, Quartz and Digital Garden. Covers block callouts only; export again after changes.",
 	// The CSS snapshot row's button. Plain: it writes the snippet at once.
 	"export.formatCssAction": "Export",
+	"export.formatOtherApps": "CSS for other apps",
+	// {{command}} is the name of the command that saves a note for these apps.
+	"export.formatOtherAppsDesc":
+		'For Markdown apps that accept CSS, such as VS Code. Shows the callouts of notes that you save with "{{command}}" in the note\'s menu; export again after changes.',
 
 	// Publish to the web: a sidebar panel (webPanel/). The service names are
 	// product names and stay as they are in every language.

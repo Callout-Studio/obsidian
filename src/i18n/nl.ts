@@ -16,6 +16,8 @@ export const nl: Record<string, string> = {
 	"cmd.customWrapInline": "In inline {{name}}-callout inpakken",
 	"cmd.customInsertInline": "Inline {{name}}-callout invoegen",
 	"cmd.openQuickInsert": "Blok-callout snel invoegen",
+	"cmd.saveNoteCopy": "Kopie opslaan voor andere apps",
+	"noteCopy.fileName": "{{name}} (kopie)",
 
 	"autocomplete.createNew": 'Nieuwe "{{name}}"',
 	"metadataSuggest.finish": "Klaar",
@@ -1055,6 +1057,13 @@ export const nl: Record<string, string> = {
 		"Het CSS-fragment kon niet worden opgeslagen. Bekijk de ontwikkelaarsconsole voor details.",
 	"notice.exportCssEnabled":
 		"Dit fragment is ingeschakeld in deze vault. Callout Studio stijlt deze callouts al en het fragment behoudt de stijl van het exportmoment.",
+	"notice.noteCopyNoCallouts": "Deze notitie bevat geen callouts om in een andere app te tonen.",
+	"notice.noteCopyNeedsCss":
+		"De andere app heeft ook de CSS van je callouts nodig: Instellingen → Callout Studio → {{export}} → {{format}}.",
+	"notice.noteCopyFailed":
+		"Er kon geen kopie van deze notitie worden gemaakt. Bekijk de ontwikkelaarsconsole voor details.",
+	"notice.fileNotSaved":
+		"Het bestand kon niet worden opgeslagen. Werk Obsidian bij en probeer het opnieuw, of doe dit op een computer.",
 	"notice.webFilesCreated": "Websitebestanden opgeslagen.",
 	"notice.webFilesUpdated": "Websitebestanden bijgewerkt.",
 	"notice.webFilesUnchanged": "De websitebestanden zijn al up-to-date.",
@@ -1078,6 +1087,9 @@ export const nl: Record<string, string> = {
 	"export.formatCssDesc":
 		"Voor websites of vaults waar Callout Studio niet draait. Bevat alleen blokcallouts en moet na wijzigingen opnieuw worden geëxporteerd.",
 	"export.formatCssAction": "Exporteren",
+	"export.formatOtherApps": "CSS voor andere apps",
+	"export.formatOtherAppsDesc":
+		'Voor Markdown-apps die CSS accepteren, zoals VS Code. Toont de callouts van notities die je met "{{command}}" in het menu van de notitie opslaat; exporteer opnieuw na wijzigingen.',
 	"web.title": "Publiceren op het web",
 	"web.command": "Publiceren op het web",
 	"web.desc": "Toon uw callouts zoals u ze hebt ingesteld op Obsidian Publish, Quartz of Digital Garden.",

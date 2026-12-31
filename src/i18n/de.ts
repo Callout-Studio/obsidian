@@ -16,6 +16,8 @@ export const de: Record<string, string> = {
 	"cmd.customWrapInline": "In {{name}}-Inline-Callout einbetten",
 	"cmd.customInsertInline": "{{name}}-Inline-Callout einfügen",
 	"cmd.openQuickInsert": "Block-Callout schnell einfügen",
+	"cmd.saveNoteCopy": "Kopie für andere Apps speichern",
+	"noteCopy.fileName": "{{name}} (Kopie)",
 
 	"autocomplete.createNew": 'Erstellen "{{name}}"',
 	"metadataSuggest.finish": "Fertig",
@@ -1129,6 +1131,14 @@ export const de: Record<string, string> = {
 		"Das CSS-Snippet konnte nicht gespeichert werden. Einzelheiten finden Sie in der Entwicklerkonsole.",
 	"notice.exportCssEnabled":
 		"Dieses Snippet ist in diesem Vault aktiviert. Callout Studio gestaltet diese Callouts bereits, und das Snippet behält den Stand beim Export bei.",
+	"notice.noteCopyNoCallouts":
+		"Diese Notiz enthält keine Callouts, die in einer anderen App angezeigt werden können.",
+	"notice.noteCopyNeedsCss":
+		"Die andere App braucht auch das CSS deiner Callouts: Einstellungen → Callout Studio → {{export}} → {{format}}.",
+	"notice.noteCopyFailed":
+		"Von dieser Notiz konnte keine Kopie erstellt werden. Einzelheiten findest du in der Entwicklerkonsole.",
+	"notice.fileNotSaved":
+		"Die Datei konnte nicht gespeichert werden. Aktualisiere Obsidian und versuche es erneut, oder mach es an einem Computer.",
 	"notice.webFilesCreated": "Website-Dateien gespeichert.",
 	"notice.webFilesUpdated": "Website-Dateien aktualisiert.",
 	"notice.webFilesUnchanged": "Die Website-Dateien sind bereits auf dem neuesten Stand.",
@@ -1152,6 +1162,9 @@ export const de: Record<string, string> = {
 	"export.formatCssDesc":
 		"Für Websites oder Vaults ohne laufendes Callout Studio. Deckt nur Block-Callouts ab und muss nach Änderungen erneut exportiert werden.",
 	"export.formatCssAction": "Exportieren",
+	"export.formatOtherApps": "CSS für andere Apps",
+	"export.formatOtherAppsDesc":
+		"Für Markdown-Apps, die CSS annehmen, zum Beispiel VS Code. Zeigt die Callouts von Notizen, die du mit „{{command}}“ im Menü der Notiz speicherst; nach Änderungen erneut exportieren.",
 	"web.title": "Im Web veröffentlichen",
 	"web.command": "Im Web veröffentlichen",
 	"web.desc":

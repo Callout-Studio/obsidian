@@ -127,8 +127,11 @@ const iconToken = (index: number): string => `0${index.toString(36)}`;
  * back from the painter, the way the two token roles read theirs. Where that
  * leaves nothing — an icon of another plugin's that is not loaded — the site
  * keeps the icon it drew.
+ *
+ * The stylesheet for other apps (`manager/otherApps/stylesheet.ts`) has no more
+ * to put an icon in than a rule has, and takes it from here too.
  */
-function blockArtwork(def: CalloutDefinition, registry: CalloutRegistry, token: string): WebBlockArtwork {
+export function blockArtwork(def: CalloutDefinition, registry: CalloutRegistry, token: string): WebBlockArtwork {
 	if (def.hideIcon === true) return { kind: "hidden" };
 	const pack = packFor(def.icon);
 	if (pack?.kind === "glyph") return { kind: "text", text: def.icon.value };

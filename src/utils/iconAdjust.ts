@@ -76,6 +76,17 @@ export function isDefaultIconAdjust(a: ResolvedIconAdjust): boolean {
 	return equalIconAdjust(a, DEFAULT_ICON_ADJUST);
 }
 
+/** An adjustment as a CSS `transform`. `extraY` is a length that is added to its vertical offset. */
+export function iconTransform({ offsetX, offsetY, size }: ResolvedIconAdjust, extraY = ""): string {
+	const transforms: string[] = [];
+	if (offsetX !== 0 || offsetY !== 0 || extraY) {
+		const y = extraY ? `calc(${offsetY}px + ${extraY})` : `${offsetY}px`;
+		transforms.push(`translate(${offsetX}px, ${y})`);
+	}
+	if (size !== 1) transforms.push(`scale(${size})`);
+	return transforms.join(" ");
+}
+
 /** Field-wise equality of two resolved adjustments. */
 export function equalIconAdjust(a: ResolvedIconAdjust, b: ResolvedIconAdjust): boolean {
 	return a.offsetX === b.offsetX && a.offsetY === b.offsetY && a.size === b.size;

@@ -83,6 +83,8 @@ export const vi: Record<string, string> = {
 	"cmd.customWrapInline": "Bọc trong callout nội dòng {{name}}",
 	"cmd.customInsertInline": "Chèn callout nội dòng {{name}}",
 	"cmd.openQuickInsert": "Chèn nhanh callout khối",
+	"cmd.saveNoteCopy": "Lưu bản sao cho ứng dụng khác",
+	"noteCopy.fileName": "{{name}} (bản sao)",
 
 	"autocomplete.createNew": 'Tạo "{{name}}"',
 	"metadataSuggest.finish": "Xong",
@@ -1110,6 +1112,13 @@ export const vi: Record<string, string> = {
 		"Không thể lưu đoạn CSS. Hãy kiểm tra bảng điều khiển dành cho nhà phát triển để biết chi tiết.",
 	"notice.exportCssEnabled":
 		"Đoạn này đang được bật trong vault. Callout Studio đã tạo kiểu cho các callout này và đoạn này giữ nguyên kiểu tại thời điểm xuất.",
+	"notice.noteCopyNoCallouts": "Ghi chú này không có callout nào để hiển thị trong ứng dụng khác.",
+	"notice.noteCopyNeedsCss":
+		"Ứng dụng kia cũng cần CSS của các callout: Cài đặt → Callout Studio → {{export}} → {{format}}.",
+	"notice.noteCopyFailed":
+		"Không thể tạo bản sao của ghi chú này. Hãy kiểm tra bảng điều khiển dành cho nhà phát triển để biết chi tiết.",
+	"notice.fileNotSaved":
+		"Không thể lưu tệp. Hãy cập nhật Obsidian rồi thử lại, hoặc thực hiện việc này trên máy tính.",
 	"notice.webFilesCreated": "Đã lưu các tệp trang web.",
 	"notice.webFilesUpdated": "Đã cập nhật các tệp trang web.",
 	"notice.webFilesUnchanged": "Các tệp trang web đã được cập nhật.",
@@ -1133,6 +1142,9 @@ export const vi: Record<string, string> = {
 	"export.formatCssDesc":
 		"Dành cho trang web hoặc vault không chạy Callout Studio. Chỉ bao gồm callout dạng khối và phải xuất lại sau khi có thay đổi.",
 	"export.formatCssAction": "Xuất",
+	"export.formatOtherApps": "CSS cho ứng dụng khác",
+	"export.formatOtherAppsDesc":
+		'Dành cho các ứng dụng Markdown chấp nhận CSS, chẳng hạn như VS Code. Hiển thị callout trong những ghi chú bạn lưu bằng "{{command}}" trong menu của ghi chú; hãy xuất lại sau khi có thay đổi.',
 	"web.title": "Xuất bản lên web",
 	"web.command": "Xuất bản lên web",
 	"web.desc": "Hiển thị callout của bạn như đã thiết lập trên Obsidian Publish, Quartz hoặc Digital Garden.",

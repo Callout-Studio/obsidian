@@ -8,6 +8,8 @@ No keyboard shortcut is set by default.
 
 **Insert empty callout**, **Wrap in callout** and **Unwrap from callout** edit your note. They appear only when you are editing a note, not in Reading view.
 
+**Save a copy for other apps** appears only while a note is open. It is also in the note's own menu. See [Show a note in another app](14-import-export-and-sharing.md#show-a-note-in-another-app).
+
 ## Insert an empty callout
 
 Run **Insert empty callout**, then pick a type from the list. Your existing text never changes.
@@ -134,6 +136,8 @@ Open **Settings → Callout Studio**, then **Commands and shortcuts** under **Ed
 Each command shows its shortcuts, or **Blank** when it has none.
 
 The ↺ in the **Built-in commands** heading turns them all on. It appears only while one is off.
+
+Turn off **Save a copy for other apps**, and it leaves the menu of your notes too.
 
 ### When one of your commands is dimmed
 

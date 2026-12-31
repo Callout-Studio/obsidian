@@ -16,6 +16,8 @@ export const fa: Record<string, string> = {
 	"cmd.customWrapInline": "پیچیدن در callout درون‌خطی {{name}}",
 	"cmd.customInsertInline": "درج callout درون‌خطی {{name}}",
 	"cmd.openQuickInsert": "درج سریع callout بلوکی",
+	"cmd.saveNoteCopy": "ذخیره نسخه‌ای برای برنامه‌های دیگر",
+	"noteCopy.fileName": "{{name}} (کپی)",
 
 	"autocomplete.createNew": 'ایجاد "{{name}}"',
 	"metadataSuggest.finish": "انجام شد",
@@ -1102,6 +1104,12 @@ export const fa: Record<string, string> = {
 	"notice.exportCssFailed": "ذخیره قطعه CSS ممکن نبود. برای جزئیات کنسول توسعه‌دهنده را بررسی کنید.",
 	"notice.exportCssEnabled":
 		"این قطعه در این vault فعال است. Callout Studio از قبل این کال‌اوت‌ها را سبک‌دهی می‌کند و قطعه، سبک زمان خروجی گرفتن را حفظ می‌کند.",
+	"notice.noteCopyNoCallouts": "این یادداشت کال‌اوتی برای نمایش در برنامه‌ای دیگر ندارد.",
+	"notice.noteCopyNeedsCss":
+		"برنامه دیگر به CSS کال‌اوت‌های شما هم نیاز دارد: تنظیمات ← Callout Studio ← {{export}} ← {{format}}.",
+	"notice.noteCopyFailed": "ساخت کپی از این یادداشت ممکن نبود. برای جزئیات کنسول توسعه‌دهنده را بررسی کنید.",
+	"notice.fileNotSaved":
+		"ذخیره فایل ممکن نبود. Obsidian را به‌روزرسانی کنید و دوباره تلاش کنید، یا این کار را در رایانه انجام دهید.",
 	"notice.webFilesCreated": "فایل‌های وب‌سایت ذخیره شد.",
 	"notice.webFilesUpdated": "فایل‌های وب‌سایت به‌روزرسانی شد.",
 	"notice.webFilesUnchanged": "فایل‌های وب‌سایت از قبل به‌روز هستند.",
@@ -1124,6 +1132,9 @@ export const fa: Record<string, string> = {
 	"export.formatCssDesc":
 		"برای وب‌سایت‌ها یا vaultهایی که Callout Studio در آن‌ها اجرا نمی‌شود. فقط کال‌اوت‌های بلوکی را پوشش می‌دهد و پس از هر تغییر باید دوباره صادر شود.",
 	"export.formatCssAction": "برون‌بری",
+	"export.formatOtherApps": "فایل CSS برای برنامه‌های دیگر",
+	"export.formatOtherAppsDesc":
+		"برای برنامه‌های Markdown که CSS می‌پذیرند، مانند VS Code. کال‌اوت‌های یادداشت‌هایی را نشان می‌دهد که با «{{command}}» از منوی یادداشت ذخیره می‌کنید؛ پس از هر تغییر باید دوباره صادر شود.",
 	"web.title": "انتشار در وب",
 	"web.command": "انتشار در وب",
 	"web.desc":

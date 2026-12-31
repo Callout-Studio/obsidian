@@ -16,6 +16,8 @@ export const id: Record<string, string> = {
 	"cmd.customWrapInline": "Bungkus dalam inline callout {{name}}",
 	"cmd.customInsertInline": "Sisipkan inline callout {{name}}",
 	"cmd.openQuickInsert": "Sisipan cepat callout blok",
+	"cmd.saveNoteCopy": "Simpan salinan untuk aplikasi lain",
+	"noteCopy.fileName": "{{name}} (salinan)",
 
 	"autocomplete.createNew": 'Buat "{{name}}"',
 	"metadataSuggest.finish": "Selesai",
@@ -1043,6 +1045,11 @@ export const id: Record<string, string> = {
 	"notice.exportCssFailed": "Cuplikan CSS tidak dapat disimpan. Periksa konsol pengembang untuk detailnya.",
 	"notice.exportCssEnabled":
 		"Cuplikan ini diaktifkan di vault ini. Callout Studio sudah memberi gaya pada callout tersebut, dan cuplikan mempertahankan gaya saat diekspor.",
+	"notice.noteCopyNoCallouts": "Catatan ini tidak memiliki callout untuk ditampilkan di aplikasi lain.",
+	"notice.noteCopyNeedsCss":
+		"Aplikasi lain itu juga memerlukan CSS callout Anda: Pengaturan → Callout Studio → {{export}} → {{format}}.",
+	"notice.noteCopyFailed": "Salinan catatan ini tidak dapat dibuat. Periksa konsol pengembang untuk detailnya.",
+	"notice.fileNotSaved": "File tidak dapat disimpan. Perbarui Obsidian dan coba lagi, atau lakukan ini di komputer.",
 	"notice.webFilesCreated": "File situs web disimpan.",
 	"notice.webFilesUpdated": "File situs web diperbarui.",
 	"notice.webFilesUnchanged": "File situs web sudah terbaru.",
@@ -1065,6 +1072,9 @@ export const id: Record<string, string> = {
 	"export.formatCssDesc":
 		"Untuk situs web atau vault tempat Callout Studio tidak berjalan. Hanya mencakup callout blok dan harus diekspor ulang setelah ada perubahan.",
 	"export.formatCssAction": "Ekspor",
+	"export.formatOtherApps": "CSS untuk aplikasi lain",
+	"export.formatOtherAppsDesc":
+		'Untuk aplikasi Markdown yang menerima CSS, seperti VS Code. Menampilkan callout dalam catatan yang Anda simpan dengan "{{command}}" di menu catatan; ekspor ulang setelah ada perubahan.',
 	"web.title": "Publikasikan ke web",
 	"web.command": "Publikasikan ke web",
 	"web.desc": "Tampilkan callout Anda seperti yang Anda atur di Obsidian Publish, Quartz, atau Digital Garden.",

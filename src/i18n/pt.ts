@@ -84,6 +84,8 @@ export const pt: Record<string, string> = {
 	"cmd.customWrapInline": "Envolver em callout inline {{name}}",
 	"cmd.customInsertInline": "Inserir callout inline {{name}}",
 	"cmd.openQuickInsert": "Inserção rápida de callout de bloco",
+	"cmd.saveNoteCopy": "Guardar uma cópia para outras aplicações",
+	"noteCopy.fileName": "{{name}} (cópia)",
 
 	"autocomplete.createNew": 'Criar "{{name}}"',
 	"metadataSuggest.finish": "Concluído",
@@ -1112,6 +1114,13 @@ export const pt: Record<string, string> = {
 		"Não foi possível guardar o snippet CSS. Consulte a consola de programador para obter detalhes.",
 	"notice.exportCssEnabled":
 		"Este snippet está ativado neste vault. O Callout Studio já aplica estilos a estes callouts e o snippet mantém o estilo do momento da exportação.",
+	"notice.noteCopyNoCallouts": "Esta nota não tem callouts para mostrar noutra aplicação.",
+	"notice.noteCopyNeedsCss":
+		"A outra aplicação também precisa do CSS dos seus callouts: Configurações → Callout Studio → {{export}} → {{format}}.",
+	"notice.noteCopyFailed":
+		"Não foi possível criar uma cópia desta nota. Consulte a consola de programador para obter detalhes.",
+	"notice.fileNotSaved":
+		"Não foi possível guardar o ficheiro. Atualize o Obsidian e tente novamente, ou faça isto num computador.",
 	"notice.webFilesCreated": "Arquivos do site salvos.",
 	"notice.webFilesUpdated": "Arquivos do site atualizados.",
 	"notice.webFilesUnchanged": "Os arquivos do site já estão atualizados.",
@@ -1135,6 +1144,9 @@ export const pt: Record<string, string> = {
 	"export.formatCssDesc":
 		"Para sites ou vaults onde o Callout Studio não está em execução. Abrange apenas callouts em bloco e tem de ser exportado novamente após alterações.",
 	"export.formatCssAction": "Exportar",
+	"export.formatOtherApps": "CSS para outras aplicações",
+	"export.formatOtherAppsDesc":
+		'Para aplicações de Markdown que aceitam CSS, como o VS Code. Mostra os callouts das notas que guardar com "{{command}}" no menu da nota; exporte novamente após alterações.',
 	"web.title": "Publicar na web",
 	"web.command": "Publicar na web",
 	"web.desc": "Mostre seus callouts como você os configurou no Obsidian Publish, Quartz ou Digital Garden.",

@@ -24,6 +24,7 @@ import { createSettingsWriter } from "./manager/settingsWriterHost";
 import { saveSettingsWithFeedback } from "./manager/settingsSaveFeedback";
 import { DeviceLocalStore } from "./manager/DeviceLocalStore";
 import { WebAutoUpdate } from "./manager/web/autoUpdate";
+import { registerNoteCopyMenu, saveNoteCopy } from "./manager/otherApps/save";
 import { reportLegacyDiscoveryMigration } from "./manager/legacyDiscoveryNotices";
 import { trackStartupMigrationNotices } from "./manager/startupMigrationNotices";
 import { loadSettingsSafely } from "./manager/settingsBoot";
@@ -55,6 +56,7 @@ import { ReadingStructureWatch, refreshCallouts, refreshRenderModes } from "./ed
 import { OutlineDecorator } from "./outline/OutlineDecorator";
 import { createCalloutReadingPostProcessor } from "./reading/calloutPostProcessor";
 import {
+	isFixedCommandEnabled,
 	refreshFixedCommandNames,
 	registerCalloutCommands,
 	setFixedCommandEnabled as applyFixedCommandToggle,
@@ -396,6 +398,7 @@ export default class CalloutStudioPlugin extends Plugin {
 
 		// Right-click context menu for callout blocks
 		registerContextMenu(this);
+		registerNoteCopyMenu(this, () => isFixedCommandEnabled(this.settings, "save-copy-for-other-apps"));
 
 		// Public API for other plugins
 		this.api = new CalloutStudioAPI(this);
@@ -469,6 +472,9 @@ export default class CalloutStudioPlugin extends Plugin {
 			},
 			openWebPanel: () => {
 				void openWebPanel(this.app);
+			},
+			saveNoteCopy: (file) => {
+				void saveNoteCopy(this, file);
 			},
 		};
 	}

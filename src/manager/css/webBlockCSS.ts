@@ -59,11 +59,12 @@ import type { CalloutDefinition, GlobalStyleSettings, PluginSettings, UserImageI
 import { obsidianCalloutAttrId } from "../../utils/calloutId";
 import { cssAttrValue } from "../../utils/calloutSelector";
 import { DEFAULT_TEXT_COLOR_DARK, DEFAULT_TEXT_COLOR_LIGHT, hexToRgbString } from "../../utils/colorUtils";
-import { isDefaultIconAdjust, resolveIconAdjust } from "../../utils/iconAdjust";
+import { iconTransform, isDefaultIconAdjust, resolveIconAdjust } from "../../utils/iconAdjust";
 import { blockAlignmentCSS } from "./alignmentCSS";
 import { bgProps, transparentChildrenCSS } from "./backgroundProps";
 import { iconBoxWidth } from "./iconBox";
 import { emojiOverrideCSS, iconMaskOverrideCSS, imageOverrideCSS } from "./iconOverrides";
+import { roleBorderProps } from "./roleFrameCSS";
 import { transparentBorderProps } from "./transparentBorder";
 
 /** Whose block callout the rules are written for. See the module note. */
@@ -175,7 +176,7 @@ export function webBlockAccentProps(def: CalloutDefinition, mode: "light" | "dar
 }
 
 /** A text colour the user chose, not the default a palette bakes when it has none. */
-function hasAuthoredText(def: CalloutDefinition): boolean {
+export function hasAuthoredText(def: CalloutDefinition): boolean {
 	return (
 		(def.textColorLight !== undefined && def.textColorLight !== DEFAULT_TEXT_COLOR_LIGHT) ||
 		(def.textColorDark !== undefined && def.textColorDark !== DEFAULT_TEXT_COLOR_DARK)
@@ -306,14 +307,9 @@ function lookRules(def: CalloutDefinition, site: WebBlockSite, ctx: WebBlockCssC
 		parts.push(...(site === "quartz" ? quartzIconRules(artwork, list) : obsidianIconRules(artwork, sels(""))));
 		const adjust = resolveIconAdjust(def, "regular");
 		if (!isDefaultIconAdjust(adjust)) {
-			const transforms: string[] = [];
-			if (adjust.offsetX !== 0 || adjust.offsetY !== 0) {
-				transforms.push(`translate(${adjust.offsetX}px, ${adjust.offsetY}px)`);
-			}
-			if (adjust.size !== 1) transforms.push(`scale(${adjust.size})`);
 			parts.push(
 				rule(list("", " > .callout-title > .callout-icon"), [
-					`  transform: ${transforms.join(" ")};`,
+					`  transform: ${iconTransform(adjust)};`,
 					"  transform-origin: center;",
 				]),
 			);
@@ -353,17 +349,7 @@ function globalRules(attrIds: readonly string[], site: WebBlockSite, gs: GlobalS
 
 	const props: string[] = [];
 	if (gs.borderRadius !== 4) props.push(`  border-radius: ${gs.borderRadius}px;`);
-	const { top, right, bottom, left } = gs.borderSides;
-	const stroke = `${gs.borderWidth}px solid color-mix(in oklch, var(--cs-accent, currentColor) 45%, transparent)`;
-	if (top && right && bottom && left) {
-		props.push(`  border: ${stroke};`);
-	} else if (top || right || bottom || left) {
-		props.push("  border: none;");
-		if (top) props.push(`  border-top: ${stroke};`);
-		if (right) props.push(`  border-right: ${stroke};`);
-		if (bottom) props.push(`  border-bottom: ${stroke};`);
-		if (left) props.push(`  border-left: ${stroke};`);
-	}
+	props.push(...roleBorderProps(gs));
 	if (props.length > 0) parts.push(rule(selectorsFor(""), props));
 
 	if (gs.titleScale !== 1) {

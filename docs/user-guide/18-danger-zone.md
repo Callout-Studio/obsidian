@@ -14,6 +14,8 @@ All of them ask before they change anything.
 
 Use this when you move your notes to an app without Callout Studio, or stop using heading and inline callouts.
 
+To see a note with its callouts in another app, you don't have to convert it. [Save a copy for that app](14-import-export-and-sharing.md#show-a-note-in-another-app) instead.
+
 Click **Review conversion**. The settings close and a review opens in the right sidebar. **Nothing changes yet.**
 
 The **?** button at the top of the sidebar opens **About conversion**: examples of what changes, and a backup warning.

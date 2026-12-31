@@ -46,6 +46,7 @@ Without a network everything else works, and so does searching for icons.
 | --- | --- |
 | Reads the notes that are open | Always. That is how it draws callouts. |
 | Reads all notes | Only when you use something that needs it, such as **Scan for callouts**, **Find callouts**, replacing, converting or deleting |
+| Saves a copy of a note outside the vault | Only when you choose **Save a copy for other apps**. The copy holds the whole text of the note. You choose where it goes. |
 | Changes notes | Only when you choose an action that does it. An action that changes many notes asks first. The note for a website is updated by itself after you make it. |
 | Reads the clipboard | Only when you press **Paste** while importing |
 | Writes to the clipboard | Only when you copy or cut something with one of its buttons or menu items |

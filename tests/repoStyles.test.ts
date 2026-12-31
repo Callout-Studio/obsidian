@@ -216,6 +216,7 @@ describe("class names in styles.css and src/ agree", () => {
 		"callout-studio-statistics", // Registered icon ID, not a DOM class
 		"callout-studio-publish-to-web", // Registered icon ID and Publish to the web's ItemView type, not a DOM class
 		"callout-studio-export", // export filename stem
+		"callout-studio-other-apps", // filename stem of the CSS for other apps
 		"callout-studio-upgrade-recovery", // recovery archive format identifier
 		"callout-studio-recovery", // inert legacy snippet archive directory
 	]);

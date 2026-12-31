@@ -16,6 +16,8 @@ export const fr: Record<string, string> = {
 	"cmd.customWrapInline": "Envelopper dans un callout en ligne {{name}}",
 	"cmd.customInsertInline": "Insérer un callout en ligne {{name}}",
 	"cmd.openQuickInsert": "Insertion rapide d'un callout de bloc",
+	"cmd.saveNoteCopy": "Enregistrer une copie pour d’autres applications",
+	"noteCopy.fileName": "{{name}} (copie)",
 
 	"autocomplete.createNew": 'Créer "{{name}}"',
 	"metadataSuggest.finish": "Terminé",
@@ -1132,6 +1134,13 @@ export const fr: Record<string, string> = {
 		"Impossible d’enregistrer l’extrait CSS. Consultez la console de développement pour plus de détails.",
 	"notice.exportCssEnabled":
 		"Cet extrait est activé dans ce vault. Callout Studio applique déjà un style à ces callouts et l’extrait conserve le style présent lors de l’exportation.",
+	"notice.noteCopyNoCallouts": "Cette note ne contient aucun callout à afficher dans une autre application.",
+	"notice.noteCopyNeedsCss":
+		"L’autre application a aussi besoin du CSS de vos callouts : Paramètres → Callout Studio → {{export}} → {{format}}.",
+	"notice.noteCopyFailed":
+		"Impossible de créer une copie de cette note. Consultez la console de développement pour plus de détails.",
+	"notice.fileNotSaved":
+		"Impossible d’enregistrer le fichier. Mettez Obsidian à jour et réessayez, ou faites-le sur un ordinateur.",
 	"notice.webFilesCreated": "Fichiers du site enregistrés.",
 	"notice.webFilesUpdated": "Fichiers du site mis à jour.",
 	"notice.webFilesUnchanged": "Les fichiers du site sont déjà à jour.",
@@ -1155,6 +1164,9 @@ export const fr: Record<string, string> = {
 	"export.formatCssDesc":
 		"Pour les sites web ou les vaults où Callout Studio ne s’exécute pas. Couvre uniquement les callouts de type bloc et doit être exporté à nouveau après chaque modification.",
 	"export.formatCssAction": "Exporter",
+	"export.formatOtherApps": "CSS pour d’autres applications",
+	"export.formatOtherAppsDesc":
+		"Pour les applications Markdown qui acceptent du CSS, comme VS Code. Affiche les callouts des notes que vous enregistrez avec « {{command}} » dans le menu de la note ; exportez-le à nouveau après chaque modification.",
 	"web.title": "Publier sur le web",
 	"web.command": "Publier sur le web",
 	"web.desc":

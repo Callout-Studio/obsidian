@@ -16,6 +16,8 @@ export const cs: Record<string, string> = {
 	"cmd.customWrapInline": "Zabalit do vloženého callout {{name}}",
 	"cmd.customInsertInline": "Vložit vložený callout {{name}}",
 	"cmd.openQuickInsert": "Rychlé vložení blokového callout",
+	"cmd.saveNoteCopy": "Uložit kopii pro jiné aplikace",
+	"noteCopy.fileName": "{{name}} (kopie)",
 
 	"autocomplete.createNew": 'Vytvořit "{{name}}"',
 	"metadataSuggest.finish": "Hotovo",
@@ -1097,6 +1099,12 @@ export const cs: Record<string, string> = {
 	"notice.exportCssFailed": "CSS fragment nelze uložit. Podrobnosti najdete v konzoli pro vývojáře.",
 	"notice.exportCssEnabled":
 		"Tento fragment je v tomto vaultu zapnutý. Callout Studio tyto callouty již styluje a fragment zachovává podobu z doby exportu.",
+	"notice.noteCopyNoCallouts": "V této poznámce nejsou žádné callouty, které by šlo zobrazit v jiné aplikaci.",
+	"notice.noteCopyNeedsCss":
+		"Druhá aplikace potřebuje také CSS vašich calloutů: Nastavení → Callout Studio → {{export}} → {{format}}.",
+	"notice.noteCopyFailed": "Kopii této poznámky nelze vytvořit. Podrobnosti najdete v konzoli pro vývojáře.",
+	"notice.fileNotSaved":
+		"Soubor nelze uložit. Aktualizujte Obsidian a zkuste to znovu, nebo to udělejte na počítači.",
 	"notice.webFilesCreated": "Soubory webu byly uloženy.",
 	"notice.webFilesUpdated": "Soubory webu byly aktualizovány.",
 	"notice.webFilesUnchanged": "Soubory webu jsou již aktuální.",
@@ -1119,6 +1127,9 @@ export const cs: Record<string, string> = {
 	"export.formatCssDesc":
 		"Pro weby nebo vaulty, kde Callout Studio neběží. Zahrnuje pouze blokové callouty a po změnách je nutné jej znovu exportovat.",
 	"export.formatCssAction": "Exportovat",
+	"export.formatOtherApps": "CSS pro jiné aplikace",
+	"export.formatOtherAppsDesc":
+		"Pro aplikace s Markdownem, které přijímají CSS, například VS Code. Zobrazí callouty v poznámkách, které uložíte příkazem „{{command}}“ v nabídce poznámky; po změnách exportujte znovu.",
 	"web.title": "Publikovat na webu",
 	"web.command": "Publikovat na webu",
 	"web.desc": "Zobrazte své callouty tak, jak jste je nastavili, v Obsidian Publish, Quartz nebo Digital Garden.",

@@ -18,12 +18,17 @@ import type { UserImageIcon } from "../../types";
  */
 const MAX_ICON_ASPECT = 4;
 
+/** How many times wider than high a picture's icon box is; 1 for a glyph, and within a hair of square. */
+export function iconAspect(picture: UserImageIcon | undefined): number {
+	if (!picture || picture.height <= 0) return 1;
+	const aspect = Math.min(Math.max(picture.width / picture.height, 1 / MAX_ICON_ASPECT), MAX_ICON_ASPECT);
+	return Math.abs(aspect - 1) < 0.01 ? 1 : aspect;
+}
+
 /** A picture's icon-box width, or the plain square for a glyph. */
 export function iconBoxWidth(picture: UserImageIcon | undefined): string {
 	const size = "var(--icon-size, 1.2em)";
-	if (!picture || picture.height <= 0) return size;
-	const aspect = Math.min(Math.max(picture.width / picture.height, 1 / MAX_ICON_ASPECT), MAX_ICON_ASPECT);
-	// Within a hair of square, the multiplication is noise in the output CSS.
-	if (Math.abs(aspect - 1) < 0.01) return size;
-	return `calc(${size} * ${aspect.toFixed(3)})`;
+	const aspect = iconAspect(picture);
+	// Of a square, the multiplication is noise in the output CSS.
+	return aspect === 1 ? size : `calc(${size} * ${aspect.toFixed(3)})`;
 }

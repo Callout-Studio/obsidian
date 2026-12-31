@@ -8,7 +8,7 @@ A synced vault can carry it between devices, but only if your sync service inclu
 
 Click **Export…** in the settings and choose the **Callout Studio backup**.
 
-![The Export as window: a Callout Studio backup or a CSS snapshot](../../assets/user-guide/export-format.svg)
+![The Export as window: a Callout Studio backup, a CSS snapshot, or CSS for other apps](../../assets/user-guide/export-format.svg)
 
 It saves your whole setup as one JSON file: callouts, color palettes and settings. Use it with **Import** to restore your setup, or to move it to another vault.
 
@@ -16,6 +16,7 @@ It saves your whole setup as one JSON file: callouts, color palettes and setting
 - Don't rename it to `data.json`. The formats differ.
 - It exports what you see now, even while saving is paused.
 - It does not appear in Version history. It is a copy you keep yourself.
+- On a phone or tablet, only a recent version of Obsidian can save it.
 
 Importing a backup updates matching entries and keeps your other palettes. See [Import a Callout Studio backup](14-import-export-and-sharing.md#import-a-callout-studio-backup).
 

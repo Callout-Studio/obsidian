@@ -82,6 +82,8 @@ export const tr: Record<string, string> = {
 	"cmd.customWrapInline": "{{name}} satır içi callout'una sar",
 	"cmd.customInsertInline": "{{name}} satır içi callout'u ekle",
 	"cmd.openQuickInsert": "Blok callout'u hızlı ekle",
+	"cmd.saveNoteCopy": "Diğer uygulamalar için bir kopya kaydet",
+	"noteCopy.fileName": "{{name}} (kopya)",
 
 	"autocomplete.createNew": 'Oluştur "{{name}}"',
 	"metadataSuggest.finish": "Bitti",
@@ -1104,6 +1106,12 @@ export const tr: Record<string, string> = {
 	"notice.exportCssFailed": "CSS snippet kaydedilemedi. Ayrıntılar için geliştirici konsolunu kontrol edin.",
 	"notice.exportCssEnabled":
 		"Bu snippet vault içinde açık. Callout Studio bu callout'ları zaten biçimlendiriyor ve snippet dışa aktarıldığı zamanki stili koruyor.",
+	"notice.noteCopyNoCallouts": "Bu notta başka bir uygulamada gösterilecek callout yok.",
+	"notice.noteCopyNeedsCss":
+		"Diğer uygulama için callout'larınızın CSS'i de gerekir: Ayarlar → Callout Studio → {{export}} → {{format}}.",
+	"notice.noteCopyFailed": "Bu notun kopyası oluşturulamadı. Ayrıntılar için geliştirici konsolunu kontrol edin.",
+	"notice.fileNotSaved":
+		"Dosya kaydedilemedi. Obsidian'ı güncelleyip tekrar deneyin veya bunu bir bilgisayarda yapın.",
 	"notice.webFilesCreated": "Web sitesi dosyaları kaydedildi.",
 	"notice.webFilesUpdated": "Web sitesi dosyaları güncellendi.",
 	"notice.webFilesUnchanged": "Web sitesi dosyaları zaten güncel.",
@@ -1126,6 +1134,9 @@ export const tr: Record<string, string> = {
 	"export.formatCssDesc":
 		"Callout Studio'nun çalışmadığı web siteleri veya vault'lar içindir. Yalnızca blok callout'larını kapsar ve değişikliklerden sonra yeniden dışa aktarılmalıdır.",
 	"export.formatCssAction": "Dışa aktar",
+	"export.formatOtherApps": "Diğer uygulamalar için CSS",
+	"export.formatOtherAppsDesc":
+		'VS Code gibi CSS kabul eden Markdown uygulamaları içindir. Not menüsündeki "{{command}}" ile kaydettiğiniz notların callout\'larını gösterir; değişikliklerden sonra yeniden dışa aktarın.',
 	"web.title": "Web'de yayımla",
 	"web.command": "Web'de yayımla",
 	"web.desc": "Callout'larınızı Obsidian Publish, Quartz veya Digital Garden üzerinde ayarladığınız gibi gösterin.",

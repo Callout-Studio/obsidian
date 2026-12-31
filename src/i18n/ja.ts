@@ -16,6 +16,8 @@ export const ja: Record<string, string> = {
 	"cmd.customWrapInline": "{{name}}インラインcalloutで囲む",
 	"cmd.customInsertInline": "{{name}}インラインcalloutを挿入",
 	"cmd.openQuickInsert": "ブロックcalloutをクイック挿入",
+	"cmd.saveNoteCopy": "他のアプリ用のコピーを保存",
+	"noteCopy.fileName": "{{name}} (コピー)",
 
 	"autocomplete.createNew": '作成 "{{name}}"',
 	"metadataSuggest.finish": "完了",
@@ -1046,6 +1048,11 @@ export const ja: Record<string, string> = {
 	"notice.exportCssFailed": "CSSスニペットを保存できませんでした。詳細は開発者コンソールを確認してください。",
 	"notice.exportCssEnabled":
 		"このスニペットはこのvaultで有効です。Callout Studioはすでにこれらのcalloutをスタイル設定しており、スニペットにはエクスポート時の状態が保存されています。",
+	"notice.noteCopyNoCallouts": "このノートには、他のアプリで表示できるcalloutがありません。",
+	"notice.noteCopyNeedsCss":
+		"他のアプリにはcalloutのCSSも必要です。「設定 → Callout Studio → {{export}} → {{format}}」から保存できます。",
+	"notice.noteCopyFailed": "このノートのコピーを作成できませんでした。詳細は開発者コンソールを確認してください。",
+	"notice.fileNotSaved": "ファイルを保存できませんでした。Obsidianを更新して再試行するか、パソコンで行ってください。",
 	"notice.webFilesCreated": "サイトのファイルを保存しました。",
 	"notice.webFilesUpdated": "サイトのファイルを更新しました。",
 	"notice.webFilesUnchanged": "サイトのファイルはすでに最新です。",
@@ -1068,6 +1075,9 @@ export const ja: Record<string, string> = {
 	"export.formatCssDesc":
 		"Callout Studioが動作していないWebサイトやvault向けです。ブロックcalloutのみが対象で、変更後は再度エクスポートする必要があります。",
 	"export.formatCssAction": "エクスポート",
+	"export.formatOtherApps": "他のアプリ用のCSS",
+	"export.formatOtherAppsDesc":
+		"VS CodeなどのCSSを使えるMarkdownアプリ向けです。ノートのメニューの「{{command}}」で保存したノートのcalloutを表示します。変更後は再度エクスポートしてください。",
 	"web.title": "Webに公開",
 	"web.command": "Webに公開",
 	"web.desc": "Obsidian Publish、Quartz、Digital Gardenで、設定したとおりにcalloutを表示します。",

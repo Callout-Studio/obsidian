@@ -38,7 +38,7 @@ On iPhone and iPad, Callout Studio's styles need iOS 16.4 or later.
 
 | Chapter | What it covers |
 | --- | --- |
-| [14 - Import, export & sharing](14-import-export-and-sharing.md) | Move from other plugins, import a backup or export CSS. |
+| [14 - Import, export & sharing](14-import-export-and-sharing.md) | Move from other plugins, import a backup, export CSS, or show a note in another app. |
 | [15 - Syncing & backups](15-syncing-and-backups.md) | Earlier versions, backups, synced vaults and paused saving. |
 | [16 - Publish to the web](16-publish-to-the-web.md) | Your callouts on Obsidian Publish, Quartz and Digital Garden. |
 

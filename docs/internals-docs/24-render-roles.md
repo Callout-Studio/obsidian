@@ -17,8 +17,8 @@ text and not the callout's name.
 ## One parser for everything
 
 `src/editor/calloutTokens.ts` decides what counts as a callout. The editor, the
-reading view, the menus, the vault scan and the web export all ask it. So they can
-never disagree.
+reading view, the menus, the vault scan, the web export and the copy for other apps all
+ask it. So they can never disagree.
 
 ```ts
 scanLineForCalloutTokens("text [!tip|red] text");

@@ -1,19 +1,19 @@
 # Import and export
 
-There are three ways to take callouts out of the plugin, and they do different things.
+There are four ways to take callouts out of the plugin, and they do different things.
 
-| | Backup | CSS snippet | Website files |
+| | For | Holds | More |
 | --- | --- | --- | --- |
-| **For** | Another vault that has the plugin | A vault without the plugin | A published site |
-| **Holds** | Every callout and setting | The style of block callouts | All three roles, for one service |
-| **Can be imported again** | Yes | No | No |
-| **More** | This page | [The CSS snippet](42-css-snippet-export.md) | [Publish to the web](43-publish-to-the-web.md) |
+| **Backup** | Another vault that has the plugin | Every callout and setting | This page |
+| **CSS snapshot** | A vault without the plugin | The style of block callouts | [The CSS exports](42-css-snippet-export.md) |
+| **CSS for other apps** | Another app that shows Markdown | The look of all three roles | [The CSS exports](42-css-snippet-export.md#other-apps-how-a-note-gets-its-callouts) |
+| **Website files** | A published site | All three roles, for one service | [Publish to the web](43-publish-to-the-web.md) |
 
-Only the backup can bring everything back.
+Only the backup can be imported again, and only it can bring everything back.
 
 ## The backup file
 
-`registry.exportToJSONv2()` makes it, and the user downloads it as
+`registry.exportToJSONv2()` makes it, and the user [saves it](#handing-over-a-file) as
 `callout-studio-export.json`:
 
 ```json
@@ -32,6 +32,23 @@ Only the backup can bring everything back.
 
 Very old backups are just a list of callouts, with nothing around it. Import still
 accepts them.
+
+### Handing over a file
+
+`downloadText()` gives the user a text file: this backup, or one of
+[the two files for other apps](42-css-snippet-export.md#other-apps-how-a-note-gets-its-callouts).
+
+- **On a computer** it is a download. A window asks where to save it.
+- **On a phone or tablet** a download does nothing, and gives no error. There the plugin calls
+  `adapter.exportTextFile()`, which Obsidian made for exporting a table. It writes the file to a
+  temporary folder and lets the system open it, so the user can save it or send it on.
+
+That function is not part of Obsidian's official API, and older versions do not have it. Then the
+user gets a notice that says to update Obsidian, or to use a computer.
+
+> [!NOTE]
+> `emulateMobile` does not show this. Obsidian is then still an app on a computer
+> (`Platform.isMobileApp` is false), and downloads work.
 
 ## Importing, step by step
 
@@ -109,6 +126,7 @@ compares the two.
 | File | What it does |
 | --- | --- |
 | `src/settings/ExportFormatModal.ts` | The export window |
+| `src/utils/downloadText.ts` | Handing over a file, on a computer and on a phone |
 | `src/settings/ImportSourceModal.ts` | The import window |
 | `src/settings/sections/backupImport.ts` | Importing a backup, start to end |
 | `src/utils/importLimits.ts` | The size limits |

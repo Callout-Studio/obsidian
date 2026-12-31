@@ -17,7 +17,7 @@
 import type { App } from "obsidian";
 import type { CalloutDefinition, CalloutRenderRole } from "../types";
 import { CALLOUT_RENDER_ROLES } from "../types";
-import { isDefaultIconAdjust, resolveIconAdjust } from "../utils/iconAdjust";
+import { iconTransform, isDefaultIconAdjust, resolveIconAdjust } from "../utils/iconAdjust";
 import { iconRenderKey, renderIconInto } from "../icons/renderIcon";
 import { IconPaintMemo } from "../icons/iconPaintMemo";
 import { createIconResolver } from "../icons/resolver";
@@ -1419,17 +1419,10 @@ export class CSSInjector {
 			if (isDefaultIconAdjust(adjust)) continue;
 
 			const extraY = role === "heading" ? "var(--cs-heading-icon-offset, 0.1em)" : "";
-			const transforms: string[] = [];
-			if (adjust.offsetX !== 0 || adjust.offsetY !== 0 || extraY) {
-				const y = extraY ? `calc(${adjust.offsetY}px + ${extraY})` : `${adjust.offsetY}px`;
-				transforms.push(`translate(${adjust.offsetX}px, ${y})`);
-			}
-			if (adjust.size !== 1) transforms.push(`scale(${adjust.size})`);
-
 			const imp = this.emitImportant;
 			parts.push(
 				`${this.iconTransformSelector(name, role)} {\n` +
-					`  transform: ${transforms.join(" ")}${imp};\n` +
+					`  transform: ${iconTransform(adjust, extraY)}${imp};\n` +
 					`  transform-origin: center${imp};\n` +
 					`}`,
 			);

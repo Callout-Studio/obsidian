@@ -25,6 +25,8 @@ export const he: Record<string, string> = {
 	"cmd.customWrapInline": "עטיפה בתיבת־הבלטה מוטבעת {{name}}",
 	"cmd.customInsertInline": "הוספת תיבת־הבלטה מוטבעת {{name}}",
 	"cmd.openQuickInsert": "הוספה מהירה של תיבת־הבלטה מסוג בלוק",
+	"cmd.saveNoteCopy": "שמירת עותק לאפליקציות אחרות",
+	"noteCopy.fileName": "{{name}} (עותק)",
 
 	// Autocomplete
 	"autocomplete.createNew": "יצירת „{{name}}”",
@@ -1125,6 +1127,11 @@ export const he: Record<string, string> = {
 	"notice.exportCssFailed": "לא ניתן לשמור את קטע ה־CSS. בדקו את קונסולת המפתחים לפרטים.",
 	"notice.exportCssEnabled":
 		"קטע זה מופעל בכספת הזו. Callout Studio כבר מעצב כאן את תיבות־ההבלטה, והקטע שומר את העיצוב שהיה בעת הייצוא.",
+	"notice.noteCopyNoCallouts": "אין בפתק הזה תיבות־הבלטה להצגה באפליקציה אחרת.",
+	"notice.noteCopyNeedsCss":
+		"האפליקציה האחרת צריכה גם את ה־CSS של תיבות־ההבלטה שלכם: הגדרות ← Callout Studio ← {{export}} ← {{format}}.",
+	"notice.noteCopyFailed": "לא ניתן ליצור עותק של הפתק הזה. בדקו את קונסולת המפתחים לפרטים.",
+	"notice.fileNotSaved": "לא ניתן היה לשמור את הקובץ. עדכנו את Obsidian ונסו שוב, או עשו זאת במחשב.",
 	"notice.webFilesCreated": "קובצי האתר נשמרו.",
 	"notice.webFilesUpdated": "קובצי האתר עודכנו.",
 	"notice.webFilesUnchanged": "קובצי האתר כבר מעודכנים.",
@@ -1147,6 +1154,9 @@ export const he: Record<string, string> = {
 	"export.formatCssDesc":
 		"מיועדת לאתרים או לכספות שבהם Callout Studio אינו פועל. היא כוללת תיבות־הבלטה מסוג בלוק בלבד, ויש לייצא אותה מחדש לאחר שינויים.",
 	"export.formatCssAction": "ייצוא",
+	"export.formatOtherApps": "קובץ CSS לאפליקציות אחרות",
+	"export.formatOtherAppsDesc":
+		'לאפליקציות Markdown שמקבלות CSS, כמו VS Code. מציג את תיבות־ההבלטה בפתקים ששומרים עם "{{command}}" בתפריט הפתק; יש לייצא מחדש אחרי שינויים.',
 	"web.title": "פרסום באינטרנט",
 	"web.command": "פרסום באינטרנט",
 	"web.desc": "הציגו את תיבות־ההבלטה שלכם כפי שהגדרתם אותן ב־Obsidian Publish, ב־Quartz או ב־Digital Garden.",

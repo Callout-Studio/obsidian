@@ -16,6 +16,8 @@ export const hu: Record<string, string> = {
 	"cmd.customWrapInline": "Becsomagolás {{name}} beágyazott callout-ba",
 	"cmd.customInsertInline": "{{name}} beágyazott callout beszúrása",
 	"cmd.openQuickInsert": "Blokk callout gyors beszúrása",
+	"cmd.saveNoteCopy": "Másolat mentése más alkalmazásokhoz",
+	"noteCopy.fileName": "{{name}} (másolat)",
 
 	"autocomplete.createNew": 'Létrehozás "{{name}}"',
 	"metadataSuggest.finish": "Kész",
@@ -1050,6 +1052,13 @@ export const hu: Record<string, string> = {
 	"notice.exportCssFailed": "A CSS-részlet mentése nem sikerült. Részletekért nézd meg a fejlesztői konzolt.",
 	"notice.exportCssEnabled":
 		"Ez a részlet engedélyezve van ebben a vaultban. A Callout Studio már formázza ezeket a calloutokat, a részlet pedig az exportáláskori stílust őrzi.",
+	"notice.noteCopyNoCallouts": "Ebben a jegyzetben nincs callout, amelyet más alkalmazásban meg lehetne jeleníteni.",
+	"notice.noteCopyNeedsCss":
+		"A másik alkalmazásnak a calloutjaid CSS-ére is szüksége van: Beállítások → Callout Studio → {{export}} → {{format}}.",
+	"notice.noteCopyFailed":
+		"Nem sikerült másolatot készíteni erről a jegyzetről. Részletekért nézd meg a fejlesztői konzolt.",
+	"notice.fileNotSaved":
+		"A fájlt nem sikerült menteni. Frissítsd az Obsidiant, és próbáld újra, vagy végezd el ezt számítógépen.",
 	"notice.webFilesCreated": "A webhely fájljai elmentve.",
 	"notice.webFilesUpdated": "A webhely fájljai frissítve.",
 	"notice.webFilesUnchanged": "A webhely fájljai már naprakészek.",
@@ -1072,6 +1081,9 @@ export const hu: Record<string, string> = {
 	"export.formatCssDesc":
 		"Olyan webhelyekhez vagy vaultokhoz, ahol a Callout Studio nem fut. Csak a blokk-calloutokat tartalmazza, és módosítások után újra exportálni kell.",
 	"export.formatCssAction": "Exportálás",
+	"export.formatOtherApps": "CSS más alkalmazásokhoz",
+	"export.formatOtherAppsDesc":
+		"Olyan Markdown-alkalmazásokhoz, amelyek elfogadnak CSS-t, például a VS Code. Azoknak a jegyzeteknek a calloutjait jeleníti meg, amelyeket a jegyzet menüjében a „{{command}}” paranccsal mentesz; módosítások után exportáld újra.",
 	"web.title": "Közzététel a weben",
 	"web.command": "Közzététel a weben",
 	"web.desc":

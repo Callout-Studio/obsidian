@@ -79,6 +79,8 @@ export const th: Record<string, string> = {
 	"cmd.customWrapInline": "ห่อใน callout แบบอินไลน์ {{name}}",
 	"cmd.customInsertInline": "แทรก callout แบบอินไลน์ {{name}}",
 	"cmd.openQuickInsert": "แทรก callout แบบบล็อกอย่างรวดเร็ว",
+	"cmd.saveNoteCopy": "บันทึกสำเนาสำหรับแอปอื่น",
+	"noteCopy.fileName": "{{name}} (สำเนา)",
 
 	"autocomplete.createNew": 'สร้าง "{{name}}"',
 	"metadataSuggest.finish": "เสร็จสิ้น",
@@ -1077,6 +1079,11 @@ export const th: Record<string, string> = {
 	"notice.exportCssFailed": "ไม่สามารถบันทึก CSS snippet ได้ ดูรายละเอียดในคอนโซลนักพัฒนา",
 	"notice.exportCssEnabled":
 		"เปิดใช้ snippet นี้ใน vault นี้อยู่ Callout Studio จัดรูปแบบ callout เหล่านี้อยู่แล้ว และ snippet จะคงรูปแบบ ณ เวลาที่ส่งออก",
+	"notice.noteCopyNoCallouts": "โน้ตนี้ไม่มี callout ที่จะแสดงในแอปอื่น",
+	"notice.noteCopyNeedsCss":
+		"แอปอื่นต้องใช้ CSS ของ callout ของคุณด้วย: การตั้งค่า → Callout Studio → {{export}} → {{format}}",
+	"notice.noteCopyFailed": "ไม่สามารถทำสำเนาของโน้ตนี้ได้ ดูรายละเอียดในคอนโซลนักพัฒนา",
+	"notice.fileNotSaved": "ไม่สามารถบันทึกไฟล์ได้ อัปเดต Obsidian แล้วลองอีกครั้ง หรือทำบนคอมพิวเตอร์",
 	"notice.webFilesCreated": "บันทึกไฟล์เว็บไซต์แล้ว",
 	"notice.webFilesUpdated": "อัปเดตไฟล์เว็บไซต์แล้ว",
 	"notice.webFilesUnchanged": "ไฟล์เว็บไซต์เป็นเวอร์ชันล่าสุดอยู่แล้ว",
@@ -1099,6 +1106,9 @@ export const th: Record<string, string> = {
 	"export.formatCssDesc":
 		"สำหรับเว็บไซต์หรือ vault ที่ไม่ได้เรียกใช้ Callout Studio ครอบคลุมเฉพาะ block callout และต้องส่งออกใหม่หลังการเปลี่ยนแปลง",
 	"export.formatCssAction": "ส่งออก",
+	"export.formatOtherApps": "CSS สำหรับแอปอื่น",
+	"export.formatOtherAppsDesc":
+		'สำหรับแอป Markdown ที่รับ CSS ได้ เช่น VS Code แสดง callout ของโน้ตที่คุณบันทึกด้วย "{{command}}" ในเมนูของโน้ต และต้องส่งออกใหม่หลังการเปลี่ยนแปลง',
 	"web.title": "เผยแพร่บนเว็บ",
 	"web.command": "เผยแพร่บนเว็บ",
 	"web.desc": "แสดง callout ของคุณตามที่คุณตั้งค่าไว้บน Obsidian Publish, Quartz หรือ Digital Garden",

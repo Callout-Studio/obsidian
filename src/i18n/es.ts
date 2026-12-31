@@ -16,6 +16,8 @@ export const es: Record<string, string> = {
 	"cmd.customWrapInline": "Envolver en callout en línea {{name}}",
 	"cmd.customInsertInline": "Insertar callout en línea {{name}}",
 	"cmd.openQuickInsert": "Inserción rápida de callout de bloque",
+	"cmd.saveNoteCopy": "Guardar una copia para otras aplicaciones",
+	"noteCopy.fileName": "{{name}} (copia)",
 
 	"autocomplete.createNew": 'Crear "{{name}}"',
 	"metadataSuggest.finish": "Listo",
@@ -1120,6 +1122,13 @@ export const es: Record<string, string> = {
 		"No se pudo guardar el fragmento CSS. Consulta la consola del desarrollador para obtener más detalles.",
 	"notice.exportCssEnabled":
 		"Este fragmento está activado en esta vault. Callout Studio ya aplica estilos a estos callouts y el fragmento conserva el estilo que tenía al exportarlo.",
+	"notice.noteCopyNoCallouts": "Esta nota no tiene callouts que mostrar en otra aplicación.",
+	"notice.noteCopyNeedsCss":
+		"La otra aplicación también necesita el CSS de tus callouts: Ajustes → Callout Studio → {{export}} → {{format}}.",
+	"notice.noteCopyFailed":
+		"No se pudo crear una copia de esta nota. Consulta la consola del desarrollador para obtener más detalles.",
+	"notice.fileNotSaved":
+		"No se pudo guardar el archivo. Actualiza Obsidian e inténtalo de nuevo, o hazlo en un ordenador.",
 	"notice.webFilesCreated": "Archivos del sitio guardados.",
 	"notice.webFilesUpdated": "Archivos del sitio actualizados.",
 	"notice.webFilesUnchanged": "Los archivos del sitio ya están al día.",
@@ -1143,6 +1152,9 @@ export const es: Record<string, string> = {
 	"export.formatCssDesc":
 		"Para sitios web o vaults donde Callout Studio no se esté ejecutando. Solo incluye callouts de bloque y debe volver a exportarse después de hacer cambios.",
 	"export.formatCssAction": "Exportar",
+	"export.formatOtherApps": "CSS para otras aplicaciones",
+	"export.formatOtherAppsDesc":
+		'Para aplicaciones de Markdown que aceptan CSS, como VS Code. Muestra los callouts de las notas que guardas con "{{command}}" en el menú de la nota; vuelve a exportarlo después de hacer cambios.',
 	"web.title": "Publicar en la web",
 	"web.command": "Publicar en la web",
 	"web.desc": "Muestre sus callouts tal como los configuró en Obsidian Publish, Quartz o Digital Garden.",

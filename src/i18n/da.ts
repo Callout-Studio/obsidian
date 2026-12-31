@@ -15,6 +15,8 @@ export const da: Record<string, string> = {
 	"cmd.customWrapInline": "Indpak i {{name}}-inline-callout",
 	"cmd.customInsertInline": "Indsæt {{name}}-inline-callout",
 	"cmd.openQuickInsert": "Hurtig indsættelse af blok-callout",
+	"cmd.saveNoteCopy": "Gem en kopi til andre apps",
+	"noteCopy.fileName": "{{name}} (kopi)",
 	"autocomplete.createNew": 'Opret "{{name}}"',
 	"metadataSuggest.finish": "Færdig",
 	"metadataSuggest.colors": "Farver",
@@ -1077,6 +1079,11 @@ export const da: Record<string, string> = {
 	"notice.exportCssFailed": "CSS-udsnittet kunne ikke gemmes. Se udviklerkonsollen for detaljer.",
 	"notice.exportCssEnabled":
 		"Dette udsnit er slået til i denne vault. Callout Studio styler allerede disse callouts, og udsnittet bevarer stilen fra eksporttidspunktet.",
+	"notice.noteCopyNoCallouts": "Denne note har ingen callouts, der kan vises i en anden app.",
+	"notice.noteCopyNeedsCss":
+		"Den anden app skal også bruge CSS'en til dine callouts: Indstillinger → Callout Studio → {{export}} → {{format}}.",
+	"notice.noteCopyFailed": "Der kunne ikke laves en kopi af denne note. Se udviklerkonsollen for detaljer.",
+	"notice.fileNotSaved": "Filen kunne ikke gemmes. Opdater Obsidian og prøv igen, eller gør det på en computer.",
 	"notice.webFilesCreated": "Webstedets filer er gemt.",
 	"notice.webFilesUpdated": "Webstedets filer er opdateret.",
 	"notice.webFilesUnchanged": "Webstedets filer er allerede opdaterede.",
@@ -1099,6 +1106,9 @@ export const da: Record<string, string> = {
 	"export.formatCssDesc":
 		"Til websteder eller vaults, hvor Callout Studio ikke kører. Omfatter kun blok-callouts og skal eksporteres igen efter ændringer.",
 	"export.formatCssAction": "Eksportér",
+	"export.formatOtherApps": "CSS til andre apps",
+	"export.formatOtherAppsDesc":
+		'Til Markdown-apps, der accepterer CSS, f.eks. VS Code. Viser callouts i de noter, du gemmer med "{{command}}" i notens menu; eksporter igen efter ændringer.',
 	"web.title": "Udgiv på nettet",
 	"web.command": "Udgiv på nettet",
 	"web.desc": "Vis dine callouts, som du har sat dem op, på Obsidian Publish, Quartz eller Digital Garden.",

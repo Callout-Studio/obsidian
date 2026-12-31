@@ -60,10 +60,9 @@ export function bgProps(def: CalloutDefinition, mode: "light" | "dark", importan
 		return [`  background-color: transparent${impT};`, `  background-image: none${impT};`];
 	}
 	const bg = mode === "dark" ? def.bgColorDark : def.bgColorLight;
-	if (!bg) return [];
+	const color = bgColorFor(def, mode);
+	if (!bg || !color) return [];
 	const imp = important ? " !important" : "";
-	const alpha = resolveBgAlpha(def, mode);
-	const color = alpha === null ? bg : tintCss(tintColorAt(bg, mode === "dark", alpha), alpha);
 	const props = [`  background-color: ${color}${imp};`];
 	// In dark mode core draws a callout with `mix-blend-mode: lighten`, which
 	// keeps, channel by channel, whichever is lighter: the callout or the page
@@ -84,6 +83,18 @@ export function bgProps(def: CalloutDefinition, mode: "light" | "dark", importan
 		);
 	}
 	return props;
+}
+
+/**
+ * The `background-color` of one mode: the translucent tint that `bgProps`
+ * describes. Null when the mode has no background colour. It knows nothing of
+ * `transparentBg`, which its callers check first.
+ */
+export function bgColorFor(def: CalloutDefinition, mode: "light" | "dark"): string | null {
+	const bg = mode === "dark" ? def.bgColorDark : def.bgColorLight;
+	if (!bg) return null;
+	const alpha = resolveBgAlpha(def, mode);
+	return alpha === null ? bg : tintCss(tintColorAt(bg, mode === "dark", alpha), alpha);
 }
 
 /**

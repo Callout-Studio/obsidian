@@ -16,6 +16,8 @@ export const ar: Record<string, string> = {
 	"cmd.customWrapInline": "التفاف في callout {{name}} ضمن السطر",
 	"cmd.customInsertInline": "إدراج callout {{name}} ضمن السطر",
 	"cmd.openQuickInsert": "إدراج سريع لـ callout كتلة",
+	"cmd.saveNoteCopy": "حفظ نسخة لتطبيقات أخرى",
+	"noteCopy.fileName": "{{name}} (نسخة)",
 
 	"autocomplete.createNew": 'إنشاء "{{name}}"',
 	"metadataSuggest.finish": "تم",
@@ -1082,6 +1084,11 @@ export const ar: Record<string, string> = {
 	"notice.exportCssFailed": "تعذر حفظ مقطع CSS. راجع وحدة تحكم المطور للحصول على التفاصيل.",
 	"notice.exportCssEnabled":
 		"هذا المقطع مفعّل في هذه الخزنة. يقوم Callout Studio بتنسيق هذه النداءات بالفعل، والمقطع يحتفظ بالتنسيق الذي كان عليه عند تصديره.",
+	"notice.noteCopyNoCallouts": "لا توجد في هذه الملاحظة callouts لعرضها في تطبيق آخر.",
+	"notice.noteCopyNeedsCss":
+		"يحتاج التطبيق الآخر أيضًا إلى CSS الخاص بالـ callouts لديك: الإعدادات ← Callout Studio ← {{export}} ← {{format}}.",
+	"notice.noteCopyFailed": "تعذر إنشاء نسخة من هذه الملاحظة. راجع وحدة تحكم المطور للحصول على التفاصيل.",
+	"notice.fileNotSaved": "تعذر حفظ الملف. حدّث Obsidian وحاول مرة أخرى، أو افعل ذلك على حاسوب.",
 	"notice.webFilesCreated": "تم حفظ ملفات الموقع.",
 	"notice.webFilesUpdated": "تم تحديث ملفات الموقع.",
 	"notice.webFilesUnchanged": "ملفات الموقع محدّثة بالفعل.",
@@ -1104,6 +1111,9 @@ export const ar: Record<string, string> = {
 	"export.formatCssDesc":
 		"مخصص للمواقع أو الخزائن التي لا يعمل فيها Callout Studio. يشمل الـ callouts الكتلية فقط، ويجب تصديره مجددًا بعد التغييرات.",
 	"export.formatCssAction": "تصدير",
+	"export.formatOtherApps": "ملف CSS لتطبيقات أخرى",
+	"export.formatOtherAppsDesc":
+		'لتطبيقات Markdown التي تقبل CSS، مثل VS Code. يعرض الـ callouts في الملاحظات التي تحفظها بالأمر "{{command}}" من قائمة الملاحظة، ويجب تصديره مجددًا بعد التغييرات.',
 	"web.title": "النشر على الويب",
 	"web.command": "النشر على الويب",
 	"web.desc": "اعرض callouts الخاصة بك كما أعددتها على Obsidian Publish أو Quartz أو Digital Garden.",

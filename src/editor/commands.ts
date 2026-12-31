@@ -7,7 +7,7 @@
  * Command IDs must never be renamed after release because users may have
  * them bound to hotkeys.
  */
-import type { Command, Plugin } from "obsidian";
+import type { Command, Plugin, TFile } from "obsidian";
 import { CalloutEditor } from "../settings/CalloutEditor";
 import type { CalloutAutoComplete } from "./AutoComplete";
 import { insertAtCursor, wrapAtCursor } from "./smartCallout";
@@ -15,6 +15,7 @@ import { unwrapCalloutAtCursor } from "./unwrapAnyCallout";
 import { t } from "../i18n";
 import type { PluginSettings } from "../types";
 import { QUICK_INSERT_ICON_ID, STATISTICS_ICON_ID, WEB_PANEL_ICON_ID } from "../icons/uiIcons";
+import { NOTE_COPY_ICON } from "../manager/otherApps/save";
 import { webSetupHere } from "../webPanel/setupHere";
 
 interface SettingsApi {
@@ -36,6 +37,7 @@ export const FIXED_COMMAND_IDS = [
 	"open-quick-insert",
 	"show-callout-occurrences",
 	"open-publish-to-web",
+	"save-copy-for-other-apps",
 ] as const;
 
 /** Stable API — never rename a command id after release. */
@@ -70,6 +72,7 @@ export const FIXED_COMMAND_NAME_KEYS: Record<FixedCommandId, string> = {
 	"open-quick-insert": "cmd.openQuickInsert",
 	"show-callout-occurrences": "usage.command",
 	"open-publish-to-web": "web.command",
+	"save-copy-for-other-apps": "cmd.saveNoteCopy",
 };
 
 interface CommandHostPlugin extends Plugin {
@@ -92,6 +95,8 @@ export interface FixedCommandDeps {
 	openOccurrences: () => void;
 	/** Open the Publish to the web panel in the sidebar. */
 	openWebPanel: () => void;
+	/** Save a copy of a note that shows its callouts in another app. */
+	saveNoteCopy: (file: TFile) => void;
 }
 
 /**
@@ -180,6 +185,18 @@ function buildFixedCommand(id: FixedCommandId, plugin: CommandHostPlugin, deps: 
 				checkCallback: (checking) => {
 					if (!webSetupHere()) return false;
 					if (!checking) deps.openWebPanel();
+					return true;
+				},
+			};
+		case "save-copy-for-other-apps":
+			return {
+				id,
+				name,
+				icon: NOTE_COPY_ICON,
+				checkCallback: (checking) => {
+					const file = plugin.app.workspace.getActiveFile();
+					if (file?.extension !== "md") return false;
+					if (!checking) deps.saveNoteCopy(file);
 					return true;
 				},
 			};

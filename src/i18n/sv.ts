@@ -83,6 +83,8 @@ export const sv: Record<string, string> = {
 	"cmd.customWrapInline": "Lägg i infogad callout {{name}}",
 	"cmd.customInsertInline": "Infoga infogad callout {{name}}",
 	"cmd.openQuickInsert": "Snabbinfoga block-callout",
+	"cmd.saveNoteCopy": "Spara en kopia för andra appar",
+	"noteCopy.fileName": "{{name}} (kopia)",
 
 	"autocomplete.createNew": 'Skapa "{{name}}"',
 	"metadataSuggest.finish": "Klar",
@@ -1102,6 +1104,13 @@ export const sv: Record<string, string> = {
 	"notice.exportCssFailed": "CSS-utdraget kunde inte sparas. Kontrollera utvecklarkonsolen för mer information.",
 	"notice.exportCssEnabled":
 		"Det här utdraget är aktiverat i den här vaulten. Callout Studio formger redan dessa callouts och utdraget behåller stilen från exporten.",
+	"notice.noteCopyNoCallouts": "Den här anteckningen har inga callouts att visa i en annan app.",
+	"notice.noteCopyNeedsCss":
+		"Den andra appen behöver också CSS för dina callouts: Inställningar → Callout Studio → {{export}} → {{format}}.",
+	"notice.noteCopyFailed":
+		"Det gick inte att skapa en kopia av den här anteckningen. Kontrollera utvecklarkonsolen för mer information.",
+	"notice.fileNotSaved":
+		"Det gick inte att spara filen. Uppdatera Obsidian och försök igen, eller gör det på en dator.",
 	"notice.webFilesCreated": "Webbplatsens filer har sparats.",
 	"notice.webFilesUpdated": "Webbplatsens filer har uppdaterats.",
 	"notice.webFilesUnchanged": "Webbplatsens filer är redan uppdaterade.",
@@ -1124,6 +1133,9 @@ export const sv: Record<string, string> = {
 	"export.formatCssDesc":
 		"För webbplatser eller vaults där Callout Studio inte körs. Omfattar endast block-callouts och måste exporteras igen efter ändringar.",
 	"export.formatCssAction": "Exportera",
+	"export.formatOtherApps": "CSS för andra appar",
+	"export.formatOtherAppsDesc":
+		'För Markdown-appar som tar emot CSS, till exempel VS Code. Visar callouts i de anteckningar som du sparar med "{{command}}" i anteckningens meny; exportera igen efter ändringar.',
 	"web.title": "Publicera på webben",
 	"web.command": "Publicera på webben",
 	"web.desc": "Visa dina callouts som du har ställt in dem på Obsidian Publish, Quartz eller Digital Garden.",

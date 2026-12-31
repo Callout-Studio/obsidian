@@ -109,7 +109,7 @@ Moving callouts into the plugin, out of it, and onto a website.
 | --- | --- |
 | [40-import-export.md](40-import-export.md) | The backup file, and how it is checked and combined with the vault |
 | [41-importing-from-other-plugins.md](41-importing-from-other-plugins.md) | Callout Manager and Admonition |
-| [42-css-snippet-export.md](42-css-snippet-export.md) | One CSS file for a vault without the plugin |
+| [42-css-snippet-export.md](42-css-snippet-export.md) | A CSS file for a vault without the plugin, and one for other Markdown apps |
 | [43-publish-to-the-web.md](43-publish-to-the-web.md) | What the plugin writes into the vault for a website |
 | [44-web-targets.md](44-web-targets.md) | How the site draws the callouts, and the two site plugins |
 

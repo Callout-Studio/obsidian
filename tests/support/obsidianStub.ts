@@ -81,6 +81,7 @@ const seams = globalThis as unknown as TestGlobals;
 
 export const Platform = {
 	isMobile: false,
+	isMobileApp: false,
 	isDesktop: true,
 	isDesktopApp: true,
 	isPhone: false,

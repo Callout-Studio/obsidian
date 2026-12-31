@@ -16,6 +16,8 @@ export const hi: Record<string, string> = {
 	"cmd.customWrapInline": "{{name}} इनलाइन callout में लपेटें",
 	"cmd.customInsertInline": "{{name}} इनलाइन callout डालें",
 	"cmd.openQuickInsert": "ब्लॉक callout जल्दी डालें",
+	"cmd.saveNoteCopy": "अन्य ऐप्स के लिए एक प्रति सहेजें",
+	"noteCopy.fileName": "{{name}} (प्रति)",
 
 	"autocomplete.createNew": 'नया "{{name}}"',
 	"metadataSuggest.finish": "हो गया",
@@ -1034,6 +1036,12 @@ export const hi: Record<string, string> = {
 	"notice.exportCssFailed": "CSS स्निपेट सहेजा नहीं जा सका। विवरण के लिए डेवलपर कंसोल देखें।",
 	"notice.exportCssEnabled":
 		"यह स्निपेट इस vault में चालू है। Callout Studio पहले से इन callout को स्टाइल करता है और स्निपेट निर्यात के समय वाली शैली रखता है।",
+	"notice.noteCopyNoCallouts": "इस नोट में किसी दूसरे ऐप में दिखाने के लिए कोई callout नहीं है।",
+	"notice.noteCopyNeedsCss":
+		"दूसरे ऐप को आपके callout का CSS भी चाहिए: सेटिंग्स → Callout Studio → {{export}} → {{format}}।",
+	"notice.noteCopyFailed": "इस नोट की प्रति नहीं बनाई जा सकी। विवरण के लिए डेवलपर कंसोल देखें।",
+	"notice.fileNotSaved":
+		"फ़ाइल सहेजी नहीं जा सकी। Obsidian को अपडेट करके पुनः प्रयास करें, या यह काम कंप्यूटर पर करें।",
 	"notice.webFilesCreated": "वेबसाइट की फ़ाइलें सहेज ली गईं।",
 	"notice.webFilesUpdated": "वेबसाइट की फ़ाइलें अपडेट हो गईं।",
 	"notice.webFilesUnchanged": "वेबसाइट की फ़ाइलें पहले से अप-टू-डेट हैं।",
@@ -1056,6 +1064,9 @@ export const hi: Record<string, string> = {
 	"export.formatCssDesc":
 		"वेबसाइटों या ऐसे vault के लिए जहाँ Callout Studio नहीं चल रहा है। इसमें केवल block callout शामिल होते हैं और बदलावों के बाद इसे फिर से निर्यात करना ज़रूरी है।",
 	"export.formatCssAction": "एक्सपोर्ट करें",
+	"export.formatOtherApps": "अन्य ऐप्स के लिए CSS",
+	"export.formatOtherAppsDesc":
+		'CSS स्वीकार करने वाले Markdown ऐप्स के लिए, जैसे VS Code। उन नोट के callout दिखाता है जिन्हें आप नोट के मेनू में "{{command}}" से सहेजते हैं; बदलावों के बाद इसे फिर से निर्यात करें।',
 	"web.title": "वेब पर प्रकाशित करें",
 	"web.command": "वेब पर प्रकाशित करें",
 	"web.desc":

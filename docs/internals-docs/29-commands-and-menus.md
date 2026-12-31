@@ -1,7 +1,7 @@
 # Commands and menus
 
-There are two kinds of commands: the eight that come with the plugin, and the ones the
-user makes. There is also a right-click menu for callouts.
+There are two kinds of commands: the nine that come with the plugin, and the ones the
+user makes. There is also a right-click menu for callouts, and one item in the menu of a note.
 
 ## Built-in commands
 
@@ -17,6 +17,7 @@ They are in `src/editor/commands.ts`:
 | `open-quick-insert` | Quick insert block callout |
 | `show-callout-occurrences` | Find callouts |
 | `open-publish-to-web` | Publish to the web (not on a phone) |
+| `save-copy-for-other-apps` | Save a copy for other apps (only while a note is open) |
 
 > [!WARNING]
 > Never change a command's ID. Obsidian saves the user's shortcut by this ID, so a new
@@ -98,6 +99,14 @@ A heading section ends where Obsidian's own fold ends. When the editor cannot te
 `sectionBoundary.ts` reads the note and finds the next heading of the same or a higher
 level.
 
+## The menu of a note
+
+**Save a copy for other apps** is also in the menu that Obsidian has for a file: in the file
+explorer, on a tab, and in the note's **More options**. Obsidian has an event for this menu,
+`file-menu`, so nothing is wrapped here. The item is there only for a Markdown note, and only
+while its command is on. What it saves is in
+[The CSS exports](42-css-snippet-export.md#other-apps-how-a-note-gets-its-callouts).
+
 ## Where the code is
 
 | File | What it does |
@@ -109,3 +118,4 @@ level.
 | `src/editor/contextmenu/resolve.ts` | Finds the clicked callout |
 | `src/editor/contextmenu/items.ts` | The items |
 | `src/editor/contextmenu/sectionOps.ts` | Cut, copy and delete a section |
+| `src/manager/otherApps/save.ts` | The item in the menu of a note |

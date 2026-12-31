@@ -74,6 +74,8 @@ export const zhTW: Record<string, string> = {
 	"cmd.customWrapInline": "以 {{name}} 行內 callout 包覆",
 	"cmd.customInsertInline": "插入 {{name}} 行內 callout",
 	"cmd.openQuickInsert": "快速插入區塊 callout",
+	"cmd.saveNoteCopy": "儲存供其他應用程式使用的副本",
+	"noteCopy.fileName": "{{name}} (副本)",
 	"autocomplete.createNew": '建立 "{{name}}"',
 	"metadataSuggest.finish": "完成",
 	"metadataSuggest.colors": "顏色",
@@ -1023,6 +1025,11 @@ export const zhTW: Record<string, string> = {
 	"notice.exportCssFailed": "無法儲存 CSS 片段。請查看開發者主控台以瞭解詳情。",
 	"notice.exportCssEnabled":
 		"此片段已在此儲存庫中啟用。Callout Studio 已經為這些 callout 設定樣式，而片段保留匯出時的樣式。",
+	"notice.noteCopyNoCallouts": "此筆記中沒有可在其他應用程式中顯示的 callout。",
+	"notice.noteCopyNeedsCss":
+		"其他應用程式還需要你的 callout 的 CSS：設定 → Callout Studio → {{export}} → {{format}}。",
+	"notice.noteCopyFailed": "無法建立此筆記的副本。請查看開發者主控台以瞭解詳情。",
+	"notice.fileNotSaved": "無法儲存檔案。請更新 Obsidian 後重試，或在電腦上操作。",
 	"notice.webFilesCreated": "網站檔案已儲存。",
 	"notice.webFilesUpdated": "網站檔案已更新。",
 	"notice.webFilesUnchanged": "網站檔案已是最新。",
@@ -1043,6 +1050,9 @@ export const zhTW: Record<string, string> = {
 	"export.formatCss": "獨立 CSS 快照",
 	"export.formatCssDesc": "適用於未執行 Callout Studio 的網站或儲存庫。僅包含區塊 callout，變更後必須重新匯出。",
 	"export.formatCssAction": "匯出",
+	"export.formatOtherApps": "供其他應用程式使用的 CSS",
+	"export.formatOtherAppsDesc":
+		"適用於支援 CSS 的 Markdown 應用程式，例如 VS Code。顯示透過筆記選單中的「{{command}}」儲存的筆記裡的 callout；變更後請重新匯出。",
 	"web.title": "發布到網路",
 	"web.command": "發布到網路",
 	"web.desc": "依照您在 Obsidian Publish、Quartz 或 Digital Garden 上的設定顯示您的 callout。",

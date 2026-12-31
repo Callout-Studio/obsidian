@@ -96,6 +96,7 @@ const deps = (): Parameters<typeof registerCalloutCommands>[1] => ({
 	openQuickInsert: () => void (quickInsertOpens += 1),
 	openOccurrences: () => {},
 	openWebPanel: () => {},
+	saveNoteCopy: () => {},
 });
 
 const idsOf = (commands: Command[]): string[] => commands.map((c) => c.id);
@@ -175,5 +176,25 @@ describe("FIXED_COMMAND_IDS — no drift", () => {
 			assert.strictEqual(typeof byId.get(id)?.editorCallback, "function", id);
 			assert.strictEqual(byId.get(id)?.callback, undefined, id);
 		}
+	});
+
+	it("saves a copy for other apps only with a note in front", () => {
+		const saved: unknown[] = [];
+		const h = host();
+		let file: { extension: string } | null = null;
+		h.plugin.app.workspace.getActiveFile = () => file as never;
+		registerCalloutCommands(h.plugin, { ...deps(), saveNoteCopy: (note) => void saved.push(note) });
+		const command = h.added.find((c) => c.id === "save-copy-for-other-apps");
+
+		for (const other of [null, { extension: "canvas" }]) {
+			file = other;
+			assert.strictEqual(command?.checkCallback?.(true), false);
+			assert.strictEqual(command?.checkCallback?.(false), false);
+		}
+		file = { extension: "md" };
+		assert.strictEqual(command?.checkCallback?.(true), true);
+		assert.deepStrictEqual(saved, [], "asking whether it can run must not run it");
+		command?.checkCallback?.(false);
+		assert.deepStrictEqual(saved, [file]);
 	});
 });

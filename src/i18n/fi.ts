@@ -15,6 +15,8 @@ export const fi: Record<string, string> = {
 	"cmd.customWrapInline": "Kääri {{name}}-rivin sisäiseen calloutiin",
 	"cmd.customInsertInline": "Lisää {{name}}-rivin sisäinen callout",
 	"cmd.openQuickInsert": "Lisää lohko-callout nopeasti",
+	"cmd.saveNoteCopy": "Tallenna kopio muita sovelluksia varten",
+	"noteCopy.fileName": "{{name}} (kopio)",
 	"autocomplete.createNew": 'Luo "{{name}}"',
 	"metadataSuggest.finish": "Valmis",
 	"metadataSuggest.colors": "Värit",
@@ -1096,6 +1098,12 @@ export const fi: Record<string, string> = {
 	"notice.exportCssFailed": "CSS-katkelmaa ei voitu tallentaa. Katso lisätietoja kehittäjäkonsolista.",
 	"notice.exportCssEnabled":
 		"Tämä katkelma on käytössä tässä vaultissa. Callout Studio tyylittelee nämä calloutit jo, ja katkelma säilyttää vientihetken tyylin.",
+	"notice.noteCopyNoCallouts": "Tässä muistiinpanossa ei ole callouteja, joita voisi näyttää toisessa sovelluksessa.",
+	"notice.noteCopyNeedsCss":
+		"Toinen sovellus tarvitsee myös calloutiesi CSS:n: Asetukset → Callout Studio → {{export}} → {{format}}.",
+	"notice.noteCopyFailed": "Tästä muistiinpanosta ei voitu tehdä kopiota. Katso lisätietoja kehittäjäkonsolista.",
+	"notice.fileNotSaved":
+		"Tiedostoa ei voitu tallentaa. Päivitä Obsidian ja yritä uudelleen, tai tee tämä tietokoneella.",
 	"notice.webFilesCreated": "Sivuston tiedostot tallennettu.",
 	"notice.webFilesUpdated": "Sivuston tiedostot päivitetty.",
 	"notice.webFilesUnchanged": "Sivuston tiedostot ovat jo ajan tasalla.",
@@ -1118,6 +1126,9 @@ export const fi: Record<string, string> = {
 	"export.formatCssDesc":
 		"Verkkosivustoille tai vaulteihin, joissa Callout Studio ei ole käynnissä. Kattaa vain lohkocalloutit, ja se on vietävä uudelleen muutosten jälkeen.",
 	"export.formatCssAction": "Vie",
+	"export.formatOtherApps": "CSS muita sovelluksia varten",
+	"export.formatOtherAppsDesc":
+		'Markdown-sovelluksille, jotka hyväksyvät CSS:n, kuten VS Code. Näyttää calloutit muistiinpanoissa, jotka tallennat muistiinpanon valikon komennolla "{{command}}"; vie uudelleen muutosten jälkeen.',
 	"web.title": "Julkaise verkossa",
 	"web.command": "Julkaise verkossa",
 	"web.desc":

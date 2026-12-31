@@ -15,6 +15,8 @@ export const el: Record<string, string> = {
 	"cmd.customWrapInline": "Αναδίπλωση σε ενσωματωμένο callout {{name}}",
 	"cmd.customInsertInline": "Εισαγωγή ενσωματωμένου callout {{name}}",
 	"cmd.openQuickInsert": "Γρήγορη εισαγωγή callout μπλοκ",
+	"cmd.saveNoteCopy": "Αποθήκευση αντιγράφου για άλλες εφαρμογές",
+	"noteCopy.fileName": "{{name}} (αντίγραφο)",
 	"autocomplete.createNew": 'Δημιουργία "{{name}}"',
 	"metadataSuggest.finish": "Τέλος",
 	"metadataSuggest.colors": "Χρώματα",
@@ -1112,6 +1114,13 @@ export const el: Record<string, string> = {
 		"Δεν ήταν δυνατή η αποθήκευση του αποσπάσματος CSS. Ελέγξτε την κονσόλα προγραμματιστή για λεπτομέρειες.",
 	"notice.exportCssEnabled":
 		"Αυτό το απόσπασμα είναι ενεργοποιημένο σε αυτό το vault. Το Callout Studio μορφοποιεί ήδη αυτά τα callout και το απόσπασμα διατηρεί τη μορφή κατά την εξαγωγή.",
+	"notice.noteCopyNoCallouts": "Αυτή η σημείωση δεν έχει callout για εμφάνιση σε άλλη εφαρμογή.",
+	"notice.noteCopyNeedsCss":
+		"Η άλλη εφαρμογή χρειάζεται και το CSS των callout σας: Ρυθμίσεις → Callout Studio → {{export}} → {{format}}.",
+	"notice.noteCopyFailed":
+		"Δεν ήταν δυνατή η δημιουργία αντιγράφου αυτής της σημείωσης. Ελέγξτε την κονσόλα προγραμματιστή για λεπτομέρειες.",
+	"notice.fileNotSaved":
+		"Δεν ήταν δυνατή η αποθήκευση του αρχείου. Ενημερώστε το Obsidian και δοκιμάστε ξανά ή κάντε το σε υπολογιστή.",
 	"notice.webFilesCreated": "Τα αρχεία του ιστότοπου αποθηκεύτηκαν.",
 	"notice.webFilesUpdated": "Τα αρχεία του ιστότοπου ενημερώθηκαν.",
 	"notice.webFilesUnchanged": "Τα αρχεία του ιστότοπου είναι ήδη ενημερωμένα.",
@@ -1135,6 +1144,9 @@ export const el: Record<string, string> = {
 	"export.formatCssDesc":
 		"Για ιστότοπους ή vault όπου δεν εκτελείται το Callout Studio. Καλύπτει μόνο callout τύπου block και πρέπει να εξαχθεί ξανά μετά από αλλαγές.",
 	"export.formatCssAction": "Εξαγωγή",
+	"export.formatOtherApps": "CSS για άλλες εφαρμογές",
+	"export.formatOtherAppsDesc":
+		"Για εφαρμογές Markdown που δέχονται CSS, όπως το VS Code. Εμφανίζει τα callout των σημειώσεων που αποθηκεύετε με την εντολή «{{command}}» από το μενού της σημείωσης. Κάντε ξανά εξαγωγή μετά από αλλαγές.",
 	"web.title": "Δημοσίευση στον ιστό",
 	"web.command": "Δημοσίευση στον ιστό",
 	"web.desc": "Εμφανίστε τα callouts σας όπως τα ρυθμίσατε στο Obsidian Publish, στο Quartz ή στο Digital Garden.",

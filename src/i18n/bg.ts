@@ -15,6 +15,8 @@ export const bg: Record<string, string> = {
 	"cmd.customWrapInline": "Обвиване във вграден callout {{name}}",
 	"cmd.customInsertInline": "Вмъкване на вграден callout {{name}}",
 	"cmd.openQuickInsert": "Бързо вмъкване на блоков callout",
+	"cmd.saveNoteCopy": "Запазване на копие за други приложения",
+	"noteCopy.fileName": "{{name}} (копие)",
 	"autocomplete.createNew": 'Създаване "{{name}}"',
 	"metadataSuggest.finish": "Готово",
 	"metadataSuggest.colors": "Цветове",
@@ -1092,6 +1094,13 @@ export const bg: Record<string, string> = {
 		"CSS фрагментът не може да бъде записан. Проверете конзолата за разработчици за подробности.",
 	"notice.exportCssEnabled":
 		"Този фрагмент е включен в тази vault. Callout Studio вече стилизира тези callout-и, а фрагментът запазва стила от момента на експортиране.",
+	"notice.noteCopyNoCallouts": "В тази бележка няма callout-и, които да се покажат в друго приложение.",
+	"notice.noteCopyNeedsCss":
+		"На другото приложение му трябва и CSS на вашите callout-и: Настройки → Callout Studio → {{export}} → {{format}}.",
+	"notice.noteCopyFailed":
+		"Копието на тази бележка не може да бъде създадено. Проверете конзолата за разработчици за подробности.",
+	"notice.fileNotSaved":
+		"Файлът не може да бъде запазен. Актуализирайте Obsidian и опитайте отново или направете това на компютър.",
 	"notice.webFilesCreated": "Файловете на сайта са запазени.",
 	"notice.webFilesUpdated": "Файловете на сайта са обновени.",
 	"notice.webFilesUnchanged": "Файловете на сайта вече са актуални.",
@@ -1115,6 +1124,9 @@ export const bg: Record<string, string> = {
 	"export.formatCssDesc":
 		"За уебсайтове или vault-ове, в които Callout Studio не работи. Обхваща само блокови callout-и и трябва да се експортира отново след промени.",
 	"export.formatCssAction": "Експортиране",
+	"export.formatOtherApps": "CSS за други приложения",
+	"export.formatOtherAppsDesc":
+		"За Markdown приложения, които приемат CSS, например VS Code. Показва callout-ите в бележките, които запазвате с „{{command}}“ от менюто на бележката; експортирайте отново след промени.",
 	"web.title": "Публикуване в мрежата",
 	"web.command": "Публикуване в мрежата",
 	"web.desc":

@@ -384,6 +384,7 @@ describe("command ids have not moved since release", () => {
 		"open-quick-insert",
 		"show-callout-occurrences",
 		"open-publish-to-web",
+		"save-copy-for-other-apps",
 	] as const;
 
 	it("the fixed ids are exactly the released ones, in order", () => {

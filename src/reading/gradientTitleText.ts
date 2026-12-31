@@ -26,25 +26,12 @@
 import type { CalloutDefinition } from "../types";
 import { CSS_INLINE_TOKEN, CSS_TOKEN_ICON } from "../editor/renderShared";
 import { blendHex } from "../utils/colorUtils";
+import { isRtlText } from "../utils/textDirection";
 
 /** Wrapper class for one swept grapheme; styled only by the print rule. */
 export const CSS_GRAD_CHAR = "cs-grad-ch";
 /** Inline custom property carrying the grapheme's sampled print color. */
 const GRAD_CHAR_PROP = "--cs-gch";
-
-/** Strong RTL characters (Hebrew, Arabic + presentation forms, Syriac…). */
-const RTL_CHAR = /[\u0591-\u07FF\uFB1D-\uFDFD\uFE70-\uFEFC]/;
-/** Strong LTR characters (Latin, Greek, Cyrillic settle the direction). */
-const LTR_CHAR = /[A-Za-z\u00C0-\u024F\u0370-\u03FF\u0400-\u04FF]/;
-
-/** First strong-directional character decides the title's ramp direction. */
-function isRtlText(text: string): boolean {
-	for (const c of text) {
-		if (RTL_CHAR.test(c)) return true;
-		if (LTR_CHAR.test(c)) return false;
-	}
-	return false;
-}
 
 /** Splits into grapheme clusters so emoji/combining marks stay whole. */
 function graphemes(text: string): string[] {

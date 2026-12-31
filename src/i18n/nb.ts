@@ -15,6 +15,8 @@ export const nb: Record<string, string> = {
 	"cmd.customWrapInline": "Pakk inn i {{name}}-inline-callout",
 	"cmd.customInsertInline": "Sett inn {{name}}-inline-callout",
 	"cmd.openQuickInsert": "Hurtiginnsetting av blokk-callout",
+	"cmd.saveNoteCopy": "Lagre en kopi for andre apper",
+	"noteCopy.fileName": "{{name}} (kopi)",
 	"autocomplete.createNew": 'Opprett "{{name}}"',
 	"metadataSuggest.finish": "Ferdig",
 	"metadataSuggest.colors": "Farger",
@@ -1014,6 +1016,12 @@ export const nb: Record<string, string> = {
 	"notice.exportCssFailed": "Kunne ikke lagre CSS-utdraget. Se utviklerkonsollen for detaljer.",
 	"notice.exportCssEnabled":
 		"Dette utdraget er aktivert i denne vaulten. Callout Studio styler allerede disse calloutene, og utdraget beholder stilen fra eksporttidspunktet.",
+	"notice.noteCopyNoCallouts": "Dette notatet har ingen callouter å vise i en annen app.",
+	"notice.noteCopyNeedsCss":
+		"Den andre appen trenger også CSS-en for calloutene dine: Innstillinger → Callout Studio → {{export}} → {{format}}.",
+	"notice.noteCopyFailed": "Kunne ikke lage en kopi av dette notatet. Se utviklerkonsollen for detaljer.",
+	"notice.fileNotSaved":
+		"Kunne ikke lagre filen. Oppdater Obsidian og prøv igjen, eller gjør dette på en datamaskin.",
 	"notice.webFilesCreated": "Nettstedsfilene er lagret.",
 	"notice.webFilesUpdated": "Nettstedsfilene er oppdatert.",
 	"notice.webFilesUnchanged": "Nettstedsfilene er allerede oppdatert.",
@@ -1036,6 +1044,9 @@ export const nb: Record<string, string> = {
 	"export.formatCssDesc":
 		"For nettsteder eller vaulter der Callout Studio ikke kjører. Omfatter bare blokk-callouts og må eksporteres på nytt etter endringer.",
 	"export.formatCssAction": "Eksporter",
+	"export.formatOtherApps": "CSS for andre apper",
+	"export.formatOtherAppsDesc":
+		"For Markdown-apper som godtar CSS, for eksempel VS Code. Viser callouter i notatene du lagrer med «{{command}}» i notatets meny; eksporter på nytt etter endringer.",
 	"web.title": "Publiser på nettet",
 	"web.command": "Publiser på nettet",
 	"web.desc": "Vis calloutsene dine slik du har satt dem opp, på Obsidian Publish, Quartz eller Digital Garden.",

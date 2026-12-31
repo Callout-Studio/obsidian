@@ -156,7 +156,7 @@ export function metadataWordSelector(words: readonly string[]): string {
  * cannot collide with a real one (`isUnmodifiedBuiltIn` must say no, so the
  * accent is always the palette's literal colour, never a theme variable).
  */
-function metadataDefinition(entry: MetadataColorEntry): CalloutDefinition {
+export function metadataDefinition(entry: MetadataColorEntry): CalloutDefinition {
 	return {
 		id: `metadata colour ${entry.key}`,
 		displayName: entry.palette.name,

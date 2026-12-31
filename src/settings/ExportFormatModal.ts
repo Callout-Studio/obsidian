@@ -1,6 +1,7 @@
 /**
  * settings/ExportFormatModal.ts — Chooser shown by the settings tab's Export
- * button: a Callout Studio backup or a plain CSS snippet.
+ * button: a Callout Studio backup, a plain CSS snippet, or the CSS for apps
+ * other than Obsidian.
  *
  * The mirror image of {@link ImportSourceModal}, and deliberately so — Import
  * has been one row opening a chooser for a while, and a second top-level row
@@ -8,8 +9,9 @@
  * export" shaped differently for no reason the user could see.
  *
  * The formats are not just file extensions, which is why this is a modal with a
- * line of prose per row rather than a menu: the backup leaves the vault through
- * the browser's download dialog, the snippet is written *into* the vault. Each
+ * line of prose per row rather than a menu: the backup and the CSS for other
+ * apps (`manager/otherApps/`) leave the vault through the browser's download
+ * dialog, the snippet is written *into* the vault. Each
  * format is a row with its own button (settings/choiceRow.ts), in one of
  * Obsidian's setting groups, as Import's source chooser draws its sources.
  *
@@ -24,6 +26,7 @@ import { Modal, SettingGroup } from "obsidian";
 import { t } from "../i18n";
 import { ConfirmModal } from "./ConfirmModal";
 import { exportCssSnippet, isSnippetEnabled, type SnippetExportOutcome } from "../manager/cssSnippetExport";
+import { saveOtherAppsStylesheet } from "../manager/otherApps/save";
 import { applyModalChrome } from "./modalChrome";
 import { addChoiceRow, type ChoiceRowSpec } from "./choiceRow";
 import type { SettingsContext } from "./sections/types";
@@ -74,6 +77,16 @@ export class ExportFormatModal extends Modal {
 					void exportCalloutsCSS(this.ctx);
 				},
 			},
+			{
+				icon: "app-window",
+				title: t("export.formatOtherApps"),
+				desc: t("export.formatOtherAppsDesc", { command: t("cmd.saveNoteCopy") }),
+				buttonText: t("settings.export"),
+				onActivate: () => {
+					this.close();
+					void saveOtherAppsStylesheet(this.ctx.plugin);
+				},
+			},
 		];
 
 		for (const format of formats) addChoiceRow(group, format);
@@ -90,7 +103,7 @@ export class ExportFormatModal extends Modal {
  * dialog so it lands wherever the user keeps their files.
  */
 function exportCalloutsJSON(ctx: SettingsContext): void {
-	downloadText(ctx.plugin.registry.exportToJSONv2(), "callout-studio-export.json");
+	void downloadText(ctx.app, ctx.plugin.registry.exportToJSONv2(), "callout-studio-export.json");
 }
 
 /**
