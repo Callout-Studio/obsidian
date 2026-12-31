@@ -216,8 +216,8 @@ function languageSelector(plugin) {
 		boxes: ["footer"],
 		title: "Choose the interface language",
 		description: "The globe tile in the settings' footer opens Obsidian's own menu listing every supported language under its native name, with a check mark beside the language shown. The dark-mode settings window crops the menu after its first options.",
-		after(harness, frame) {
-			const field = rowById(harness, "footer-tiles").querySelector(".cs-select-button");
+		after(page, frame) {
+			const field = rowById(page, "footer-tiles").querySelector(".cs-select-button");
 			field.click();
 			// Obsidian adds its menu to <body>. Keep the real menu, with its CSS,
 			// inside the exported frame, just under its field, and let the frame

@@ -7,14 +7,12 @@
  *
  * The main idea. The settings are Obsidian's declarative tree since
  * 2026-10-25: the plugin builds a tree (`settingsTree`), and Obsidian draws it.
- * A scene builds that very tree and hands it to the test renderer
- * (tests/support/declarativeRenderer.ts), which draws it step for step as
- * Obsidian 1.14.4 does; here its `Setting` and `SettingGroup` are the guide
- * runtime's, so the boxes, rows, chevrons and page title bar are Obsidian's
- * real DOM and app.css paints them. A scene names a sub-page by its path of
- * page ids, as Obsidian's `openPagePath` does.
+ * A scene builds that very tree and hands it to settingsRenderer.mjs, which
+ * draws it as Obsidian does: the boxes, rows, chevrons and page title bar are
+ * Obsidian's real DOM, and app.css paints them. A scene names a sub-page by its
+ * path of page ids, as Obsidian's `openPagePath` does.
  */
-import { DeclarativeHarness } from "../../tests/support/declarativeRenderer.ts";
+import { drawSettings } from "./settingsRenderer.mjs";
 import { settingsTree } from "../../src/settings/declarative/settingsTree.ts";
 import { toObsidianItems } from "../../src/settings/declarative/types.ts";
 import { RowRegistry } from "../../src/settings/declarative/rowRegistry.ts";
@@ -33,8 +31,8 @@ const VISIT_ROW = { id: "settings-visit", name: "", searchable: false, visible: 
  *   a scene about one part of a long page.
  * - `height`: a fixed height for the frame, for a scene that opens a menu or a
  *   list below a row and crops it.
- * - `after(harness, frame)`: what the scene does once the page is drawn, such
- *   as opening a picker (`rowById` finds a row).
+ * - `after(page, frame)`: what the scene does once the page is drawn, such as
+ *   opening a picker (`rowById` finds a row).
  *
  * The rest of the options (title, description) is the scene's metadata.
  */
@@ -47,45 +45,33 @@ export function mountSettingsPage(plugin, { path = [], boxes, height, after, ...
 	// nothing behind the jumps: a scene is a still picture.
 	const ctx = {
 		app: plugin.app, plugin,
-		redraw: () => tab.update(),
+		redraw: draw,
 		registerDisposer() {},
 		rows: new RowRegistry(),
 		parts: new PersistentParts(),
 		jumpTo() {},
 		revealCallout() {},
 	};
-	// What the renderer needs from a settings tab: the tree, and the control
-	// values read from the live settings (a scene never saves).
-	const tab = {
-		settingItems: [],
-		containerEl: contentEl.createDiv({ cls: "vertical-tab-content" }),
-		update() { this.settingItems = toObsidianItems(settingsTree(ctx, VISIT_ROW)); },
-		refreshDomState() {},
-		getControlValue: (key) => readSettingAt(plugin.settings, key),
-		setControlValue() {},
-	};
-	const harness = new DeclarativeHarness(tab);
-	tab.update();
-	harness.draw();
-	if (path.length > 0) {
-		harness.openPage(path);
-		contentEl.replaceChildren(harness.pageRootEl);
-	}
-	if (boxes) {
-		for (const box of harness.rendered) {
-			if (!boxes.includes(box.def.id)) box.groupEl.hide();
-		}
+	let page;
+	function draw() {
+		const tree = toObsidianItems(settingsTree(ctx, VISIT_ROW));
+		page = drawSettings(tree, path, (key) => readSettingAt(plugin.settings, key));
+		contentEl.replaceChildren(page.rootEl);
+		if (!boxes) return;
+		const kept = page.boxes.filter((box) => boxes.includes(box.def.id));
+		for (const box of page.boxes) if (!kept.includes(box)) box.groupEl.hide();
 		// The picture starts at its first box: the room Obsidian leaves above
 		// it, under the boxes that are hidden here, would be empty paint.
-		harness.rendered.find((box) => boxes.includes(box.def.id))?.groupEl.addClass("guide-first-box");
+		kept[0]?.groupEl.addClass("guide-first-box");
 	}
-	after?.(harness, frame);
+	draw();
+	after?.(page, frame);
 	return { selector: "#guide-scene", ...metadata };
 }
 
 /** The drawn row whose id is `id`, on the page now open. */
-export function rowById(harness, id) {
-	const row = harness.rows().find((candidate) => candidate.def.id === id);
+export function rowById(page, id) {
+	const row = page.boxes.flatMap((box) => box.rows).find((candidate) => candidate.def.id === id);
 	if (!row) throw new Error(`No settings row ${id} on this page`);
-	return row.settingEl;
+	return row.setting.settingEl;
 }

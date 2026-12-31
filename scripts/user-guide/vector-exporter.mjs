@@ -14,6 +14,10 @@ export async function exportSvg(page, selector, options = {}) {
 		const escape = value => String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 		const n = value => Math.round(Number(value) * 100) / 100;
 		const px = value => parseFloat(value) || 0;
+		// CSS moves a box with four properties, one after the other in this order.
+		// Obsidian slides the thumb of a toggle with `transform` up to 1.15, and
+		// with `translate` from 1.16.
+		const isMoved = style => ["translate", "rotate", "scale", "transform"].some(property => style[property] !== "none");
 		const defs = [], pieces = [];
 		let serial = 0;
 		// Convert modern CSS color spaces to sRGB for GitHub and SVG rasterizers.
@@ -355,12 +359,14 @@ export async function exportSvg(page, selector, options = {}) {
 			else if (style.right !== "auto") r.x += parentBox.width - size(style.right, parentBox.width) - width;
 			if (style.top !== "auto") r.y += size(style.top, parentBox.height);
 			else if (style.bottom !== "auto") r.y += parentBox.height - size(style.bottom, parentBox.height) - height;
-			const transform = style.transform !== "none" ? new DOMMatrix(style.transform) : null;
 			const painted = paintMask(style, r) ?? paintBox(style, r);
-			if (!transform) return painted;
+			if (!isMoved(style)) return painted;
+			const values = property => style[property] === "none" ? [] : style[property].split(" ");
+			const [moveX = "0px", moveY = "0px"] = values("translate"), [turn = "0deg"] = values("rotate"), [growX = 1, growY = growX] = values("scale");
+			const matrix = new DOMMatrix().translate(size(moveX, width), size(moveY, height)).rotate(px(turn)).scale(growX, growY).multiply(new DOMMatrix(style.transform));
 			const [originX, originY] = style.transformOrigin.split(" ").map(px);
 			const x = r.x + originX, y = r.y + originY;
-			return `<g transform="matrix(${transform.a} ${transform.b} ${transform.c} ${transform.d} ${n(transform.e + x - transform.a * x - transform.c * y)} ${n(transform.f + y - transform.b * x - transform.d * y)})">${painted}</g>`;
+			return `<g transform="matrix(${matrix.a} ${matrix.b} ${matrix.c} ${matrix.d} ${n(matrix.e + x - matrix.a * x - matrix.c * y)} ${n(matrix.f + y - matrix.b * x - matrix.d * y)})">${painted}</g>`;
 		}
 		function control(element, style, r) {
 			if (element instanceof HTMLInputElement && element.type === "range") {
@@ -400,7 +406,7 @@ export async function exportSvg(page, selector, options = {}) {
 			// A positioned popup participates in its nearest stacking context,
 			// even through wrappers whose z-index is auto. Keep that branch above
 			// ordinary siblings, stopping at real intervening stacking contexts.
-			const context = style.zIndex !== "auto" && style.position !== "static" || style.transform !== "none" || Number(style.opacity) < 1 || style.isolation === "isolate";
+			const context = style.zIndex !== "auto" && style.position !== "static" || isMoved(style) || Number(style.opacity) < 1 || style.isolation === "isolate";
 			const order = context ? own : Math.max(own, ...[...element.children].map(paintOrder));
 			paintOrders.set(element, order); return order;
 		}
