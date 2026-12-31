@@ -169,7 +169,7 @@ export const ro: Record<string, string> = {
 	"settings.importDesc":
 		"Importați datele Callout Studio dintr-un alt vault sau aduceți callout-urile dintr-un alt plugin.",
 	"settings.exportDesc":
-		"Salvați callout-urile ca o copie de siguranță Callout Studio sau ca un fragment CSS pe care îl puteți folosi în altă parte.",
+		"Salvați callout-urile ca o copie de siguranță Callout Studio sau ca CSS pentru alte aplicații.",
 	"settings.importConflictNotice":
 		"Au fost importate {{count}} tip(uri) de callout; {{overwritten}} înregistrare(i) existentă(e) au fost suprascrisă(e).",
 
@@ -1106,13 +1106,6 @@ export const ro: Record<string, string> = {
 	"locale.diskWriteFailed":
 		"Callout Studio nu a putut salva traducerea pe disc, așa că va trebui descărcată din nou data viitoare.",
 	"settings.websiteBox": "Site web",
-	"notice.exportedCssCreated": "Fragmentul CSS a fost salvat în {{path}}",
-	"notice.exportedCssUpdated": "Fragmentul CSS a fost actualizat în {{path}}",
-	"notice.exportedCssUnchanged": "Fragmentul CSS este deja actualizat.",
-	"notice.exportCssEmpty": "Nu există callouturi personalizate de exportat.",
-	"notice.exportCssFailed": "Fragmentul CSS nu a putut fi salvat. Verifică consola dezvoltatorului pentru detalii.",
-	"notice.exportCssEnabled":
-		"Acest fragment este activat în acest vault. Callout Studio stilizează deja aceste callouturi, iar fragmentul păstrează stilul din momentul exportului.",
 	"notice.noteCopyNoCallouts": "Această notă nu are callout-uri de afișat în altă aplicație.",
 	"notice.noteCopyNeedsCss":
 		"Cealaltă aplicație are nevoie și de CSS-ul callout-urilor tale: Setări → Callout Studio → {{export}} → {{format}}.",
@@ -1126,26 +1119,18 @@ export const ro: Record<string, string> = {
 	"notice.webFilesFailed":
 		"Fișierele site-ului nu au putut fi salvate. Consultați consola pentru dezvoltatori pentru detalii.",
 	"notice.webCopied": "Copiat.",
-	"confirm.titleOverwriteSnippet": "Suprascrie fragmentul CSS",
-	"confirm.subtitleOverwriteSnippet": "Editat de când l-a scris Callout Studio",
 	"confirm.titleOverwriteWebFiles": "Înlocuiește fișierele editate",
 	"confirm.subtitleOverwriteWebFiles": "Modificate de când Callout Studio le-a scris",
 	"confirm.overwriteWebFiles": "Scrierea din nou înlocuiește ce a fost modificat în: {{files}}",
-	"confirm.overwriteSnippet":
-		"Fragmentul CSS din folderul snippets s-a schimbat de când a fost scris de Callout Studio. Un nou export va înlocui întregul fișier.",
-	"confirm.overwriteSnippetOk": "Suprascrie",
+	"confirm.overwriteFilesOk": "Suprascrie",
 	"settings.recommended": "Recomandat",
 	"export.chooseFormat": "Exportă ca",
 	"export.formatJson": "Copie de siguranță Callout Studio",
 	"export.formatJsonDesc":
 		"Un fișier .json este singura metodă acceptată pentru restaurarea completă sau transferul datelor Callout Studio într-un vault nou în care este instalat pluginul.",
-	"export.formatCss": "Instantaneu CSS autonom",
-	"export.formatCssDesc":
-		"Pentru site-uri web sau vaulturi în care Callout Studio nu rulează. Include numai callouturi de tip bloc și trebuie exportat din nou după modificări.",
-	"export.formatCssAction": "Exportă",
 	"export.formatOtherApps": "CSS pentru alte aplicații",
 	"export.formatOtherAppsDesc":
-		"Pentru aplicațiile Markdown care acceptă CSS, cum ar fi VS Code. Afișează callout-urile din notele pe care le salvezi cu „{{command}}” din meniul notei; exportă din nou după modificări.",
+		"Pentru aplicațiile Markdown care acceptă CSS, cum ar fi VS Code. Adaugă acest fișier în setările aplicației. Pentru fiecare notă pe care vrei să o vezi acolo, alege „{{command}}” din meniul notei și deschide copia respectivă. Exportă din nou după ce modifici un callout.",
 	"web.title": "Publică pe web",
 	"web.command": "Publică pe web",
 	"web.desc": "Afișați callout-urile dvs. așa cum le-ați configurat pe Obsidian Publish, Quartz sau Digital Garden.",

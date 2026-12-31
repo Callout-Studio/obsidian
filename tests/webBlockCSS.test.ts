@@ -342,7 +342,7 @@ describe("what a published site keeps for itself", () => {
 			for (const rule of parseRules(blocks)) {
 				if (!rule.selector.includes(".callout.callout")) continue;
 				// The children of a transparent metadata colour are the one
-				// place the snippet's cut is important; they clear, never paint.
+				// place the `blocks` cut is important; they clear, never paint.
 				const loud = rule.decls.filter((decl) => decl.includes("!important") && !decl.includes("transparent"));
 				assert.deepStrictEqual(
 					loud.filter((decl) => !decl.startsWith("background-image: none")),

@@ -56,8 +56,8 @@ export interface CalloutManagerEntry {
 	color?: string;
 	/**
 	 * Set only when the source stated a genuinely *different* dark-mode accent,
-	 * which only `data.json` can — a copied stylesheet is one flat cascade
-	 * already resolved for whichever scheme was active.
+	 * which only `data.json` does here — Callout Manager's copied stylesheet is
+	 * one flat cascade already resolved for whichever scheme was active.
 	 */
 	colorDark?: string;
 	/**
@@ -154,10 +154,11 @@ export function planCalloutManagerImport(
 		// `--callout-icon` is free text in the pasted CSS, so a typo (or an icon
 		// from an Obsidian version this vault does not have) names nothing. Drop
 		// it rather than storing it: a stored non-name renders as an empty
-		// square, which reads as the plugin being broken. Copied, never mutated
+		// square, which reads as the plugin being broken. Only a name can be
+		// wrong this way; an emoji is its own drawing. Copied, never mutated
 		// — the caller's parsed entries are not ours to edit.
 		let entry = rawEntry;
-		const unknownIcon = entry.icon && !lucideExists(entry.icon.value);
+		const unknownIcon = entry.icon?.type === "lucide" && !lucideExists(entry.icon.value);
 		if (unknownIcon) {
 			entry = { ...rawEntry, icon: undefined };
 		}

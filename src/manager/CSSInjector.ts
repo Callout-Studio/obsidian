@@ -158,29 +158,17 @@ export class CSSInjector {
 	}
 
 	/**
-	 * Whether the callout being written is for the exported snippet
-	 * (`cssSnippetExport.ts`) rather than the live sheet. Ambient for the same
-	 * reason as {@link emitWeight}: set by `generateCalloutCSS` on entry and
-	 * cleared before it returns.
-	 *
-	 * The export is carried to a vault, a Publish site or a garden where the
-	 * active theme is not, so which names *this* theme claims cannot thin it
-	 * out: a claimed name keeps every rule the callout's other names get.
-	 */
-	private emitStandalone = false;
-
-	/**
 	 * The names whose Obsidian block callout this plugin paints for `def`: all
 	 * of them, minus any it leaves to the theme or to Obsidian (see
-	 * `CalloutRegistry.leavesBlockName`) - all of them, always, in the export.
+	 * `CalloutRegistry.leavesBlockName`).
 	 */
-	private blockNames(def: CalloutDefinition, standalone = this.emitStandalone): string[] {
-		return [def.id, ...(def.aliases ?? [])].filter((name) => this.paintsBlockName(def, name, standalone));
+	private blockNames(def: CalloutDefinition): string[] {
+		return [def.id, ...(def.aliases ?? [])].filter((name) => this.paintsBlockName(def, name));
 	}
 
 	/** One name's answer to {@link blockNames}. */
-	private paintsBlockName(def: CalloutDefinition, name: string, standalone = this.emitStandalone): boolean {
-		return standalone || !this.registry.leavesBlockName(def, name);
+	private paintsBlockName(def: CalloutDefinition, name: string): boolean {
+		return !this.registry.leavesBlockName(def, name);
 	}
 	private injecting = false;
 	/**
@@ -222,7 +210,7 @@ export class CSSInjector {
 			paintIcons: (root) => this.paintIcons(root),
 			outsidePass: (write) => this.outsidePass(write),
 			calloutCss: (def) => this.generateCalloutCSS(def),
-			globalCssFor: (def) => this.generateGlobalStyleCSS(false, [def], false),
+			globalCssFor: (def) => this.generateGlobalStyleCSS([def], false),
 			persistMainSheet: () => {
 				if (this.lastCssText !== null) this.startupCache.persistSoon(this.lastCssText);
 			},
@@ -241,9 +229,9 @@ export class CSSInjector {
 	/**
 	 * {@link themeCalloutsOff} for the pass being generated, and only for it.
 	 * Ambient for the same reason as {@link emitWeight}: an untouched built-in's
-	 * accent is asked for in a dozen helpers. The exported snippet is generated
-	 * outside a pass, and keeps deferring to the theme's palette — it is carried
-	 * to vaults where this setting does not exist.
+	 * accent is asked for in a dozen helpers. Outside a pass, the preview sets
+	 * it through {@link outsidePass}, and {@link generateWebTokenCSS} forces it
+	 * on.
 	 */
 	private emitThemeOff = false;
 
@@ -475,7 +463,7 @@ export class CSSInjector {
 		const fallback = this.generateFallbackCSS(callouts);
 		// `[!type|colour]` — after every definition and the fallback, which
 		// the metadata colours' precedence relies on (see metadataColorCSS.ts).
-		return [fallback, this.generateMetadataColorCSS(false, metadataDefs)];
+		return [fallback, this.generateMetadataColorCSS(metadataDefs)];
 	}
 
 	private injectNow(emitCssChange: boolean): void {
@@ -497,7 +485,7 @@ export class CSSInjector {
 		if (this.emitThemeOff) rules.push(THEME_CALLOUTS_OFF_MARKER);
 
 		// Global callout style rules
-		rules.push(others ? this.generateGlobalStyleCSS(false, others) : this.generateGlobalStyleCSS());
+		rules.push(others ? this.generateGlobalStyleCSS(others) : this.generateGlobalStyleCSS());
 
 		// The DOM inline-SVG/emoji copies that paintIcons bakes in are the icons
 		// shown in PDF export (print). Hide them on screen (live view uses the
@@ -803,7 +791,7 @@ export class CSSInjector {
 		return needsDarkBlock(def, this.themeAccentVar(def), d);
 	}
 
-	generateCalloutCSS(def: CalloutDefinition, standalone = false): string {
+	generateCalloutCSS(def: CalloutDefinition): string {
 		// The theme owns this one. Guarding the whole
 		// function rather than its one call site means every block below goes
 		// quiet together: accent variables, --callout-icon, background and
@@ -821,7 +809,6 @@ export class CSSInjector {
 		// manager/theme/studioWeight.ts for why it takes both.
 		this.emitWeight = theme ? 1 : this.studioWeights.resolve();
 		this.emitImportant = theme ? "" : " !important";
-		this.emitStandalone = !theme && standalone;
 		// Nothing at all, and that is now literal: the `.cs-*` token rules used
 		// to be emitted here so a theme-owned callout could still render as a
 		// heading and a pill. Those two formats are gone for a theme callout
@@ -953,12 +940,12 @@ export class CSSInjector {
 			),
 		);
 
-		// Heading-bar / inline-pill colors: our own DOM — see cssSnippetExport.
+		// Heading-bar / inline-pill colors: our own DOM.
 		// Deliberately outside the `!important` regime: no theme selector can
 		// match `.cs-heading-callout` or `.cs-inline-callout`, so there is
 		// nothing to beat, and leaving these ordinary is what keeps a user's own
 		// snippet able to restyle them.
-		if (!standalone) parts.push(this.generateTokenColorCSS(def));
+		parts.push(this.generateTokenColorCSS(def));
 
 		// Fold chevron in the palette's second color (gradients only).
 		const foldCSS = this.generateFoldArrowCSS(def);
@@ -1011,20 +998,13 @@ export class CSSInjector {
 		// Last, so it also wins on source order: what the active styling says
 		// about the surface of a callout it does not name. Empty for 241 of the
 		// 257 installed themes — see manager/css/themeSurfaceCSS.ts.
-		// Never in a standalone export: the guard is a class belonging to the
-		// theme that happens to be active now, and `body:not(.pt-…)` is true in
-		// every OTHER vault too — so a snippet carrying it would blank backgrounds
-		// under every theme, for good. See cssSnippetExport's `standalone` note.
-		const surface = standalone
-			? ""
-			: this.themeSurface(def, (guard, weight, rootQualifier) =>
-					names.map((id) => `${calloutSelAt(id, weight, guard)}${rootQualifier}`).join(",\n"),
-				);
+		const surface = this.themeSurface(def, (guard, weight, rootQualifier) =>
+			names.map((id) => `${calloutSelAt(id, weight, guard)}${rootQualifier}`).join(",\n"),
+		);
 		if (surface) parts.push(surface);
 
 		this.emitWeight = 1;
 		this.emitImportant = "";
-		this.emitStandalone = false;
 		return parts.join("\n\n");
 	}
 
@@ -1129,7 +1109,7 @@ export class CSSInjector {
 			ids
 				.map(
 					(id) =>
-						// Obsidian's own DOM → dasherized attr (calloutSel),
+						// Obsidian's own DOM → dasherized attr (calloutSelAt),
 						// unless the theme draws that name's block callout.
 						// Our heading-bar DOM → space-form attr (the two below).
 						// The two conventions are deliberate — do not unify them.
@@ -1791,14 +1771,11 @@ export class CSSInjector {
 	 * list takes the same declarations, so a name both halves happen to give
 	 * is painted twice the same way, never two ways.
 	 */
-	private studioCalloutSelectors(
-		standalone: boolean,
-		defs: readonly CalloutDefinition[] = this.registry.getAll(),
-	): string[] {
+	private studioCalloutSelectors(defs: readonly CalloutDefinition[] = this.registry.getAll()): string[] {
 		const attrIds = new Set<string>();
 		for (const def of defs) {
 			if (this.registry.themeOwns(def)) continue;
-			for (const name of this.blockNames(def, standalone)) {
+			for (const name of this.blockNames(def)) {
 				attrIds.add(obsidianCalloutAttrId(name));
 			}
 		}
@@ -1813,10 +1790,10 @@ export class CSSInjector {
 	 * those callouts, and without the heading-bar and inline-pill frames,
 	 * which name no callout and stay in the main sheet.
 	 */
-	generateGlobalStyleCSS(standalone = false, defs?: readonly CalloutDefinition[], roleFrames = true): string {
+	generateGlobalStyleCSS(defs?: readonly CalloutDefinition[], roleFrames = true): string {
 		const gs = this.registry.settings.globalStyle;
 		const parts: string[] = ["/* Global callout style */"];
-		const calloutSelectors = this.studioCalloutSelectors(standalone, defs);
+		const calloutSelectors = this.studioCalloutSelectors(defs);
 		const selectorsFor = (tail: string): string =>
 			calloutSelectors.map((selector) => `${selector}${tail}`).join(",\n");
 
@@ -1873,7 +1850,7 @@ export class CSSInjector {
 		parts.push(...alignment.contentRules);
 
 		// The heading-bar and inline-pill frames — see `css/roleFrameCSS.ts`.
-		if (!standalone && roleFrames) parts.push(...roleFrameRules(gs));
+		if (roleFrames) parts.push(...roleFrameRules(gs));
 
 		return parts.join("\n\n");
 	}
@@ -1932,7 +1909,7 @@ export class CSSInjector {
 				...roleFrameRules(this.registry.settings.globalStyle),
 				...defs.flatMap((def) => [this.generateTokenColorCSS(def), ...iconAdjust(def)]),
 				...(fallback ? fallbackTokenCSS(fallback, this.fallbackContext()) : []),
-				this.generateMetadataColorCSS(false, defs, true),
+				this.generateMetadataColorCSS(defs, true),
 			];
 			return parts.filter((part) => part.trim()).join("\n\n");
 		} finally {
@@ -1945,7 +1922,7 @@ export class CSSInjector {
 	 * `> [!id]` on a site that draws that element itself, for the callouts the
 	 * vault defines — see `css/webBlockCSS.ts`, which owns what each `site`
 	 * needs. The metadata colours come last, as in the live sheet, through the
-	 * snippet's cut of `css/metadataColorCSS.ts`: the same block rules, at this
+	 * `blocks` cut of `css/metadataColorCSS.ts`: the same block rules, at this
 	 * sheet's weight and with the site's own spelling of a colour.
 	 *
 	 * Reads nothing of the active theme, like {@link generateWebTokenCSS}: the
@@ -1994,7 +1971,7 @@ export class CSSInjector {
 							printGradientCSS: () => "",
 							themeSurface: () => "",
 						},
-						"standalone",
+						"blocks",
 					);
 		return [blocks, metadata].filter((part) => part.trim()).join("\n\n");
 	}
@@ -2002,9 +1979,8 @@ export class CSSInjector {
 	/**
 	 * Every colour a callout can take from its own metadata — see
 	 * `css/metadataColorCSS.ts`. Empty while the `metadataColors` switch
-	 * (Settings → Editor → Metadata → Metadata colors) is off. `standalone`
-	 * is the exported snippet's cut, as for {@link generateCalloutCSS}, and
-	 * `tokensOnly` the website export's: the heading and inline rules alone.
+	 * (Settings → Editor → Metadata → Metadata colors) is off. `tokensOnly` is
+	 * the website export's cut: the heading and inline rules alone.
 	 *
 	 * Sets the ambient weight and importance the shared emitters read
 	 * (`themeSurface`, `printGradientCSS`) for the duration, like
@@ -2014,11 +1990,7 @@ export class CSSInjector {
 	 * the theme owns): every one by default, and all but a reserved preview's
 	 * demo for the main sheet (see {@link repaintPreview}).
 	 */
-	generateMetadataColorCSS(
-		standalone = false,
-		defs: readonly CalloutDefinition[] = this.registry.getAll(),
-		tokensOnly = false,
-	): string {
+	generateMetadataColorCSS(defs: readonly CalloutDefinition[] = this.registry.getAll(), tokensOnly = false): string {
 		const settings = this.registry.settings;
 		// A published site has none of this device's snippets, so the website
 		// cut stands down on none of their words (and so reads the same on
@@ -2037,7 +2009,7 @@ export class CSSInjector {
 						gradient: defs.some((d) => d.bgGradient !== undefined && d.transparentBg !== true),
 						sweep: defs.some((d) => Boolean(d.bgGradient?.textGradient && d.bgGradient.textToColorLight)),
 					},
-					themeOwnedAttrIds: this.themeOwnedAttrIds(standalone, defs),
+					themeOwnedAttrIds: this.themeOwnedAttrIds(defs),
 					transparentBorderProps: () => transparentBorderProps(settings.globalStyle.borderSides, true),
 					accentProps: (def, mode) => this.accentProps(def, mode, true),
 					ownAccentProps: (def, mode) => this.ownAccentProps(def, mode),
@@ -2049,7 +2021,7 @@ export class CSSInjector {
 						this.printGradientCSS(def, selFor, hideElementGradient, imp),
 					themeSurface: (def, selectorsAt) => this.themeSurface(def, selectorsAt),
 				},
-				tokensOnly ? "tokens" : standalone ? "standalone" : "live",
+				tokensOnly ? "tokens" : "live",
 			);
 		} finally {
 			this.emitWeight = 1;
@@ -2060,15 +2032,14 @@ export class CSSInjector {
 	/**
 	 * The `data-callout` forms a metadata colour must stay off: every name of a
 	 * callout the theme owns, ids and aliases alike, and the claimed names of
-	 * one it only partly names - those only in the live sheet, never in the
-	 * export, for the reason given at {@link emitStandalone}.
+	 * one it only partly names.
 	 */
-	private themeOwnedAttrIds(standalone: boolean, defs: readonly CalloutDefinition[]): string[] {
+	private themeOwnedAttrIds(defs: readonly CalloutDefinition[]): string[] {
 		const ids = new Set<string>();
 		for (const def of defs) {
 			const owned = this.registry.themeOwns(def);
 			for (const id of [def.id, ...(def.aliases ?? [])]) {
-				if (owned || !this.paintsBlockName(def, id, standalone)) {
+				if (owned || !this.paintsBlockName(def, id)) {
 					ids.add(obsidianCalloutAttrId(id));
 				}
 			}

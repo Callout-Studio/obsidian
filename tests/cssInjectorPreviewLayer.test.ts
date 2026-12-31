@@ -50,6 +50,8 @@ interface Env {
 	readonly sheets: FakeSheet[];
 	/** The page's other stylesheets (`document.styleSheets`): a theme's, a snippet's. */
 	readonly pageSheets: unknown[];
+	/** The snippets Obsidian has switched on, by name, each with its `<style>`. */
+	readonly snippets: Map<string, unknown>;
 }
 
 function withEnv(body: (env: Env) => void): void {
@@ -59,6 +61,7 @@ function withEnv(body: (env: Env) => void): void {
 		window: g.window,
 	};
 	const pageSheets: unknown[] = [];
+	const snippets = new Map<string, unknown>();
 	const doc = withSheets({
 		styleSheets: pageSheets,
 		querySelectorAll: () => [],
@@ -70,6 +73,17 @@ function withEnv(body: (env: Env) => void): void {
 			containerEl: { ownerDocument: doc },
 			iterateAllLeaves: () => {},
 			trigger: () => {},
+		},
+		customCss: {
+			get snippets() {
+				return [...snippets.keys()];
+			},
+			get enabledSnippets() {
+				return new Set(snippets.keys());
+			},
+			get extraStyleEls() {
+				return [...snippets.values()];
+			},
 		},
 	} as unknown as App;
 
@@ -88,6 +102,7 @@ function withEnv(body: (env: Env) => void): void {
 				return doc.adoptedStyleSheets;
 			},
 			pageSheets,
+			snippets,
 		});
 	} finally {
 		Object.assign(g, saved);
@@ -544,6 +559,22 @@ describe("the draft and the rules the page aims at its name", () => {
 			assert.match((env.sheets[0] as FakeSheet).text, /#102030/, "the saved callout is in the big sheet");
 
 			assert.doesNotMatch(previewOf(env, "mine"), /#102030/, "and none of it reaches the draft");
+		});
+	});
+
+	it("borrows nothing from the snippet an older release saved, which holds the saved callout", () => {
+		withEnv((env) => {
+			env.registry.add(mine());
+			const [saved, other] = [{}, {}];
+			env.snippets.set("callout-studio-custom", saved).set("my-borders", other);
+			env.pageSheets.push(pageSheet('.callout[data-callout="mine"]', saved));
+			env.injector.inject(false);
+			assert.doesNotMatch(previewOf(env, "mine"), /dashed purple/);
+
+			// The same rule in a snippet of the user's own is borrowed.
+			env.pageSheets.push(pageSheet('.callout[data-callout="mine"]', other));
+			env.injector.inject(false);
+			assert.match((env.sheets[1] as FakeSheet).text, /dashed purple/);
 		});
 	});
 

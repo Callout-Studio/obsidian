@@ -33,7 +33,7 @@ import type { CustomPalette } from "../src/types";
 import type { App } from "obsidian";
 
 interface MetaInternals {
-	generateMetadataColorCSS(standalone?: boolean): string;
+	generateMetadataColorCSS(): string;
 	generateCalloutCSS(def: ReturnType<typeof definition>): string;
 }
 const internals = (h: Harness): MetaInternals => h.injector;
@@ -125,7 +125,6 @@ describe("generateMetadataColorCSS — the rules", () => {
 		const h = harness();
 		h.registry.settings.metadataColors.enabled = false;
 		assert.strictEqual(internals(h).generateMetadataColorCSS(), "");
-		assert.strictEqual(internals(h).generateMetadataColorCSS(true), "");
 	});
 
 	it("emits one commented group per colour, weakest first, palettes last", () => {
@@ -262,15 +261,15 @@ describe("generateMetadataColorCSS — the rules", () => {
 		assert.ok(glass.includes("> .callout-title"));
 	});
 
-	it("the exported snippet keeps only the block callout rules", () => {
+	it("the website's block rules leave the heading and inline rules out", () => {
 		const h = harness();
 		h.registry.add(definition({ id: "themed" }));
 		h.registry.setThemeOwnedIds(new Set(["themed"]));
-		const css = internals(h).generateMetadataColorCSS(true);
-		assert.ok(css.length > 0);
+		const css = h.injector.generateWebBlockCSS([], "quartz", () => ({ kind: "site" }));
+		assert.ok(css.includes(".callout"), "the colours of the block callouts are there");
 		assert.ok(!css.includes(".cs-inline-callout"));
 		assert.ok(!css.includes(".cs-heading-callout"));
-		assert.ok(!css.includes(":not("), "the theme of THIS vault means nothing elsewhere");
+		assert.ok(!css.includes(":not("), "the theme of THIS vault means nothing on a site");
 		assert.ok(!css.includes("--callout-title-color"), "nor does what it repaints on the theme's callouts");
 	});
 });
@@ -488,7 +487,7 @@ describe("generateMetadataColorCSS — a word the user's own snippet styles is t
 		assert.ok(!h.injector.metadataColorEntries().some((e) => e.key === "red"), "nor is red offered after the pipe");
 	});
 
-	it("but reads nothing into Callout Studio's own exported snippet", () => {
+	it("but reads nothing into the snippet an older release of Callout Studio saved", () => {
 		const exported = '.callout[data-callout-metadata~="red" i] { --callout-color: #e93147; }';
 		assert.ok(groups(harness(snippetApp(["callout-studio-custom"], [exported]))).includes("red"));
 	});

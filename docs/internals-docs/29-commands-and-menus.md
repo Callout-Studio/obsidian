@@ -105,7 +105,7 @@ level.
 explorer, on a tab, and in the note's **More options**. Obsidian has an event for this menu,
 `file-menu`, so nothing is wrapped here. The item is there only for a Markdown note, and only
 while its command is on. What it saves is in
-[The CSS exports](42-css-snippet-export.md#other-apps-how-a-note-gets-its-callouts).
+[CSS for other apps](42-css-snippet-export.md#other-apps-how-a-note-gets-its-callouts).
 
 ## Where the code is
 

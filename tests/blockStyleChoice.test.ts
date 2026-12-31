@@ -18,7 +18,6 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { DEFAULT_SETTINGS } from "../src/constants";
 import { CalloutRegistry } from "../src/manager/CalloutRegistry";
-import { buildSnippetCss } from "../src/manager/cssSnippetExport";
 import { ownControls } from "../src/settings/declarative/stylePages";
 import type { TreeContext } from "../src/settings/declarative/types";
 import type { PluginData } from "../src/types";
@@ -89,17 +88,16 @@ describe("choosing", () => {
 		}
 	});
 
-	it("draws a chosen 4, in the vault and in the exported snippet, and nothing before that", () => {
-		const { registry, css, injector } = harness();
+	it("draws a chosen 4, and nothing before that", () => {
+		const { registry, css } = harness();
 		registry.add(definition({ id: "mine" }));
-		const sheets = () => [css.generateGlobalStyleCSS(), buildSnippetCss({ registry, cssInjector: injector })];
-		const radii = (sheet: string) =>
-			rulesMatching(sheet, '.callout[data-callout="mine"]').flatMap(
+		const radii = () =>
+			rulesMatching(css.generateGlobalStyleCSS(), '.callout[data-callout="mine"]').flatMap(
 				(rule) => valueOf(rule, "border-radius") ?? [],
 			);
-		for (const sheet of sheets()) assert.deepEqual(radii(sheet), []);
+		assert.deepEqual(radii(), []);
 		chooseBlockRadius(registry.settings, 4);
-		assert.deepEqual(sheets().map(radii), [["4px !important"], ["4px !important"]]);
+		assert.deepEqual(radii(), ["4px !important"]);
 	});
 });
 

@@ -97,8 +97,7 @@ export const nb: Record<string, string> = {
 	"settings.exportTitle": "Eksporter callouter",
 	"settings.importDesc":
 		"Importer Callout Studio-dataene dine fra et annet hvelv, eller hent callouter fra en annen utvidelse.",
-	"settings.exportDesc":
-		"Lagre calloutene som en Callout Studio-sikkerhetskopi eller som en CSS-kodebit du kan bruke andre steder.",
+	"settings.exportDesc": "Lagre calloutene som en Callout Studio-sikkerhetskopi eller som CSS for andre apper.",
 	"settings.importConflictNotice":
 		"{{count}} callout-type(r) importert; {{overwritten}} eksisterende oppføring(er) overskrevet.",
 	"settings.addNewCallout": "legg til callout",
@@ -1009,13 +1008,6 @@ export const nb: Record<string, string> = {
 	"locale.diskWriteFailed":
 		"Callout Studio kunne ikke lagre oversettelsen på disken, så den må lastes ned på nytt neste gang.",
 	"settings.websiteBox": "Nettsted",
-	"notice.exportedCssCreated": "CSS-utdrag lagret i {{path}}",
-	"notice.exportedCssUpdated": "CSS-utdrag oppdatert i {{path}}",
-	"notice.exportedCssUnchanged": "CSS-utdraget er allerede oppdatert.",
-	"notice.exportCssEmpty": "Det finnes ingen egendefinerte callouts å eksportere.",
-	"notice.exportCssFailed": "Kunne ikke lagre CSS-utdraget. Se utviklerkonsollen for detaljer.",
-	"notice.exportCssEnabled":
-		"Dette utdraget er aktivert i denne vaulten. Callout Studio styler allerede disse calloutene, og utdraget beholder stilen fra eksporttidspunktet.",
 	"notice.noteCopyNoCallouts": "Dette notatet har ingen callouter å vise i en annen app.",
 	"notice.noteCopyNeedsCss":
 		"Den andre appen trenger også CSS-en for calloutene dine: Innstillinger → Callout Studio → {{export}} → {{format}}.",
@@ -1027,26 +1019,18 @@ export const nb: Record<string, string> = {
 	"notice.webFilesUnchanged": "Nettstedsfilene er allerede oppdatert.",
 	"notice.webFilesFailed": "Kunne ikke lagre nettstedsfilene. Se utviklerkonsollen for detaljer.",
 	"notice.webCopied": "Kopiert.",
-	"confirm.titleOverwriteSnippet": "Overskriv CSS-utdrag",
-	"confirm.subtitleOverwriteSnippet": "Redigert siden Callout Studio skrev den",
 	"confirm.titleOverwriteWebFiles": "Erstatt redigerte filer",
 	"confirm.subtitleOverwriteWebFiles": "Endret siden Callout Studio skrev dem",
 	"confirm.overwriteWebFiles": "Å skrive på nytt erstatter det som er endret i: {{files}}",
-	"confirm.overwriteSnippet":
-		"CSS-utdraget i snippets-mappen er endret siden Callout Studio skrev det. En ny eksport erstatter hele filen.",
-	"confirm.overwriteSnippetOk": "Overskriv",
+	"confirm.overwriteFilesOk": "Overskriv",
 	"settings.recommended": "Anbefalt",
 	"export.chooseFormat": "Eksporter som",
 	"export.formatJson": "Callout Studio-sikkerhetskopi",
 	"export.formatJsonDesc":
 		"En .json-fil er den eneste støttede måten å gjenopprette alle Callout Studio-data eller overføre dem til en ny vault der pluginen er installert.",
-	"export.formatCss": "Frittstående CSS-øyeblikksbilde",
-	"export.formatCssDesc":
-		"For nettsteder eller vaulter der Callout Studio ikke kjører. Omfatter bare blokk-callouts og må eksporteres på nytt etter endringer.",
-	"export.formatCssAction": "Eksporter",
 	"export.formatOtherApps": "CSS for andre apper",
 	"export.formatOtherAppsDesc":
-		"For Markdown-apper som godtar CSS, for eksempel VS Code. Viser callouter i notatene du lagrer med «{{command}}» i notatets meny; eksporter på nytt etter endringer.",
+		"For Markdown-apper som godtar CSS, for eksempel VS Code. Legg til denne filen i appens innstillinger. For hvert notat du vil se der, velger du «{{command}}» i notatets meny og åpner den kopien. Eksporter på nytt etter at du har endret en callout.",
 	"web.title": "Publiser på nettet",
 	"web.command": "Publiser på nettet",
 	"web.desc": "Vis calloutsene dine slik du har satt dem opp, på Obsidian Publish, Quartz eller Digital Garden.",

@@ -50,11 +50,28 @@ the mode that was on the screen.
 - **A new callout with no color** gets a gray one if it was created in Callout Manager.
   Otherwise it is skipped. A callout that the vault already has keeps its color.
 
-> [!TIP]
-> The text box also reads CSS that Callout Studio itself made, such as an exported
-> snippet. If a user lost the settings file and has only the snippet, this brings back a
-> part: one color for each callout (the dark one, if there are two), and only icons that
-> are Obsidian's own. Any other icon becomes a pencil.
+### CSS that Callout Studio made
+
+Releases 2.10.0 to 3.3.0 could export a CSS snippet. The export is gone, but the file may
+still be in a vault's `snippets` folder. The text box reads it, which helps a user who
+lost the settings file and has only the CSS. It brings back a part:
+
+| What | What comes back |
+| --- | --- |
+| ID | As CSS spells it, with a dash for a space. Each extra ID becomes its own callout. |
+| Color | The light one. The dark one only if there is no light one. |
+| Icon | Obsidian's own, or an emoji |
+| Any other icon | Nothing. A callout in the vault keeps its icon, and a new one gets a pencil. |
+| Name | Not in the file. A new callout is named after its ID. |
+
+Three rules in `calloutCssParse.ts` make this work:
+
+- A color from a `.theme-dark` rule is kept apart, so it never replaces the light one.
+- Where the plugin draws an icon itself, `--callout-icon` says `lucide-pencil` only to
+  hold its place. The drawing is in the rule of `.callout-icon::after`: an emoji is read
+  from its `content`, and an empty `content` means art that CSS cannot give back.
+- A name inside `:not()` is not read, because the rule is not for it. The plugin's own
+  fallback rule names every callout that way, so this matters for its live stylesheet.
 
 ## From Admonition
 

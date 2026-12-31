@@ -100,7 +100,7 @@ export const cs: Record<string, string> = {
 	"settings.exportTitle": "Export calloutů",
 	"settings.importDesc":
 		"Importujte svá data Callout Studia z jiného vaultu nebo přeneste callouty z jiného pluginu.",
-	"settings.exportDesc": "Uložte své callouty jako zálohu Callout Studia nebo jako úryvek CSS pro použití jinde.",
+	"settings.exportDesc": "Uložte své callouty jako zálohu Callout Studia nebo jako CSS pro jiné aplikace.",
 	"settings.importConflictNotice":
 		"Importováno {{count}} typ(ů) callout; {{overwritten}} stávajících záznamů bylo přepsáno.",
 
@@ -1092,13 +1092,6 @@ export const cs: Record<string, string> = {
 	"locale.diskWriteFailed":
 		"Callout Studio nemohl uložit překlad na disk, takže jej bude nutné příště stáhnout znovu.",
 	"settings.websiteBox": "Web",
-	"notice.exportedCssCreated": "CSS fragment byl uložen do {{path}}",
-	"notice.exportedCssUpdated": "CSS fragment byl aktualizován v {{path}}",
-	"notice.exportedCssUnchanged": "CSS fragment je již aktuální.",
-	"notice.exportCssEmpty": "Nejsou žádné vlastní callouty k exportu.",
-	"notice.exportCssFailed": "CSS fragment nelze uložit. Podrobnosti najdete v konzoli pro vývojáře.",
-	"notice.exportCssEnabled":
-		"Tento fragment je v tomto vaultu zapnutý. Callout Studio tyto callouty již styluje a fragment zachovává podobu z doby exportu.",
 	"notice.noteCopyNoCallouts": "V této poznámce nejsou žádné callouty, které by šlo zobrazit v jiné aplikaci.",
 	"notice.noteCopyNeedsCss":
 		"Druhá aplikace potřebuje také CSS vašich calloutů: Nastavení → Callout Studio → {{export}} → {{format}}.",
@@ -1110,26 +1103,18 @@ export const cs: Record<string, string> = {
 	"notice.webFilesUnchanged": "Soubory webu jsou již aktuální.",
 	"notice.webFilesFailed": "Soubory webu se nepodařilo uložit. Podrobnosti najdete v konzoli pro vývojáře.",
 	"notice.webCopied": "Zkopírováno.",
-	"confirm.titleOverwriteSnippet": "Přepsat CSS fragment",
-	"confirm.subtitleOverwriteSnippet": "Upraveno od chvíle, kdy ho zapsal Callout Studio",
 	"confirm.titleOverwriteWebFiles": "Nahradit upravené soubory",
 	"confirm.subtitleOverwriteWebFiles": "Změněny od chvíle, kdy je Callout Studio zapsal",
 	"confirm.overwriteWebFiles": "Nové zapsání nahradí to, co bylo změněno v: {{files}}",
-	"confirm.overwriteSnippet":
-		"CSS fragment ve složce snippets se od posledního zápisu Callout Studiem změnil. Další export nahradí celý soubor.",
-	"confirm.overwriteSnippetOk": "Přepsat",
+	"confirm.overwriteFilesOk": "Přepsat",
 	"settings.recommended": "Doporučeno",
 	"export.chooseFormat": "Exportovat jako",
 	"export.formatJson": "Záloha Callout Studio",
 	"export.formatJsonDesc":
 		"Soubor .json je jediný podporovaný způsob, jak plně obnovit nebo přenést data Callout Studia do nového vaultu s nainstalovaným pluginem.",
-	"export.formatCss": "Samostatný snímek CSS",
-	"export.formatCssDesc":
-		"Pro weby nebo vaulty, kde Callout Studio neběží. Zahrnuje pouze blokové callouty a po změnách je nutné jej znovu exportovat.",
-	"export.formatCssAction": "Exportovat",
 	"export.formatOtherApps": "CSS pro jiné aplikace",
 	"export.formatOtherAppsDesc":
-		"Pro aplikace s Markdownem, které přijímají CSS, například VS Code. Zobrazí callouty v poznámkách, které uložíte příkazem „{{command}}“ v nabídce poznámky; po změnách exportujte znovu.",
+		"Pro aplikace s Markdownem, které přijímají CSS, například VS Code. Přidejte tento soubor v nastavení aplikace. U každé poznámky, kterou tam chcete vidět, zvolte v nabídce poznámky „{{command}}“ a otevřete tuto kopii. Po úpravě calloutu exportujte znovu.",
 	"web.title": "Publikovat na webu",
 	"web.command": "Publikovat na webu",
 	"web.desc": "Zobrazte své callouty tak, jak jste je nastavili, v Obsidian Publish, Quartz nebo Digital Garden.",

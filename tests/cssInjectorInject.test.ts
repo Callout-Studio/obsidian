@@ -26,7 +26,7 @@
  *
  * **A callout id is interpolated into a CSS selector unescaped.** See the last
  * describe block. Its tests are `todo`, so they report without failing the
- * suite — the fix belongs in `calloutSel`, not here.
+ * suite — the fix belongs in `calloutSelAt`, not here.
  */
 import assert from "node:assert";
 import { describe, it } from "node:test";
@@ -633,17 +633,6 @@ describe("inject — the theme's callout styling switched off", () => {
 			assert.ok(css.includes("--callout-color: #027aff !important"));
 		}));
 
-	it("leaves the exported snippet deferring to the theme's palette", () =>
-		withInjector((h) => {
-			h.injector.setThemeCalloutsOff(() => true);
-			h.injector.inject();
-			// Generated outside a pass, for vaults where the switch does not exist.
-			const note = h.registry.get("note");
-			assert.ok(note);
-			assert.ok(h.injector.generateCalloutCSS(note, true).includes("var(--callout-default)"));
-			assert.ok(h.injector.ownAccentProps(note, "light").join("\n").includes("var(--callout-default)"));
-		}));
-
 	it("tells startup from the replayed snapshot whether the theme's rules come out with it", () =>
 		withInjector((h) => {
 			const storage = (
@@ -665,7 +654,7 @@ describe("inject — the theme's callout styling switched off", () => {
 
 describe("SECURITY — a callout id in a selector is escaped, not concatenated", () => {
 	/**
-	 * `calloutSel` builds `.callout[data-callout="<id>"]`, and
+	 * `calloutSelAt` builds `.callout[data-callout="<id>"]`, and
 	 * `obsidianCalloutAttrId` — which is all it used to run the id through —
 	 * only trims, lowercases and dasherizes whitespace. It escapes nothing, so
 	 * a `"` or a `\` in the id used to reach the stylesheet verbatim.
@@ -690,7 +679,7 @@ describe("SECURITY — a callout id in a selector is escaped, not concatenated",
 	 * radius is the rest of the generated sheet.
 	 *
 	 * The fix is one function — `cssAttrValue` in `CSSInjector.ts` — reached
-	 * from both selector builders (`calloutSel` for Obsidian's own DOM,
+	 * from both selector builders (`calloutSelAt` for Obsidian's own DOM,
 	 * `tokenAttrSel` for the heading/pill/ref DOM that is ours), which is why
 	 * the last two tests here drive the token emitters rather than only
 	 * `generateCalloutCSS`.
@@ -778,7 +767,7 @@ describe("SECURITY — a callout id in a selector is escaped, not concatenated",
 	});
 
 	it("escapes an alias and the plugin's own token DOM too", () => {
-		// calloutSel is not the only builder — the heading bar, the inline pill
+		// calloutSelAt is not the only builder — the heading bar, the inline pill
 		// and the ref token carry the space-preserving id through tokenAttrSel,
 		// and an alias reaches both. Fixing only the `.callout[…]` selector
 		// would leave every one of these open.

@@ -127,7 +127,6 @@ const STAYS_PLAIN: Readonly<Record<string, string>> = {
 	"settings.rescanVaultHintAction": "acts at once",
 	"import.pasteButton": "acts at once",
 	"iconPack.download": "acts at once",
-	"export.formatCssAction": "writes the snippet at once; at most a yes/no about overwriting follows",
 
 	// The last step of a dialog: nothing follows it.
 	"vault.confirmReplace": "the dialog's own final step",

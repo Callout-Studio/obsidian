@@ -475,7 +475,7 @@ export const en: Record<string, string> = {
 	"settings.exportTitle": "Export callouts",
 	"settings.importDesc":
 		"Import your Callout Studio progress from another vault, or bring your callouts over from a different plugin.",
-	"settings.exportDesc": "Save your callouts as a Callout Studio backup, or as a CSS snippet you can use elsewhere.",
+	"settings.exportDesc": "Save your callouts as a Callout Studio backup, or as CSS for other apps.",
 	"settings.importConflictNotice":
 		"Imported {{count}} callout type(s); {{overwritten}} existing entry/entries were overwritten.",
 
@@ -762,13 +762,6 @@ export const en: Record<string, string> = {
 
 	// Notices
 	"notice.customCommandMissingCallout": "That command's callout type no longer exists.",
-	"notice.exportedCssCreated": "CSS snippet saved to {{path}}",
-	"notice.exportedCssUpdated": "CSS snippet updated at {{path}}",
-	"notice.exportedCssUnchanged": "The CSS snippet is already up to date.",
-	"notice.exportCssEmpty": "There are no custom callouts to export.",
-	"notice.exportCssFailed": "Could not save the CSS snippet. Check the developer console for details.",
-	"notice.exportCssEnabled":
-		"This snippet is switched on in this vault. Callout Studio already styles these callouts here, and the snippet keeps the styling it had when you exported.",
 	"notice.noteCopyNoCallouts": "This note has no callouts to show in another app.",
 	"notice.noteCopyNeedsCss":
 		"The other app also needs the CSS of your callouts: Settings → Callout Studio → {{export}} → {{format}}.",
@@ -1415,13 +1408,10 @@ export const en: Record<string, string> = {
 	"confirm.titleDeleteImage": "Delete image",
 	"confirm.titleDeleteLibrary": "Delete icon library",
 	"confirm.titleResetLibraries": "Reset icon libraries",
-	"confirm.titleOverwriteSnippet": "Overwrite CSS snippet",
-	"confirm.subtitleOverwriteSnippet": "Edited since Callout Studio wrote it",
 	"confirm.titleOverwriteWebFiles": "Replace edited files",
 	"confirm.subtitleOverwriteWebFiles": "Changed since Callout Studio wrote them",
 	"confirm.overwriteWebFiles": "Writing again replaces what was changed in: {{files}}",
-	"confirm.overwriteSnippet": "Exporting again replaces the whole file.",
-	"confirm.overwriteSnippetOk": "Overwrite",
+	"confirm.overwriteFilesOk": "Overwrite",
 	"confirm.titleRestoreSettings": "Restore these settings",
 	"confirm.titleCreateSettingsFile": "Create settings file",
 	// The same safety facts as the entry above, in plain words: what is saved,
@@ -1606,15 +1596,10 @@ export const en: Record<string, string> = {
 	"export.formatJson": "Callout Studio backup",
 	"export.formatJsonDesc":
 		"A .json file — the only supported format for fully restoring your callouts and settings in another vault with Callout Studio.",
-	"export.formatCss": "Standalone CSS snapshot",
-	"export.formatCssDesc":
-		"For another vault without Callout Studio, or a site other than Obsidian Publish, Quartz and Digital Garden. Covers block callouts only; export again after changes.",
-	// The CSS snapshot row's button. Plain: it writes the snippet at once.
-	"export.formatCssAction": "Export",
 	"export.formatOtherApps": "CSS for other apps",
 	// {{command}} is the name of the command that saves a note for these apps.
 	"export.formatOtherAppsDesc":
-		'For Markdown apps that accept CSS, such as VS Code. Shows the callouts of notes that you save with "{{command}}" in the note\'s menu; export again after changes.',
+		"For Markdown apps that accept CSS, such as VS Code. Add this file in the app's settings. For each note you want to see there, choose \"{{command}}\" in the note's menu and open that copy. Export again after you change a callout.",
 
 	// Publish to the web: a sidebar panel (webPanel/). The service names are
 	// product names and stay as they are in every language.

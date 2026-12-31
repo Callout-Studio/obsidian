@@ -9,7 +9,7 @@
  * block callout, and this plugin stamps the same attribute on its own heading
  * bars and inline pills. So the whole feature is attribute selectors — no
  * per-element script, nothing that has to run before the colour appears — and
- * the block half survives into an exported snippet, where none of our code
+ * the block half survives into a website's stylesheet, where none of our code
  * runs at all. The one thing a stylesheet cannot do is bake the colour into
  * the DOM for PDF export; `utils/calloutMetadata.definitionWithMetadataColor`
  * covers that for the injector's export painters.
@@ -76,7 +76,7 @@
  * own variables would still show those in its colour, a red callout with a
  * blue edge. So for the names the theme owns, a second block (`themeDrawnRules`)
  * points the three things core reads at the accent. Only the live sheet has
- * it: the exported snippet names no theme. Unknown ids need nothing special:
+ * it: a website's block rules name no theme. Unknown ids need nothing special:
  * the rule names no id, so a callout no definition covers takes the colour too.
  */
 import type { CalloutDefinition } from "../../types";
@@ -211,13 +211,13 @@ const sweeps = (def: CalloutDefinition): boolean =>
  * Which of a colour's rules to write:
  *
  * - `live` — all of them, for the sheet this plugin injects;
- * - `standalone` — the exported CSS snippet: only the block callout rules, since
- *   the token DOM is ours and the theme-owned exclusion and surface block name
- *   the theme active *here*, exactly as `generateCalloutCSS` decides;
+ * - `blocks` — the website export's block callouts: without the theme's surface,
+ *   which is a vault's concern, and without the heading-bar and inline-pill
+ *   rules, which the `tokens` cut writes;
  * - `tokens` — the website export: only the heading-bar and inline-pill rules,
  *   since a published site's block callouts are its own.
  */
-export type MetadataColorCut = "live" | "standalone" | "tokens";
+export type MetadataColorCut = "live" | "blocks" | "tokens";
 
 /**
  * Every metadata colour's rules, weakest colour first — see the module note
@@ -240,10 +240,9 @@ function colorRules(entry: MetadataColorEntry, ctx: MetadataColorCssContext, cut
 	const def = metadataDefinition(entry);
 	const words = metadataWordSelector(entryWords(entry));
 	if (cut === "tokens") return tokenBlocks(def, words, ctx).join("\n\n");
-	const standalone = cut === "standalone";
 	const imp = ctx.important;
 	const weight = Math.max(1, ctx.weight);
-	const themeDrawn = standalone ? [] : ctx.themeOwnedAttrIds;
+	const themeDrawn = ctx.themeOwnedAttrIds;
 	const rules: string[] = [];
 
 	// Accent and background, light then dark — the same two blocks a
@@ -273,7 +272,7 @@ function colorRules(entry: MetadataColorEntry, ctx: MetadataColorCssContext, cut
 			noPrintGradient(inMode(""), imp, ctx),
 	);
 
-	if (!standalone) {
+	if (cut === "live") {
 		// A guard is a theme's own prefix, `body.x` as often as `.x`. Wrapped in
 		// `:is()` — same weight — because a nested selector that opens with a
 		// type selector is dropped by the first engines to ship nesting.
@@ -289,7 +288,7 @@ function colorRules(entry: MetadataColorEntry, ctx: MetadataColorCssContext, cut
 
 	const blocks = [nest(`${".callout".repeat(weight)}[data-callout]${words}`, rules)];
 	if (themeDrawn.length > 0) blocks.push(themeDrawnRules(def, words, themeDrawn, ctx));
-	if (!standalone) blocks.push(...tokenBlocks(def, words, ctx));
+	if (cut === "live") blocks.push(...tokenBlocks(def, words, ctx));
 	return blocks.join("\n\n");
 }
 

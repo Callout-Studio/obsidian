@@ -132,7 +132,7 @@ describe("parseCalloutManagerExport — recovering from generated CSS", () => {
 			{ type: "lucide", value: "lightbulb" },
 			"`!important` leaked into the icon name",
 		);
-		assert.equal(insight.color, "#ff88bb", "no colour survived; the dark block wins the per-property merge");
+		assert.equal(insight.color, "#aa3366", "the light colour, not the dark block's that follows it");
 	});
 
 	it("tolerates !important on either declaration", () => {

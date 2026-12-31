@@ -19,7 +19,7 @@
 import assert from "node:assert";
 import { describe, it } from "node:test";
 import { STUDIO_WEIGHT_BASE } from "../src/manager/theme/studioWeight";
-import { calloutSel, calloutSelAt } from "../src/utils/calloutSelector";
+import { calloutSelAt } from "../src/utils/calloutSelector";
 import { definition, harness, parseRules, rulesMatching, valueOf } from "./support/cssInjectorHarness";
 import type { CalloutDefinition } from "../src/types";
 
@@ -160,8 +160,8 @@ describe("the unknown-id fallback follows its template", () => {
 });
 
 describe("calloutSelAt — the weighted selector", () => {
-	it("is the plain selector at weight 1", () => {
-		assert.strictEqual(calloutSelAt("quiet", 1), calloutSel("quiet"));
+	it("is one class and the attribute at weight 1", () => {
+		assert.strictEqual(calloutSelAt("quiet", 1), '.callout[data-callout="quiet"]');
 	});
 
 	it("repeats .callout, keeping the attribute and the theme prefix", () => {
@@ -175,8 +175,8 @@ describe("calloutSelAt — the weighted selector", () => {
 	});
 
 	it("never falls below weight 1", () => {
-		assert.strictEqual(calloutSelAt("quiet", 0), calloutSel("quiet"));
-		assert.strictEqual(calloutSelAt("quiet", -3), calloutSel("quiet"));
+		assert.strictEqual(calloutSelAt("quiet", 0), calloutSelAt("quiet", 1));
+		assert.strictEqual(calloutSelAt("quiet", -3), calloutSelAt("quiet", 1));
 	});
 });
 

@@ -2,9 +2,8 @@
  * manager/otherApps/stylesheet.ts — one stylesheet that draws the user's
  * callouts in any app that shows Markdown and takes CSS.
  *
- * It is not the CSS snippet (`cssSnippetExport.ts`) and not the website's CSS
- * (`css/webBlockCSS.ts`). Those style the element that Obsidian or a website
- * builds for a callout. Another app builds none: it has a heading, a quote and a
+ * It is not the website's CSS (`css/webBlockCSS.ts`), which styles the element
+ * that a website builds for a callout. Another app builds none: it has a heading, a quote and a
  * link, and `anchor.ts` says how `[!tip]` becomes a link. So this sheet draws
  *
  * - the link itself as an inline callout,

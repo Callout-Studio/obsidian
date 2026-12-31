@@ -102,7 +102,7 @@ export const hu: Record<string, string> = {
 	"settings.importDesc":
 		"Importálja a Callout Studio adatait egy másik tárból, vagy hozza át a calloutokat egy másik bővítményből.",
 	"settings.exportDesc":
-		"Mentse el a calloutokat Callout Studio-biztonsági mentésként vagy máshol használható CSS-kódrészletként.",
+		"Mentse el a calloutokat Callout Studio-biztonsági mentésként vagy más alkalmazásokhoz való CSS-ként.",
 	"settings.importConflictNotice": "{{count}} callout-típus importálva; {{overwritten}} meglévő bejegyzés felülírva.",
 
 	"settings.addNewCallout": "callout hozzáadása",
@@ -1045,13 +1045,6 @@ export const hu: Record<string, string> = {
 	"locale.diskWriteFailed":
 		"A Callout Studio nem tudta lemezre menteni a fordítást, ezért legközelebb újra le kell tölteni.",
 	"settings.websiteBox": "Webhely",
-	"notice.exportedCssCreated": "A CSS-részlet mentve ide: {{path}}",
-	"notice.exportedCssUpdated": "A CSS-részlet frissítve itt: {{path}}",
-	"notice.exportedCssUnchanged": "A CSS-részlet már naprakész.",
-	"notice.exportCssEmpty": "Nincs exportálható egyéni callout.",
-	"notice.exportCssFailed": "A CSS-részlet mentése nem sikerült. Részletekért nézd meg a fejlesztői konzolt.",
-	"notice.exportCssEnabled":
-		"Ez a részlet engedélyezve van ebben a vaultban. A Callout Studio már formázza ezeket a calloutokat, a részlet pedig az exportáláskori stílust őrzi.",
 	"notice.noteCopyNoCallouts": "Ebben a jegyzetben nincs callout, amelyet más alkalmazásban meg lehetne jeleníteni.",
 	"notice.noteCopyNeedsCss":
 		"A másik alkalmazásnak a calloutjaid CSS-ére is szüksége van: Beállítások → Callout Studio → {{export}} → {{format}}.",
@@ -1064,26 +1057,18 @@ export const hu: Record<string, string> = {
 	"notice.webFilesUnchanged": "A webhely fájljai már naprakészek.",
 	"notice.webFilesFailed": "A webhely fájljait nem sikerült elmenteni. A részleteket a fejlesztői konzolban találja.",
 	"notice.webCopied": "Másolva.",
-	"confirm.titleOverwriteSnippet": "CSS-részlet felülírása",
-	"confirm.subtitleOverwriteSnippet": "Azóta szerkesztették, hogy a Callout Studio megírta",
 	"confirm.titleOverwriteWebFiles": "Szerkesztett fájlok cseréje",
 	"confirm.subtitleOverwriteWebFiles": "Módosultak, mióta a Callout Studio megírta őket",
 	"confirm.overwriteWebFiles": "Az újraírás lecseréli, ami módosult itt: {{files}}",
-	"confirm.overwriteSnippet":
-		"A snippets mappában lévő CSS-részlet megváltozott azóta, hogy a Callout Studio létrehozta. Az újbóli exportálás a teljes fájlt lecseréli.",
-	"confirm.overwriteSnippetOk": "Felülírás",
+	"confirm.overwriteFilesOk": "Felülírás",
 	"settings.recommended": "Ajánlott",
 	"export.chooseFormat": "Exportálás mint",
 	"export.formatJson": "Callout Studio biztonsági mentés",
 	"export.formatJsonDesc":
 		"A .json fájl az egyetlen támogatott mód a Callout Studio adatainak teljes visszaállítására vagy egy új, telepített pluginnal rendelkező vaultba való átvitelére.",
-	"export.formatCss": "Önálló CSS-pillanatkép",
-	"export.formatCssDesc":
-		"Olyan webhelyekhez vagy vaultokhoz, ahol a Callout Studio nem fut. Csak a blokk-calloutokat tartalmazza, és módosítások után újra exportálni kell.",
-	"export.formatCssAction": "Exportálás",
 	"export.formatOtherApps": "CSS más alkalmazásokhoz",
 	"export.formatOtherAppsDesc":
-		"Olyan Markdown-alkalmazásokhoz, amelyek elfogadnak CSS-t, például a VS Code. Azoknak a jegyzeteknek a calloutjait jeleníti meg, amelyeket a jegyzet menüjében a „{{command}}” paranccsal mentesz; módosítások után exportáld újra.",
+		"Olyan Markdown-alkalmazásokhoz, amelyek elfogadnak CSS-t, például a VS Code. Add hozzá ezt a fájlt az alkalmazás beállításaiban. Minden ott megjeleníteni kívánt jegyzetnél válaszd a jegyzet menüjében a „{{command}}” parancsot, és nyisd meg azt a másolatot. Egy callout módosítása után exportáld újra a fájlt.",
 	"web.title": "Közzététel a weben",
 	"web.command": "Közzététel a weben",
 	"web.desc":

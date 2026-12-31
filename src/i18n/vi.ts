@@ -167,7 +167,7 @@ export const vi: Record<string, string> = {
 	"settings.exportTitle": "Xuất callout",
 	"settings.importDesc": "Nhập dữ liệu Callout Studio từ vault khác hoặc chuyển callout của bạn từ plugin khác sang.",
 	"settings.exportDesc":
-		"Lưu các callout của bạn dưới dạng bản sao lưu Callout Studio hoặc đoạn mã CSS để dùng ở nơi khác.",
+		"Lưu các callout của bạn dưới dạng bản sao lưu Callout Studio hoặc dưới dạng CSS cho ứng dụng khác.",
 	"settings.importConflictNotice": "Đã nhập {{count}} loại callout; {{overwritten}} mục hiện có đã bị ghi đè.",
 
 	"settings.addNewCallout": "thêm callout",
@@ -1104,14 +1104,6 @@ export const vi: Record<string, string> = {
 	"locale.retry": "Thử lại",
 	"locale.diskWriteFailed": "Callout Studio không thể lưu bản dịch vào đĩa, nên lần sau sẽ phải tải xuống lại.",
 	"settings.websiteBox": "Trang web",
-	"notice.exportedCssCreated": "Đã lưu đoạn CSS vào {{path}}",
-	"notice.exportedCssUpdated": "Đã cập nhật đoạn CSS tại {{path}}",
-	"notice.exportedCssUnchanged": "Đoạn CSS đã được cập nhật.",
-	"notice.exportCssEmpty": "Không có callout tùy chỉnh nào để xuất.",
-	"notice.exportCssFailed":
-		"Không thể lưu đoạn CSS. Hãy kiểm tra bảng điều khiển dành cho nhà phát triển để biết chi tiết.",
-	"notice.exportCssEnabled":
-		"Đoạn này đang được bật trong vault. Callout Studio đã tạo kiểu cho các callout này và đoạn này giữ nguyên kiểu tại thời điểm xuất.",
 	"notice.noteCopyNoCallouts": "Ghi chú này không có callout nào để hiển thị trong ứng dụng khác.",
 	"notice.noteCopyNeedsCss":
 		"Ứng dụng kia cũng cần CSS của các callout: Cài đặt → Callout Studio → {{export}} → {{format}}.",
@@ -1125,26 +1117,18 @@ export const vi: Record<string, string> = {
 	"notice.webFilesFailed":
 		"Không thể lưu các tệp trang web. Hãy xem bảng điều khiển nhà phát triển để biết chi tiết.",
 	"notice.webCopied": "Đã sao chép.",
-	"confirm.titleOverwriteSnippet": "Ghi đè đoạn CSS",
-	"confirm.subtitleOverwriteSnippet": "Đã được chỉnh sửa kể từ khi Callout Studio ghi",
 	"confirm.titleOverwriteWebFiles": "Thay thế các tệp đã chỉnh sửa",
 	"confirm.subtitleOverwriteWebFiles": "Đã thay đổi kể từ khi Callout Studio ghi chúng",
 	"confirm.overwriteWebFiles": "Ghi lại sẽ thay thế những gì đã thay đổi trong: {{files}}",
-	"confirm.overwriteSnippet":
-		"Đoạn CSS trong thư mục snippets đã thay đổi kể từ khi Callout Studio ghi nó. Xuất lại sẽ thay thế toàn bộ tệp.",
-	"confirm.overwriteSnippetOk": "Ghi đè",
+	"confirm.overwriteFilesOk": "Ghi đè",
 	"settings.recommended": "Khuyên dùng",
 	"export.chooseFormat": "Xuất dưới dạng",
 	"export.formatJson": "Bản sao lưu Callout Studio",
 	"export.formatJsonDesc":
 		"Tệp .json là cách duy nhất được hỗ trợ để khôi phục đầy đủ hoặc chuyển dữ liệu Callout Studio sang một vault mới đã cài plugin.",
-	"export.formatCss": "Ảnh chụp CSS độc lập",
-	"export.formatCssDesc":
-		"Dành cho trang web hoặc vault không chạy Callout Studio. Chỉ bao gồm callout dạng khối và phải xuất lại sau khi có thay đổi.",
-	"export.formatCssAction": "Xuất",
 	"export.formatOtherApps": "CSS cho ứng dụng khác",
 	"export.formatOtherAppsDesc":
-		'Dành cho các ứng dụng Markdown chấp nhận CSS, chẳng hạn như VS Code. Hiển thị callout trong những ghi chú bạn lưu bằng "{{command}}" trong menu của ghi chú; hãy xuất lại sau khi có thay đổi.',
+		'Dành cho các ứng dụng Markdown chấp nhận CSS, chẳng hạn như VS Code. Thêm tệp này trong cài đặt của ứng dụng. Với mỗi ghi chú bạn muốn xem ở đó, hãy chọn "{{command}}" trong menu của ghi chú rồi mở bản sao đó. Hãy xuất lại sau khi thay đổi callout.',
 	"web.title": "Xuất bản lên web",
 	"web.command": "Xuất bản lên web",
 	"web.desc": "Hiển thị callout của bạn như đã thiết lập trên Obsidian Publish, Quartz hoặc Digital Garden.",

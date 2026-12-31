@@ -99,8 +99,7 @@ export const pl: Record<string, string> = {
 	"settings.importTitle": "Importuj callouty",
 	"settings.exportTitle": "Eksportuj callouty",
 	"settings.importDesc": "Importuj dane Callout Studio z innego vaulta lub przenieś callouty z innej wtyczki.",
-	"settings.exportDesc":
-		"Zapisz callouty jako kopię zapasową Callout Studio albo fragment CSS do użycia w innym miejscu.",
+	"settings.exportDesc": "Zapisz callouty jako kopię zapasową Callout Studio albo jako CSS dla innych aplikacji.",
 	"settings.importConflictNotice":
 		"Zaimportowano {{count}} typ(ów) callout; nadpisano {{overwritten}} istniejący(ch) wpis(y).",
 
@@ -1035,13 +1034,6 @@ export const pl: Record<string, string> = {
 	"locale.diskWriteFailed":
 		"Callout Studio nie mogło zapisać tłumaczenia na dysku, więc następnym razem trzeba będzie pobrać je ponownie.",
 	"settings.websiteBox": "Strona internetowa",
-	"notice.exportedCssCreated": "Fragment CSS zapisano w {{path}}",
-	"notice.exportedCssUpdated": "Fragment CSS zaktualizowano w {{path}}",
-	"notice.exportedCssUnchanged": "Fragment CSS jest już aktualny.",
-	"notice.exportCssEmpty": "Brak niestandardowych calloutów do wyeksportowania.",
-	"notice.exportCssFailed": "Nie można zapisać fragmentu CSS. Szczegóły znajdziesz w konsoli deweloperskiej.",
-	"notice.exportCssEnabled":
-		"Ten fragment jest włączony w tym vault. Callout Studio już stylizuje te callouty, a fragment zachowuje styl z chwili eksportu.",
 	"notice.noteCopyNoCallouts": "W tej notatce nie ma calloutów do pokazania w innej aplikacji.",
 	"notice.noteCopyNeedsCss":
 		"Druga aplikacja potrzebuje też CSS Twoich calloutów: Ustawienia → Callout Studio → {{export}} → {{format}}.",
@@ -1053,26 +1045,18 @@ export const pl: Record<string, string> = {
 	"notice.webFilesUnchanged": "Pliki strony są już aktualne.",
 	"notice.webFilesFailed": "Nie udało się zapisać plików strony. Szczegóły znajdziesz w konsoli deweloperskiej.",
 	"notice.webCopied": "Skopiowano.",
-	"confirm.titleOverwriteSnippet": "Zastąp fragment CSS",
-	"confirm.subtitleOverwriteSnippet": "Edytowany od czasu zapisania przez Callout Studio",
 	"confirm.titleOverwriteWebFiles": "Zastąp edytowane pliki",
 	"confirm.subtitleOverwriteWebFiles": "Zmienione, odkąd Callout Studio je zapisał",
 	"confirm.overwriteWebFiles": "Ponowne zapisanie zastąpi to, co zmieniono w: {{files}}",
-	"confirm.overwriteSnippet":
-		"Fragment CSS w folderze snippets zmienił się od czasu zapisu przez Callout Studio. Ponowny eksport zastąpi cały plik.",
-	"confirm.overwriteSnippetOk": "Zastąp",
+	"confirm.overwriteFilesOk": "Zastąp",
 	"settings.recommended": "Zalecane",
 	"export.chooseFormat": "Eksportuj jako",
 	"export.formatJson": "Kopia zapasowa Callout Studio",
 	"export.formatJsonDesc":
 		"Plik .json to jedyny obsługiwany sposób pełnego przywrócenia danych Callout Studio lub przeniesienia ich do nowego vaultu z zainstalowaną wtyczką.",
-	"export.formatCss": "Samodzielna migawka CSS",
-	"export.formatCssDesc":
-		"Do witryn internetowych lub vaultów, w których Callout Studio nie działa. Obejmuje tylko callouty blokowe i po zmianach trzeba ją ponownie wyeksportować.",
-	"export.formatCssAction": "Eksportuj",
 	"export.formatOtherApps": "CSS dla innych aplikacji",
 	"export.formatOtherAppsDesc":
-		"Do aplikacji Markdown, które przyjmują CSS, takich jak VS Code. Pokazuje callouty z notatek zapisanych poleceniem „{{command}}” z menu notatki; po zmianach wyeksportuj ponownie.",
+		"Do aplikacji Markdown, które przyjmują CSS, takich jak VS Code. Dodaj ten plik w ustawieniach aplikacji. Dla każdej notatki, którą chcesz tam zobaczyć, wybierz „{{command}}” w menu notatki i otwórz tę kopię. Po zmianie calloutu wyeksportuj ponownie.",
 	"web.title": "Opublikuj w sieci",
 	"web.command": "Opublikuj w sieci",
 	"web.desc": "Pokaż swoje callouty tak, jak je skonfigurowałeś, w Obsidian Publish, Quartz lub Digital Garden.",

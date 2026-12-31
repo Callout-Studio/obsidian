@@ -54,7 +54,7 @@ Losing any of them never loses the user's settings.
 
 | Path | When it is written |
 | --- | --- |
-| `.obsidian/snippets/callout-studio-custom.css` | When the user exports a [CSS snippet](42-css-snippet-export.md). |
+| `.obsidian/snippets/callout-studio-custom.css` | No longer. Releases up to 3.3.0 saved a [CSS snippet](42-css-snippet-export.md#the-css-snippet-that-was-removed) there when asked. |
 | `.obsidian/snippets/callout-studio-recovery/*.txt` | Once, to keep a copy of a snippet that versions up to 2.5.0 left behind. |
 | Website files | When the user [publishes to the web](43-publish-to-the-web.md). |
 | Notes | Only when the user picks an action that changes notes, such as Replace or Convert. |

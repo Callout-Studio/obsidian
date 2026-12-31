@@ -1,7 +1,7 @@
 /**
  * e2e/stories/importExport.e2e.ts — taking the callouts out of a vault and into
- * one: the backup file, the CSS snippet, what Callout Manager and Admonition
- * saved, and Reset everything in between.
+ * one: the backup file, what Callout Manager and Admonition saved, and Reset
+ * everything in between.
  */
 import { $, browser } from "@wdio/globals";
 import assert from "node:assert/strict";
@@ -13,7 +13,6 @@ import { readSavedCallouts } from "../support/dataFile";
 import {
 	listConfigFolder,
 	pickFile,
-	readConfigFile,
 	readOfferedFile,
 	writeConfigFile,
 	type SavedFile,
@@ -21,13 +20,11 @@ import {
 } from "../support/files";
 import { closeWelcome } from "../support/firstLaunch";
 import { dismissNotices, noticeSays } from "../support/notices";
-import { inNote, openNote } from "../support/notes";
 import { answerQuestion, tickQuestion } from "../support/questions";
-import { closeSettings, inMainWindow, openSettings, pressRowButton } from "../support/settingsScreen";
+import { inMainWindow, openSettings, pressRowButton } from "../support/settingsScreen";
 import { eventually, eventuallyEach, press, readTexts, story, text, typeInto } from "../support/story";
 
 const BACKUPS = "plugins/callout-studio/backups";
-const SNIPPET = "snippets/callout-studio-custom.css";
 const REPORT = ".callout-studio-import-report-modal";
 const CALLOUT_MANAGER = ".callout-studio-cm-import-modal";
 const MINE = [ownCallout("recipe", "Recipe", ["food"]), ownCallout("idea", "Idea <b>&</b> רעיון", ["spark"])];
@@ -87,55 +84,9 @@ story("Taking callouts out of a vault and into one", () => {
 		assert.deepEqual(callouts.map(({ id }) => id).sort(), ["idea", "recipe", "tip"]);
 	});
 
-	it("writes a CSS snippet, and only again when something changed", async () => {
-		await openExport("export.formatCss");
-		await noticeSays(text("notice.exportedCssCreated", { path: `.obsidian/${SNIPPET}` }));
-		assert.match((await readConfigFile(SNIPPET))!, /recipe/);
-		await openExport("export.formatCss");
-		await noticeSays(text("notice.exportedCssUnchanged"));
-		await inMainWindow(() => changeCallout("recipe", { colorLight: "#cc0044", colorDark: "#cc0044" }));
-		await openExport("export.formatCss");
-		await noticeSays(text("notice.exportedCssUpdated", { path: `.obsidian/${SNIPPET}` }));
-	});
-
-	it("asks before it writes over a snippet that was edited by hand", async () => {
-		const ours = (await readConfigFile(SNIPPET))!;
-		const edited = `${ours}\n/* mine */\n`;
-		await writeConfigFile(SNIPPET, edited);
-		await openExport("export.formatCss");
-		await answerQuestion(text("confirm.cancel"));
-		assert.equal(await readConfigFile(SNIPPET), edited);
-		await openExport("export.formatCss");
-		await answerQuestion(text("confirm.overwriteSnippetOk"));
-		await eventually(() => readConfigFile(SNIPPET), ours);
-		await dismissNotices();
-	});
-
-	it("draws a callout from the snippet alone, while the plugin is off", async () => {
-		await closeSettings();
-		await openNote("Snippet.md", "> [!recipe] Recipe\n> text", "reading");
-		const readColor = (): Promise<string> =>
-			inNote(".callout-title")
-				.then((title) => title.getCSSProperty("color"))
-				.then(({ value }) => value!);
-		await eventually(readColor, await readColor());
-		const drawn = await readColor();
-		await obsidianPage.disablePlugin("callout-studio");
-		await browser.waitUntil(async () => (await readColor()) !== drawn);
-		await switchSnippet(true);
-		await eventually(readColor, drawn);
-		await obsidianPage.enablePlugin("callout-studio");
-		await eventually(readColor, drawn);
-	});
-
-	it("says so when the exported snippet is on in this vault too", async () => {
-		await openSettings();
-		await openExport("export.formatCss");
-		await noticeSays(text("notice.exportCssEnabled"));
-		await inMainWindow(() => switchSnippet(false));
-	});
-
 	it("resets everything only after its box is ticked, and keeps a backup", async () => {
+		// A note that writes one of the callouts, for the count of what Reset touches.
+		await obsidianPage.write("Recipe.md", "> [!recipe] Recipe\n> text");
 		const before = await countBackups();
 		await pressRowButton(text("settings.resetAll"));
 		await eventually(
@@ -318,14 +269,3 @@ story("Taking callouts out of a vault and into one", () => {
 		);
 	});
 });
-
-/** Turn the exported snippet on or off, as its switch in Appearance does. */
-async function switchSnippet(on: boolean): Promise<void> {
-	await browser.executeObsidian(async ({ app }, enabled) => {
-		const { customCss } = app as unknown as {
-			customCss: { readSnippets(): Promise<void>; setCssEnabledStatus(name: string, on: boolean): void };
-		};
-		await customCss.readSnippets();
-		customCss.setCssEnabledStatus("callout-studio-custom", enabled);
-	}, on);
-}

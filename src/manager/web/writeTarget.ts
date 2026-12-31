@@ -2,9 +2,8 @@
  * manager/web/writeTarget.ts — writes one website target into the vault.
  *
  * `targets.ts` says what a service's files contain; this decides, file by
- * file, what to do about whatever is already at each path. The rules are the
- * CSS snippet's (`cssSnippetExport.ts`), applied to several files and to two
- * ways of being asked:
+ * file, what to do about whatever is already at each path. The rules are
+ * applied to several files and to two ways of being asked:
  *
  * - **By hand** (the Publish to the web panel's button). A missing file is created. A file
  *   — or, in `publish.js` and `publish.css`, a block — that we wrote and nobody

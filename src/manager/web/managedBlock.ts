@@ -14,8 +14,8 @@
  *     /* callout-studio:end *\/
  *
  * Everything outside the two markers is the user's and is never read past
- * finding them. The fingerprint is the same idea as in `cssSnippetFile.ts`,
- * scoped to the block: it tells "the callouts changed" from "someone edited
+ * finding them. The fingerprint covers the block
+ * alone: it tells "the callouts changed" from "someone edited
  * our section", so the first is rewritten silently and the second asks.
  *
  * Both markers are comments in JavaScript and in CSS, so one format serves

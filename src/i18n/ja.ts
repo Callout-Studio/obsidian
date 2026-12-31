@@ -98,8 +98,7 @@ export const ja: Record<string, string> = {
 	"settings.exportTitle": "calloutをエクスポート",
 	"settings.importDesc":
 		"別のvaultからCallout Studioのデータをインポートするか、他のプラグインからcalloutを取り込みます。",
-	"settings.exportDesc":
-		"calloutをCallout Studioのバックアップ、または他の場所で使えるCSSスニペットとして保存します。",
+	"settings.exportDesc": "calloutをCallout Studioのバックアップ、または他のアプリ用のCSSとして保存します。",
 	"settings.importConflictNotice":
 		"{{count}}件のcalloutタイプをインポートしました。{{overwritten}}件の既存エントリが上書きされました。",
 
@@ -1041,13 +1040,6 @@ export const ja: Record<string, string> = {
 	"locale.diskWriteFailed":
 		"Callout Studioは翻訳をディスクに保存できませんでした。次回、再度ダウンロードする必要があります。",
 	"settings.websiteBox": "ウェブサイト",
-	"notice.exportedCssCreated": "CSSスニペットを{{path}}に保存しました",
-	"notice.exportedCssUpdated": "CSSスニペットを{{path}}で更新しました",
-	"notice.exportedCssUnchanged": "CSSスニペットはすでに最新です。",
-	"notice.exportCssEmpty": "エクスポートするカスタムcalloutがありません。",
-	"notice.exportCssFailed": "CSSスニペットを保存できませんでした。詳細は開発者コンソールを確認してください。",
-	"notice.exportCssEnabled":
-		"このスニペットはこのvaultで有効です。Callout Studioはすでにこれらのcalloutをスタイル設定しており、スニペットにはエクスポート時の状態が保存されています。",
 	"notice.noteCopyNoCallouts": "このノートには、他のアプリで表示できるcalloutがありません。",
 	"notice.noteCopyNeedsCss":
 		"他のアプリにはcalloutのCSSも必要です。「設定 → Callout Studio → {{export}} → {{format}}」から保存できます。",
@@ -1058,26 +1050,18 @@ export const ja: Record<string, string> = {
 	"notice.webFilesUnchanged": "サイトのファイルはすでに最新です。",
 	"notice.webFilesFailed": "サイトのファイルを保存できませんでした。詳細は開発者コンソールをご確認ください。",
 	"notice.webCopied": "コピーしました。",
-	"confirm.titleOverwriteSnippet": "CSSスニペットを上書き",
-	"confirm.subtitleOverwriteSnippet": "Callout Studio が書き込んだあとに編集されています",
 	"confirm.titleOverwriteWebFiles": "編集されたファイルを置き換える",
 	"confirm.subtitleOverwriteWebFiles": "Callout Studioが書き込んだ後に変更されています",
 	"confirm.overwriteWebFiles": "もう一度書き込むと、次のファイルで変更された内容が置き換えられます: {{files}}",
-	"confirm.overwriteSnippet":
-		"snippetsフォルダのCSSスニペットは、Callout Studioが書き込んだ後に変更されています。再度エクスポートするとファイル全体が置き換えられます。",
-	"confirm.overwriteSnippetOk": "上書き",
+	"confirm.overwriteFilesOk": "上書き",
 	"settings.recommended": "推奨",
 	"export.chooseFormat": "エクスポート形式",
 	"export.formatJson": "Callout Studioバックアップ",
 	"export.formatJsonDesc":
 		".jsonファイルは、Callout Studioのデータを完全に復元したり、プラグインがインストールされた新しいvaultへ移行したりするためにサポートされている唯一の方法です。",
-	"export.formatCss": "単独で使用できるCSSスナップショット",
-	"export.formatCssDesc":
-		"Callout Studioが動作していないWebサイトやvault向けです。ブロックcalloutのみが対象で、変更後は再度エクスポートする必要があります。",
-	"export.formatCssAction": "エクスポート",
 	"export.formatOtherApps": "他のアプリ用のCSS",
 	"export.formatOtherAppsDesc":
-		"VS CodeなどのCSSを使えるMarkdownアプリ向けです。ノートのメニューの「{{command}}」で保存したノートのcalloutを表示します。変更後は再度エクスポートしてください。",
+		"VS CodeなどのCSSを使えるMarkdownアプリ向けです。このファイルをアプリの設定で追加してください。そこで表示したいノートごとに、ノートのメニューで「{{command}}」を選び、そのコピーを開いてください。calloutを変更したら、再度エクスポートしてください。",
 	"web.title": "Webに公開",
 	"web.command": "Webに公開",
 	"web.desc": "Obsidian Publish、Quartz、Digital Gardenで、設定したとおりにcalloutを表示します。",

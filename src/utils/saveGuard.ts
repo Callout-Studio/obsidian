@@ -6,8 +6,7 @@
  * removed nothing, a theme sweep that changed nothing, a settings section folded
  * and unfolded. On a synced vault each rewrite is a file event for the sync
  * client, and a file event on `data.json` is how issue #41's conflict copies
- * started — the same argument `cssSnippetExport` already makes for the CSS
- * snippet and `StartupStyleCache` makes for the startup snapshot.
+ * started — the same argument `StartupStyleCache` makes for the startup snapshot.
  *
  * The shared discipline — a baseline that moves only after a write lands, and
  * that an external write re-seeds rather than clears — lives in

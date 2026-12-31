@@ -4,7 +4,7 @@
  *
  * Four promises meet here, and each has its own way of being broken quietly:
  *
- * - **It writes like the CSS snippet does, to several files.** Only when the
+ * - **It writes its files with care, several of them.** Only when the
  *   bytes would change; a file the user edited costs one confirmation rather
  *   than their edit, and declining writes nothing; nothing throws. Asserted on
  *   the fake adapter's write log, not only on the returned status.

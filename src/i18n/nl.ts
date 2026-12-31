@@ -101,8 +101,7 @@ export const nl: Record<string, string> = {
 	"settings.exportTitle": "Callouts exporteren",
 	"settings.importDesc":
 		"Importeer je Callout Studio-gegevens uit een andere vault of neem callouts over uit een andere plug-in.",
-	"settings.exportDesc":
-		"Sla je callouts op als een Callout Studio-back-up of als een CSS-fragment dat je elders kunt gebruiken.",
+	"settings.exportDesc": "Sla je callouts op als een Callout Studio-back-up of als CSS voor andere apps.",
 	"settings.importConflictNotice":
 		"{{count}} callout-type(s) geïmporteerd; {{overwritten}} bestaande vermelding(en) overschreven.",
 
@@ -1049,14 +1048,6 @@ export const nl: Record<string, string> = {
 	"locale.diskWriteFailed":
 		"Callout Studio kon de vertaling niet op schijf opslaan. De vertaling moet de volgende keer opnieuw worden gedownload.",
 	"settings.websiteBox": "Website",
-	"notice.exportedCssCreated": "CSS-fragment opgeslagen in {{path}}",
-	"notice.exportedCssUpdated": "CSS-fragment bijgewerkt in {{path}}",
-	"notice.exportedCssUnchanged": "Het CSS-fragment is al bijgewerkt.",
-	"notice.exportCssEmpty": "Er zijn geen aangepaste callouts om te exporteren.",
-	"notice.exportCssFailed":
-		"Het CSS-fragment kon niet worden opgeslagen. Bekijk de ontwikkelaarsconsole voor details.",
-	"notice.exportCssEnabled":
-		"Dit fragment is ingeschakeld in deze vault. Callout Studio stijlt deze callouts al en het fragment behoudt de stijl van het exportmoment.",
 	"notice.noteCopyNoCallouts": "Deze notitie bevat geen callouts om in een andere app te tonen.",
 	"notice.noteCopyNeedsCss":
 		"De andere app heeft ook de CSS van je callouts nodig: Instellingen → Callout Studio → {{export}} → {{format}}.",
@@ -1070,26 +1061,18 @@ export const nl: Record<string, string> = {
 	"notice.webFilesFailed":
 		"De websitebestanden konden niet worden opgeslagen. Controleer de ontwikkelaarsconsole voor details.",
 	"notice.webCopied": "Gekopieerd.",
-	"confirm.titleOverwriteSnippet": "CSS-fragment overschrijven",
-	"confirm.subtitleOverwriteSnippet": "Bewerkt sinds Callout Studio het schreef",
 	"confirm.titleOverwriteWebFiles": "Bewerkte bestanden vervangen",
 	"confirm.subtitleOverwriteWebFiles": "Gewijzigd sinds Callout Studio ze schreef",
 	"confirm.overwriteWebFiles": "Opnieuw schrijven vervangt wat is gewijzigd in: {{files}}",
-	"confirm.overwriteSnippet":
-		"Het CSS-fragment in je snippets-map is gewijzigd sinds Callout Studio het schreef. Opnieuw exporteren vervangt het hele bestand.",
-	"confirm.overwriteSnippetOk": "Overschrijven",
+	"confirm.overwriteFilesOk": "Overschrijven",
 	"settings.recommended": "Aanbevolen",
 	"export.chooseFormat": "Exporteren als",
 	"export.formatJson": "Callout Studio-back-up",
 	"export.formatJsonDesc":
 		"Een .json-bestand is de enige ondersteunde manier om alle Callout Studio-gegevens volledig te herstellen of over te zetten naar een nieuwe vault waarin de plugin is geïnstalleerd.",
-	"export.formatCss": "Zelfstandige CSS-momentopname",
-	"export.formatCssDesc":
-		"Voor websites of vaults waar Callout Studio niet draait. Bevat alleen blokcallouts en moet na wijzigingen opnieuw worden geëxporteerd.",
-	"export.formatCssAction": "Exporteren",
 	"export.formatOtherApps": "CSS voor andere apps",
 	"export.formatOtherAppsDesc":
-		'Voor Markdown-apps die CSS accepteren, zoals VS Code. Toont de callouts van notities die je met "{{command}}" in het menu van de notitie opslaat; exporteer opnieuw na wijzigingen.',
+		'Voor Markdown-apps die CSS accepteren, zoals VS Code. Voeg dit bestand toe in de instellingen van de app. Kies voor elke notitie die je daar wilt zien, "{{command}}" in het menu van de notitie en open die kopie. Exporteer opnieuw nadat je een callout hebt gewijzigd.',
 	"web.title": "Publiceren op het web",
 	"web.command": "Publiceren op het web",
 	"web.desc": "Toon uw callouts zoals u ze hebt ingesteld op Obsidian Publish, Quartz of Digital Garden.",

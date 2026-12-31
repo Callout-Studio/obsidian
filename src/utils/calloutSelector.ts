@@ -53,6 +53,10 @@ export const cssAttrValue = (raw: string): string =>
  * The `.callout[data-callout=…]` selector base for one callout ID, with an
  * optional theme prefix. THE single place this plugin writes that selector.
  *
+ * `weight` is the number of `.callout` classes, so the rule lands at
+ * `(0, weight + 1, 0)` — one for each class plus the attribute. See
+ * `manager/theme/studioWeight.ts` for how much weight beats a theme.
+ *
  * Obsidian dasherizes the ID it writes into that attribute (see
  * obsidianCalloutAttrId), so `> [!multi word callout]` renders as
  * `data-callout="multi-word-callout"` and a space-form selector matches
@@ -65,22 +69,12 @@ export const cssAttrValue = (raw: string): string =>
  * (see renderShared.buildCalloutTokenDom) — those go through
  * {@link tokenAttrSel}, which escapes the same way.
  */
-export const calloutSel = (id: string, themePrefix = ""): string => calloutSelAt(id, 1, themePrefix);
-
-/**
- * {@link calloutSel} at a chosen specificity, by repeating `.callout`.
- *
- * `weight` is the number of `.callout` classes, so the rule lands at
- * `(0, weight + 1, 0)` — one for each class plus the attribute. Weight 1 is
- * the normal selector, which is why `calloutSel` is just an alias. See
- * `manager/theme/studioWeight.ts` for how much weight beats a theme.
- */
 export const calloutSelAt = (id: string, weight: number, themePrefix = ""): string =>
 	`${themePrefix}${".callout".repeat(Math.max(1, weight))}` +
 	`[data-callout="${cssAttrValue(obsidianCalloutAttrId(id))}"]`;
 
 /**
- * {@link calloutSel} at the LOWEST specificity that still matches only a real
+ * {@link calloutSelAt} at the LOWEST specificity that still matches only a real
  * callout: `(0,1,0)`, the attribute alone, with the class laundered through
  * `:where()` so it contributes nothing.
  *

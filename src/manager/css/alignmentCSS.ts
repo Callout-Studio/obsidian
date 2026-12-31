@@ -72,8 +72,8 @@ export function blockAlignmentCSS(
 	return {
 		iconRules: [
 			// Registered inherited lengths resolve em values on the callout root,
-			// before a separately scaled .callout-content receives them. Emit these
-			// with the rules so standalone snippet exports have the registrations too.
+			// before a separately scaled .callout-content receives them. Emitted
+			// with the rules that read them.
 			...["--cs-align-icon-inline-size", "--cs-align-icon-gap", "--cs-align-title-gap"].map(
 				(name) =>
 					`@property ${name} {\n` +

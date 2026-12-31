@@ -39,7 +39,7 @@
  * ## Two colours in one callout
  *
  * The CSS that paints these colours reads the attribute directly — it has to,
- * so the feature also works in an exported snippet where none of our code
+ * so the feature also works in a website's stylesheet, where none of our code
  * runs — and CSS cannot tell which of two words came first. So precedence is
  * a fixed order instead of "last written": {@link metadataColorEntries}
  * returns the entries weakest first, the stylesheet emits them in that order

@@ -49,9 +49,8 @@ import { RESERVED_DEMO_IDS } from "../../constants";
 import type { CalloutDefinition } from "../../types";
 import { obsidianCalloutAttrId } from "../../utils/calloutId";
 import type { CalloutRegistry } from "../CalloutRegistry";
-import { SNIPPET_BASENAME } from "../cssSnippetExport";
 import { LEGACY_SNIPPET_NAME } from "../legacyStartupSnippet";
-import { enabledSnippetStyles } from "../theme/customCssApi";
+import { enabledSnippetStyles, EXPORTED_SNIPPET_NAME } from "../theme/customCssApi";
 import { borrowedRulesCss, collectCalloutAimedRules, type CalloutAimedRule } from "./borrowedCalloutRules";
 import { PreviewLayer } from "./PreviewLayer";
 
@@ -234,8 +233,8 @@ export class PreviewRepaint {
 	 * is previewed under (see `borrowedCalloutRules.ts`). They lead the layer,
 	 * as those sheets come before this plugin's in the page.
 	 *
-	 * Never from this plugin's own sheets, nor from its exported snippet (or
-	 * the legacy one): those carry the saved callout, which the draft
+	 * Never from this plugin's own sheets, nor from a snippet it saved in an
+	 * older release: those carry the saved callout, which the draft
 	 * replaces, so a field the draft took away would come back from them.
 	 */
 	private borrowedRules(def: CalloutDefinition): string {
@@ -246,7 +245,7 @@ export class PreviewRepaint {
 			// This plugin's own sheets are adopted, so `styleSheets` never lists them.
 			const skip = new Set<unknown>();
 			for (const { name, el } of enabledSnippetStyles(this.host.app)) {
-				if (name === SNIPPET_BASENAME || name === LEGACY_SNIPPET_NAME) skip.add(el);
+				if (name === EXPORTED_SNIPPET_NAME || name === LEGACY_SNIPPET_NAME) skip.add(el);
 			}
 			const sheets = Array.from(doc.styleSheets ?? []).filter(
 				(sheet) => !sheet.disabled && !skip.has(sheet.ownerNode),

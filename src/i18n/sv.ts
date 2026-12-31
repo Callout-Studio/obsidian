@@ -168,7 +168,7 @@ export const sv: Record<string, string> = {
 	"settings.importDesc":
 		"Importera dina Callout Studio-data från ett annat vault eller hämta dina callouts från ett annat tillägg.",
 	"settings.exportDesc":
-		"Spara dina callouts som en säkerhetskopia för Callout Studio eller som ett CSS-kodavsnitt som du kan använda någon annanstans.",
+		"Spara dina callouts som en säkerhetskopia för Callout Studio eller som CSS för andra appar.",
 	"settings.importConflictNotice":
 		"{{count}} callout-typ(er) importerade; {{overwritten}} befintlig(a) post(er) skrevs över.",
 
@@ -1097,13 +1097,6 @@ export const sv: Record<string, string> = {
 	"locale.diskWriteFailed":
 		"Callout Studio kunde inte spara översättningen på disken, så den måste laddas ner igen nästa gång.",
 	"settings.websiteBox": "Webbplats",
-	"notice.exportedCssCreated": "CSS-utdrag sparat i {{path}}",
-	"notice.exportedCssUpdated": "CSS-utdrag uppdaterat i {{path}}",
-	"notice.exportedCssUnchanged": "CSS-utdraget är redan uppdaterat.",
-	"notice.exportCssEmpty": "Det finns inga anpassade callouts att exportera.",
-	"notice.exportCssFailed": "CSS-utdraget kunde inte sparas. Kontrollera utvecklarkonsolen för mer information.",
-	"notice.exportCssEnabled":
-		"Det här utdraget är aktiverat i den här vaulten. Callout Studio formger redan dessa callouts och utdraget behåller stilen från exporten.",
 	"notice.noteCopyNoCallouts": "Den här anteckningen har inga callouts att visa i en annan app.",
 	"notice.noteCopyNeedsCss":
 		"Den andra appen behöver också CSS för dina callouts: Inställningar → Callout Studio → {{export}} → {{format}}.",
@@ -1116,26 +1109,18 @@ export const sv: Record<string, string> = {
 	"notice.webFilesUnchanged": "Webbplatsens filer är redan uppdaterade.",
 	"notice.webFilesFailed": "Det gick inte att spara webbplatsens filer. Se utvecklarkonsolen för detaljer.",
 	"notice.webCopied": "Kopierat.",
-	"confirm.titleOverwriteSnippet": "Skriv över CSS-utdrag",
-	"confirm.subtitleOverwriteSnippet": "Redigerad sedan Callout Studio skrev den",
 	"confirm.titleOverwriteWebFiles": "Ersätt redigerade filer",
 	"confirm.subtitleOverwriteWebFiles": "Ändrade sedan Callout Studio skrev dem",
 	"confirm.overwriteWebFiles": "Att skriva igen ersätter det som ändrats i: {{files}}",
-	"confirm.overwriteSnippet":
-		"CSS-utdraget i snippets-mappen har ändrats sedan Callout Studio skrev det. En ny export ersätter hela filen.",
-	"confirm.overwriteSnippetOk": "Skriv över",
+	"confirm.overwriteFilesOk": "Skriv över",
 	"settings.recommended": "Rekommenderas",
 	"export.chooseFormat": "Exportera som",
 	"export.formatJson": "Callout Studio-säkerhetskopia",
 	"export.formatJsonDesc":
 		"En .json-fil är det enda sättet som stöds för att helt återställa eller överföra Callout Studio-data till en ny vault där pluginet är installerat.",
-	"export.formatCss": "Fristående CSS-ögonblicksbild",
-	"export.formatCssDesc":
-		"För webbplatser eller vaults där Callout Studio inte körs. Omfattar endast block-callouts och måste exporteras igen efter ändringar.",
-	"export.formatCssAction": "Exportera",
 	"export.formatOtherApps": "CSS för andra appar",
 	"export.formatOtherAppsDesc":
-		'För Markdown-appar som tar emot CSS, till exempel VS Code. Visar callouts i de anteckningar som du sparar med "{{command}}" i anteckningens meny; exportera igen efter ändringar.',
+		'För Markdown-appar som tar emot CSS, till exempel VS Code. Lägg till den här filen i appens inställningar. För varje anteckning som du vill se där väljer du "{{command}}" i anteckningens meny och öppnar den kopian. Exportera igen när du har ändrat en callout.',
 	"web.title": "Publicera på webben",
 	"web.command": "Publicera på webben",
 	"web.desc": "Visa dina callouts som du har ställt in dem på Obsidian Publish, Quartz eller Digital Garden.",

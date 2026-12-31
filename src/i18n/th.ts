@@ -161,8 +161,7 @@ export const th: Record<string, string> = {
 	"settings.importTitle": "นำเข้า callout",
 	"settings.exportTitle": "ส่งออก callout",
 	"settings.importDesc": "นำเข้าข้อมูล Callout Studio จาก vault อื่น หรือย้าย callout ของคุณมาจากปลั๊กอินอื่น",
-	"settings.exportDesc":
-		"บันทึก callout ของคุณเป็นข้อมูลสำรองของ Callout Studio หรือเป็นส่วนย่อย CSS สำหรับใช้งานที่อื่น",
+	"settings.exportDesc": "บันทึก callout ของคุณเป็นข้อมูลสำรองของ Callout Studio หรือเป็น CSS สำหรับแอปอื่น",
 	"settings.importConflictNotice": "นำเข้า {{count}} ประเภท callout แล้ว; เขียนทับ {{overwritten}} รายการที่มีอยู่",
 
 	"settings.addNewCallout": "เพิ่ม callout",
@@ -1072,13 +1071,6 @@ export const th: Record<string, string> = {
 	"locale.retry": "ลองอีกครั้ง",
 	"locale.diskWriteFailed": "Callout Studio ไม่สามารถบันทึกคำแปลลงดิสก์ได้ จึงต้องดาวน์โหลดใหม่ในครั้งถัดไป",
 	"settings.websiteBox": "เว็บไซต์",
-	"notice.exportedCssCreated": "บันทึก CSS snippet ไว้ที่ {{path}} แล้ว",
-	"notice.exportedCssUpdated": "อัปเดต CSS snippet ที่ {{path}} แล้ว",
-	"notice.exportedCssUnchanged": "CSS snippet เป็นข้อมูลล่าสุดอยู่แล้ว",
-	"notice.exportCssEmpty": "ไม่มี callout แบบกำหนดเองให้ส่งออก",
-	"notice.exportCssFailed": "ไม่สามารถบันทึก CSS snippet ได้ ดูรายละเอียดในคอนโซลนักพัฒนา",
-	"notice.exportCssEnabled":
-		"เปิดใช้ snippet นี้ใน vault นี้อยู่ Callout Studio จัดรูปแบบ callout เหล่านี้อยู่แล้ว และ snippet จะคงรูปแบบ ณ เวลาที่ส่งออก",
 	"notice.noteCopyNoCallouts": "โน้ตนี้ไม่มี callout ที่จะแสดงในแอปอื่น",
 	"notice.noteCopyNeedsCss":
 		"แอปอื่นต้องใช้ CSS ของ callout ของคุณด้วย: การตั้งค่า → Callout Studio → {{export}} → {{format}}",
@@ -1089,26 +1081,18 @@ export const th: Record<string, string> = {
 	"notice.webFilesUnchanged": "ไฟล์เว็บไซต์เป็นเวอร์ชันล่าสุดอยู่แล้ว",
 	"notice.webFilesFailed": "ไม่สามารถบันทึกไฟล์เว็บไซต์ได้ ดูรายละเอียดในคอนโซลนักพัฒนา",
 	"notice.webCopied": "คัดลอกแล้ว",
-	"confirm.titleOverwriteSnippet": "เขียนทับ CSS snippet",
-	"confirm.subtitleOverwriteSnippet": "ถูกแก้ไขหลังจาก Callout Studio เขียนไว้",
 	"confirm.titleOverwriteWebFiles": "แทนที่ไฟล์ที่แก้ไข",
 	"confirm.subtitleOverwriteWebFiles": "มีการเปลี่ยนแปลงตั้งแต่ Callout Studio เขียนไฟล์",
 	"confirm.overwriteWebFiles": "การเขียนอีกครั้งจะแทนที่สิ่งที่เปลี่ยนใน: {{files}}",
-	"confirm.overwriteSnippet":
-		"CSS snippet ในโฟลเดอร์ snippets เปลี่ยนไปตั้งแต่ Callout Studio เขียนไว้ การส่งออกอีกครั้งจะแทนที่ทั้งไฟล์",
-	"confirm.overwriteSnippetOk": "เขียนทับ",
+	"confirm.overwriteFilesOk": "เขียนทับ",
 	"settings.recommended": "แนะนำ",
 	"export.chooseFormat": "ส่งออกเป็น",
 	"export.formatJson": "ข้อมูลสำรอง Callout Studio",
 	"export.formatJsonDesc":
 		"ไฟล์ .json เป็นวิธีเดียวที่รองรับสำหรับการกู้คืนข้อมูล Callout Studio อย่างครบถ้วนหรือถ่ายโอนไปยัง vault ใหม่ที่ติดตั้งปลั๊กอินไว้",
-	"export.formatCss": "สแนปช็อต CSS แบบสแตนด์อโลน",
-	"export.formatCssDesc":
-		"สำหรับเว็บไซต์หรือ vault ที่ไม่ได้เรียกใช้ Callout Studio ครอบคลุมเฉพาะ block callout และต้องส่งออกใหม่หลังการเปลี่ยนแปลง",
-	"export.formatCssAction": "ส่งออก",
 	"export.formatOtherApps": "CSS สำหรับแอปอื่น",
 	"export.formatOtherAppsDesc":
-		'สำหรับแอป Markdown ที่รับ CSS ได้ เช่น VS Code แสดง callout ของโน้ตที่คุณบันทึกด้วย "{{command}}" ในเมนูของโน้ต และต้องส่งออกใหม่หลังการเปลี่ยนแปลง',
+		'สำหรับแอป Markdown ที่รับ CSS ได้ เช่น VS Code เพิ่มไฟล์นี้ในการตั้งค่าของแอป สำหรับแต่ละโน้ตที่ต้องการดูในแอปนั้น ให้เลือก "{{command}}" ในเมนูของโน้ต แล้วเปิดสำเนานั้น ส่งออกใหม่หลังจากแก้ไข callout',
 	"web.title": "เผยแพร่บนเว็บ",
 	"web.command": "เผยแพร่บนเว็บ",
 	"web.desc": "แสดง callout ของคุณตามที่คุณตั้งค่าไว้บน Obsidian Publish, Quartz หรือ Digital Garden",

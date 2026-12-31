@@ -99,8 +99,7 @@ export const ms: Record<string, string> = {
 	"settings.exportTitle": "Eksport callout",
 	"settings.importDesc":
 		"Import data Callout Studio anda dari vault lain, atau bawa masuk callout daripada pemalam lain.",
-	"settings.exportDesc":
-		"Simpan callout anda sebagai sandaran Callout Studio atau cebisan CSS yang boleh digunakan di tempat lain.",
+	"settings.exportDesc": "Simpan callout anda sebagai sandaran Callout Studio atau sebagai CSS untuk aplikasi lain.",
 	"settings.importConflictNotice": "{{count}} jenis callout diimport; {{overwritten}} entri sedia ada ditimpa.",
 	"settings.addNewCallout": "tambah callout",
 	"settings.noCalloutsNow": "Tiada callout tersuai buat masa ini.",
@@ -1017,13 +1016,6 @@ export const ms: Record<string, string> = {
 	"locale.diskWriteFailed":
 		"Callout Studio tidak dapat menyimpan terjemahan ke cakera, jadi ia perlu dimuat turun semula lain kali.",
 	"settings.websiteBox": "Laman web",
-	"notice.exportedCssCreated": "Coretan CSS disimpan di {{path}}",
-	"notice.exportedCssUpdated": "Coretan CSS dikemas kini di {{path}}",
-	"notice.exportedCssUnchanged": "Coretan CSS sudah terkini.",
-	"notice.exportCssEmpty": "Tiada callout tersuai untuk dieksport.",
-	"notice.exportCssFailed": "Coretan CSS tidak dapat disimpan. Semak konsol pembangun untuk mendapatkan butiran.",
-	"notice.exportCssEnabled":
-		"Coretan ini dihidupkan dalam vault ini. Callout Studio sudah menggayakan callout ini, dan coretan mengekalkan gaya semasa dieksport.",
 	"notice.noteCopyNoCallouts": "Nota ini tiada callout untuk dipaparkan dalam aplikasi lain.",
 	"notice.noteCopyNeedsCss":
 		"Aplikasi lain itu juga memerlukan CSS callout anda: Tetapan → Callout Studio → {{export}} → {{format}}.",
@@ -1035,26 +1027,18 @@ export const ms: Record<string, string> = {
 	"notice.webFilesUnchanged": "Fail laman web sudah terkini.",
 	"notice.webFilesFailed": "Fail laman web tidak dapat disimpan. Semak konsol pembangun untuk butiran.",
 	"notice.webCopied": "Disalin.",
-	"confirm.titleOverwriteSnippet": "Tulis ganti coretan CSS",
-	"confirm.subtitleOverwriteSnippet": "Disunting sejak Callout Studio menulisnya",
 	"confirm.titleOverwriteWebFiles": "Gantikan fail yang telah disunting",
 	"confirm.subtitleOverwriteWebFiles": "Berubah sejak Callout Studio menulisnya",
 	"confirm.overwriteWebFiles": "Menulis semula akan menggantikan yang telah diubah dalam: {{files}}",
-	"confirm.overwriteSnippet":
-		"Coretan CSS dalam folder snippets telah berubah sejak Callout Studio menulisnya. Mengeksport semula akan menggantikan keseluruhan fail.",
-	"confirm.overwriteSnippetOk": "Tulis ganti",
+	"confirm.overwriteFilesOk": "Tulis ganti",
 	"settings.recommended": "Disyorkan",
 	"export.chooseFormat": "Eksport sebagai",
 	"export.formatJson": "Sandaran Callout Studio",
 	"export.formatJsonDesc":
 		"Fail .json ialah satu-satunya cara yang disokong untuk memulihkan sepenuhnya atau memindahkan data Callout Studio ke vault baharu dengan pemalam terpasang.",
-	"export.formatCss": "Petikan CSS kendiri",
-	"export.formatCssDesc":
-		"Untuk laman web atau vault yang tidak menjalankan Callout Studio. Hanya meliputi callout blok dan mesti dieksport semula selepas perubahan.",
-	"export.formatCssAction": "Eksport",
 	"export.formatOtherApps": "CSS untuk aplikasi lain",
 	"export.formatOtherAppsDesc":
-		'Untuk aplikasi Markdown yang menerima CSS, seperti VS Code. Memaparkan callout dalam nota yang anda simpan dengan "{{command}}" dalam menu nota; eksport semula selepas perubahan.',
+		'Untuk aplikasi Markdown yang menerima CSS, seperti VS Code. Tambahkan fail ini dalam tetapan aplikasi tersebut. Bagi setiap nota yang anda mahu lihat di sana, pilih "{{command}}" dalam menu nota dan buka salinan itu. Eksport semula selepas anda mengubah callout.',
 	"web.title": "Terbitkan ke web",
 	"web.command": "Terbitkan ke web",
 	"web.desc": "Paparkan callout anda seperti yang anda tetapkan di Obsidian Publish, Quartz atau Digital Garden.",

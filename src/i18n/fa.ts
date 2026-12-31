@@ -101,7 +101,7 @@ export const fa: Record<string, string> = {
 	"settings.importDesc":
 		"داده‌های Callout Studio خود را از خزانه‌ای دیگر وارد کنید یا کال‌اوت‌هایتان را از افزونه‌ای دیگر منتقل کنید.",
 	"settings.exportDesc":
-		"کال‌اوت‌های خود را به‌صورت پشتیبان Callout Studio یا قطعه‌کد CSS برای استفاده در جای دیگر ذخیره کنید.",
+		"کال‌اوت‌های خود را به‌صورت پشتیبان Callout Studio یا فایل CSS برای برنامه‌های دیگر ذخیره کنید.",
 	"settings.importConflictNotice": "{{count}} نوع callout وارد شد؛ {{overwritten}} ورودی موجود بازنویسی شد.",
 
 	"settings.addNewCallout": "افزودن callout",
@@ -1097,13 +1097,6 @@ export const fa: Record<string, string> = {
 	"locale.diskWriteFailed":
 		"Callout Studio نتوانست ترجمه را روی دیسک ذخیره کند؛ بنابراین دفعه بعد باید دوباره دانلود شود.",
 	"settings.websiteBox": "وب‌سایت",
-	"notice.exportedCssCreated": "قطعه CSS در {{path}} ذخیره شد",
-	"notice.exportedCssUpdated": "قطعه CSS در {{path}} به‌روزرسانی شد",
-	"notice.exportedCssUnchanged": "قطعه CSS از قبل به‌روز است.",
-	"notice.exportCssEmpty": "هیچ کال‌اوت سفارشی برای خروجی گرفتن وجود ندارد.",
-	"notice.exportCssFailed": "ذخیره قطعه CSS ممکن نبود. برای جزئیات کنسول توسعه‌دهنده را بررسی کنید.",
-	"notice.exportCssEnabled":
-		"این قطعه در این vault فعال است. Callout Studio از قبل این کال‌اوت‌ها را سبک‌دهی می‌کند و قطعه، سبک زمان خروجی گرفتن را حفظ می‌کند.",
 	"notice.noteCopyNoCallouts": "این یادداشت کال‌اوتی برای نمایش در برنامه‌ای دیگر ندارد.",
 	"notice.noteCopyNeedsCss":
 		"برنامه دیگر به CSS کال‌اوت‌های شما هم نیاز دارد: تنظیمات ← Callout Studio ← {{export}} ← {{format}}.",
@@ -1115,26 +1108,18 @@ export const fa: Record<string, string> = {
 	"notice.webFilesUnchanged": "فایل‌های وب‌سایت از قبل به‌روز هستند.",
 	"notice.webFilesFailed": "فایل‌های وب‌سایت ذخیره نشد. برای جزئیات، کنسول توسعه‌دهنده را ببینید.",
 	"notice.webCopied": "کپی شد.",
-	"confirm.titleOverwriteSnippet": "بازنویسی قطعه CSS",
-	"confirm.subtitleOverwriteSnippet": "از زمانی که Callout Studio آن را نوشته ویرایش شده است",
 	"confirm.titleOverwriteWebFiles": "جایگزینی فایل‌های ویرایش‌شده",
 	"confirm.subtitleOverwriteWebFiles": "از زمانی که Callout Studio آن‌ها را نوشته تغییر کرده‌اند",
 	"confirm.overwriteWebFiles": "نوشتن دوباره، آنچه را در این موارد تغییر کرده جایگزین می‌کند: {{files}}",
-	"confirm.overwriteSnippet":
-		"قطعه CSS در پوشه snippets از زمانی که Callout Studio آن را نوشته تغییر کرده است. خروجی گرفتن دوباره کل فایل را جایگزین می‌کند.",
-	"confirm.overwriteSnippetOk": "بازنویسی",
+	"confirm.overwriteFilesOk": "بازنویسی",
 	"settings.recommended": "توصیه‌شده",
 	"export.chooseFormat": "خروجی به‌صورت",
 	"export.formatJson": "پشتیبان Callout Studio",
 	"export.formatJsonDesc":
 		"فایل ‎.json تنها روش پشتیبانی‌شده برای بازیابی کامل یا انتقال داده‌های Callout Studio به vault جدیدی است که افزونه در آن نصب شده است.",
-	"export.formatCss": "عکس فوری CSS مستقل",
-	"export.formatCssDesc":
-		"برای وب‌سایت‌ها یا vaultهایی که Callout Studio در آن‌ها اجرا نمی‌شود. فقط کال‌اوت‌های بلوکی را پوشش می‌دهد و پس از هر تغییر باید دوباره صادر شود.",
-	"export.formatCssAction": "برون‌بری",
 	"export.formatOtherApps": "فایل CSS برای برنامه‌های دیگر",
 	"export.formatOtherAppsDesc":
-		"برای برنامه‌های Markdown که CSS می‌پذیرند، مانند VS Code. کال‌اوت‌های یادداشت‌هایی را نشان می‌دهد که با «{{command}}» از منوی یادداشت ذخیره می‌کنید؛ پس از هر تغییر باید دوباره صادر شود.",
+		"برای برنامه‌های Markdown که CSS می‌پذیرند، مانند VS Code. این فایل را در تنظیمات برنامه اضافه کنید. برای هر یادداشتی که می‌خواهید آنجا ببینید، «{{command}}» را از منوی یادداشت انتخاب کنید و همان نسخه را باز کنید. پس از تغییر هر کال‌اوت باید فایل دوباره صادر شود.",
 	"web.title": "انتشار در وب",
 	"web.command": "انتشار در وب",
 	"web.desc":

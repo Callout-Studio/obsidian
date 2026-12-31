@@ -166,7 +166,7 @@ export const tr: Record<string, string> = {
 	"settings.importDesc":
 		"Callout Studio verilerinizi başka bir vault'tan içe aktarın veya callout'larınızı başka bir eklentiden getirin.",
 	"settings.exportDesc":
-		"Callout'larınızı Callout Studio yedeği olarak veya başka yerde kullanabileceğiniz bir CSS parçacığı olarak kaydedin.",
+		"Callout'larınızı Callout Studio yedeği olarak veya diğer uygulamalar için CSS olarak kaydedin.",
 	"settings.importConflictNotice":
 		"{{count}} callout türü içe aktarıldı; {{overwritten}} mevcut kayıt üzerine yazıldı.",
 
@@ -1099,13 +1099,6 @@ export const tr: Record<string, string> = {
 	"locale.diskWriteFailed":
 		"Callout Studio çeviriyi diske kaydedemedi; bu nedenle bir dahaki sefere yeniden indirilmesi gerekecek.",
 	"settings.websiteBox": "Web sitesi",
-	"notice.exportedCssCreated": "CSS snippet {{path}} konumuna kaydedildi",
-	"notice.exportedCssUpdated": "CSS snippet {{path}} konumunda güncellendi",
-	"notice.exportedCssUnchanged": "CSS snippet zaten güncel.",
-	"notice.exportCssEmpty": "Dışa aktarılacak özel callout yok.",
-	"notice.exportCssFailed": "CSS snippet kaydedilemedi. Ayrıntılar için geliştirici konsolunu kontrol edin.",
-	"notice.exportCssEnabled":
-		"Bu snippet vault içinde açık. Callout Studio bu callout'ları zaten biçimlendiriyor ve snippet dışa aktarıldığı zamanki stili koruyor.",
 	"notice.noteCopyNoCallouts": "Bu notta başka bir uygulamada gösterilecek callout yok.",
 	"notice.noteCopyNeedsCss":
 		"Diğer uygulama için callout'larınızın CSS'i de gerekir: Ayarlar → Callout Studio → {{export}} → {{format}}.",
@@ -1117,26 +1110,18 @@ export const tr: Record<string, string> = {
 	"notice.webFilesUnchanged": "Web sitesi dosyaları zaten güncel.",
 	"notice.webFilesFailed": "Web sitesi dosyaları kaydedilemedi. Ayrıntılar için geliştirici konsoluna bakın.",
 	"notice.webCopied": "Kopyalandı.",
-	"confirm.titleOverwriteSnippet": "CSS snippet'in üzerine yaz",
-	"confirm.subtitleOverwriteSnippet": "Callout Studio yazdığından beri düzenlendi",
 	"confirm.titleOverwriteWebFiles": "Düzenlenen dosyaları değiştir",
 	"confirm.subtitleOverwriteWebFiles": "Callout Studio yazdığından beri değiştirildi",
 	"confirm.overwriteWebFiles": "Yeniden yazmak şurada değiştirilenleri değiştirir: {{files}}",
-	"confirm.overwriteSnippet":
-		"Snippets klasöründeki CSS snippet, Callout Studio yazdıktan sonra değişti. Yeniden dışa aktarma dosyanın tamamını değiştirir.",
-	"confirm.overwriteSnippetOk": "Üzerine yaz",
+	"confirm.overwriteFilesOk": "Üzerine yaz",
 	"settings.recommended": "Önerilen",
 	"export.chooseFormat": "Şu biçimde dışa aktar",
 	"export.formatJson": "Callout Studio yedeği",
 	"export.formatJsonDesc":
 		".json dosyası, Callout Studio verilerini tamamen geri yüklemenin veya eklentinin kurulu olduğu yeni bir vault'a aktarmanın desteklenen tek yoludur.",
-	"export.formatCss": "Bağımsız CSS anlık görüntüsü",
-	"export.formatCssDesc":
-		"Callout Studio'nun çalışmadığı web siteleri veya vault'lar içindir. Yalnızca blok callout'larını kapsar ve değişikliklerden sonra yeniden dışa aktarılmalıdır.",
-	"export.formatCssAction": "Dışa aktar",
 	"export.formatOtherApps": "Diğer uygulamalar için CSS",
 	"export.formatOtherAppsDesc":
-		'VS Code gibi CSS kabul eden Markdown uygulamaları içindir. Not menüsündeki "{{command}}" ile kaydettiğiniz notların callout\'larını gösterir; değişikliklerden sonra yeniden dışa aktarın.',
+		'VS Code gibi CSS kabul eden Markdown uygulamaları içindir. Bu dosyayı uygulamanın ayarlarından ekleyin. Orada görmek istediğiniz her not için notun menüsünden "{{command}}" komutunu seçin ve o kopyayı açın. Bir callout\'u değiştirdikten sonra yeniden dışa aktarın.',
 	"web.title": "Web'de yayımla",
 	"web.command": "Web'de yayımla",
 	"web.desc": "Callout'larınızı Obsidian Publish, Quartz veya Digital Garden üzerinde ayarladığınız gibi gösterin.",

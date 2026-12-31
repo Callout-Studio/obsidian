@@ -99,8 +99,8 @@ export class StudioWeightCache {
 	 * walk straight into the hazard in this file's header: `resolve()` has
 	 * already advanced the store's signature by the time such a memo looked.
 	 *
-	 * Lazy rather than filled in `beginPass`, because `cssSnippetExport` reads
-	 * the accent declarations outside any inject pass.
+	 * Lazy rather than filled in `beginPass`, because the accent declarations are
+	 * also read outside any inject pass.
 	 */
 	dialect(): AccentDialect {
 		this.accent ??= this.themeCallouts().accentDialect(CORE_ACCENT_SPELLING);
@@ -115,7 +115,7 @@ export class StudioWeightCache {
 	 * hazard: this class asks the store for data and lets {@link beginPass} decide
 	 * freshness, because `resolve()` has already advanced the store's signature by
 	 * the time any memo of its own could look. Lazy rather than filled in
-	 * `beginPass`, because `cssSnippetExport` emits outside any inject pass.
+	 * `beginPass`, because CSS is also generated outside any inject pass.
 	 */
 	surface(): CalloutSurface {
 		this.surfaceClaim ??= this.themeCallouts().calloutSurface();

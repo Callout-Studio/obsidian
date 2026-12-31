@@ -98,8 +98,7 @@ export const ar: Record<string, string> = {
 	"settings.exportTitle": "تصدير callouts",
 	"settings.importDesc":
 		"استوردوا بيانات Callout Studio الخاصة بكم من خزنة أخرى، أو انقلوا الـ callouts الخاصة بكم من إضافة أخرى.",
-	"settings.exportDesc":
-		"احفظ الـ callouts الخاصة بك كنسخة احتياطية من Callout Studio أو كمقتطف CSS يمكن استخدامه في مكان آخر.",
+	"settings.exportDesc": "احفظ الـ callouts الخاصة بك كنسخة احتياطية من Callout Studio أو كملف CSS لتطبيقات أخرى.",
 	"settings.importConflictNotice": "تم استيراد {{count}} نوع callout؛ تم الكتابة فوق {{overwritten}} إدخال موجود.",
 
 	"settings.addNewCallout": "إضافة callout جديد",
@@ -1077,13 +1076,6 @@ export const ar: Record<string, string> = {
 	"locale.diskWriteFailed":
 		"تعذر على Callout Studio حفظ الترجمة على القرص، لذا سيلزم تنزيلها مرة أخرى في المرة القادمة.",
 	"settings.websiteBox": "الموقع الإلكتروني",
-	"notice.exportedCssCreated": "تم حفظ مقطع CSS في {{path}}",
-	"notice.exportedCssUpdated": "تم تحديث مقطع CSS في {{path}}",
-	"notice.exportedCssUnchanged": "مقطع CSS محدث بالفعل.",
-	"notice.exportCssEmpty": "لا توجد أنواع نداء مخصصة لتصديرها.",
-	"notice.exportCssFailed": "تعذر حفظ مقطع CSS. راجع وحدة تحكم المطور للحصول على التفاصيل.",
-	"notice.exportCssEnabled":
-		"هذا المقطع مفعّل في هذه الخزنة. يقوم Callout Studio بتنسيق هذه النداءات بالفعل، والمقطع يحتفظ بالتنسيق الذي كان عليه عند تصديره.",
 	"notice.noteCopyNoCallouts": "لا توجد في هذه الملاحظة callouts لعرضها في تطبيق آخر.",
 	"notice.noteCopyNeedsCss":
 		"يحتاج التطبيق الآخر أيضًا إلى CSS الخاص بالـ callouts لديك: الإعدادات ← Callout Studio ← {{export}} ← {{format}}.",
@@ -1094,26 +1086,18 @@ export const ar: Record<string, string> = {
 	"notice.webFilesUnchanged": "ملفات الموقع محدّثة بالفعل.",
 	"notice.webFilesFailed": "تعذّر حفظ ملفات الموقع. راجع وحدة تحكم المطوّر للتفاصيل.",
 	"notice.webCopied": "تم النسخ.",
-	"confirm.titleOverwriteSnippet": "استبدال مقطع CSS",
-	"confirm.subtitleOverwriteSnippet": "تم تعديله منذ أن كتبه Callout Studio",
 	"confirm.titleOverwriteWebFiles": "استبدال الملفات المعدّلة",
 	"confirm.subtitleOverwriteWebFiles": "تغيّرت منذ أن كتبها Callout Studio",
 	"confirm.overwriteWebFiles": "ستؤدي إعادة الكتابة إلى استبدال ما تغيّر في: {{files}}",
-	"confirm.overwriteSnippet":
-		"تغير مقطع CSS في مجلد المقاطع منذ أن كتبه Callout Studio. سيؤدي التصدير مرة أخرى إلى استبدال الملف بالكامل.",
-	"confirm.overwriteSnippetOk": "استبدال",
+	"confirm.overwriteFilesOk": "استبدال",
 	"settings.recommended": "موصى به",
 	"export.chooseFormat": "تصدير كـ",
 	"export.formatJson": "نسخة Callout Studio الاحتياطية",
 	"export.formatJsonDesc":
 		"ملف ‎.json هو الطريقة الوحيدة المدعومة لاستعادة بيانات Callout Studio بالكامل أو نقلها إلى خزنة جديدة مثبّت فيها المكوّن الإضافي.",
-	"export.formatCss": "لقطة CSS مستقلة بذاتها",
-	"export.formatCssDesc":
-		"مخصص للمواقع أو الخزائن التي لا يعمل فيها Callout Studio. يشمل الـ callouts الكتلية فقط، ويجب تصديره مجددًا بعد التغييرات.",
-	"export.formatCssAction": "تصدير",
 	"export.formatOtherApps": "ملف CSS لتطبيقات أخرى",
 	"export.formatOtherAppsDesc":
-		'لتطبيقات Markdown التي تقبل CSS، مثل VS Code. يعرض الـ callouts في الملاحظات التي تحفظها بالأمر "{{command}}" من قائمة الملاحظة، ويجب تصديره مجددًا بعد التغييرات.',
+		'لتطبيقات Markdown التي تقبل CSS، مثل VS Code. يُضاف هذا الملف في إعدادات التطبيق. ولكل ملاحظة يُراد عرضها هناك، يجب اختيار "{{command}}" من قائمة الملاحظة وفتح تلك النسخة. يجب التصدير مجددًا بعد تغيير أي callout.',
 	"web.title": "النشر على الويب",
 	"web.command": "النشر على الويب",
 	"web.desc": "اعرض callouts الخاصة بك كما أعددتها على Obsidian Publish أو Quartz أو Digital Garden.",

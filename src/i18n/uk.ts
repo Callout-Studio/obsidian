@@ -167,8 +167,7 @@ export const uk: Record<string, string> = {
 	"settings.importTitle": "Імпорт callout",
 	"settings.exportTitle": "Експорт callout",
 	"settings.importDesc": "Імпортуйте дані Callout Studio з іншого сховища або перенесіть callout з іншого плагіна.",
-	"settings.exportDesc":
-		"Збережіть свої callout як резервну копію Callout Studio або як фрагмент CSS для використання в іншому місці.",
+	"settings.exportDesc": "Збережіть свої callout як резервну копію Callout Studio або як CSS для інших застосунків.",
 	"settings.importConflictNotice":
 		"Імпортовано {{count}} тип(ів) callout; {{overwritten}} існуючих записів перезаписано.",
 
@@ -1108,13 +1107,6 @@ export const uk: Record<string, string> = {
 	"locale.diskWriteFailed":
 		"Callout Studio не вдалося зберегти переклад на диск, тому наступного разу його потрібно буде завантажити знову.",
 	"settings.websiteBox": "Сайт",
-	"notice.exportedCssCreated": "Фрагмент CSS збережено в {{path}}",
-	"notice.exportedCssUpdated": "Фрагмент CSS оновлено в {{path}}",
-	"notice.exportedCssUnchanged": "Фрагмент CSS уже актуальний.",
-	"notice.exportCssEmpty": "Немає користувацьких callout для експорту.",
-	"notice.exportCssFailed": "Не вдалося зберегти фрагмент CSS. Докладніше дивіться в консолі розробника.",
-	"notice.exportCssEnabled":
-		"Цей фрагмент увімкнено в цьому vault. Callout Studio уже стилізує ці callout, а фрагмент зберігає стиль на момент експорту.",
 	"notice.noteCopyNoCallouts": "У цій нотатці немає callout, які можна показати в іншому застосунку.",
 	"notice.noteCopyNeedsCss":
 		"Іншому застосунку потрібен ще й CSS ваших callout: «Налаштування → Callout Studio → {{export}} → {{format}}».",
@@ -1126,26 +1118,18 @@ export const uk: Record<string, string> = {
 	"notice.webFilesUnchanged": "Файли сайту вже актуальні.",
 	"notice.webFilesFailed": "Не вдалося зберегти файли сайту. Подробиці дивіться в консолі розробника.",
 	"notice.webCopied": "Скопійовано.",
-	"confirm.titleOverwriteSnippet": "Перезаписати фрагмент CSS",
-	"confirm.subtitleOverwriteSnippet": "Змінено після того, як його записав Callout Studio",
 	"confirm.titleOverwriteWebFiles": "Замінити змінені файли",
 	"confirm.subtitleOverwriteWebFiles": "Змінені після того, як Callout Studio їх записав",
 	"confirm.overwriteWebFiles": "Повторний запис замінить те, що було змінено в: {{files}}",
-	"confirm.overwriteSnippet":
-		"Фрагмент CSS у папці snippets змінився після того, як Callout Studio його записав. Повторний експорт замінить увесь файл.",
-	"confirm.overwriteSnippetOk": "Перезаписати",
+	"confirm.overwriteFilesOk": "Перезаписати",
 	"settings.recommended": "Рекомендовано",
 	"export.chooseFormat": "Експортувати як",
 	"export.formatJson": "Резервна копія Callout Studio",
 	"export.formatJsonDesc":
 		"Файл .json — єдиний підтримуваний спосіб повністю відновити дані Callout Studio або перенести їх до нового vault зі встановленим плагіном.",
-	"export.formatCss": "Автономний знімок CSS",
-	"export.formatCssDesc":
-		"Для вебсайтів або vault, де Callout Studio не працює. Охоплює лише блокові callout і після змін має бути експортований повторно.",
-	"export.formatCssAction": "Експортувати",
 	"export.formatOtherApps": "CSS для інших застосунків",
 	"export.formatOtherAppsDesc":
-		"Для Markdown-застосунків, які приймають CSS, як-от VS Code. Показує callout у нотатках, збережених командою «{{command}}» з меню нотатки; після змін експортуйте знову.",
+		"Для Markdown-застосунків, які приймають CSS, як-от VS Code. Додайте цей файл у налаштуваннях застосунку. Для кожної нотатки, яку хочете там бачити, виберіть «{{command}}» у меню нотатки й відкрийте цю копію. Після зміни callout експортуйте знову.",
 	"web.title": "Опублікувати в вебі",
 	"web.command": "Опублікувати в вебі",
 	"web.desc": "Показуйте свої callout так, як ви їх налаштували, в Obsidian Publish, Quartz або Digital Garden.",

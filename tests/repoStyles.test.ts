@@ -202,7 +202,7 @@ describe("class names in styles.css and src/ agree", () => {
 		"callout-studio-local", // localStorage key for the device-local state
 		"callout-studio-theme-claims-v1", // localStorage key for the claim check's verdicts
 		"callout-studio-do-not-delete", // the legacy vault snippet's filename
-		"callout-studio-custom", // the exported vault snippet's filename
+		"callout-studio-custom", // the snippet an older release exported
 		"callout-studio-web", // the exported website script's filename, and its <style> element id on a published page
 		"callout-studio-quartz", // the exported Quartz plugin's folder (manager/web/targets.ts)
 		"callout-studio-stylesheet", // the garden plugin's virtual template for its stylesheet (web/static/garden.ts)

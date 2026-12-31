@@ -13,7 +13,6 @@
  */
 import assert from "node:assert";
 import { describe, it } from "node:test";
-import { buildSnippetCss } from "../src/manager/cssSnippetExport";
 import type { CalloutDefinition, PluginSettings, UserImageIcon } from "../src/types";
 import { chooseBlockAlignment } from "../src/utils/blockStyleChoice";
 import { splitSelectorList } from "../src/utils/selectorText";
@@ -190,21 +189,6 @@ describe("Align content with title", () => {
 				"0 !important",
 			);
 		}
-	});
-
-	it("includes the typed lengths in standalone CSS exports", () => {
-		const { registry, injector } = harness();
-		registry.settings.globalStyle.alignContentWithTitle = true;
-		registry.add(definition({ id: "exported" }));
-		const out = buildSnippetCss({ registry, cssInjector: injector });
-		assertRegisteredLengths(out);
-		assert.ok(
-			parseRules(out).some(
-				(rule) =>
-					rule.selector.includes('[data-callout="exported"] > .callout-content') &&
-					rule.props.includes("padding-inline-start"),
-			),
-		);
 	});
 });
 

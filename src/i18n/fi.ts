@@ -97,8 +97,7 @@ export const fi: Record<string, string> = {
 	"settings.importTitle": "Tuo calloutit",
 	"settings.exportTitle": "Vie calloutit",
 	"settings.importDesc": "Tuo Callout Studio -tietosi toisesta holvista tai siirrä calloutisi toisesta lisäosasta.",
-	"settings.exportDesc":
-		"Tallenna calloutisi Callout Studion varmuuskopiona tai muualla käytettävänä CSS-koodikatkelmana.",
+	"settings.exportDesc": "Tallenna calloutisi Callout Studion varmuuskopiona tai CSS:nä muita sovelluksia varten.",
 	"settings.importConflictNotice":
 		"{{count}} callout-tyyppiä tuotu; {{overwritten}} olemassa olevaa merkintää ylikirjoitettu.",
 	"settings.addNewCallout": "lisää callout",
@@ -1091,13 +1090,6 @@ export const fi: Record<string, string> = {
 	"locale.diskWriteFailed":
 		"Callout Studio ei voinut tallentaa käännöstä levylle, joten se on ladattava uudelleen seuraavalla kerralla.",
 	"settings.websiteBox": "Verkkosivusto",
-	"notice.exportedCssCreated": "CSS-katkelma tallennettu sijaintiin {{path}}",
-	"notice.exportedCssUpdated": "CSS-katkelma päivitetty sijaintiin {{path}}",
-	"notice.exportedCssUnchanged": "CSS-katkelma on jo ajan tasalla.",
-	"notice.exportCssEmpty": "Vietäviä mukautettuja callouteja ei ole.",
-	"notice.exportCssFailed": "CSS-katkelmaa ei voitu tallentaa. Katso lisätietoja kehittäjäkonsolista.",
-	"notice.exportCssEnabled":
-		"Tämä katkelma on käytössä tässä vaultissa. Callout Studio tyylittelee nämä calloutit jo, ja katkelma säilyttää vientihetken tyylin.",
 	"notice.noteCopyNoCallouts": "Tässä muistiinpanossa ei ole callouteja, joita voisi näyttää toisessa sovelluksessa.",
 	"notice.noteCopyNeedsCss":
 		"Toinen sovellus tarvitsee myös calloutiesi CSS:n: Asetukset → Callout Studio → {{export}} → {{format}}.",
@@ -1109,26 +1101,18 @@ export const fi: Record<string, string> = {
 	"notice.webFilesUnchanged": "Sivuston tiedostot ovat jo ajan tasalla.",
 	"notice.webFilesFailed": "Sivuston tiedostoja ei voitu tallentaa. Katso lisätiedot kehittäjäkonsolista.",
 	"notice.webCopied": "Kopioitu.",
-	"confirm.titleOverwriteSnippet": "Korvaa CSS-katkelma",
-	"confirm.subtitleOverwriteSnippet": "Muokattu sen jälkeen, kun Callout Studio kirjoitti sen",
 	"confirm.titleOverwriteWebFiles": "Korvaa muokatut tiedostot",
 	"confirm.subtitleOverwriteWebFiles": "Muutettu sen jälkeen, kun Callout Studio kirjoitti ne",
 	"confirm.overwriteWebFiles": "Uudelleenkirjoitus korvaa muutetun: {{files}}",
-	"confirm.overwriteSnippet":
-		"Snippets-kansiossa oleva CSS-katkelma on muuttunut sen jälkeen, kun Callout Studio kirjoitti sen. Uusi vienti korvaa koko tiedoston.",
-	"confirm.overwriteSnippetOk": "Korvaa",
+	"confirm.overwriteFilesOk": "Korvaa",
 	"settings.recommended": "Suositeltu",
 	"export.chooseFormat": "Vie muodossa",
 	"export.formatJson": "Callout Studion varmuuskopio",
 	"export.formatJsonDesc":
 		".json-tiedosto on ainoa tuettu tapa palauttaa Callout Studion tiedot kokonaan tai siirtää ne uuteen vaultiin, johon lisäosa on asennettu.",
-	"export.formatCss": "Erillinen CSS-tilannekuva",
-	"export.formatCssDesc":
-		"Verkkosivustoille tai vaulteihin, joissa Callout Studio ei ole käynnissä. Kattaa vain lohkocalloutit, ja se on vietävä uudelleen muutosten jälkeen.",
-	"export.formatCssAction": "Vie",
 	"export.formatOtherApps": "CSS muita sovelluksia varten",
 	"export.formatOtherAppsDesc":
-		'Markdown-sovelluksille, jotka hyväksyvät CSS:n, kuten VS Code. Näyttää calloutit muistiinpanoissa, jotka tallennat muistiinpanon valikon komennolla "{{command}}"; vie uudelleen muutosten jälkeen.',
+		'Markdown-sovelluksille, jotka hyväksyvät CSS:n, kuten VS Code. Lisää tämä tiedosto sovelluksen asetuksissa. Valitse jokaisen siellä näytettävän muistiinpanon valikosta "{{command}}" ja avaa kyseinen kopio. Vie uudelleen, kun olet muuttanut jotakin calloutia.',
 	"web.title": "Julkaise verkossa",
 	"web.command": "Julkaise verkossa",
 	"web.desc":

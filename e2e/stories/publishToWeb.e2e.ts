@@ -93,7 +93,7 @@ story(
 			await answerQuestion(text("confirm.cancel"));
 			assert.equal(await read("publish.css"), edited);
 			await pressButton("web.update");
-			await answerQuestion(text("confirm.overwriteSnippetOk"));
+			await answerQuestion(text("confirm.overwriteFilesOk"));
 			await eventually(async () => (await read("publish.css"))!.includes("#ffffff"), false);
 		});
 

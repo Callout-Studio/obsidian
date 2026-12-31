@@ -1,60 +1,10 @@
-# The CSS exports
+# CSS for other apps
 
-The user can export the look of their callouts as a CSS file. There are two such files, because
-there are two kinds of places to use it:
+The user can export the look of their callouts as a CSS file, for an app that shows Markdown and
+accepts CSS, such as VS Code. In the export window it is **CSS for other apps**, and the file,
+`callout-studio-other-apps.css`, is [handed to the user](40-import-export.md#handing-over-a-file).
 
-| In the export window | For | The file |
-| --- | --- | --- |
-| **Standalone CSS snapshot** | A vault that does not have the plugin | `callout-studio-custom.css`, in the vault's `snippets` folder |
-| **CSS for other apps** | An app that shows Markdown and accepts CSS, such as VS Code | `callout-studio-other-apps.css`, [handed to the user](40-import-export.md#handing-over-a-file) |
-
-In another vault, Obsidian still builds the callout, so the snapshot only has to color it. Another
-app builds nothing, so the second file has to do more.
-
-## The snapshot: what is in it
-
-The rules come from `CSSInjector`, the same code that styles the notes. So the snippet and
-the plugin cannot disagree.
-
-| In the file | Not in the file, and why |
-| --- | --- |
-| The user's callouts, and changed built-in ones | Heading and inline callouts: the plugin builds their HTML, and CSS cannot |
-| **Block callout** settings: border, corners, sizes | The fallback style: it would restyle callouts the user never touched |
-| Colors after the pipe, such as `[!tip\|pink]` | Rules for a theme's own callout background and frame: the other vault has another theme |
-
-There is one more difference: in a PDF, icons that are not Obsidian's own print as a
-pencil. To print them the plugin adds a real drawing to the page, and CSS cannot do that.
-
-## The snapshot: never turned on by the plugin
-
-The snippet is written only when the user presses **Export**, and it stays off. This is on
-purpose:
-
-- In this vault the plugin already styles the callouts. The snippet would be an old copy
-  of the same rules, and some of them could win over the new ones.
-- Versions up to 2.5.0 wrote a snippet and turned it on by themselves. After the plugin
-  was removed, the file stayed and kept styling the vault.
-
-Obsidian remembers snippets by name, even after the file is gone. So a snippet that the
-user turned on once is on again when it is exported again. In that case the plugin says
-so in a notice.
-
-## The snapshot: writing the file safely
-
-The first lines of the file hold a **fingerprint**: a SHA-256 of everything below them.
-With it, the next export knows what it is looking at:
-
-| The file on disk | What happens |
-| --- | --- |
-| Not there | It is created |
-| Ours, and nothing changed | Nothing is written, so nothing syncs |
-| Ours, and the callouts changed | It is replaced |
-| Edited by hand, or not ours | The plugin asks first |
-
-For this to work, the same settings must always give the same bytes. So there is no date
-and no version in the file, and the callouts are sorted by ID. The active theme still
-counts: it decides how strong the selectors are and how a color is written. So after a
-change of theme, an export may replace the file.
+Such an app builds no callout, so the file has to do all of it.
 
 ## Other apps: how a note gets its callouts
 
@@ -134,12 +84,25 @@ One file is for all apps, and it should work in as many as possible. That decide
 
 | File | What it does |
 | --- | --- |
-| `src/manager/cssSnippetExport.ts` | The snapshot: what goes in, and whether to write |
-| `src/manager/cssSnippetFile.ts` | The snapshot: the header and the fingerprint |
-| `src/manager/otherApps/anchor.ts` | Other apps: the address |
-| `src/manager/otherApps/noteCopy.ts` | Other apps: the text of the copy |
-| `src/manager/otherApps/stylesheet.ts` | Other apps: the CSS |
-| `src/manager/otherApps/save.ts` | Other apps: saving both files, and the item in the menu |
-| `src/settings/ExportFormatModal.ts` | The buttons and the notices |
+| `src/manager/otherApps/anchor.ts` | The address |
+| `src/manager/otherApps/noteCopy.ts` | The text of the copy |
+| `src/manager/otherApps/stylesheet.ts` | The CSS |
+| `src/manager/otherApps/save.ts` | Saving both files, and the item in the menu |
+| `src/settings/ExportFormatModal.ts` | The button |
 
-In `CSSInjector`, the functions that take `standalone = true` make the rules of the snapshot.
+## The CSS snippet that was removed
+
+Releases 2.10.0 to 3.3.0 had a second export, a **CSS snippet** for a vault without the plugin,
+or for a site that builds callouts as Obsidian does. It wrote `callout-studio-custom.css` into the
+vault's `snippets` folder, and styled block callouts only.
+
+It was removed after 3.3.0. Publish, Quartz and Digital Garden have their own way
+([Publish to the web](43-publish-to-the-web.md)), and another vault can install the plugin and
+import a backup.
+
+Files that people saved are still in their vaults, and two things still know about them:
+
+- The plugin does not take its words for the user's own (the `|` menu and colors), and a
+  preview borrows none of its rules (`EXPORTED_SNIPPET_NAME` in `manager/theme/customCssApi.ts`).
+  For the weight of selectors it is read like any snippet.
+- Its colors and icons can be [imported as copied styles](41-importing-from-other-plugins.md).

@@ -118,7 +118,7 @@ export const he: Record<string, string> = {
 	"settings.exportTitle": "ייצוא תיבות־הבלטה",
 	"settings.importDesc":
 		"ייבאו את ההגדרות שלכם ב־Callout Studio מכספת אחרת, או העבירו את תיבות־ההבלטה שלכם מתוסף אחר.",
-	"settings.exportDesc": "ייצאו את תיבות־ההבלטה כגיבוי של Callout Studio, או כקטע CSS לשימוש במקומות אחרים.",
+	"settings.exportDesc": "ייצאו את תיבות־ההבלטה כגיבוי של Callout Studio, או כקובץ CSS לאפליקציות אחרות.",
 	"settings.importConflictNotice": "יובאו {{count}} תיבות־הבלטה; {{overwritten}} רשומות קיימות עודכנו.",
 
 	// Settings — Toolbar
@@ -1120,13 +1120,6 @@ export const he: Record<string, string> = {
 	"locale.diskWriteFailed":
 		"Callout Studio לא הצליח לשמור את התרגום בדיסק, ולכן יהיה צורך להוריד אותו שוב בפעם הבאה.",
 	"settings.websiteBox": "אתר",
-	"notice.exportedCssCreated": "קטע ה־CSS נשמר ב־{{path}}",
-	"notice.exportedCssUpdated": "קטע ה־CSS עודכן ב־{{path}}",
-	"notice.exportedCssUnchanged": "קטע ה־CSS כבר מעודכן.",
-	"notice.exportCssEmpty": "אין תיבות־הבלטה מותאמות־אישית לייצוא.",
-	"notice.exportCssFailed": "לא ניתן לשמור את קטע ה־CSS. בדקו את קונסולת המפתחים לפרטים.",
-	"notice.exportCssEnabled":
-		"קטע זה מופעל בכספת הזו. Callout Studio כבר מעצב כאן את תיבות־ההבלטה, והקטע שומר את העיצוב שהיה בעת הייצוא.",
 	"notice.noteCopyNoCallouts": "אין בפתק הזה תיבות־הבלטה להצגה באפליקציה אחרת.",
 	"notice.noteCopyNeedsCss":
 		"האפליקציה האחרת צריכה גם את ה־CSS של תיבות־ההבלטה שלכם: הגדרות ← Callout Studio ← {{export}} ← {{format}}.",
@@ -1137,26 +1130,18 @@ export const he: Record<string, string> = {
 	"notice.webFilesUnchanged": "קובצי האתר כבר מעודכנים.",
 	"notice.webFilesFailed": "לא ניתן היה לשמור את קובצי האתר. פרטים נוספים מופיעים בקונסולת המפתחים.",
 	"notice.webCopied": "הועתק.",
-	"confirm.titleOverwriteSnippet": "שכתוב קטע CSS",
-	"confirm.subtitleOverwriteSnippet": "נערך מאז ש־Callout Studio כתב אותו",
 	"confirm.titleOverwriteWebFiles": "החלפת קבצים שנערכו",
 	"confirm.subtitleOverwriteWebFiles": "השתנו מאז ש־Callout Studio כתב אותם",
 	"confirm.overwriteWebFiles": "כתיבה מחדש תחליף את מה שהשתנה ב: {{files}}",
-	"confirm.overwriteSnippet":
-		"קטע ה־CSS בתיקיית הקטעים השתנה מאז ש־Callout Studio כתב אותו. ייצוא נוסף יחליף את כל הקובץ.",
-	"confirm.overwriteSnippetOk": "שכתוב",
+	"confirm.overwriteFilesOk": "שכתוב",
 	"settings.recommended": "מומלץ",
 	"export.chooseFormat": "ייצוא בתור",
 	"export.formatJson": "גיבוי של Callout Studio",
 	"export.formatJsonDesc":
 		"קובץ ‎.json הוא הדרך היחידה הנתמכת לשחזור מלא של נתוני Callout Studio או להעברתם לכספת חדשה שבה התוסף מותקן.",
-	"export.formatCss": "תמונת מצב עצמאית ב־CSS",
-	"export.formatCssDesc":
-		"מיועדת לאתרים או לכספות שבהם Callout Studio אינו פועל. היא כוללת תיבות־הבלטה מסוג בלוק בלבד, ויש לייצא אותה מחדש לאחר שינויים.",
-	"export.formatCssAction": "ייצוא",
 	"export.formatOtherApps": "קובץ CSS לאפליקציות אחרות",
 	"export.formatOtherAppsDesc":
-		'לאפליקציות Markdown שמקבלות CSS, כמו VS Code. מציג את תיבות־ההבלטה בפתקים ששומרים עם "{{command}}" בתפריט הפתק; יש לייצא מחדש אחרי שינויים.',
+		'לאפליקציות Markdown שמקבלות CSS, כמו VS Code. יש להוסיף את הקובץ הזה בהגדרות האפליקציה. לכל פתק שרוצים לראות שם, יש לבחור בתפריט הפתק את "{{command}}" ולפתוח את העותק שנוצר. אחרי שינוי בתיבת־הבלטה יש לייצא מחדש.',
 	"web.title": "פרסום באינטרנט",
 	"web.command": "פרסום באינטרנט",
 	"web.desc": "הציגו את תיבות־ההבלטה שלכם כפי שהגדרתם אותן ב־Obsidian Publish, ב־Quartz או ב־Digital Garden.",

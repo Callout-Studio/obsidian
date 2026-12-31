@@ -1,12 +1,11 @@
 # Import and export
 
-There are four ways to take callouts out of the plugin, and they do different things.
+There are three ways to take callouts out of the plugin, and they do different things.
 
 | | For | Holds | More |
 | --- | --- | --- | --- |
 | **Backup** | Another vault that has the plugin | Every callout and setting | This page |
-| **CSS snapshot** | A vault without the plugin | The style of block callouts | [The CSS exports](42-css-snippet-export.md) |
-| **CSS for other apps** | Another app that shows Markdown | The look of all three roles | [The CSS exports](42-css-snippet-export.md#other-apps-how-a-note-gets-its-callouts) |
+| **CSS for other apps** | Another app that shows Markdown | The look of all three roles | [CSS for other apps](42-css-snippet-export.md#other-apps-how-a-note-gets-its-callouts) |
 | **Website files** | A published site | All three roles, for one service | [Publish to the web](43-publish-to-the-web.md) |
 
 Only the backup can be imported again, and only it can bring everything back.

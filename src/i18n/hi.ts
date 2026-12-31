@@ -99,8 +99,7 @@ export const hi: Record<string, string> = {
 	"settings.exportTitle": "callout निर्यात करें",
 	"settings.importDesc":
 		"दूसरे vault से अपनी Callout Studio की प्रगति आयात करें, या किसी दूसरे प्लगइन से अपने callout लाएँ।",
-	"settings.exportDesc":
-		"अपने callout को Callout Studio बैकअप के रूप में या अन्य जगह उपयोग करने के लिए CSS स्निपेट के रूप में सहेजें।",
+	"settings.exportDesc": "अपने callout को Callout Studio बैकअप के रूप में या अन्य ऐप्स के लिए CSS के रूप में सहेजें।",
 	"settings.importConflictNotice":
 		"{{count}} callout प्रकार आयात किए गए; {{overwritten}} मौजूदा प्रविष्टियाँ ओवरराइट की गईं।",
 
@@ -1029,13 +1028,6 @@ export const hi: Record<string, string> = {
 	"locale.diskWriteFailed":
 		"Callout Studio अनुवाद को डिस्क पर सहेज नहीं सका, इसलिए अगली बार इसे फिर डाउनलोड करना होगा।",
 	"settings.websiteBox": "वेबसाइट",
-	"notice.exportedCssCreated": "CSS स्निपेट {{path}} में सहेजा गया",
-	"notice.exportedCssUpdated": "CSS स्निपेट {{path}} में अपडेट किया गया",
-	"notice.exportedCssUnchanged": "CSS स्निपेट पहले से अद्यतन है।",
-	"notice.exportCssEmpty": "निर्यात करने के लिए कोई कस्टम callout नहीं है।",
-	"notice.exportCssFailed": "CSS स्निपेट सहेजा नहीं जा सका। विवरण के लिए डेवलपर कंसोल देखें।",
-	"notice.exportCssEnabled":
-		"यह स्निपेट इस vault में चालू है। Callout Studio पहले से इन callout को स्टाइल करता है और स्निपेट निर्यात के समय वाली शैली रखता है।",
 	"notice.noteCopyNoCallouts": "इस नोट में किसी दूसरे ऐप में दिखाने के लिए कोई callout नहीं है।",
 	"notice.noteCopyNeedsCss":
 		"दूसरे ऐप को आपके callout का CSS भी चाहिए: सेटिंग्स → Callout Studio → {{export}} → {{format}}।",
@@ -1047,26 +1039,18 @@ export const hi: Record<string, string> = {
 	"notice.webFilesUnchanged": "वेबसाइट की फ़ाइलें पहले से अप-टू-डेट हैं।",
 	"notice.webFilesFailed": "वेबसाइट की फ़ाइलें सहेजी नहीं जा सकीं। विवरण के लिए डेवलपर कंसोल देखें।",
 	"notice.webCopied": "कॉपी हो गया।",
-	"confirm.titleOverwriteSnippet": "CSS स्निपेट ओवरराइट करें",
-	"confirm.subtitleOverwriteSnippet": "Callout Studio द्वारा लिखे जाने के बाद संपादित किया गया",
 	"confirm.titleOverwriteWebFiles": "संपादित फ़ाइलें बदलें",
 	"confirm.subtitleOverwriteWebFiles": "Callout Studio के लिखने के बाद बदली गई हैं",
 	"confirm.overwriteWebFiles": "दोबारा लिखने पर इनमें जो बदला गया है वह बदल जाएगा: {{files}}",
-	"confirm.overwriteSnippet":
-		"snippets फ़ोल्डर में CSS स्निपेट Callout Studio द्वारा लिखे जाने के बाद बदल गया है। दोबारा निर्यात करने पर पूरी फ़ाइल बदल जाएगी।",
-	"confirm.overwriteSnippetOk": "ओवरराइट करें",
+	"confirm.overwriteFilesOk": "ओवरराइट करें",
 	"settings.recommended": "अनुशंसित",
 	"export.chooseFormat": "इस रूप में निर्यात करें",
 	"export.formatJson": "Callout Studio बैकअप",
 	"export.formatJsonDesc":
 		".json फ़ाइल Callout Studio के डेटा को पूरी तरह पुनर्स्थापित करने या उसे प्लगइन इंस्टॉल वाली नई vault में स्थानांतरित करने का एकमात्र समर्थित तरीका है।",
-	"export.formatCss": "स्वतंत्र CSS स्नैपशॉट",
-	"export.formatCssDesc":
-		"वेबसाइटों या ऐसे vault के लिए जहाँ Callout Studio नहीं चल रहा है। इसमें केवल block callout शामिल होते हैं और बदलावों के बाद इसे फिर से निर्यात करना ज़रूरी है।",
-	"export.formatCssAction": "एक्सपोर्ट करें",
 	"export.formatOtherApps": "अन्य ऐप्स के लिए CSS",
 	"export.formatOtherAppsDesc":
-		'CSS स्वीकार करने वाले Markdown ऐप्स के लिए, जैसे VS Code। उन नोट के callout दिखाता है जिन्हें आप नोट के मेनू में "{{command}}" से सहेजते हैं; बदलावों के बाद इसे फिर से निर्यात करें।',
+		'CSS स्वीकार करने वाले Markdown ऐप्स के लिए, जैसे VS Code। यह फ़ाइल ऐप की सेटिंग्स में जोड़ें। जिस भी नोट को वहाँ देखना हो, उसके मेनू में "{{command}}" चुनें और वह प्रति खोलें। किसी callout में बदलाव के बाद फिर से निर्यात करें।',
 	"web.title": "वेब पर प्रकाशित करें",
 	"web.command": "वेब पर प्रकाशित करें",
 	"web.desc":

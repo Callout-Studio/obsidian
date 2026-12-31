@@ -43,9 +43,12 @@ import {
 	imageOverrideCSS,
 } from "../src/manager/css/iconOverrides";
 import { calloutIconProp } from "../src/manager/css/calloutIconProp";
-import { calloutSel } from "../src/utils/calloutSelector";
+import { calloutSelAt } from "../src/utils/calloutSelector";
 import { CALLOUT_RENDER_ROLES } from "../src/types";
 import type { CalloutDefinition, UserImageIcon } from "../src/types";
+
+/** The selector the injector writes at its ordinary weight. */
+const calloutSel = (id: string): string => calloutSelAt(id, 1);
 
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"/>';
 

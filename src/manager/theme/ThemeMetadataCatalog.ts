@@ -12,15 +12,20 @@
  * snippet edited in place keeps its name, and the words it styles are exactly
  * what may have changed.
  *
- * Callout Studio's own exported snippet (`callout-studio-custom`) is skipped:
- * its words are this plugin's colours written out for other places, not the
- * user's styling, and reading them back would stand the plugin down on its own
- * colours.
+ * A snippet that an older release saved (`callout-studio-custom`) is skipped:
+ * its words are this plugin's colours written out, not the user's styling,
+ * and reading them back would stand the plugin down on its own colours.
  */
 import type { App } from "obsidian";
-import { activeThemeName, enabledSnippetCss, enabledSnippetNames, stylingSignature, themeCss } from "./customCssApi";
+import {
+	activeThemeName,
+	enabledSnippetCss,
+	enabledSnippetNames,
+	EXPORTED_SNIPPET_NAME,
+	stylingSignature,
+	themeCss,
+} from "./customCssApi";
 import { scanMetadataWords, type ThemeMetadataWord } from "./themeMetadataScan";
-import { SNIPPET_BASENAME } from "../cssSnippetExport";
 import { foldMetadataCase } from "../../utils/calloutMetadata";
 
 /** The words one stylesheet reacts to, labelled with where they come from. */
@@ -80,7 +85,7 @@ export class ThemeMetadataCatalog {
 		const names = enabledSnippetNames(this.app);
 		snippetCss.forEach((css, i) => {
 			const label = names[i] ?? "";
-			if (label === SNIPPET_BASENAME) return;
+			if (label === EXPORTED_SNIPPET_NAME) return;
 			const words = scanMetadataWords(css);
 			if (words.length === 0) return;
 			sources.push({ label, origin: "snippet", words });

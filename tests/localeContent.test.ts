@@ -196,6 +196,19 @@ describe("the retired autocomplete toggle copy stays removed", () => {
 		"settings.autocomplete",
 		"settings.enableAutocomplete",
 		"settings.enableAutocompleteDesc",
+		"export.formatCss",
+		"export.formatCssDesc",
+		"export.formatCssAction",
+		"confirm.titleOverwriteSnippet",
+		"confirm.subtitleOverwriteSnippet",
+		"confirm.overwriteSnippet",
+		"confirm.overwriteSnippetOk",
+		"notice.exportedCssCreated",
+		"notice.exportedCssUpdated",
+		"notice.exportedCssUnchanged",
+		"notice.exportCssEmpty",
+		"notice.exportCssFailed",
+		"notice.exportCssEnabled",
 	] as const;
 	const all: [string, LocaleTable][] = [["en", en], ...entries];
 
@@ -209,7 +222,12 @@ describe("the retired autocomplete toggle copy stays removed", () => {
 });
 
 describe("export format guidance is translated everywhere", () => {
-	const keys = ["export.formatJson", "export.formatJsonDesc", "export.formatCss", "export.formatCssDesc"] as const;
+	const keys = [
+		"export.formatJson",
+		"export.formatJsonDesc",
+		"export.formatOtherApps",
+		"export.formatOtherAppsDesc",
+	] as const;
 
 	for (const [fileId, table] of entries) {
 		it(`${fileId}.ts has its own export guidance`, () => {

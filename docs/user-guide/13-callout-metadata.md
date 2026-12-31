@@ -177,7 +177,6 @@ Limits:
 
 - A theme with an unusual design, such as a stripe made from a shadow, may keep some of its own color.
 - Heading and inline callouts of a type your theme draws stay plain text, so the menu offers no colors for them.
-- The exported CSS snippet leaves this part out.
 
 ## Renaming or deleting a palette
 
@@ -196,7 +195,7 @@ Deleting a palette never changes your notes. Callouts that name it go back to th
 
 Metadata colors work in Reading view, Live Preview and PDF exports.
 
-- The [exported CSS snippet](14-import-export-and-sharing.md) includes them for block callouts.
+- The [CSS for other apps](14-import-export-and-sharing.md#show-a-note-in-another-app) includes them.
 - A [website you set up](16-publish-to-the-web.md) shows them in all three formats.
 
 They need iOS 16.5 or later on iPhone and iPad, and an up-to-date Obsidian installer on a computer. On older ones, callouts keep their own colors.

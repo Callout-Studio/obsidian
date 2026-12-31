@@ -44,10 +44,9 @@ function batchOf(entries: readonly CalloutManagerEntry[]): PluginImportBatch {
 			const { registry } = ctx.plugin;
 			const { toApply, issues } = planCalloutManagerImport(entries, registry);
 			// No afterApply, unlike the Admonition and JSON importers, and not an
-			// oversight: every icon this one can produce is `type: "lucide"`,
-			// whose pack is `kind: "builtin"` and drawn by `setIcon`. There is no
-			// artwork to fetch, and IconService.isFullyCached short-circuits
-			// builtin to true anyway, so the call would only add a promise.
+			// oversight: every icon this one can produce is a Lucide name, drawn
+			// by `setIcon`, or an emoji. Neither has artwork to fetch, so the
+			// call would only add a promise.
 			return Promise.resolve({
 				issues,
 				applyCount: toApply.length,

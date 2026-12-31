@@ -66,7 +66,7 @@ const byId = (a: CalloutDefinition, b: CalloutDefinition): number => (a.id < b.i
 
 /**
  * Every callout the vault itself defines: the built-ins and the user's own —
- * untouched built-ins included, unlike the CSS snippet, because `[!note]` has
+ * untouched built-ins included, because `[!note]` has
  * to become a pill whether or not anyone recoloured it. Sorted by codepoint so
  * a file comes out byte-identical whatever language the UI is in.
  *

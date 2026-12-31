@@ -98,7 +98,7 @@ export const el: Record<string, string> = {
 	"settings.importDesc":
 		"Εισαγάγετε τα δεδομένα σας στο Callout Studio από άλλο vault ή μεταφέρετε τα callout σας από άλλο πρόσθετο.",
 	"settings.exportDesc":
-		"Αποθηκεύστε τα callout σας ως αντίγραφο ασφαλείας του Callout Studio ή ως απόσπασμα CSS για χρήση αλλού.",
+		"Αποθηκεύστε τα callout σας ως αντίγραφο ασφαλείας του Callout Studio ή ως CSS για άλλες εφαρμογές.",
 	"settings.importConflictNotice":
 		"Εισήχθησαν {{count}} τύπος/τύποι callout· {{overwritten}} υπάρχουσα/-ες καταχώρηση/-εις αντικαταστάθηκε/-αν.",
 	"settings.addNewCallout": "προσθήκη callout",
@@ -1106,14 +1106,6 @@ export const el: Record<string, string> = {
 	"locale.diskWriteFailed":
 		"Το Callout Studio δεν μπόρεσε να αποθηκεύσει τη μετάφραση στον δίσκο, οπότε θα χρειαστεί νέα λήψη την επόμενη φορά.",
 	"settings.websiteBox": "Ιστότοπος",
-	"notice.exportedCssCreated": "Το απόσπασμα CSS αποθηκεύτηκε στο {{path}}",
-	"notice.exportedCssUpdated": "Το απόσπασμα CSS ενημερώθηκε στο {{path}}",
-	"notice.exportedCssUnchanged": "Το απόσπασμα CSS είναι ήδη ενημερωμένο.",
-	"notice.exportCssEmpty": "Δεν υπάρχουν προσαρμοσμένα callout για εξαγωγή.",
-	"notice.exportCssFailed":
-		"Δεν ήταν δυνατή η αποθήκευση του αποσπάσματος CSS. Ελέγξτε την κονσόλα προγραμματιστή για λεπτομέρειες.",
-	"notice.exportCssEnabled":
-		"Αυτό το απόσπασμα είναι ενεργοποιημένο σε αυτό το vault. Το Callout Studio μορφοποιεί ήδη αυτά τα callout και το απόσπασμα διατηρεί τη μορφή κατά την εξαγωγή.",
 	"notice.noteCopyNoCallouts": "Αυτή η σημείωση δεν έχει callout για εμφάνιση σε άλλη εφαρμογή.",
 	"notice.noteCopyNeedsCss":
 		"Η άλλη εφαρμογή χρειάζεται και το CSS των callout σας: Ρυθμίσεις → Callout Studio → {{export}} → {{format}}.",
@@ -1127,26 +1119,18 @@ export const el: Record<string, string> = {
 	"notice.webFilesFailed":
 		"Δεν ήταν δυνατή η αποθήκευση των αρχείων του ιστότοπου. Δείτε την κονσόλα προγραμματιστή για λεπτομέρειες.",
 	"notice.webCopied": "Αντιγράφηκε.",
-	"confirm.titleOverwriteSnippet": "Αντικατάσταση αποσπάσματος CSS",
-	"confirm.subtitleOverwriteSnippet": "Τροποποιήθηκε μετά την εγγραφή του από το Callout Studio",
 	"confirm.titleOverwriteWebFiles": "Αντικατάσταση επεξεργασμένων αρχείων",
 	"confirm.subtitleOverwriteWebFiles": "Άλλαξαν από τότε που τα έγραψε το Callout Studio",
 	"confirm.overwriteWebFiles": "Η νέα εγγραφή αντικαθιστά ό,τι άλλαξε σε: {{files}}",
-	"confirm.overwriteSnippet":
-		"Το απόσπασμα CSS στον φάκελο snippets άλλαξε από τότε που το έγραψε το Callout Studio. Η νέα εξαγωγή αντικαθιστά ολόκληρο το αρχείο.",
-	"confirm.overwriteSnippetOk": "Αντικατάσταση",
+	"confirm.overwriteFilesOk": "Αντικατάσταση",
 	"settings.recommended": "Προτεινόμενο",
 	"export.chooseFormat": "Εξαγωγή ως",
 	"export.formatJson": "Αντίγραφο ασφαλείας Callout Studio",
 	"export.formatJsonDesc":
 		"Το αρχείο .json είναι ο μόνος υποστηριζόμενος τρόπος για πλήρη επαναφορά ή μεταφορά των δεδομένων του Callout Studio σε νέο vault όπου είναι εγκατεστημένο το πρόσθετο.",
-	"export.formatCss": "Αυτόνομο στιγμιότυπο CSS",
-	"export.formatCssDesc":
-		"Για ιστότοπους ή vault όπου δεν εκτελείται το Callout Studio. Καλύπτει μόνο callout τύπου block και πρέπει να εξαχθεί ξανά μετά από αλλαγές.",
-	"export.formatCssAction": "Εξαγωγή",
 	"export.formatOtherApps": "CSS για άλλες εφαρμογές",
 	"export.formatOtherAppsDesc":
-		"Για εφαρμογές Markdown που δέχονται CSS, όπως το VS Code. Εμφανίζει τα callout των σημειώσεων που αποθηκεύετε με την εντολή «{{command}}» από το μενού της σημείωσης. Κάντε ξανά εξαγωγή μετά από αλλαγές.",
+		"Για εφαρμογές Markdown που δέχονται CSS, όπως το VS Code. Προσθέστε αυτό το αρχείο στις ρυθμίσεις της εφαρμογής. Για κάθε σημείωση που θέλετε να βλέπετε εκεί, επιλέξτε «{{command}}» στο μενού της σημείωσης και ανοίξτε αυτό το αντίγραφο. Κάντε ξανά εξαγωγή αφού αλλάξετε ένα callout.",
 	"web.title": "Δημοσίευση στον ιστό",
 	"web.command": "Δημοσίευση στον ιστό",
 	"web.desc": "Εμφανίστε τα callouts σας όπως τα ρυθμίσατε στο Obsidian Publish, στο Quartz ή στο Digital Garden.",

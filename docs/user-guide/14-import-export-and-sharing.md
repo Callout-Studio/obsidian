@@ -4,7 +4,6 @@ You can:
 
 - Move your callouts over from **Callout Manager** or **Admonition**.
 - Import a **Callout Studio backup**.
-- Export your block callout styles as **plain CSS**.
 - Show a note, with its callouts, in **another Markdown app**.
 
 ## Import from another plugin
@@ -120,39 +119,18 @@ Your current setup is saved to the backups folder first. While saving is paused,
 
 To go back to a version saved automatically, use [Version history](15-syncing-and-backups.md#version-history) instead. See also [Syncing & backups](15-syncing-and-backups.md).
 
-## Export a CSS snippet
-
-Click **Export…** in the settings, then **Export** on **Standalone CSS snapshot**.
-
-![The Export as window: a Callout Studio backup, a CSS snapshot, or CSS for other apps](../../assets/user-guide/export-format.svg)
-
-The file is saved in your vault's CSS snippets folder. Use it in a vault without Callout Studio, or on a website not made with one of [the three services below](#show-callouts-on-a-website).
-
-> [!IMPORTANT]
-> The CSS file is **not a backup**. You can't import it back as a setup. Use the Callout Studio backup for that.
-
-Limits of the snippet:
-
-- It covers **block callouts** only, not Heading or Inline.
-- It is a copy of today's design. Export again after changes.
-- A callout your theme draws entirely is left out.
-
-<details>
-<summary>If the CSS file is all you have</summary>
-
-Open it, copy everything, and use the Callout Manager import with **Copied styles**. It recovers each callout's name, icon and one color.
-
-A callout your theme draws under only some of its IDs is exported with all of them, because the snippet may be used without that theme.
-
-</details>
-
 ## Show a note in another app
 
 Other Markdown apps don't know your callouts. They show `[!example]` as text.
 
+This is for apps other than Obsidian. In another vault, install Callout Studio and [import a backup](#import-a-callout-studio-backup). For a website, see [Show callouts on a website](#show-callouts-on-a-website).
+
 An app that accepts CSS, such as VS Code, Cursor or IntelliJ IDEA, can show them with your colors and icons. It needs two files:
 
 1. **The CSS of your callouts.** Click **Export…** in the settings, then **Export…** on **CSS for other apps**. Add the file in the other app's settings. The same file is for all apps and all your notes.
+
+   ![The Export as window: a Callout Studio backup, or CSS for other apps](../../assets/user-guide/export-format.svg)
+
 2. **A copy of the note.** Right-click the note in the file explorer, or open its **More options** menu (the three dots above it), and choose **Save a copy for other apps**. Then open the copy in the other app.
 
 The text in the copy is exactly your text. A few lines after it tell the app what each callout is. Your note stays as it is.
@@ -231,4 +209,4 @@ Sites made with Obsidian Publish, Quartz or Digital Garden don't run Callout Stu
 
 On a computer or tablet, under **Website** in the settings, click **Set up** beside **Publish to the web**. A panel walks you through it. See [Publish to the web](16-publish-to-the-web.md).
 
-Those files are not a backup either.
+The files that the panel writes are not a backup.

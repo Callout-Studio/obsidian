@@ -37,7 +37,7 @@
  * every callout into an opaque tint *against the Style Settings option the user
  * deliberately chose* — worse than the bug this was written to fix.
  *
- * `(0,1,0)` rather than the `(0,2,0)` of an ordinary `calloutSel` for a reason
+ * `(0,1,0)` rather than the `(0,2,0)` of an ordinary `calloutSelAt` for a reason
  * measured rather than tidy: a single-class guard like Minimal's
  * `.callouts-outlined .callout` or Aura's `.aura-origin-layout .callout` is
  * also `(0,2,0)`, and a tie goes to whoever comes last in the document — which

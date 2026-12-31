@@ -8,7 +8,7 @@ A synced vault can carry it between devices, but only if your sync service inclu
 
 Click **Export…** in the settings and choose the **Callout Studio backup**.
 
-![The Export as window: a Callout Studio backup, a CSS snapshot, or CSS for other apps](../../assets/user-guide/export-format.svg)
+![The Export as window: a Callout Studio backup, or CSS for other apps](../../assets/user-guide/export-format.svg)
 
 It saves your whole setup as one JSON file: callouts, color palettes and settings. Use it with **Import** to restore your setup, or to move it to another vault.
 

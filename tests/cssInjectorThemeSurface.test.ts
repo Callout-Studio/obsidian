@@ -297,19 +297,6 @@ describe("the cancel has to outrank what it cancels", () => {
 	});
 });
 
-describe("a standalone CSS-snippet export carries none of this", () => {
-	it("drops the guarded block, because the guard outlives the theme", () => {
-		// Prism's guard is an opt-out: `body:not(.pt-disable-callout-styling)` is
-		// satisfied in every vault that has never heard of Prism. A snippet
-		// carrying it would blank callout backgrounds under every theme, for good.
-		const themed = themedHarness(PRISM);
-		const def = palette();
-		assert.strictEqual(themed.injector.generateCalloutCSS(def, true).includes(PRISM_GUARD), false);
-		// …while the live pass, on the same injector, still emits it.
-		assert.ok(themed.injector.generateCalloutCSS(def).includes(PRISM_GUARD));
-	});
-});
-
 describe("a theme with no opinion is untouched", () => {
 	it("emits byte-identical text to a vault with no theme at all", () => {
 		// This keeps the mechanism invisible wherever the theme has no

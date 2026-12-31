@@ -21,10 +21,13 @@ import { DEFAULT_CALLOUTS } from "../src/defaultCallouts";
 import { validateImportPayload } from "../src/utils/importValidator";
 import type { CalloutRegistry } from "../src/manager/CalloutRegistry";
 import { emojiOverrideCSS, iconMaskOverrideCSS, imageOverrideCSS } from "../src/manager/css/iconOverrides";
-import { calloutSel } from "../src/utils/calloutSelector";
+import { calloutSelAt } from "../src/utils/calloutSelector";
 import { splitSelectorList } from "../src/utils/selectorText";
 import type { UserImageIcon } from "../src/types";
 import { definition, harness, parseRules, type CssRule } from "./support/cssInjectorHarness";
+
+/** The selector the injector writes at its ordinary weight. */
+const calloutSel = (id: string): string => calloutSelAt(id, 1);
 
 /**
  * `count` distinct IDs: `id1`, `id2`, … No dash, since the field turns a typed

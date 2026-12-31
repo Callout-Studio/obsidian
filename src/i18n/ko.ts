@@ -98,7 +98,7 @@ export const ko: Record<string, string> = {
 	"settings.importTitle": "callout 가져오기",
 	"settings.exportTitle": "callout 내보내기",
 	"settings.importDesc": "다른 볼트에서 Callout Studio 데이터를 가져오거나 다른 플러그인에서 callout을 가져옵니다.",
-	"settings.exportDesc": "callout을 Callout Studio 백업이나 다른 곳에서 사용할 수 있는 CSS 스니펫으로 저장합니다.",
+	"settings.exportDesc": "callout을 Callout Studio 백업이나 다른 앱용 CSS로 저장합니다.",
 	"settings.importConflictNotice":
 		"{{count}}개의 callout 유형을 가져왔습니다. {{overwritten}}개의 기존 항목을 덮어썼습니다.",
 
@@ -1032,13 +1032,6 @@ export const ko: Record<string, string> = {
 	"locale.retry": "다시 시도",
 	"locale.diskWriteFailed": "Callout Studio가 번역을 디스크에 저장하지 못했습니다. 다음에 다시 다운로드해야 합니다.",
 	"settings.websiteBox": "웹사이트",
-	"notice.exportedCssCreated": "CSS 스니펫을 {{path}}에 저장했습니다",
-	"notice.exportedCssUpdated": "CSS 스니펫을 {{path}}에서 업데이트했습니다",
-	"notice.exportedCssUnchanged": "CSS 스니펫이 이미 최신 상태입니다.",
-	"notice.exportCssEmpty": "내보낼 사용자 지정 callout이 없습니다.",
-	"notice.exportCssFailed": "CSS 스니펫을 저장하지 못했습니다. 자세한 내용은 개발자 콘솔을 확인하세요.",
-	"notice.exportCssEnabled":
-		"이 스니펫은 이 vault에서 켜져 있습니다. Callout Studio가 이미 이 callout을 스타일링하며, 스니펫은 내보낼 당시의 스타일을 유지합니다.",
 	"notice.noteCopyNoCallouts": "이 노트에는 다른 앱에서 표시할 callout이 없습니다.",
 	"notice.noteCopyNeedsCss":
 		"다른 앱에는 callout의 CSS도 필요합니다: 설정 → Callout Studio → {{export}} → {{format}}.",
@@ -1050,26 +1043,18 @@ export const ko: Record<string, string> = {
 	"notice.webFilesUnchanged": "웹사이트 파일이 이미 최신 상태입니다.",
 	"notice.webFilesFailed": "웹사이트 파일을 저장하지 못했습니다. 자세한 내용은 개발자 콘솔을 확인하세요.",
 	"notice.webCopied": "복사했습니다.",
-	"confirm.titleOverwriteSnippet": "CSS 스니펫 덮어쓰기",
-	"confirm.subtitleOverwriteSnippet": "Callout Studio가 작성한 뒤 편집되었습니다",
 	"confirm.titleOverwriteWebFiles": "편집된 파일 바꾸기",
 	"confirm.subtitleOverwriteWebFiles": "Callout Studio가 작성한 이후 변경됨",
 	"confirm.overwriteWebFiles": "다시 쓰면 다음 파일에서 변경된 내용이 바뀝니다: {{files}}",
-	"confirm.overwriteSnippet":
-		"Callout Studio가 작성한 후 snippets 폴더의 CSS 스니펫이 변경되었습니다. 다시 내보내면 파일 전체를 교체합니다.",
-	"confirm.overwriteSnippetOk": "덮어쓰기",
+	"confirm.overwriteFilesOk": "덮어쓰기",
 	"settings.recommended": "권장",
 	"export.chooseFormat": "내보내기 형식",
 	"export.formatJson": "Callout Studio 백업",
 	"export.formatJsonDesc":
 		".json 파일은 Callout Studio 데이터를 완전히 복원하거나 플러그인이 설치된 새 vault로 이전할 수 있는 유일하게 지원되는 방법입니다.",
-	"export.formatCss": "독립형 CSS 스냅샷",
-	"export.formatCssDesc":
-		"Callout Studio가 실행되지 않는 웹사이트나 vault에서 사용합니다. 블록 callout만 포함하며 변경 후에는 다시 내보내야 합니다.",
-	"export.formatCssAction": "내보내기",
 	"export.formatOtherApps": "다른 앱용 CSS",
 	"export.formatOtherAppsDesc":
-		'VS Code처럼 CSS를 사용할 수 있는 Markdown 앱에서 사용합니다. 노트 메뉴의 "{{command}}"(으)로 저장한 노트의 callout을 표시하며, 변경 후에는 다시 내보내야 합니다.',
+		'VS Code처럼 CSS를 사용할 수 있는 Markdown 앱에서 사용합니다. 앱 설정에서 이 파일을 추가하세요. 그 앱에서 보려는 노트마다 노트 메뉴에서 "{{command}}" 항목을 선택하고 그 사본을 여세요. callout을 변경한 후에는 다시 내보내세요.',
 	"web.title": "웹에 게시",
 	"web.command": "웹에 게시",
 	"web.desc": "Obsidian Publish, Quartz 또는 Digital Garden에서 설정한 대로 callout을 표시합니다.",

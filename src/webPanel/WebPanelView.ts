@@ -732,7 +732,7 @@ export class WebPanelView extends ItemView {
 					app,
 					t("confirm.titleOverwriteWebFiles"),
 					t("confirm.overwriteWebFiles", { files: paths.join(", ") }),
-					t("confirm.overwriteSnippetOk"),
+					t("confirm.overwriteFilesOk"),
 				)
 					.withMascot(t("confirm.subtitleOverwriteWebFiles"))
 					.confirm(),

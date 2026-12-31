@@ -7,11 +7,15 @@
  * every reader below degrades to "no theme information" rather than throwing.
  * A plugin that crashes because Obsidian renamed an internal is worse than one
  * that quietly stops offering a convenience.
- *
- * `cssSnippetExport.ts` declares a two-field version of this for its own use;
- * that one stays where it is, since it writes rather than reads.
  */
 import type { App } from "obsidian";
+
+/**
+ * The snippet that the removed CSS export saved, in releases up to 3.3.0. The
+ * export is gone, but the files people saved with it are still in vaults, and
+ * they are the plugin's own design, not the theme's and not the user's.
+ */
+export const EXPORTED_SNIPPET_NAME = "callout-studio-custom";
 
 interface ThemeManifest {
 	name?: string;

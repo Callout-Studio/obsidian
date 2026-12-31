@@ -1266,10 +1266,8 @@ export class CalloutRegistry {
 		// a modal is open": an export must not depend on which windows happen
 		// to be open, nor carry a demo row an older data.json left behind.
 		//
-		// Unclaimed discovered rows ARE included, and the filtering happens in
-		// the two JSON builders instead: this view also feeds the CSS snippet
-		// export, which has to paint every callout the plugin paints — a
-		// discovered one included. See `authoredDefinitions`.
+		// Unclaimed discovered rows are part of `getUserDefined`, so they are
+		// included too.
 		return [...this.getUserDefined(), ...modifiedBuiltIns].filter((d) => !RESERVED_DEMO_IDS.has(d.id));
 	}
 

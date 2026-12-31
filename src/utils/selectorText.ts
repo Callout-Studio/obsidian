@@ -138,26 +138,30 @@ export function splitSelectorList(sel: string): string[] {
  * real claim on that callout — those select it, they do not exclude it.
  */
 export function blankNegations(selector: string): string {
-	let out = selector;
+	// Collected in pieces and never rebuilt: a pasted stylesheet can carry any
+	// number of negations in one selector.
+	let out = "";
+	let copied = 0;
 	let i = 0;
-	while (i < out.length) {
-		const ch = out[i];
+	while (i < selector.length) {
+		const ch = selector[i];
 		if (ch === '"' || ch === "'") {
-			i = skipString(out, i);
+			i = skipString(selector, i);
 			continue;
 		}
 		if (ch === "[") {
-			i = skipBrackets(out, i);
+			i = skipBrackets(selector, i);
 			continue;
 		}
-		if (ch === ":" && /^:not\s*\(/i.test(out.slice(i))) {
-			const open = out.indexOf("(", i);
-			const close = matchParen(out, open);
-			out = out.slice(0, open + 1) + " ".repeat(Math.max(0, close - open - 1)) + out.slice(close);
+		if (ch === ":" && /^:not\s*\(/i.test(selector.slice(i))) {
+			const open = selector.indexOf("(", i);
+			const close = matchParen(selector, open);
+			out += selector.slice(copied, open + 1) + " ".repeat(Math.max(0, close - open - 1));
+			copied = close;
 			i = close;
 			continue;
 		}
 		i++;
 	}
-	return out;
+	return out + selector.slice(copied);
 }
