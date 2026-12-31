@@ -6,6 +6,7 @@
  */
 import { browser } from "@wdio/globals";
 import { type NoteView, openNote } from "./notes";
+import { inMainWindow } from "./settingsScreen";
 import { eventuallyEach } from "./story";
 
 /**
@@ -114,3 +115,30 @@ async function openDrawing(markdown: string, view: NoteView): Promise<() => Prom
 		return first === firstLine ? lines.join("\n") : "(the note before it)";
 	};
 }
+
+/**
+ * What the icon of each callout in the note is: a Lucide name, an emoji, or a drawing.
+ * On a block callout, Obsidian draws a Lucide icon itself and the plugin's stylesheet
+ * draws every other over it.
+ */
+export const readDrawnIcons = (): Promise<string[]> =>
+	inMainWindow(() =>
+		browser.execute(() =>
+			Array.from(
+				document.querySelectorAll(
+					".markdown-reading-view :is(.callout, .cs-heading-token, .cs-inline-callout)",
+				),
+			).map((callout) => {
+				const icon = callout.querySelector<HTMLElement>(".callout-icon, .cs-callout-icon");
+				if (!icon || getComputedStyle(icon).display === "none") return "none";
+				const over = getComputedStyle(icon, "::after");
+				if (![over.maskImage, over.backgroundImage].every((image) => ["none", ""].includes(image)))
+					return "a drawing";
+				// Obsidian puts an empty letter there, to line the icon up with the title.
+				const written = over.content.replaceAll(/["\u200b]/g, "");
+				if (!["none", "normal", ""].includes(written)) return written;
+				const lucide = /lucide-([\w-]+)/.exec(icon.querySelector("svg")?.getAttribute("class") ?? "");
+				return lucide?.[1] ?? (icon.textContent?.trim() || "a drawing");
+			}),
+		),
+	);

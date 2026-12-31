@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { CalloutRegistry } from "../src/manager/CalloutRegistry";
 import { listUserImages } from "../src/icons/packs/userImages";
+import { settingsGenesis } from "../src/manager/settingsGenesis";
 import type { PluginData, PluginSettings } from "../src/types";
-import { definition } from "./support/discoveryHarness";
+import { definition, discoveryHarness } from "./support/discoveryHarness";
+import { pluginSourceFiles } from "./support/sourceScan";
 
 function populatedRegistry(): CalloutRegistry {
 	const registry = new CalloutRegistry();
@@ -114,5 +116,37 @@ describe("a reload retires the previous preview and its shadow", () => {
 		registry.setPreviewDefinition(null);
 		assert.equal(registry.get("local"), undefined);
 		assert.equal(registry.hasPreviewDefinition(), false);
+	});
+});
+
+/**
+ * The icon code reads one list of pictures, whatever registry it is drawing for. A second
+ * registry, made to work something out, once emptied it: the first save of a new
+ * installation builds the shipped settings, so a picture that was the first change was
+ * saved and never drawn.
+ */
+describe("a registry made to work something out leaves the user's pictures drawn", () => {
+	const shown = (): string[] => listUserImages().map((image) => image.id);
+
+	it("while the shipped settings are built, on the first save", () => {
+		populatedRegistry();
+		settingsGenesis();
+		assert.deepEqual(shown(), ["img-local"]);
+	});
+
+	it("while the notes are scanned for new types", async () => {
+		const h = discoveryHarness({ "a.md": "> [!found]" });
+		h.registry.setUserImages(populatedRegistry().getUserImages());
+		h.syncBaseline();
+		assert.equal(await h.discovery.run(), 1);
+		assert.deepEqual(shown(), ["img-local"]);
+	});
+
+	it("wherever one is made: only the plugin's own registry is not a scratch one", () => {
+		const live = pluginSourceFiles().filter((file) => file.code.includes("new CalloutRegistry()"));
+		assert.deepEqual(
+			live.map((file) => file.path),
+			["src/main.ts"],
+		);
 	});
 });

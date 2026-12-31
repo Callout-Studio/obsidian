@@ -5,13 +5,18 @@
 import { $, browser } from "@wdio/globals";
 import assert from "node:assert/strict";
 import { addCallouts, ownCallout } from "../support/callouts";
-import { readDrawn } from "../support/drawing";
+import { pressEditCallout, saveCallout } from "../support/calloutEditor";
+import { readDrawn, readDrawnIcons } from "../support/drawing";
 import { DATA_FILE, readConfigFile } from "../support/files";
 import { closeWelcome } from "../support/firstLaunch";
+import { confirmIcon, openIconPicker, pressIcon, uploadPicture } from "../support/iconPicker";
 import { openNote, readCallouts } from "../support/notes";
+import { openPage, openSettings } from "../support/settingsScreen";
 import { eventually, readTexts, story, text } from "../support/story";
 
 const WELCOME = ".modal.cs-welcome-modal";
+const PICTURE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 2h20v20H2z"/></svg>`;
+const THREE_TIPS = "> [!tip] Title\n> text\n\n## [!tip] Heading\n\n[!tip]{pill}";
 
 story("The first time in a vault", () => {
 	it("greets with a note that shows all three forms", async () => {
@@ -35,7 +40,21 @@ story("The first time in a vault", () => {
 		assert.equal(await readConfigFile(DATA_FILE), null);
 	});
 
-	it("writes the file with the first callout, and has it after a restart", async () => {
+	it("writes the file with the first change, and draws the picture that it is", async () => {
+		await openNote("Tips.md", THREE_TIPS, "reading");
+		await openSettings();
+		await openPage(text("settings.builtInCallouts"));
+		await pressEditCallout("Tip");
+		await openIconPicker();
+		await uploadPicture("box.svg", PICTURE);
+		await pressIcon("box.svg");
+		await confirmIcon();
+		await saveCallout();
+		await eventually(async () => (await readConfigFile(DATA_FILE))?.includes('"box.svg"'), true);
+		await eventually(readDrawnIcons, ["a drawing", "a drawing", "a drawing"]);
+	});
+
+	it("has the first callout after a restart", async () => {
 		await addCallouts(ownCallout("recipe", "Recipe"));
 		await eventually(async () => (await readConfigFile(DATA_FILE))?.includes('"recipe"'), true);
 		await browser.reloadObsidian();

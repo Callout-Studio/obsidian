@@ -7,7 +7,8 @@ import assert from "node:assert/strict";
 import { Key } from "webdriverio";
 import { addCallouts, ownCallout } from "../support/callouts";
 import { pressEditCallout, saveCallout } from "../support/calloutEditor";
-import { DATA_FILE, dropFile, pickFile, readConfigFile } from "../support/files";
+import { readDrawnIcons } from "../support/drawing";
+import { DATA_FILE, dropFile, readConfigFile } from "../support/files";
 import { closeWelcome } from "../support/firstLaunch";
 import {
 	chooseLibrary,
@@ -17,6 +18,7 @@ import {
 	readIconMessage,
 	readIcons,
 	searchIcons,
+	uploadPicture,
 } from "../support/iconPicker";
 import { setInternet } from "../support/internet";
 import { pressMenuItem } from "../support/menu";
@@ -28,34 +30,6 @@ import { eventually, press, readTexts, story, text } from "../support/story";
 
 const PICKER = ".callout-studio-icon-picker";
 const LUCIDE = text("iconPicker.lucide");
-const CUSTOM = text("iconPicker.custom");
-
-/**
- * What the icon of each callout in the note is: a Lucide name, an emoji, or a drawing.
- * On a block callout, Obsidian draws a Lucide icon itself and the plugin's stylesheet
- * draws every other over it.
- */
-const readDrawnIcons = (): Promise<string[]> =>
-	inMainWindow(() =>
-		browser.execute(() =>
-			Array.from(
-				document.querySelectorAll(
-					".markdown-reading-view :is(.callout, .cs-heading-token, .cs-inline-callout)",
-				),
-			).map((callout) => {
-				const icon = callout.querySelector<HTMLElement>(".callout-icon, .cs-callout-icon");
-				if (!icon || getComputedStyle(icon).display === "none") return "none";
-				const over = getComputedStyle(icon, "::after");
-				if (![over.maskImage, over.backgroundImage].every((image) => ["none", ""].includes(image)))
-					return "a drawing";
-				// Obsidian puts an empty letter there, to line the icon up with the title.
-				const written = over.content.replaceAll(/["\u200b]/g, "");
-				if (!["none", "normal", ""].includes(written)) return written;
-				const lucide = /lucide-([\w-]+)/.exec(icon.querySelector("svg")?.getAttribute("class") ?? "");
-				return lucide?.[1] ?? (icon.textContent?.trim() || "a drawing");
-			}),
-		),
-	);
 
 const threeOf = (icon: string): string[] => [icon, icon, icon];
 
@@ -67,11 +41,6 @@ async function changeIcon(pick: () => Promise<void>): Promise<void> {
 	await confirmIcon();
 	await saveCallout();
 }
-
-const upload = async (name: string, contents: string | Buffer): Promise<void> => {
-	await chooseLibrary(CUSTOM);
-	await pickFile(name, contents);
-};
 
 /** A red square, 2 by 2. */
 const PNG = Buffer.from(
@@ -148,7 +117,7 @@ story("The icon of a callout", () => {
 
 	it("is a picture from the computer", async () => {
 		await changeIcon(async () => {
-			await upload("dot.png", PNG);
+			await uploadPicture("dot.png", PNG);
 			await eventually(readIcons, ["dot.png"]);
 			await pressIcon("dot.png");
 		});
@@ -157,7 +126,7 @@ story("The icon of a callout", () => {
 
 	it("is an SVG without the scripts that were in it", async () => {
 		await changeIcon(async () => {
-			await upload("box.svg", BAD_SVG);
+			await uploadPicture("box.svg", BAD_SVG);
 			await eventually(async () => (await readIcons()).sort(), ["box.svg", "dot.png"]);
 			await pressIcon("box.svg");
 		});
@@ -195,11 +164,11 @@ story("The icon of a callout", () => {
 	it("is not a file that is no picture, or that is there already", async () => {
 		await pressEditCallout("Recipe");
 		await openIconPicker();
-		await upload("words.txt", "words");
+		await uploadPicture("words.txt", "words");
 		await noticeSays(text("iconPicker.customUnsupported", { name: "words.txt" }));
-		await upload("broken.svg", "<svg");
+		await uploadPicture("broken.svg", "<svg");
 		await noticeSays(text("iconPicker.customInvalidSvg", { name: "broken.svg" }));
-		await upload("box.svg", BAD_SVG);
+		await uploadPicture("box.svg", BAD_SVG);
 		await noticeSays(text("iconPicker.customDuplicate", { name: "box.svg" }));
 		assert.deepEqual((await readIcons()).sort(), ["box.svg", "dot.png", "styled.svg"]);
 	});

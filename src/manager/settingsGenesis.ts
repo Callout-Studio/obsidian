@@ -32,7 +32,7 @@ let snapshot: unknown;
 /** `toSaveData()` of a registry that has loaded nothing. Built once per build. */
 export function settingsGenesis(): unknown {
 	if (snapshot === undefined) {
-		const registry = new CalloutRegistry();
+		const registry = new CalloutRegistry({ scratch: true });
 		registry.load(null);
 		snapshot = registry.toSaveData();
 	}

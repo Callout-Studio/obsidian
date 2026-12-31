@@ -15,7 +15,7 @@
  * The pack reads a module-level snapshot rather than the settings object,
  * because `buildSvg` is synchronous by contract and is called from render paths
  * that have no route back to the plugin. `setUserImages` is the one writer;
- * CalloutRegistry calls it whenever the list loads or changes.
+ * the plugin's CalloutRegistry calls it whenever the list loads or changes.
  */
 import type { CalloutIcon, UserImageIcon } from "../../types";
 import type { IconEntry, IconIndex, IconPack } from "../types";

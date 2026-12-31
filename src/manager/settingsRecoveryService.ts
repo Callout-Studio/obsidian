@@ -12,7 +12,6 @@
  * come back.
  */
 import { t } from "../i18n";
-import { listUserImages, setUserImages } from "../icons/packs/userImages";
 import type { PluginData } from "../types";
 import { CalloutRegistry } from "./CalloutRegistry";
 import { isNewerSettingsFormat } from "./foreignFields";
@@ -74,15 +73,12 @@ function normalized(data: unknown): Partial<PluginData> | null {
 	if (!data || typeof data !== "object" || Array.isArray(data)) return null;
 	const body = content(data);
 	if (isNewerSettingsFormat(body) || !hasSafeSettingsFileShape(body)) return null;
-	const images = listUserImages();
 	try {
-		const scratch = new CalloutRegistry();
+		const scratch = new CalloutRegistry({ scratch: true });
 		scratch.load(body);
 		return scratch.toSaveData();
 	} catch {
 		return null;
-	} finally {
-		setUserImages(images);
 	}
 }
 

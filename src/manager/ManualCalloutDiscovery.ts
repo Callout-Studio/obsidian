@@ -116,7 +116,7 @@ export class ManualCalloutDiscovery {
 
 		// Stage in an isolated registry: no CSS, commands, save listeners or
 		// partial results escape while the vault is still being read.
-		const staged = new CalloutRegistry();
+		const staged = new CalloutRegistry({ scratch: true });
 		staged.load(structuredClone(registry.toSaveData()));
 		const fallback = fallbackSourceFor(staged, staged.settings.fallbackCalloutId);
 		const added: CalloutDefinition[] = [];

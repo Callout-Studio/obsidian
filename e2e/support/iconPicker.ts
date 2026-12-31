@@ -2,6 +2,7 @@
  * e2e/support/iconPicker.ts — the window Pick an icon, which the callout editor opens.
  */
 import { $, $$, browser } from "@wdio/globals";
+import { pickFile } from "./files";
 import { eventually, press, readTexts, text, typeInto } from "./story";
 
 const PICKER = ".callout-studio-icon-picker";
@@ -30,6 +31,12 @@ export async function readLibraries(): Promise<string[]> {
 
 export async function searchIcons(words: string): Promise<void> {
 	await typeInto($(`${PICKER} .icon-picker-toolbar input:not([type=file])`), words);
+}
+
+/** Add a picture from the computer. */
+export async function uploadPicture(name: string, contents: string | Buffer): Promise<void> {
+	await chooseLibrary(text("iconPicker.custom"));
+	await pickFile(name, contents);
 }
 
 /** What the first icons in the grid are called. */

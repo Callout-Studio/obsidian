@@ -210,7 +210,17 @@ export class CalloutRegistry {
 	/** What a newer build wrote and this one must hand back — see foreignFields. */
 	private foreign: ForeignFields = NO_FOREIGN_FIELDS;
 
-	constructor() {
+	/** Whether this registry only works something out: see the constructor. */
+	private readonly scratch: boolean;
+
+	/**
+	 * The plugin has one registry that lives. Any other one is made to work
+	 * something out, such as what a backup holds, and has to say `scratch`: the
+	 * icon code reads one list of pictures ({@link syncUserImages}), and a
+	 * scratch registry must not put its own there instead of the user's.
+	 */
+	constructor({ scratch = false }: { scratch?: boolean } = {}) {
+		this.scratch = scratch;
 		this.settings = structuredClone(DEFAULT_SETTINGS);
 		this.syncUserImages();
 		for (const def of SORTED_DEFAULT_CALLOUTS) {
@@ -1933,6 +1943,7 @@ export class CalloutRegistry {
 	 * render paths with no route back to the plugin.
 	 */
 	private syncUserImages(): void {
+		if (this.scratch) return;
 		setUserImages(this.settings.userImages);
 	}
 

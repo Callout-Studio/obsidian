@@ -92,6 +92,11 @@ Always go through `registry.setUserImages()`. It saves the list and also updates
 copy that the icon code reads. If you change `settings.userImages` directly, the
 picture is saved, but nothing can draw it until the next start.
 
+There is one such copy, for the whole plugin. Some code makes a second `CalloutRegistry` to work
+something out, such as what a backup holds. It must use `new CalloutRegistry({ scratch: true })`.
+Then that registry leaves the copy alone, and the user's pictures stay on the screen. A test
+checks that only `main.ts` makes a registry without it.
+
 ## Where the code is
 
 | File | What it does |
