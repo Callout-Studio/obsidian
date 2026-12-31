@@ -3,7 +3,7 @@
  * disk as when Obsidian installs one, and switched on as in Obsidian's Appearance.
  */
 import { browser } from "@wdio/globals";
-import { writeConfigFile } from "./files";
+import { readConfigFile, writeConfigFile } from "./files";
 
 /** Obsidian's own Appearance settings, which are not in its typings. */
 interface CustomCss {
@@ -57,11 +57,19 @@ export async function setSnippet(name: string, css: string, on: boolean): Promis
 	);
 }
 
-/** Draw Obsidian in light or in dark. */
+/**
+ * Draw Obsidian in light or in dark. It is done once the file has it: Obsidian writes it a
+ * second later, and goes back to the old one when it reads the file again before that.
+ */
 export async function drawIn(mode: "light" | "dark"): Promise<void> {
-	await browser.executeObsidian(({ app }, wanted) => {
-		(app as unknown as { changeTheme(scheme: string): void }).changeTheme(
-			wanted === "dark" ? "obsidian" : "moonstone",
-		);
-	}, mode);
+	const scheme = mode === "dark" ? "obsidian" : "moonstone";
+	await browser.waitUntil(
+		async () => {
+			await browser.executeObsidian(({ app }, wanted) => {
+				(app as unknown as { changeTheme(name: string): void }).changeTheme(wanted);
+			}, scheme);
+			return (await readConfigFile("appearance.json"))?.includes(`"${scheme}"`);
+		},
+		{ timeoutMsg: `Obsidian does not stay ${mode}` },
+	);
 }

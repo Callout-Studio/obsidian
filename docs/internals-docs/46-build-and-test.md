@@ -63,6 +63,7 @@ Obsidian. These files stand in for them:
 | File in `tests/support/` | What it gives you |
 | --- | --- |
 | `obsidianStub.ts` | The `obsidian` module |
+| `asObsidian.ts` | A chosen version of Obsidian, where two versions draw differently |
 | `fakeDom.ts` | A small DOM |
 | `cssInjectorHarness.ts` | A registry with its stylesheet |
 | `discoveryHarness.ts` | A plugin with a vault of notes |
@@ -148,6 +149,32 @@ Two versions may differ in something that Obsidian does and the plugin cannot ch
 `isOlderThan()` for that, and write down why.
 
 The phone is Obsidian's computer app with the phone interface. A real phone can still differ.
+
+### When Obsidian changes a callout
+
+A callout that nobody changed follows Obsidian by itself, so when Obsidian draws it in another
+way, no other story notices. `stories/obsidianDefaults.e2e.ts` keeps a list of how Obsidian
+draws a callout without the plugin, and of the kinds it has. When it fails, the plugin did not
+break. The message says what is different:
+
+```diff
++   '.callout border-radius': '10px',
+-   '.callout border-radius': '8px',
+```
+
+1. Look at the places that count on the old value:
+
+   | What changed | Where the plugin counts on it |
+   | --- | --- |
+   | The place of the text, the gap after the icon | `css/alignmentCSS.ts` |
+   | The strength of the background | `css/coreAccentShim.ts` |
+   | Corners, padding, the place of the text, the title's weight, the icon's size | `theme/themeCalloutStrip.ts`, for a theme whose callout styles are switched off |
+   | A kind, its color or its icon | `src/defaultCallouts.ts` |
+
+2. Look at **Block callout style** in the settings, and read what the
+   [user guide](../user-guide/06-global-styling.md) says about it.
+3. Add the new version to the list, with only the values that changed. Leave the old versions as
+   they are: the plugin still runs in them.
 
 ## Tests that check the code itself
 
