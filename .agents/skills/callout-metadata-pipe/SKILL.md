@@ -9,8 +9,10 @@ description: >-
     validation, or CalloutRegistry.stripMetadataFromIds - or debugging a
     callout named like "note|purple" or a stray id such as "notegreen".
     Also covers what the metadata MEANS now: colour words
-    (utils/calloutMetadata.ts, css/metadataColorCSS.ts) and the `|`
-    dropdown (CalloutMetadataSuggest, metadataSuggestions.ts).
+    (utils/calloutMetadata.ts, css/metadataColorCSS.ts), layout words
+    (hide-title, hide-icon, end-icon: utils/metadataLayout.ts,
+    css/layoutWordsCSS.ts) and the `|` dropdown (CalloutMetadataSuggest,
+    metadataSuggestions.ts).
 ---
 
 # Callout metadata (`[!type|metadata]`)
@@ -31,7 +33,7 @@ The tokenizer carries `rawId` (type alone) and `metadata` separately while **`fr
 
 The metadata is never part of the type, but it is no longer ignored: a colour word paints that one callout (`> [!mark|pink]`). These invariants hold it together, and each is pinned by a suite:
 
-- **Words split on CSS whitespace AND `|`** (`metadataWords`, `utils/calloutMetadata.ts`): `pink wide` ≡ `pink|wide`, for ITS Theme users and Callout Metadata plugin users alike. CSS whitespace only (space, tab, LF, CR, FF) - a no-break space joins words, because `~=` does not split on it. Comparison folds **ASCII** case only (`foldMetadataCase`) because that is all the stylesheet's `i` flag folds. To decide a colour, code never tokenizes: `metadataNamesWord` evaluates the stylesheet's own six forms (`METADATA_WORD_FORMS`, which `metadataWordSelector` also emits), so print agrees with the screen by construction.
+- **Words split on CSS whitespace AND `|`** (`metadataWords`, `utils/metadataWords.ts`): `pink wide` ≡ `pink|wide`, for ITS Theme users and Callout Metadata plugin users alike. CSS whitespace only (space, tab, LF, CR, FF) - a no-break space joins words, because `~=` does not split on it. Comparison folds **ASCII** case only (`foldMetadataCase`) because that is all the stylesheet's `i` flag folds. To decide a colour, code never tokenizes: `metadataNamesWord` evaluates the stylesheet's own six forms (`METADATA_WORD_FORMS`, which `metadataWordSelector` also emits), so print agrees with the screen by construction.
 - **Painting is pure CSS** on `data-callout-metadata` (`css/metadataColorCSS.ts`), one nested block set per colour (a word's `:is()` written once per surface, rules inside as `:root &` / `.theme-dark &`), emitted LAST and weakest colour first at one specificity (light rules scoped `:root` so they weigh what `.theme-dark` does). So two colours resolve by a **fixed order** (saved palette > Obsidian colour > extra preset), never by position — CSS cannot see position. `resolveMetadataColor` walks the same list for PDF export's baked colours. Don't add per-element script to "fix" the order; the `|` dropdown swaps a colour instead of stacking one.
 - **A colour replaces, it does not layer**: without a gradient or title sweep of its own it clears the callout definition's (`background-image: none`, the sweep's clipping, the chevrons, the print `::before`) - only while some definition has one (`ctx.clears`), and per colour, since a shared reset would break the fixed order. Content text is the palette's own colour or `inherit`, never the `#1a1a1a` a palette bakes when it has none.
 - **One colour list for every consumer**: `CSSInjector.metadataColorEntries()` (the switch, plus `ThemeMetadataCatalog.snippetWords()` - a word the user's own snippet styles is left to it). The stylesheet, the painters, the reading post-processor (through its host's `cssInjector`) and the `|` dropdown all read it; never build another from settings alone.
@@ -40,3 +42,13 @@ The metadata is never part of the type, but it is no longer ignored: a colour wo
 - **Never rewrite or add the `]` on Tab or `|`** (`AutoComplete.replaceTypeText`): only the id's own characters change. CodeMirror's `closeBrackets` steps over a typed `]` only while it tracks the `]` it inserted, and replacing that character drops the tracking - hand-typed `> [!note|wide]` became `]]`.
 
 The hidden switch is `settings.metadataColors.enabled` (no UI by decision; `activeMetadataColorEntries` returns `[]` when off; Reset all turns it back on).
+
+## Layout words: `hide-title`, `hide-icon`, `end-icon`
+
+Written down for a reader in docs/internals-docs/11-unknown-callouts-and-metadata-colors.md § *Layout words*. What holds it together:
+
+- **One list for every consumer**: `CSSInjector.layoutWords()` (minus a word that the user's own snippet styles). The stylesheet, Live Preview and the dropdown read it.
+- **A heading or an inline callout never ends up empty**: `hide-title` acts only while an icon is drawn, so `hide-title hide-icon`, and a type without an icon, keep the title. The guide promises this.
+- **Nothing in code decides from the words what is hidden, except Live Preview's trailing space.** The CSS clips the title, and the tooltip and the web renderer ask for the result. A second reading of the words would disagree with a snippet.
+- **The words are reserved**: `paletteMetadataKey` returns `""` for a palette with such a name.
+- **They touch five renderers.** Before you change one, go over the skill `callout-look-change`.
