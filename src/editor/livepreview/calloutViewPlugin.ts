@@ -33,6 +33,7 @@ import { editorInfoField, livePreviewState } from "obsidian";
 import { notifySidebarEditorSelection } from "../../ui/sidebarSelection";
 import type { App } from "obsidian";
 import type { PluginSettings } from "../../types";
+import { namedLayoutWords, type LayoutWord } from "../../utils/metadataLayout";
 import type { CalloutRegistry } from "../../manager/CalloutRegistry";
 import { findWikilinkCalloutRefs, nestedInlineTokens, tokenEnd } from "../calloutTokens";
 import {
@@ -62,6 +63,8 @@ export interface LivePreviewHost {
 	app: App;
 	registry: CalloutRegistry;
 	settings: PluginSettings;
+	/** The plugin's injector, for the metadata words it stands behind. */
+	cssInjector?: { layoutWords(): readonly LayoutWord[] };
 }
 
 const NO_FOLDS: ReadonlySet<number> = new Set();
@@ -475,6 +478,8 @@ function decorateLine(
 					},
 				}),
 			);
+			let titleFrom = token.to;
+			while (isSpaceAt(lineText, titleFrom)) titleFrom++;
 			// The title gets its own inline box, hugging the words, so a
 			// gradient title sweep can end on the last letter instead of at
 			// the far edge of the full-width bar (see CSS_HEADING_TITLE).
@@ -483,8 +488,6 @@ function decorateLine(
 			// out so it never pads the swept box, and the mark stops short of
 			// the end-of-line fold chevron (its side beats the mark's endSide).
 			if (token.hasTitle) {
-				let titleFrom = token.to;
-				while (isSpaceAt(lineText, titleFrom)) titleFrom++;
 				let titleTo = lineText.length;
 				while (titleTo > titleFrom && isSpaceAt(lineText, titleTo - 1)) {
 					titleTo--;
@@ -510,9 +513,15 @@ function decorateLine(
 					raised: true,
 				});
 				const headingLine = view.state.doc.lineAt(lineFrom).number - 1;
+				// The space before the title is the gap after the icon. With no
+				// icon there, it would only push the title in from the edge.
+				const iconLeads =
+					resolved.def?.hideIcon !== true &&
+					namedLayoutWords(token.metadata, host.cssInjector?.layoutWords()).length === 0;
+				const replacedTo = token.hasTitle && !iconLeads ? lineFrom + titleFrom : to;
 				midLine.push({
 					from,
-					to,
+					to: replacedTo,
 					deco: Decoration.replace({
 						widget: new CalloutTokenWidget(
 							host.app,
@@ -521,7 +530,7 @@ function decorateLine(
 							"heading",
 							!token.hasTitle,
 							token.metadata,
-							token.to - token.from,
+							replacedTo - from,
 						),
 					}),
 					raised: true,

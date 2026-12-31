@@ -2,8 +2,8 @@
  * editor/CalloutMetadataSuggest.ts — the dropdown after `[!type|`.
  *
  * Opens once the cursor is past a token's first `|` and still inside it: the
- * colours a callout can take from its metadata, then the user's own words,
- * then the words the active theme and snippets react to
+ * colours a callout can take from its metadata, the words that lay it out, the
+ * user's own words, then the words the active theme and snippets react to
  * (`metadataSuggestions.ts` decides which, and what each pick writes).
  * Settings → Editor → Metadata can turn it off (on its own: the type
  * dropdown has a switch of its own), leave the theme's words out, and holds
@@ -30,12 +30,13 @@
  * ## Looks
  *
  * One line per row: a colour's word in its own colour beside the same circles
- * the callout editor's colour menu draws (a third for a gradient), a theme's
- * word in code type. When the rows come from more than one place, each group
- * sits under a sticky heading — **Colors**, the theme's name, a snippet's.
- * **Use "…"** belongs to none of them, so a thin line sets it apart from
- * whatever is above it. What a row needs to work (spaces, first or last, which colour it replaces)
- * is said once, on a line at the bottom, for the highlighted row only.
+ * the callout editor's colour menu draws (a third for a gradient), a layout
+ * word beside an icon of what it does, a theme's word in code type. When the
+ * rows come from more than one place, each group sits under a sticky heading —
+ * **Colors**, **Layout**, the theme's name, a snippet's. **Use "…"** belongs to
+ * none of them, so a thin line sets it apart from whatever is above it. What a
+ * row needs to work (spaces, first or last, which colour it replaces), or what
+ * it does, is said once, on a line at the bottom, for the highlighted row only.
  *
  * Closes itself before writing, as the type dropdown does: Admonition's own
  * `> [!` suggest can still claim a rewritten line, and Obsidian's manager only
@@ -51,7 +52,7 @@ import {
 	setIcon,
 } from "obsidian";
 import type CalloutStudioPlugin from "../main";
-import { getLocale, t } from "../i18n";
+import { getLocale, t, type LocaleKey } from "../i18n";
 import { readCalloutTrigger, triggerInCode } from "./calloutTriggerContext";
 import { landAfterInlineToken, parkCursor, placeCursorAfterPick } from "./autoCompleteCursor";
 import { acceptOnKey, pickKeyOf } from "./suggestKeys";
@@ -75,11 +76,19 @@ import {
 } from "./calloutWriter";
 import { scanLineForCalloutTokens, tokenEnd } from "./calloutTokens";
 import type { CalloutRenderRole } from "../types";
+import type { LayoutWord } from "../utils/metadataLayout";
 import { createSuggestionRow } from "../ui/suggestionRow";
 import type { MetadataWordSource } from "../manager/theme/ThemeMetadataCatalog";
 
 /** Fewer than Obsidian's 100: flexcyon alone reacts to ~700 words. */
 const ROW_LIMIT = 50;
+
+/** How a layout word is drawn, and what it says on the hint line. */
+const LAYOUT_ROW: Record<LayoutWord, { icon: string; rtlIcon?: string; hint: LocaleKey }> = {
+	"hide-title": { icon: "captions-off", hint: "metadataSuggest.hideTitle" },
+	"hide-icon": { icon: "image-off", hint: "metadataSuggest.hideIcon" },
+	"end-icon": { icon: "arrow-right-to-line", rtlIcon: "arrow-left-to-line", hint: "metadataSuggest.endIcon" },
+};
 
 /** What `onTrigger` read, kept for the pick that follows it. */
 interface OpenSlot extends MetadataSlot {
@@ -161,15 +170,20 @@ export class CalloutMetadataSuggest extends EditorSuggest<MetadataSuggestion> {
 		// user's own CSS and always speaks. The user's own list comes first.
 		const offered = suggestions.themeMetadata ? styling : styling.filter((source) => source.origin !== "theme");
 		const own = ownWordsSource(suggestions.metadataWords);
+		// A block callout takes a metadata colour even when the theme draws
+		// it (the stylesheet repaints its frame, title and icon). Heading
+		// and inline callouts are our own DOM, which a theme-owned type does
+		// not get at all, so there is nothing for a colour to paint, or for a
+		// layout word to move.
+		const themeOwned = slot.role !== "regular" && !resolved.unknown && resolved.themeOwned;
 		const rows = buildMetadataSuggestions({
 			slot,
 			calloutId: slot.calloutId,
-			// A block callout takes a metadata colour even when the theme draws
-			// it (the stylesheet repaints its frame, title and icon). Heading
-			// and inline callouts are our own DOM, which a theme-owned type does
-			// not get at all, so there is nothing for a colour to paint.
-			themeOwned: slot.role !== "regular" && !resolved.unknown && resolved.themeOwned,
+			themeOwned,
 			colors: injector.metadataColorEntries(),
+			layout: themeOwned
+				? null
+				: { role: slot.role, hasIcon: resolved.def?.hideIcon !== true, words: injector.layoutWords() },
 			sources: own ? [own, ...offered] : offered,
 			styling,
 			locale: getLocale(),
@@ -227,7 +241,7 @@ export class CalloutMetadataSuggest extends EditorSuggest<MetadataSuggestion> {
 			// elements it made, so arrow keys pass the heading by.
 			const headingEl = parent.createDiv({
 				cls: "cs-meta-suggestion-heading",
-				text: heading.kind === "colors" ? t("metadataSuggest.colors") : heading.label,
+				text: headingText(heading),
 			});
 			parent.insertBefore(headingEl, el);
 		}
@@ -258,6 +272,14 @@ export class CalloutMetadataSuggest extends EditorSuggest<MetadataSuggestion> {
 				const { iconEl, titleEl } = createSuggestionRow(el, { title: item.word.word });
 				// A word the user added wears a person; a stylesheet's, a brush.
 				setIcon(iconEl, item.origin === "user" ? "user" : "brush");
+				titleEl.addClass("cs-meta-suggestion-word");
+				return;
+			}
+			case "layout": {
+				const { iconEl, titleEl } = createSuggestionRow(el, { title: item.word });
+				const icon = LAYOUT_ROW[item.word].icon;
+				// Where the interface reads from the right, so does the other end.
+				setIcon(iconEl, el.doc.body.hasClass("mod-rtl") ? (LAYOUT_ROW[item.word].rtlIcon ?? icon) : icon);
 				titleEl.addClass("cs-meta-suggestion-word");
 				return;
 			}
@@ -389,6 +411,17 @@ function ownWordsSource(words: readonly string[]): MetadataWordSource | null {
 	};
 }
 
+function headingText(heading: MetadataRowHeading): string {
+	switch (heading.kind) {
+		case "colors":
+			return t("metadataSuggest.colors");
+		case "layout":
+			return t("metadataSuggest.layout");
+		case "source":
+			return heading.label;
+	}
+}
+
 /**
  * What the hint line says while `row` is highlighted. Without headings, a
  * theme's word also names its source there, since nothing else would. Beside
@@ -403,6 +436,8 @@ function hintOf(row: MetadataSuggestion, withHeadings: boolean, withThemeWords: 
 		if (!withHeadings) parts.push(row.source);
 		const placement = placementHint(row.word.placement);
 		if (placement) parts.push(placement);
+	} else if (row.kind === "layout") {
+		parts.push(t(LAYOUT_ROW[row.word].hint));
 	} else if (row.kind === "color") {
 		if (row.replaces) parts.push(t("metadataSuggest.replaces", { word: row.replaces.text }));
 		if (row.themeAlso) parts.push(t("metadataSuggest.themeAlso"));

@@ -84,7 +84,7 @@ When you change the type, a title that is only a callout's name or alias is repl
 Metadata goes after a pipe, inside the brackets. Two keys help you get there:
 
 - **Tab** writes the ID and leaves the cursor before the `]`.
-- **|** completes a half-typed ID, adds the pipe and opens a menu of colors and theme words.
+- **|** completes a half-typed ID, adds the pipe and opens a menu of colors and other words.
 
 Neither key adds or rewrites the `]`.
 
@@ -92,7 +92,7 @@ Neither key adds or rewrites the `]`.
 
 Metadata never changes the callout type. `[!note]`, `[!note|purple]` and `[!note|green]` are all **Note**.
 
-A color in the metadata paints that one callout only. `[!note|purple]` is a purple Note, and every other Note keeps its color. All three formats can carry metadata. See [Callout metadata](13-callout-metadata.md).
+A color in the metadata paints that one callout only. `[!note|purple]` is a purple Note, and every other Note keeps its color. Other words hide its title or its icon, or move the icon to the other end. All three formats can carry metadata. See [Callout metadata](13-callout-metadata.md).
 
 All three formats render in Live Preview, Reading view and PDF exports.
 

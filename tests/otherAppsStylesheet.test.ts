@@ -142,7 +142,7 @@ describe("CSS for other apps — a callout's own look", () => {
 			definition({ id: "two", colorLight: "#222222" }),
 		];
 		const all = rules(defs, { settings: (s) => (s.fallbackCalloutId = "two") });
-		const looks = all.filter((r) => r.props.includes("--cs-icon"));
+		const looks = all.filter((r) => r.props.includes("--cs-icon") && r.props.includes("--cs-accent-light"));
 		assert.deepStrictEqual(
 			looks.map((r) => [/#callout:[a-z]*/.exec(r.selector)?.[0], valueOf(r, "--cs-accent-light")]),
 			[
@@ -399,5 +399,52 @@ describe("CSS for other apps — with a note's copy", () => {
 		const color = /=(\S+) "Tip"/.exec(copy)?.[1];
 		assert.ok(color, copy);
 		assert.ok(otherAppsStylesheet(defs, settings, OLD, () => MASK).includes(`[href$="=${color}"]`), color);
+	});
+});
+
+describe("CSS for other apps — the words that lay a callout out", () => {
+	const about = (part: string, options?: Options): CssRule[] =>
+		rules([definition({ id: "note" })], options).filter((r) => r.selector.includes(part));
+
+	it("draws a callout whose icon is hidden as one that has none, after every callout's own look", () => {
+		const all = rules([definition({ id: "note" })]);
+		const at = all.findIndex((r) => r.selector.includes('"+hide-icon"') && r.props.includes("--cs-icon"));
+		assert.ok(at > all.findIndex((r) => r.selector.includes("#callout:note+")));
+		assert.strictEqual(valueOf(must(all[at]), "--cs-icon"), "none");
+		assert.ok(!must(all[at]).props.includes("--cs-accent-light"), "the colour stays the callout's");
+	});
+
+	it("leaves no indent, also where the text is aligned with the title", () => {
+		for (const drawn of [OLD, NEW]) {
+			const { start, end } = drawn.padding;
+			const box = must(about('"+hide-icon"', { drawn }).find((r) => r.props.includes("padding-inline")));
+			assert.strictEqual(valueOf(box, "padding-inline"), `${start}px ${end}px`);
+			assert.ok(about('"+hide-icon"', { drawn }).some((r) => valueOf(r, "text-indent") === "0"));
+		}
+	});
+
+	it("knows both sides of a line, by what the copy says of it", () => {
+		const floats = about('"+line-rtl"').filter(
+			(r) => r.props.includes("float") && r.selector.includes('"+end-icon"'),
+		);
+		const sides = floats.map((r) => [r.selector.includes(':not([href*="+line-rtl"])'), valueOf(r, "float")]);
+		assert.ok(sides.some(([ltr, side]) => ltr === true && side === "right"));
+		assert.ok(sides.some(([ltr, side]) => ltr === false && side === "left"));
+	});
+
+	it("reads every part that the copy writes for them", () => {
+		const css = sheet([definition({ id: "note" })]);
+		const copy = noteCopy(
+			"[!note|hide-title]\n\n# [!note|hide-title a]\n\n# [!note|end-icon] א\n\n> [!note|hide-title b]\n>\n> a\n\n> [!note|hide-icon]\n",
+			[definition({ id: "note" })],
+			DEFAULT_SETTINGS,
+		);
+		const parts = new Set(
+			[...(copy ?? "").matchAll(/#callout:(\S+)/g)].flatMap((m) => (m[1] ?? "").split("+").slice(1)),
+		);
+		assert.ok(parts.has("block-untitled-apart") && parts.has("heading-untitled") && parts.has("line-rtl"));
+		for (const part of parts) {
+			if (part !== "inline") assert.ok(css.includes(`"+${part}"`), part);
+		}
 	});
 });

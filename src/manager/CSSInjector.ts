@@ -23,6 +23,7 @@ import { IconPaintMemo } from "../icons/iconPaintMemo";
 import { createIconResolver } from "../icons/resolver";
 import type { IconResolver } from "../icons/types";
 import { chosenBlockAlignment, chosenBlockRadius } from "../utils/blockStyleChoice";
+import { LAYOUT_WORDS, layoutWordsBeside, type LayoutWord } from "../utils/metadataLayout";
 import { DEFAULT_TEXT_COLOR_DARK, DEFAULT_TEXT_COLOR_LIGHT } from "../utils/colorUtils";
 import { accentDeclarations, ownAccentDeclarations, needsDarkBlock } from "./accentDeclarations";
 import { OBSIDIAN_CALLOUT_VAR, RESERVED_DEMO_IDS } from "../constants";
@@ -53,6 +54,7 @@ import { generateFallbackCSS, type FallbackCssContext } from "./css/fallbackCSS"
 import { fallbackTokenCSS } from "./css/fallbackTokenCSS";
 import { roleFrameRules } from "./css/roleFrameCSS";
 import { generateMetadataColorCSS } from "./css/metadataColorCSS";
+import { layoutBlockCSS, layoutTokenCSS } from "./css/layoutWordsCSS";
 import { PreviewRepaint } from "./css/previewRepaint";
 import {
 	activeMetadataColorEntries,
@@ -273,6 +275,15 @@ export class CSSInjector {
 	}
 
 	/**
+	 * The metadata words that lay out a callout here: all three, but for one that a
+	 * snippet of the user's styles. As with the colours, everything that reads the
+	 * words asks here.
+	 */
+	layoutWords(): readonly LayoutWord[] {
+		return layoutWordsBeside(this.metadataCatalog.snippetWords());
+	}
+
+	/**
 	 * The one theme scan: studio mode's selector weight, and the settings tab's
 	 * list of the callout types the theme adds. Shared rather than rebuilt, so
 	 * what the list shows and what the CSS was emitted against cannot disagree.
@@ -463,7 +474,7 @@ export class CSSInjector {
 		const fallback = this.generateFallbackCSS(callouts);
 		// `[!type|colour]` — after every definition and the fallback, which
 		// the metadata colours' precedence relies on (see metadataColorCSS.ts).
-		return [fallback, this.generateMetadataColorCSS(metadataDefs)];
+		return [fallback, this.generateMetadataColorCSS(metadataDefs), this.generateLayoutCSS()];
 	}
 
 	private injectNow(emitCssChange: boolean): void {
@@ -1910,6 +1921,7 @@ export class CSSInjector {
 				...defs.flatMap((def) => [this.generateTokenColorCSS(def), ...iconAdjust(def)]),
 				...(fallback ? fallbackTokenCSS(fallback, this.fallbackContext()) : []),
 				this.generateMetadataColorCSS(defs, true),
+				layoutTokenCSS(LAYOUT_WORDS),
 			];
 			return parts.filter((part) => part.trim()).join("\n\n");
 		} finally {
@@ -1921,7 +1933,7 @@ export class CSSInjector {
 	 * The block-callout half of the website export's stylesheet: the look of
 	 * `> [!id]` on a site that draws that element itself, for the callouts the
 	 * vault defines — see `css/webBlockCSS.ts`, which owns what each `site`
-	 * needs. The metadata colours come last, as in the live sheet, through the
+	 * needs. The metadata colours and layout words come last, as in the live sheet, through the
 	 * `blocks` cut of `css/metadataColorCSS.ts`: the same block rules, at this
 	 * sheet's weight and with the site's own spelling of a colour.
 	 *
@@ -1973,7 +1985,14 @@ export class CSSInjector {
 						},
 						"blocks",
 					);
-		return [blocks, metadata].filter((part) => part.trim()).join("\n\n");
+		const layout = layoutBlockCSS({
+			words: LAYOUT_WORDS,
+			weight: WEB_BLOCK_WEIGHT,
+			important: "",
+			aligned: chosenBlockAlignment(settings),
+			page: site,
+		});
+		return [blocks, metadata, layout].filter((part) => part.trim()).join("\n\n");
 	}
 
 	/**
@@ -2027,6 +2046,19 @@ export class CSSInjector {
 			this.emitWeight = 1;
 			this.emitImportant = "";
 		}
+	}
+
+	/** `hide-title`, `hide-icon` and `end-icon`, in every role — see `css/layoutWordsCSS.ts`. */
+	generateLayoutCSS(): string {
+		const words = this.layoutWords();
+		const block = layoutBlockCSS({
+			words,
+			weight: Math.max(1, this.studioWeights.resolve()),
+			important: " !important",
+			aligned: chosenBlockAlignment(this.registry.settings),
+			page: "live",
+		});
+		return [block, layoutTokenCSS(words)].filter(Boolean).join("\n\n");
 	}
 
 	/**

@@ -201,7 +201,10 @@ story("A theme that styles callouts", () => {
 		const readNote = (): Promise<string> => readTexts(".cs-meta-suggestion-footer").then((lines) => lines.join());
 		await writeAt("‸");
 		await browser.keys([..."> [!recipe|"]);
-		await eventually(() => readTexts(".cs-meta-suggestion-heading"), [text("metadataSuggest.colors"), THEME]);
+		await eventually(
+			() => readTexts(".cs-meta-suggestion-heading"),
+			[text("metadataSuggest.colors"), text("metadataSuggest.layout"), THEME],
+		);
 		await browser.keys([..."pink wid"]);
 		await eventually(readNote, `${THEME} · ${text("metadataSuggest.needsSpace")}`);
 		await writeAt("> [!recipe|pink ‸]");

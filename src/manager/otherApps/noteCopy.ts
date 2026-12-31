@@ -15,6 +15,7 @@ import { nestedInlineTokens, type LineCalloutToken } from "../../editor/calloutT
 import type { CalloutDefinition, PluginSettings } from "../../types";
 import { calloutIdentity, calloutTokenLabel } from "../../utils/calloutId";
 import { activeMetadataColorEntries, resolveMetadataColor } from "../../utils/calloutMetadata";
+import { namedLayoutWords, type LayoutWord } from "../../utils/metadataLayout";
 import { isRtlText } from "../../utils/textDirection";
 import { calloutAddress, type CalloutUse } from "./anchor";
 
@@ -27,6 +28,19 @@ interface Word {
 	/** Whether a heading, or a quote, that starts with it has a title of its own. Undefined: none starts with it. */
 	heading?: boolean;
 	block?: boolean;
+	/** What is under the titles of those quotes: whether each has something, and whether an empty line comes first. */
+	content?: { everywhere: boolean; apart: boolean };
+	/** Whether the first text that is beside its icon is read from right to left. Undefined: there is none. */
+	lineRtl?: boolean;
+}
+
+/** A quote that starts with a callout, until the first line under its title that says something. */
+interface OpenQuote {
+	word: Word;
+	depth: number;
+	title: string;
+	/** An empty line was passed. */
+	apart: boolean;
 }
 
 /** What may still be open where the note ends, and would take the new lines in: a code block or a comment. */
@@ -56,12 +70,41 @@ function isReadAfter(text: string): boolean {
 	return read;
 }
 
+/** How deep in quotes a line is, and what it says there. */
+function quotedLine(lineText: string): { depth: number; said: string } {
+	const marks = /^[\s>]*/.exec(lineText)?.[0] ?? "";
+	return { depth: marks.split(">").length - 1, said: lineText.slice(marks.length).trim() };
+}
+
+/** Note what is under the title of `quote`, which is `said`, or nothing. */
+function closeQuote({ word, title, apart }: OpenQuote, said: string): void {
+	word.content = {
+		everywhere: said !== "" && (word.content?.everywhere ?? true),
+		apart: word.content?.apart ?? apart,
+	};
+	// Beside the icon is the title, or, where that is hidden, what is under it.
+	const line = hidesTitle(word) ? said || title : title;
+	if (line !== "") word.lineRtl ??= isRtlText(line);
+}
+
+const hidesTitle = (word: Word): boolean => namedLayoutWords(word.token.metadata, ["hide-title"]).length > 0;
+
 /** Every callout that Obsidian draws in the note, in the order of the note. */
 function findWords(text: string, { headingCallouts, inlineCallouts }: PluginSettings): Word[] {
 	const words = new Map<string, Word>();
+	let quote: OpenQuote | null = null;
 	for (const { lineText, tokens } of iterateDocumentCalloutLines(text, {
 		inlineContent: inlineCallouts.allowContent,
 	})) {
+		if (quote) {
+			const { depth, said } = quotedLine(lineText);
+			const isInside = depth >= quote.depth;
+			if (isInside && said === "") quote.apart = true;
+			else {
+				closeQuote(quote, isInside ? said : "");
+				quote = null;
+			}
+		}
 		const nested = nestedInlineTokens(tokens);
 		for (const token of tokens) {
 			const { role } = token;
@@ -75,11 +118,22 @@ function findWords(text: string, { headingCallouts, inlineCallouts }: PluginSett
 			words.set(wordKey(plain), word);
 			for (const label of [written, plain])
 				if (!word.labels.has(labelKey(label))) word.labels.set(labelKey(label), label);
-			if (role === "heading") word.heading ||= token.hasTitle;
 			// A `+` or a `-` right after a block callout folds it and is not a title.
-			if (role === "regular") word.block ||= lineText.slice(token.to).replace(/^[+-]/, "").trim() !== "";
+			const title = lineText
+				.slice(token.to)
+				.replace(role === "regular" ? /^[+-]/ : "", "")
+				.trim();
+			if (role === "heading") {
+				word.heading ||= title !== "";
+				if (title !== "") word.lineRtl ??= isRtlText(title);
+			}
+			if (role === "regular") {
+				word.block ||= title !== "";
+				quote = { word, depth: quotedLine(lineText.slice(0, token.from)).depth, title, apart: false };
+			}
 		}
 	}
+	if (quote) closeQuote(quote, "");
 	return [...words.values()];
 }
 
@@ -98,16 +152,30 @@ export function noteCopy(text: string, defs: readonly CalloutDefinition[], setti
 	// After the aliases: a callout's own ID is its own, also when it is an alias of another one.
 	for (const def of defs) known.set(calloutIdentity(def.id), def);
 	const colors = activeMetadataColorEntries(settings);
+	const fallback = known.get(calloutIdentity(settings.fallbackCalloutId));
 
-	const lines = words.flatMap(({ token, labels, heading, block }) => {
+	const lines = words.flatMap((word) => {
+		const { token, labels, heading, block, content } = word;
 		const def = known.get(calloutIdentity(token.rawId));
+		// Without its icon a callout keeps its name, and there is nothing to move.
+		const drawsIcon = (def ?? fallback)?.hideIcon !== true;
+		const named = drawsIcon ? namedLayoutWords(token.metadata) : [];
+		const layout: readonly LayoutWord[] = named.includes("hide-icon") ? ["hide-icon"] : named;
 		const uses: CalloutUse[] = [];
-		if (heading !== undefined) uses.push(heading ? "heading" : "heading-name");
-		if (block !== undefined) uses.push(block ? "block" : "block-name");
+		if (heading !== undefined) {
+			uses.push(layout.includes("hide-title") ? "heading-untitled" : heading ? "heading" : "heading-name");
+		}
+		if (block !== undefined) {
+			if (hidesTitle(word) && content?.everywhere) {
+				uses.push(content.apart ? "block-untitled-apart" : "block-untitled");
+			} else uses.push(block ? "block" : "block-name");
+		}
 		if (uses.length === 0) uses.push("inline");
 		const name = calloutTokenLabel(def, token.rawId);
 		const address = calloutAddress(def?.id ?? token.rawId, uses, {
 			rtl: isRtlText(name),
+			layout,
+			lineRtl: word.lineRtl ?? isRtlText(name),
 			color: resolveMetadataColor(token.metadata, colors)?.key,
 		});
 		return [...labels.values()].map((label) => `${label}: ${address} ${inQuotes(name)}`);

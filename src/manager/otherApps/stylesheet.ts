@@ -42,62 +42,37 @@ import { hexToRgbString } from "../../utils/colorUtils";
 import { isRtlText } from "../../utils/textDirection";
 import { iconTransform, isDefaultIconAdjust, resolveIconAdjust } from "../../utils/iconAdjust";
 import { bgColorFor, bgImageFor, titleSweepFor } from "../css/backgroundProps";
+import { rule } from "../css/cssText";
 import { iconAspect } from "../css/iconBox";
 import { metadataDefinition } from "../css/metadataColorCSS";
 import { roleBorderProps } from "../css/roleFrameCSS";
 import { hasAuthoredText, type WebBlockArtwork } from "../css/webBlockCSS";
 import { ANY_CALLOUT, inColor, NAMED_RTL, oneCallout, usedAs } from "./anchor";
-
-const rule = (selector: string, props: readonly string[]): string => `${selector} {\n${props.join("\n")}\n}`;
+import { layoutRules } from "./layoutRules";
+import {
+	ALERT,
+	ALERT_TITLE,
+	alertOf,
+	ALERTS,
+	ANY_BOX,
+	atStart,
+	BAR,
+	barOf,
+	BOX,
+	BOX_LINK,
+	FRONT,
+	inBar,
+	inBox,
+	LINK,
+	shapesOf,
+	TITLED,
+	titledAs,
+} from "./shapes";
 
 const em = (size: number): string => `${Number(size.toFixed(3))}em`;
 
-/** In a quote Obsidian draws `> ## [!tip]` as an inline callout, so a heading there is not one of these. */
-const HEADING = ":is(h1, h2, h3, h4, h5, h6):not(blockquote *)";
-
 /** A colour that lets what is behind it through. */
 const rgba = (color: string, alpha: number): string => `rgba(${hexToRgbString(color)}, ${Number(alpha.toFixed(3))})`;
-
-/**
- * The two places where a heading or a paragraph starts with `link`: right in it,
- * or in a `<span>`, which some apps put around every piece of a line. In a heading
- * the link to the heading itself may come before it.
- */
-const atStart = (link: string, parent = ""): string => {
-	const first = ':is(:first-child, [class*="anchor"]:first-child + *)';
-	return `${parent}> ${link}${first}, ${parent}> span:first-child > ${link}:first-child`;
-};
-
-/** A heading, and a quote, that starts with `link`. */
-const barOf = (link: string): string => `${HEADING}:has(${atStart(link)})`;
-const boxOf = (link: string): string => `blockquote:has(${atStart(link, "> p:first-child ")})`;
-
-/** One of GitHub's alerts, by the names that GitHub gave the parts of it. */
-const ALERT = ".markdown-alert";
-const ALERT_TITLE = `${ALERT}-title`;
-const ALERTS = ["note", "tip", "important", "warning", "caution"];
-const alertOf = (word: string): string => `${ALERT}-${word}`;
-
-/**
- * A callout in any of its shapes. In an `:is()`, because a browser that does not
- * know `:has()` leaves only that part of it out, and not the whole rule.
- */
-const shapesOf = (link: string, alerts: readonly string[] = []): string =>
-	`:is(${[link, barOf(link), boxOf(link), ...alerts].join(", ")})`;
-
-const LINK = `a[title]${ANY_CALLOUT}`;
-const BAR_LINK = LINK + usedAs("heading");
-const BOX_LINK = LINK + usedAs("block");
-const BAR = barOf(BAR_LINK);
-const BOX = boxOf(BOX_LINK);
-const ANY_BOX = `:is(${BOX}, ${ALERT})`;
-
-/** The link that a bar and a box start with; `which`, only some of them. */
-const inBar = (which = ""): string => `:is(${atStart(BAR_LINK + which, `${BAR} `)})`;
-const inBox = (which = ""): string => `:is(${atStart(BOX_LINK + which, `${BOX} > p:first-child `)})`;
-const FRONT = `:is(${inBar()}, ${inBox()})`;
-const titledAs = (use: "heading" | "block"): string => `:not(${usedAs(`${use}-name`)})`;
-const TITLED = `:is(${inBar(titledAs("heading"))}, ${inBox(titledAs("block"))})`;
 
 /** An app that says it is light or dark: VS Code, JupyterLab, and the ones that do it as many websites do. */
 const LIGHT_APP = ':is(.vscode-light, .vscode-high-contrast-light, [data-theme="light"], [data-jp-theme-light="true"])';
@@ -121,13 +96,16 @@ const DARK = [
 /** Between the icon of a block callout and its title. In the size of the icon, as the icon's own width. */
 const ICON_GAP = 0.5;
 
+/** What the icon of a block callout and its gap take, inside a `calc()` in the box. */
+const iconRoomIn = ({ contentScale }: GlobalStyleSettings): string =>
+	`${Number((1 / contentScale).toFixed(3))} * var(--cs-icon-room)`;
+
 /**
  * **Align content with title**: everything after the title starts where the title's
  * text does, past the icon. The room for the icon is on both sides, because a title
  * in Hebrew or Arabic has it on the right.
  */
-function alignRules(iconSize: number, { start, end }: DrawnBlock["padding"]): string[] {
-	const icon = `${Number(iconSize.toFixed(3))} * var(--cs-icon-room)`;
+function alignRules(icon: string, { start, end }: DrawnBlock["padding"]): string[] {
 	return [
 		rule(ANY_BOX, [`  padding-inline: calc(${start}px + ${icon}) calc(${end}px + ${icon});`]),
 		rule(`${BOX} > p:first-child`, [`  text-indent: calc(-1 * ${icon});`]),
@@ -285,7 +263,7 @@ function shapeRules(settings: PluginSettings, drawn: DrawnBlock): string[] {
 		rule(`${ANY_BOX} > :last-child`, ["  margin-bottom: 0;"]),
 		rule(`${BOX} > p:first-child`, ["  text-align: start;", "  unicode-bidi: plaintext;"]),
 		rule(`${BOX} > p:first-child:not(:has(br))`, ["  white-space: pre-line;"]),
-		...(aligned ? alignRules(1 / gs.contentScale, padding) : []),
+		...(aligned ? alignRules(iconRoomIn(gs), padding) : []),
 		rule(`${BOX} > p:first-child::first-line`, [
 			"  color: rgb(var(--cs-accent));",
 			`  font-size: ${em(title)};`,
@@ -446,6 +424,13 @@ export function otherAppsStylesheet(
 		const alerts = ALERTS.filter((word) => owners.get(word) === def).map(alertOf);
 		parts.push(look(callout, def, alerts), ...iconRules(def, callout, alerts));
 	}
+
+	parts.push(
+		...layoutRules(iconProps({ kind: "hidden" }), {
+			padding: drawn.padding,
+			iconRoom: iconRoomIn(settings.globalStyle),
+		}),
+	);
 
 	for (const entry of activeMetadataColorEntries(settings)) {
 		const callout = ANY_CALLOUT + inColor(entry.key);

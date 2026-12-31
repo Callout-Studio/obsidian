@@ -12,6 +12,8 @@
  *   presets, together. None for a heading or inline callout of a type the
  *   theme owns: those are drawn as plain text, so no colour reaches them.
  *   A block callout the theme draws takes the colour all the same.
+ * - **Layout** — `hide-title`, `hide-icon` and `end-icon`, each only where it would
+ *   change something (`usefulLayoutWords`). None where no colour is, for the same reason.
  * - **Your words** — the ones the user typed in Settings → Editor → Metadata, for
  *   another plugin or CSS the scan cannot read. They lead the word groups and
  *   may stand anywhere.
@@ -22,7 +24,7 @@
  *   out when the user switched them off; a colour row still says when the
  *   theme reacts to its word too, since that stays true either way.
  *
- * Each group — the colours, your words, each theme or snippet — is sorted on its own:
+ * Each group — the colours, the layout words, your words, each theme or snippet — is sorted on its own:
  * prefix matches before matches inside a word, then A→Z by the word written.
  * - **Done** — on an empty word after a separator, at the top, so Enter there
  *   finishes the header instead of breaking the line inside `[!…]`.
@@ -35,13 +37,15 @@
  * Matching forgives the joints of a name: `comicr`, and `comic re` typed with
  * a space where the dash goes, both find `comic-red`.
  *
- * Colours lead until the metadata already names one; after that the styling's
- * words lead, and every colour row *replaces* the colour already there instead
+ * Colours lead until the metadata already names one; after that the other words
+ * lead, and every colour row *replaces* the colour already there instead
  * of adding a second — two colours resolve by a fixed order nobody should
  * have to learn (see `utils/calloutMetadata.ts`).
  */
 import { entryWords, type MetadataColorEntry } from "../utils/calloutMetadata";
 import { foldMetadataCase, isMetadataSeparator, metadataWords, type MetadataWord } from "../utils/metadataWords";
+import { usefulLayoutWords, type LayoutWord } from "../utils/metadataLayout";
+import type { CalloutRenderRole } from "../types";
 import { wordAppliesTo, type ThemeMetadataWord } from "../manager/theme/themeMetadataScan";
 import type { MetadataWordSource } from "../manager/theme/ThemeMetadataCatalog";
 import { textComparator } from "../utils/sorting";
@@ -70,6 +74,12 @@ export type MetadataSuggestion =
 			replaces: MetadataWord | null;
 			/** The active styling reacts to this word too. */
 			themeAlso: boolean;
+			/** As on a theme row, below. */
+			joinedFrom?: number;
+	  }
+	| {
+			kind: "layout";
+			word: LayoutWord;
 			/** As on a theme row, below. */
 			joinedFrom?: number;
 	  }
@@ -104,6 +114,8 @@ export interface SuggestionInput {
 	themeOwned: boolean;
 	/** Every colour, weakest first (`metadataColorEntries`). */
 	colors: readonly MetadataColorEntry[];
+	/** What the layout words would act on, or null where none reaches the callout. */
+	layout: { role: CalloutRenderRole; hasIcon: boolean; words: readonly LayoutWord[] } | null;
 	/** The words to offer, a group per source, in the order the groups show. */
 	sources: readonly MetadataWordSource[];
 	/**
@@ -282,15 +294,35 @@ export function buildMetadataSuggestions(input: SuggestionInput): MetadataSugges
 			});
 		}
 	}
-	const colorWords = new Set(colorRows.flatMap((r) => (r.row.kind === "color" ? [r.row.entry.key] : [])));
+
+	const layoutRows: Array<Ranked<MetadataSuggestion>> = [];
+	const { layout } = input;
+	for (const word of layout?.words ?? []) {
+		const best = bestReading(readings, (reading) => {
+			const others = reading.others.map((w) => w.text).join(" ");
+			if (!layout || !usefulLayoutWords(layout.role, others, layout.hasIcon, layout.words).includes(word)) {
+				return null;
+			}
+			const rank = rankOf([word], reading.query);
+			return rank === null ? null : { rank };
+		});
+		if (!best) continue;
+		layoutRows.push({
+			rank: best.hit.rank,
+			group: 0,
+			word,
+			row: { kind: "layout", word, ...joinedFrom(best.reading) },
+		});
+	}
+	// A word with a row above needs none for the theme that reacts to it too.
+	const ownWords = new Set([...colorRows, ...layoutRows].map((r) => r.word));
 
 	const themeRows: Array<Ranked<MetadataSuggestion>> = [];
 	const sourceOrder = input.sources.map((s) => s.label);
 	const usableByReading = readings.map((r) => usableIn(r, input.sources));
 	const candidates = [...new Map(usableByReading.flat().map((u) => [u.word, u] as const)).values()];
 	for (const { word, source } of candidates) {
-		// The colour row for the same word already says the theme reacts too.
-		if (colorWords.has(word.word)) continue;
+		if (ownWords.has(word.word)) continue;
 		const best = bestReading(readings, (reading) => {
 			const i = readings.indexOf(reading);
 			if (!usableByReading[i]?.some((u) => u.word === word)) return null;
@@ -322,9 +354,10 @@ export function buildMetadataSuggestions(input: SuggestionInput): MetadataSugges
 			.map((r, i) => ({ ...r, i }))
 			.sort((a, b) => a.group - b.group || a.rank - b.rank || compare(a.word, b.word) || a.i - b.i)
 			.map((r) => r.row);
+	const otherRows = [...byRank(layoutRows), ...byRank(themeRows)];
 	const groups = namedColor(plain, colors)
-		? [...byRank(themeRows), ...byRank(colorRows)]
-		: [...byRank(colorRows), ...byRank(themeRows)];
+		? [...otherRows, ...byRank(colorRows)]
+		: [...byRank(colorRows), ...otherRows];
 
 	const rows: MetadataSuggestion[] = [];
 	if (query === "" && plain.others.length > 0) rows.push({ kind: "finish" });
@@ -335,6 +368,7 @@ export function buildMetadataSuggestions(input: SuggestionInput): MetadataSugges
 			rows.some(
 				(r) =>
 					(r.kind === "color" && entryWords(r.entry).includes(folded)) ||
+					(r.kind === "layout" && r.word === folded) ||
 					(r.kind === "theme" && r.word.word === query),
 			) || plain.others.some((w) => foldMetadataCase(w.text) === folded);
 		if (!exact) rows.push({ kind: "typed", text: query });
@@ -342,8 +376,8 @@ export function buildMetadataSuggestions(input: SuggestionInput): MetadataSugges
 	return rows;
 }
 
-/** What a row is listed under: the colours, or the theme or snippet a word comes from. */
-export type MetadataRowHeading = { kind: "colors" } | { kind: "source"; label: string };
+/** What a row is listed under: the colours, the layout words, or the theme or snippet a word comes from. */
+export type MetadataRowHeading = { kind: "colors" } | { kind: "layout" } | { kind: "source"; label: string };
 
 /**
  * The heading to draw above each row — only on the first row of a group, and
@@ -351,8 +385,10 @@ export type MetadataRowHeading = { kind: "colors" } | { kind: "source"; label: s
  * nothing the rows don't already say. **Done** and **Use "…"** belong to none.
  */
 export function metadataRowHeadings(rows: readonly MetadataSuggestion[]): Array<MetadataRowHeading | null> {
-	const keyOf = (row: MetadataSuggestion): string | null =>
-		row.kind === "color" ? "colors" : row.kind === "theme" ? `source:${row.source}` : null;
+	const keyOf = (row: MetadataSuggestion): string | null => {
+		if (row.kind === "theme") return `source:${row.source}`;
+		return row.kind === "color" || row.kind === "layout" ? row.kind : null;
+	};
 	const keys = rows.map(keyOf);
 	if (new Set(keys.filter((k) => k !== null)).size < 2) return rows.map(() => null);
 	let last: string | null = null;
@@ -360,7 +396,8 @@ export function metadataRowHeadings(rows: readonly MetadataSuggestion[]): Array<
 		const key = keys[i] ?? null;
 		if (key === null || key === last) return null;
 		last = key;
-		return row.kind === "theme" ? { kind: "source", label: row.source } : { kind: "colors" };
+		if (row.kind === "theme") return { kind: "source", label: row.source };
+		return { kind: row.kind === "layout" ? "layout" : "colors" };
 	});
 }
 
@@ -384,6 +421,7 @@ const isSep = (ch: string | undefined): boolean => ch !== undefined && isMetadat
  *   one the stylesheet matches with `~=` — also turns a `|` touching it into
  *   a space, since that operator never sees across a pipe. The first `|`, the
  *   one after the type, is not in the metadata and is never touched.
+ * - **A layout word** replaces the word under the cursor.
  * - **A colour** replaces the word under the cursor, or — when the metadata
  *   already names a colour — takes that colour's place instead, and the word
  *   under the cursor goes, with the separator before it.
@@ -391,8 +429,7 @@ const isSep = (ch: string | undefined): boolean => ch !== undefined && isMetadat
 export function applyMetadataPick(slot: MetadataSlot, row: MetadataSuggestion): MetadataEdit {
 	const m = slot.metadata;
 	const to = slot.wordTo;
-	const from =
-		(row.kind === "color" || row.kind === "theme") && row.joinedFrom !== undefined ? row.joinedFrom : slot.wordFrom;
+	const from = "joinedFrom" in row && row.joinedFrom !== undefined ? row.joinedFrom : slot.wordFrom;
 
 	if (row.kind === "finish") {
 		// A word still follows the cursor: the metadata is finished as it stands.
@@ -413,8 +450,8 @@ export function applyMetadataPick(slot: MetadataSlot, row: MetadataSuggestion): 
 		return { metadata: out, cursor: end };
 	}
 
-	const text = row.entry.key;
-	const old = row.replaces;
+	const text = row.kind === "layout" ? row.word : row.entry.key;
+	const old = row.kind === "layout" ? null : row.replaces;
 	if (!old) {
 		return { metadata: m.slice(0, from) + text + m.slice(to), cursor: from + text.length };
 	}

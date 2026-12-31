@@ -57,9 +57,11 @@ color in its own way:
 
 - **The selector has `.callout` twice.** So our rule wins over the site's own rule, no
   matter which one comes first.
-- **Nothing is `!important`.** The owner of the site can still change a callout with
-  simple CSS.
+- **Nothing is `!important`**, except the first line of a closed callout without a title. The
+  owner of the site can still change a callout with simple CSS.
 - **A built-in callout that the user never changed** keeps the site's own look.
+
+The [layout words](11-unknown-callouts-and-metadata-colors.md#layout-words) are in these rules too.
 
 Dark rules are written with `.theme-dark`. For Quartz, `targets.ts` replaces it with
 `[saved-theme="dark"]`.

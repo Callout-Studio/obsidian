@@ -14,6 +14,7 @@
 import assert from "node:assert";
 import { describe, it } from "node:test";
 import type { CalloutDefinition, PluginSettings, UserImageIcon } from "../src/types";
+import { NO_INDENT } from "../src/manager/css/alignmentCSS";
 import { chooseBlockAlignment } from "../src/utils/blockStyleChoice";
 import { splitSelectorList } from "../src/utils/selectorText";
 import { asObsidian, TEXT_UNDER_ICON, TEXT_UNDER_TITLE } from "./support/asObsidian";
@@ -216,7 +217,7 @@ describe("A callout whose title starts elsewhere, while nothing is chosen", () =
 			splitSelectorList(content.selector).map((part) => part.trim()),
 			["bare", "bare-alias"].map((id) => `.callout[data-callout="${id}"] > .callout-content`),
 		);
-		assert.strictEqual(valueOf(content, INDENT), "0px");
+		assert.strictEqual(valueOf(content, INDENT), NO_INDENT);
 	});
 
 	it("is indented by the width its picture is painted in, unless a theme set the indent", () => {
@@ -258,7 +259,7 @@ describe("A callout whose title starts elsewhere, while nothing is chosen", () =
 		const [content] = fallback();
 		assert.ok(content);
 		assert.match(content.selector, /^\.callout:not\(/);
-		assert.strictEqual(valueOf(content, INDENT), "0px");
+		assert.strictEqual(valueOf(content, INDENT), NO_INDENT);
 		chooseBlockAlignment(registry.settings, true);
 		assert.deepStrictEqual(fallback(), []);
 	});

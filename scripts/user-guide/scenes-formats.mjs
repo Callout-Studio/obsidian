@@ -4,7 +4,7 @@ import { EditorView } from "@codemirror/view";
 import { CalloutAutoComplete } from "../../src/editor/AutoComplete.ts";
 import { CALLOUT_PAGES } from "../../src/settings/declarative/calloutPages.ts";
 import { GENERAL_ROWS } from "../../src/settings/declarative/generalRows.ts";
-import { mountSettings, seedExample } from "./fixture-host.mjs";
+import { mountNote, mountSettings, seedExample } from "./fixture-host.mjs";
 import { rowById } from "./settingsPage.mjs";
 
 function autocomplete(plugin) {
@@ -132,7 +132,20 @@ async function fallbackPicker(plugin) {
 	return metadata;
 }
 
+/** Each of the three layout words, on each of the three formats. */
+const layoutWords = plugin => mountNote(plugin, [
+	"> [!tip|hide-title] Before the exam\n> `hide-title`: the icon stands beside the text.",
+	"> [!tip|hide-icon] Before the exam\n> `hide-icon`: the title is alone.",
+	"> [!tip|end-icon] Before the exam\n> `end-icon`: the icon is at the far end.",
+	"## [!note|end-icon] Chapter summary",
+	"The backup is [!success|hide-title], the report is [!success|hide-icon] and the slides are [!success|end-icon].",
+].join("\n\n"), {
+	title: "The three layout words",
+	description: "A block callout with hide-title, one with hide-icon and one with end-icon. Under them a heading callout with its icon at the far end, and a line with three inline callouts: only an icon, only a name, and a name with its icon after it.",
+});
+
 export const scenes = {
+	"metadata-layout": layoutWords,
 	"formats-autocomplete": autocomplete,
 	"autocomplete-new-callout": autocompleteNewCallout,
 	"autocomplete-typed": autocompleteTyped,

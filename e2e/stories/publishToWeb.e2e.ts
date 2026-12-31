@@ -69,6 +69,7 @@ story(
 			await pressButton("web.write");
 			await eventually(() => exists("publish.js"), true);
 			await eventually(async () => (await read("publish.css"))?.includes("recipe"), true);
+			assert.match((await read("publish.css"))!, /hide-title/);
 		});
 
 		it("follows a callout that changes", async () => {

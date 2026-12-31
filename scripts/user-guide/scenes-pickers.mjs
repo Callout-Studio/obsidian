@@ -153,6 +153,10 @@ export const scenes = {
 			description: "Typing a pipe after a callout's ID opens the metadata list: colors with their color circles, under a Colors heading.",
 		});
 	},
+	"metadata-menu-layout": (plugin) => metadataMenu(plugin, "> [!note|pink ]", "layout", {
+		title: "The words for the layout",
+		description: "With pink already written, the list opens on a Layout heading with end-icon, hide-icon and hide-title, each with an icon that shows what it does. The line at the bottom explains the first one.",
+	}),
 	"metadata-menu-replace": (plugin) => metadataMenu(plugin, "> [!note|pink|w]", "color", {
 		title: "Picking a second color",
 		description: "With pink already written and w typed, the list offers the theme's word wide and the colors that match, and the line at the bottom says which color would be replaced.",

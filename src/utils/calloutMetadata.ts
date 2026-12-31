@@ -42,6 +42,7 @@ import {
 	getObsidianPalettes,
 	type ColorPalette,
 } from "./colorPalettes";
+import { namedLayoutWords } from "./metadataLayout";
 import { metadataNamesWord } from "./metadataWords";
 
 /**
@@ -68,16 +69,18 @@ export const METADATA_COLOR_ALIASES: Readonly<Record<string, string>> = {
  * letter, mark, digit or dash is dropped, and dash runs collapse. Letters of
  * every script survive, so "ורוד בהיר" names itself `ורוד-בהיר`. Returns ""
  * for a name with no usable character (all emoji, say) — that palette simply
- * has no metadata word.
+ * has no metadata word. Neither has one called "Hide icon": `hide-icon` is not a
+ * colour (`metadataLayout.ts`).
  */
 export function paletteMetadataKey(name: string): string {
-	return name
+	const key = name
 		.normalize("NFKC")
 		.toLowerCase()
 		.replace(/[\s_|]+/g, "-")
 		.replace(/[^\p{L}\p{M}\p{N}-]/gu, "")
 		.replace(/-+/g, "-")
 		.replace(/^-|-$/g, "");
+	return namedLayoutWords(key).length > 0 ? "" : key;
 }
 
 /** One colour that metadata can name. */

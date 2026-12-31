@@ -169,8 +169,10 @@ The other app draws the note, and CSS can only change how it looks. So this is n
 - **A callout in the middle of a heading** colors the whole heading and shows only its icon, if the same callout starts another heading in the note. The same goes for quotes.
 - **Text in braces** stays outside the callout. `[!example]{my words}` shows **Example**, and then `{my words}`.
 - **Lines that you separated with a single Enter** may run together, also a title and the line under it. In VS Code, turn on **Markdown › Preview: Breaks** to keep them.
-- **Nothing folds.** A foldable callout is always open, and its `+` or `-` shows beside the title.
+- **Nothing folds.** A foldable callout is always open, and its `+` or `-` shows beside the title. With `hide-title` it shows all of its text.
 - **A heading callout without a title** shows only its icon, if another heading in the note starts with the same callout and has a title. The same goes for block callouts.
+- **`hide-title` with text in braces** hides only the callout's name. The text is outside the callout.
+- **`hide-title` on a block callout with nothing under its title** keeps the title, and so do the other callouts of the note that are written in exactly the same way.
 - **A long title** of a block callout has its color only on the first line.
 - **What your theme does to callouts** stays in Obsidian, except for their corners and padding.
 - **The font, the size of the text and the space between lines** are the other app's own.

@@ -36,7 +36,7 @@ How a callout gets its look, and how the plugin lives with the user's theme.
 | [08-css-generation.md](08-css-generation.md) | How the stylesheet is built, and what is in it |
 | [09-css-cascade.md](09-css-cascade.md) | Who wins when a theme, a snippet and the plugin style the same callout |
 | [10-icon-painting-and-pdf-export.md](10-icon-painting-and-pdf-export.md) | Icons that CSS alone cannot draw, and what is different in a PDF |
-| [11-unknown-callouts-and-metadata-colors.md](11-unknown-callouts-and-metadata-colors.md) | The fallback look, and colors such as `[!note\|purple]` |
+| [11-unknown-callouts-and-metadata-colors.md](11-unknown-callouts-and-metadata-colors.md) | The fallback look, colors such as `[!note\|purple]`, and the layout words |
 | [12-previews.md](12-previews.md) | Showing a callout that is not saved yet |
 | [13-theme-callouts.md](13-theme-callouts.md) | Which callouts belong to the theme, and how the plugin finds out |
 | [14-theme-appearance.md](14-theme-appearance.md) | Measuring the icon and color that a theme draws |

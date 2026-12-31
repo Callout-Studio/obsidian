@@ -12,6 +12,7 @@ where each checklist is, and has the ones that belong to no other page.
 | A field of a callout | [Below](#a-field-of-a-callout) |
 | A field of a palette | [Colors and palettes](16-color-system.md#adding-a-field-to-palettes) |
 | A slider or switch in **Global styling** | [Below](#a-style-option) |
+| Anything that changes how a callout looks | [CSS generation](08-css-generation.md), and the checklist in `.agents/skills/callout-look-change/SKILL.md` |
 | A command | [Commands and menus](29-commands-and-menus.md#adding-a-built-in-command) |
 | An item in the right-click menu | [Below](#an-item-in-the-right-click-menu) |
 | A text or a language | [Translations](45-translations.md) |

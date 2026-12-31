@@ -66,6 +66,7 @@ import {
 	CSS_UNKNOWN,
 } from "../editor/tokenClasses";
 import { calloutIdentity, calloutTokenLabel, normalizeCalloutId, splitCalloutMetadata } from "../utils/calloutId";
+import { namedLayoutWords } from "../utils/metadataLayout";
 import type { WebBundleData, WebCalloutDef } from "./webBundleData";
 
 const HEADING_SELECTOR = "h1,h2,h3,h4,h5,h6";
@@ -341,6 +342,16 @@ export function createWebRenderer(data: WebBundleData, env: WebEnv = {}): WebRen
 		if (metadata) el.setAttribute("data-callout-metadata", metadata);
 	};
 
+	/**
+	 * With `hide-title` the stylesheet leaves only the icon, so the browser is asked to
+	 * show what is hidden over it, as Obsidian does. With no icon the title stays.
+	 */
+	const sayHiddenTitle = (el: Element, rawId: string, metadata: string, title: Node): void => {
+		const words = namedLayoutWords(metadata);
+		if (!words.includes("hide-title") || words.includes("hide-icon")) return;
+		if (resolve(rawId).def?.hideIcon !== true) el.setAttribute("title", (title.textContent ?? "").trim());
+	};
+
 	/** A baked icon as nodes: parsed once per distinct drawing, cloned per token. */
 	const parsedIcons = new Map<string, Node[]>();
 	const iconNodes = (markup: string): Node[] => {
@@ -382,6 +393,7 @@ export function createWebRenderer(data: WebBundleData, env: WebEnv = {}): WebRen
 			nameEl.classList.add(CSS_TOKEN_NAME);
 			nameEl.textContent = label(rawId, resolved);
 			root.appendChild(nameEl);
+			sayHiddenTitle(root, rawId, metadata, nameEl);
 		}
 		return root;
 	};
@@ -451,6 +463,7 @@ export function createWebRenderer(data: WebBundleData, env: WebEnv = {}): WebRen
 				titleEl.appendChild(cur);
 				cur = next;
 			}
+			sayHiddenTitle(tokenEl, parts.id, parts.metadata, titleEl);
 		}
 	};
 
@@ -492,6 +505,7 @@ export function createWebRenderer(data: WebBundleData, env: WebEnv = {}): WebRen
 						if (tail.data.endsWith("}")) tail.data = tail.data.slice(0, -1);
 						if (tail.data === "") tail.remove();
 					}
+					sayHiddenTitle(pill.root, token.rawId, token.metadata, pill.payload);
 					spliced = true;
 					break;
 				}

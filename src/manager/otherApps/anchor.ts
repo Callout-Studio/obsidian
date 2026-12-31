@@ -18,21 +18,36 @@
  *   before a link. The copy can, and says so.
  * - `+rtl` means that the name is read from right to left. A stylesheet cannot see
  *   that either.
+ * - `+hide-title`, `+hide-icon` and `+end-icon` are the words that lay it out, as in
+ *   `[!tip|hide-icon]`. Only the ones that do something there: the copy knows what
+ *   Obsidian would draw, and the stylesheet does not. `+line-rtl` comes with them, and
+ *   means that what stands beside the icon is read from right to left.
  * - `=pink`, at the end, is the colour that the metadata names, as in `[!tip|pink]`.
  *
  * The name comes with the link too, as its title. So a callout that is newer
  * than the stylesheet still shows its name.
  */
 import { calloutIdentity } from "../../utils/calloutId";
+import type { LayoutWord } from "../../utils/metadataLayout";
 
 /** No heading of a note has such an address: an app leaves a colon out of a heading's. */
 const PREFIX = "#callout:";
 
 /**
- * Where a note uses a callout. `-name` means that the callout has no title of
- * its own there, so its name is shown.
+ * Where a note uses a callout, and what it shows there. `-name` means that the callout
+ * has no title of its own, so its name is shown. `-untitled` means neither:
+ * `hide-title` leaves only the icon. After `-apart`, an empty line parts the title
+ * that is hidden from what comes under it.
  */
-export type CalloutUse = "inline" | "heading" | "heading-name" | "block" | "block-name";
+export type CalloutUse =
+	| "inline"
+	| "heading"
+	| "heading-name"
+	| "heading-untitled"
+	| "block"
+	| "block-name"
+	| "block-untitled"
+	| "block-untitled-apart";
 
 /**
  * A word in letters that no app changes in an address. Any other letter becomes
@@ -46,12 +61,21 @@ const encodeId = (id: string): string => encode(calloutIdentity(id));
 /** What the address says besides the callout and where it is used. */
 interface CalloutExtras {
 	rtl: boolean;
+	layout: readonly LayoutWord[];
+	/** What stands beside the icon is read from right to left. Said only with `layout`. */
+	lineRtl: boolean;
 	/** The colour word, if the metadata has one. */
 	color: string | undefined;
 }
 
-export const calloutAddress = (id: string, uses: readonly CalloutUse[], { rtl, color }: CalloutExtras): string =>
-	`${PREFIX}${encodeId(id)}+${uses.join("+")}${rtl ? "+rtl" : ""}${color ? `=${encode(color)}` : ""}`;
+export function calloutAddress(
+	id: string,
+	uses: readonly CalloutUse[],
+	{ rtl, layout, lineRtl, color }: CalloutExtras,
+): string {
+	const parts = [...uses, ...(rtl ? ["rtl"] : []), ...layout, ...(layout.length > 0 && lineRtl ? ["line-rtl"] : [])];
+	return `${PREFIX}${encodeId(id)}+${parts.join("+")}${color ? `=${encode(color)}` : ""}`;
+}
 
 /*
  * The same address, as a stylesheet asks for its parts. `*=` and not `^=`: an app
@@ -69,6 +93,12 @@ export const usedAs = (use: CalloutUse): string => `[href*="+${use}"]`;
 
 /** A callout whose name is read from right to left. */
 export const NAMED_RTL = '[href*="+rtl"]';
+
+/** A callout that this word lays out. */
+export const laidOutBy = (word: LayoutWord): string => `[href*="+${word}"]`;
+
+/** A callout that is laid out by one of the words, and stands in a line that is read from right to left. */
+export const IN_RTL_LINE = '[href*="+line-rtl"]';
 
 /** A callout with this colour word. */
 export const inColor = (color: string): string => `[href$="=${encode(color)}"]`;

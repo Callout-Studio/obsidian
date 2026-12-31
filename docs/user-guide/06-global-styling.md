@@ -61,7 +61,7 @@ Block callouts have the most controls:
 
 - Border sides, thickness and corner rounding.
 - The size of the title and of the content, separately.
-- **Align content with title**: the content starts where the title text starts. When it is off, the content starts under the icon. Both work in left-to-right and right-to-left layouts.
+- **Align content with title**: the content starts where the title text starts. When it is off, the content starts under the icon. Both work in left-to-right and right-to-left layouts. A callout with [`hide-title`, `hide-icon` or `end-icon`](13-callout-metadata.md#hide-the-title-or-the-icon) has no such indent.
 
 ![The Block callout style page, with a live preview and its controls](../../assets/user-guide/global-block.svg)
 
