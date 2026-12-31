@@ -4,7 +4,6 @@
  * either, so a new version can break both without a word.
  */
 import { $, $$, browser } from "@wdio/globals";
-import assert from "node:assert/strict";
 import { Key } from "webdriverio";
 import { addCallouts, changeCallout, ownCallout } from "../support/callouts";
 import { readDrawn } from "../support/drawing";
@@ -119,7 +118,7 @@ story("Heading callouts in the Outline and in links", () => {
 		await showLinks();
 		await press($(".cs-ref-link"));
 		await eventually(readWriting, "Go to\n\n[[Plan#[!‸quiet]]] and [[Plan#[!quiet]|rules]]");
-		assert.equal(await $(".cs-ref-link").isExisting(), false);
+		await eventually(() => $(".cs-ref-link").isExisting(), false);
 	});
 
 	it("opens a link in a new tab with Ctrl", async () => {

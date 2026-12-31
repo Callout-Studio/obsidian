@@ -27,12 +27,16 @@ export async function noticeSays(words: string): Promise<void> {
 	await dismissNotices();
 }
 
-/** Press Undo, the only button, in the notice with `words`, and close what it leaves on the screen. */
-export async function undoFromNotice(words: string): Promise<void> {
-	await press(
+/** Press the only button in the notice with `words`. Obsidian can have a notice of its own beside it. */
+export const pressInNotice = (words: string): Promise<void> =>
+	press(
 		$(
 			`//*[contains(concat(@class, " "), "notice ")][contains(normalize-space(), '${words}')]//*[contains(@class, "notice-cta")]`,
 		),
 	);
+
+/** Press Undo in the notice with `words`, and close what it leaves on the screen. */
+export async function undoFromNotice(words: string): Promise<void> {
+	await pressInNotice(words);
 	await dismissNotices();
 }
