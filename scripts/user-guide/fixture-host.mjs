@@ -101,7 +101,9 @@ export function placeMenu(host, left, top, { fit = true } = {}) {
 	}
 	host.style.position = "relative";
 	host.appendChild(menuEl);
-	Object.assign(menuEl.style, { position: "absolute", left: `${left}px`, top: `${top}px` });
+	// Obsidian lets a menu be as tall as its window. Here that would be the
+	// picture, which is still short: it grows only below, by the menu's height.
+	Object.assign(menuEl.style, { position: "absolute", left: `${left}px`, top: `${top}px`, maxHeight: "none" });
 	if (fit) {
 		const bottom = menuEl.getBoundingClientRect().bottom - host.getBoundingClientRect().top + 20;
 		if (bottom > host.getBoundingClientRect().height) {
@@ -110,6 +112,14 @@ export function placeMenu(host, left, top, { fit = true } = {}) {
 		}
 	}
 	return menuEl;
+}
+
+/**
+ * The `top` for a menu on a callout that was right-clicked: just under the text,
+ * which it would hide, and still on the callout, where the pointer was.
+ */
+export function underText(host, calloutEl) {
+	return calloutEl.querySelector(".callout-content").lastElementChild.getBoundingClientRect().bottom - host.getBoundingClientRect().top + 4;
 }
 
 /** A short search leaves the icon picker mostly empty; close it up under the last row. */

@@ -71,11 +71,17 @@ export async function verifyScene(page, name, selector) {
 			}
 			if (name === "icon-picker" || name === "icon-emoji") require(root.querySelector(".icon-picker-grid .icon-picker-cell.is-selected"), "missing selected production icon");
 			if (name === "theme-callouts") require(root.querySelectorAll("svg").length > 8 && root.innerText.includes("Callouts from your theme"), "missing measured theme rows");
-			if (name === "context-menu") {
+			if (/^context-menu|^unknown-menu$/.test(name)) {
+				const menu = root.querySelector(".menu")?.getBoundingClientRect();
+				require(menu && menu.bottom < root.getBoundingClientRect().bottom, "the menu is cut at the bottom");
+			}
+			if (name === "context-menu" || name === "unknown-menu") {
 				require(root.querySelectorAll(".menu-item").length >= 4, "missing production context actions");
 				const callout = root.querySelector(".callout")?.getBoundingClientRect();
-				const menu = root.querySelector(".menu")?.getBoundingClientRect();
-				require(callout && menu && menu.left > callout.left && menu.left < callout.right && menu.top > callout.top && menu.top < callout.bottom, "the menu is not open on the callout");
+				const text = root.querySelector(".callout-content p")?.getBoundingClientRect();
+				const menu = root.querySelector(".menu").getBoundingClientRect();
+				require(callout && menu.left > callout.left && menu.left < callout.right && menu.top > callout.top && menu.top < callout.bottom, "the menu is not open on the callout");
+				require(text && menu.top >= text.bottom, "the menu hides the callout's text");
 			}
 			if (name === "row-menu") {
 				// Where Obsidian opens a menu under a button: 2px below it, their right edges level.

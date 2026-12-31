@@ -7,7 +7,7 @@ import { CALLOUT_PAGES } from "../../src/settings/declarative/calloutPages.ts";
 import { buildUserRowMenu } from "../../src/settings/sections/CalloutRowActions.ts";
 import { handleCalloutDelete } from "../../src/settings/sections/calloutVaultActions.ts";
 import { getCalloutOccurrenceIndex } from "../../src/usage/occurrenceService.ts";
-import { mountNote, mountSettings, placeMenu, settingsContext, waitFor } from "./fixture-host.mjs";
+import { mountNote, mountSettings, placeMenu, settingsContext, underText, waitFor } from "./fixture-host.mjs";
 import { seedCallouts, syntheticVault } from "./scenes-sidebars.mjs";
 import { QUICK_INSERT_ICON_ID } from "../../src/icons/uiIcons.ts";
 import { settleMascots } from "./mascotStill.mjs";
@@ -58,7 +58,8 @@ async function deleteConfirm(plugin) {
 
 /**
  * The actions the plugin adds to a right-click on one callout of a rendered
- * note, with Obsidian's menu shell beside it.
+ * note, with Obsidian's menu shell beside it: `top` below the target's edge, or
+ * without one just under a block callout's text.
  */
 async function noteMenu(plugin, { markdown, target, context, left, top, title, description }) {
 	const metadata = await mountNote(plugin, markdown, { title, description });
@@ -71,7 +72,7 @@ async function noteMenu(plugin, { markdown, target, context, left, top, title, d
 	addItems(plugin, menu, { editor, view: null, surface: "live-preview", targetEl, ...context });
 	menu.showAtPosition({ x: 0, y: 0 });
 	const bounds = panel.getBoundingClientRect(), rect = targetEl.getBoundingClientRect();
-	placeMenu(panel, left, rect.top - bounds.top + top);
+	placeMenu(panel, left, top === undefined ? underText(panel, targetEl) : rect.top - bounds.top + top);
 	return metadata;
 }
 
@@ -97,7 +98,7 @@ const unknownMenu = plugin => noteMenu(plugin, {
 	markdown: "> [!research] Open questions\n> Which teams should try the pilot first?",
 	target: ".callout",
 	context: { id: "research", role: "regular", callout: { id: "research", headerLine: 0, prefix: "> ", quoteDepth: 1 } },
-	left: 320, top: 44,
+	left: 320,
 	title: "Right-click an unknown callout",
 	description: "A callout type Callout Studio does not know yet is drawn in the fallback style, and its menu offers Create new callout.",
 });

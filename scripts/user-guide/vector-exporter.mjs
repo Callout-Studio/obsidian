@@ -455,7 +455,10 @@ export async function exportSvg(page, selector, options = {}) {
 			const beforeStyle = getComputedStyle(element, "::before");
 			const beforeOnTop = beforeStyle.position !== "static" && !(Number(beforeStyle.zIndex) < 0);
 			const before = pseudo(element, "::before", r);
-			let result = paintBox(style, r, element) + bullet(element, style, r) + (beforeOnTop ? "" : before) + (afterBehind ? after : "");
+			// Text that wraps has a box on each line it is on. Obsidian gives each one
+			// its whole shape (`box-decoration-break: clone`), as code in a sentence shows.
+			const lines = style.display === "inline" ? [...element.getClientRects()].filter(line => line.width && line.height).map(box) : [r];
+			let result = lines.map(line => paintBox(style, line, element)).join("") + bullet(element, style, r) + (beforeOnTop ? "" : before) + (afterBehind ? after : "");
 			result = paintMask(style, r) ?? result;
 			result += control(element, style, r);
 			let children = "";

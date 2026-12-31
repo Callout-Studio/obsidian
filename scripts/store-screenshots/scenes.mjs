@@ -91,7 +91,8 @@ async function notes(plugin, { mobile = false } = {}) {
 		"Want an [!idea]{Inline Callout}? Just add `[!type]{text}` right in a sentence, without breaking your flow. It works well for a quick label or reminder.",
 		"",
 		"> [!idea] Block Callout",
-		"> The classic callout works with the exact syntax you're already used to: `> [!type]`. Use it when an idea deserves its own space.",
+		// The space that does not break keeps the syntax on one line.
+		"> The classic callout works with the exact syntax you're already used to: `>\u00a0[!type]`. Use it when an idea deserves its own space.",
 		"",
 		"Choose the form that fits the moment, and keep the same icon and colors throughout your note.",
 	];

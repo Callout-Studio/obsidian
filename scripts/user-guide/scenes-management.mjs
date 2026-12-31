@@ -14,7 +14,7 @@ import { MENU_PAGE } from "../../src/settings/declarative/menuPage.ts";
 import { COMMANDS_PAGE } from "../../src/settings/declarative/commandsPage.ts";
 import { registerLocale, setLocale, t } from "../../src/i18n/index.ts";
 import { es } from "../../src/i18n/es.ts";
-import { openModal, mountNote, mountSettings, placeMenu, settingsContext } from "./fixture-host.mjs";
+import { openModal, mountNote, mountSettings, placeMenu, settingsContext, underText } from "./fixture-host.mjs";
 import { rowById } from "./settingsPage.mjs";
 import { recoveryFixture } from "./scenes-sidebars.mjs";
 
@@ -138,10 +138,8 @@ async function contextMenu(plugin) {
 		callout: { id: "project note", headerLine: 0, prefix: "> ", quoteDepth: 1 },
 	});
 	menu.showAtPosition({ x: 0, y: 0 });
-	// A right-click menu opens at the pointer, so its corner is on the callout:
-	// here under the sentence, where it hides none of it.
 	const bounds = panel.getBoundingClientRect(), rect = targetEl.getBoundingClientRect();
-	placeMenu(panel, rect.left - bounds.left + rect.width * 0.6, rect.bottom - bounds.top - 22);
+	placeMenu(panel, rect.left - bounds.left + rect.width * 0.6, underText(panel, targetEl));
 	return metadata;
 }
 
