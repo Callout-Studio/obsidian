@@ -85,7 +85,7 @@ story("A note for other apps", () => {
 			await readBoxElsewhere(css.contents),
 			isOlderThan("1.16.0")
 				? { corners: "4px", aligned: false, line: "0px" }
-				: { corners: "8px", aligned: true, line: (await isPhone()) ? "0.5px" : "1px" },
+				: { corners: "8px", aligned: true, line: (await hasThinLines()) ? "0.5px" : "1px" },
 		);
 	});
 
@@ -121,6 +121,10 @@ async function readColorsElsewhere(css: string): Promise<string[]> {
 		css,
 	);
 }
+
+/** Whether Obsidian draws its lines half as thick here: on a phone with a sharp screen. */
+const hasThinLines = async (): Promise<boolean> =>
+	(await isPhone()) && (await browser.execute(() => matchMedia("(min-resolution: 2dppx)").matches));
 
 /**
  * The corners of a block callout in such a page, the line around it, and whether its text starts
