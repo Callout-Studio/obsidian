@@ -73,6 +73,7 @@ scripts/hooks/post-checkout
 !.agents/skills/tabler-outline-stroke/
 !.agents/skills/user-image-icons/
 !.agents/skills/callout-color-nesting/
+!.agents/skills/callout-look-change/
 !.agents/skills/callout-metadata-pipe/
 !.agents/skills/ci-quality-gates/
 !.agents/skills/localization-change-safety/
