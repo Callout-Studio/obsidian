@@ -117,12 +117,27 @@ const ROW_MS = 2_000;
 
 /**
  * Click `target` once it is there and has stopped moving. Obsidian slides windows and pages
- * in, and WebDriver clicks the place where the element was when it asked.
+ * in, and WebDriver clicks the place where the element was when it asked. On a slow computer
+ * the slide can start only after the element was seen to stand still: then something else is
+ * in that place, WebDriver clicks nothing, and it is tried again.
  */
 export async function press(target: ChainablePromiseElement): Promise<void> {
 	await target.waitForDisplayed();
 	await target.waitForStable();
-	await target.click();
+	let covered: unknown;
+	const click = async (): Promise<boolean> => {
+		try {
+			await target.click();
+			return true;
+		} catch (error) {
+			if (!String(error).includes("click intercepted")) throw error;
+			covered = error;
+			return false;
+		}
+	};
+	await browser.waitUntil(click).catch((error: unknown) => {
+		throw covered ?? error;
+	});
 }
 
 /** Put the cursor in `field`, take out what is there, and type `words` key by key. */

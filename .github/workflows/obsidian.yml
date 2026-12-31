@@ -78,3 +78,4 @@ jobs:
               with:
                   name: screens-${{ strategy.job-index }}
                   path: e2e/.screens
+                  include-hidden-files: true # the folder's name starts with a dot

@@ -11,7 +11,7 @@ import { readDrawing } from "../support/drawing";
 import { DATA_FILE, readConfigFile, writeConfigFile } from "../support/files";
 import { closeWelcome } from "../support/firstLaunch";
 import { repositoryFile, setInternet } from "../support/internet";
-import { dismissNotices, noticeIsShown, noticeSays } from "../support/notices";
+import { dismissNotices, noticeIsShown, noticeSays, pressInNotice } from "../support/notices";
 import { closeMenu, pressMenuItem } from "../support/menu";
 import { openNote, readWriting, showNote, writeAt } from "../support/notes";
 import type { Point } from "../support/pointer";
@@ -148,7 +148,7 @@ story("Another language", () => {
 		await openSettings();
 		await noticeIsShown(text("locale.notDownloaded", { name: "Français" }));
 		await inMainWindow(async () => setInternet({ [file]: await repositoryFile(file) }));
-		await press($(".notice .notice-cta"));
+		await pressInNotice(text("locale.notDownloaded", { name: "Français" }));
 		await eventually(async () => (await pageNames()).includes(french.strings["settings.myCalloutTypes"]!), true);
 		await chooseLanguage("English");
 		await eventually(async () => (await pageNames()).includes(text("settings.myCalloutTypes")), true);
