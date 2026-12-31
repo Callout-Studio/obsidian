@@ -24,7 +24,8 @@
 import { type App } from "obsidian";
 import { t } from "../../i18n";
 import type { CustomPalette } from "../../types";
-import { entryWords, foldMetadataCase, metadataColorEntries } from "../../utils/calloutMetadata";
+import { entryWords, metadataColorEntries } from "../../utils/calloutMetadata";
+import { foldMetadataCase } from "../../utils/metadataWords";
 import { countMetadataWordUsages, replaceMetadataWordInVault } from "../../utils/vaultCalloutScanner";
 import { NoteRewriteJournal } from "../../utils/noteRewriteUndo";
 import { noticeWithUndo } from "../rewriteUndoNotice";

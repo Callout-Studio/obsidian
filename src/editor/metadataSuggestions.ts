@@ -40,14 +40,8 @@
  * of adding a second — two colours resolve by a fixed order nobody should
  * have to learn (see `utils/calloutMetadata.ts`).
  */
-import {
-	entryWords,
-	foldMetadataCase,
-	isMetadataSeparator,
-	metadataWords,
-	type MetadataColorEntry,
-	type MetadataWord,
-} from "../utils/calloutMetadata";
+import { entryWords, type MetadataColorEntry } from "../utils/calloutMetadata";
+import { foldMetadataCase, isMetadataSeparator, metadataWords, type MetadataWord } from "../utils/metadataWords";
 import { wordAppliesTo, type ThemeMetadataWord } from "../manager/theme/themeMetadataScan";
 import type { MetadataWordSource } from "../manager/theme/ThemeMetadataCatalog";
 import { textComparator } from "../utils/sorting";

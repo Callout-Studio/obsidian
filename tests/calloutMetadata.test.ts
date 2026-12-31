@@ -17,14 +17,12 @@ import { describe, it } from "node:test";
 import {
 	definitionWithMetadataColor,
 	entryWords,
-	foldMetadataCase,
-	isMetadataSeparator,
 	METADATA_COLOR_ALIASES,
 	metadataColorEntries,
-	metadataWords,
 	paletteMetadataKey,
 	resolveMetadataColor,
 } from "../src/utils/calloutMetadata";
+import { foldMetadataCase, isMetadataSeparator, metadataWords } from "../src/utils/metadataWords";
 import type { CalloutDefinition, CustomPalette } from "../src/types";
 
 const palette = (name: string, over: Partial<CustomPalette> = {}): CustomPalette => ({

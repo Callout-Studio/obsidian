@@ -25,7 +25,7 @@ import type { NoteRewriteJournal } from "./noteRewriteUndo";
 import type { LineCalloutToken } from "../editor/calloutTokens";
 import { forEachCalloutToken, iterateDocumentCalloutLines, iterateDocumentCallouts } from "../editor/documentCallouts";
 import { splitCalloutMetadata } from "./calloutId";
-import { foldMetadataCase, metadataWords } from "./calloutMetadata";
+import { foldMetadataCase, metadataWords } from "./metadataWords";
 import { splitFoldMark } from "../editor/calloutWriter";
 import { calloutsToPlainText } from "./calloutPlainText";
 

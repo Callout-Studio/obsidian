@@ -82,7 +82,8 @@
 import type { CalloutDefinition } from "../../types";
 import { bakePaletteColors } from "../../utils/colorPalettes";
 import { DEFAULT_TEXT_COLOR_DARK, DEFAULT_TEXT_COLOR_LIGHT } from "../../utils/colorUtils";
-import { entryWords, METADATA_WORD_FORMS, type MetadataColorEntry } from "../../utils/calloutMetadata";
+import { entryWords, type MetadataColorEntry } from "../../utils/calloutMetadata";
+import { METADATA_WORD_FORMS } from "../../utils/metadataWords";
 import { cssAttrValue } from "../../utils/calloutSelector";
 import { transparentChildrenCSS } from "./backgroundProps";
 import {
