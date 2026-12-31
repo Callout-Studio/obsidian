@@ -1653,6 +1653,7 @@ export class CalloutRegistry {
 		}
 		// Reset global style to defaults
 		this.settings.globalStyle = structuredClone(DEFAULT_SETTINGS.globalStyle);
+		this.settings.blockStyleChosen = structuredClone(DEFAULT_SETTINGS.blockStyleChosen);
 		this.settings.contextMenu = structuredClone(DEFAULT_SETTINGS.contextMenu);
 		this.settings.headingCallouts = structuredClone(DEFAULT_SETTINGS.headingCallouts);
 		this.settings.inlineCallouts = structuredClone(DEFAULT_SETTINGS.inlineCallouts);

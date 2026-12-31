@@ -13,7 +13,7 @@ import { closeWelcome } from "../support/firstLaunch";
 import { openNote, readCallouts, showNote } from "../support/notes";
 import { isInPalette, readPalette } from "../support/palette";
 import { closeSettings, inMainWindow, openSettings } from "../support/settingsScreen";
-import { eventually, readTexts, settled, story, text } from "../support/story";
+import { eventually, isOlderThan, readTexts, settled, story, text } from "../support/story";
 
 const PLUGIN = "callout-studio";
 const NOTE = "Off.md";
@@ -28,8 +28,8 @@ const OBSIDIANS_OWN = [
 	"missing danger error bug example quote cite unheard-of",
 ].map((ids) => ids.split(" "));
 
-/** The one thing that is the plugin's for every callout: a little more room after the icon (alignmentCSS.ts). */
-const OUR_GAP = " .callout-icon margin: ";
+/** The one thing that is the plugin's for every callout, up to Obsidian 1.15: a little more room after the icon (alignmentCSS.ts). */
+const isOurGap = (look: string): boolean => isOlderThan("1.16.0") && look.includes(" .callout-icon margin: ");
 
 /** Everything about the look of each callout in the open note that a person could see, a line for each thing. */
 const readLooks = (): Promise<string[]> =>
@@ -72,7 +72,7 @@ story("Switching the plugin off and on", () => {
 			await eventually(async () => $$(".markdown-preview-view .callout").length, ids.length);
 			const looks = await settled(readLooks);
 			const differences = async (): Promise<string[]> =>
-				(await settled(readLooks)).filter((look) => !looks.includes(look) && !look.includes(OUR_GAP));
+				(await settled(readLooks)).filter((look) => !looks.includes(look) && !isOurGap(look));
 			await obsidianPage.disablePlugin(PLUGIN);
 			await eventually(differences, []);
 			await obsidianPage.enablePlugin(PLUGIN);

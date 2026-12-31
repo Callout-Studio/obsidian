@@ -49,7 +49,11 @@ export function resetInventory(registry: CalloutRegistry): ResetInventory {
 				["settings.resetItemBuiltIns", registry.getExportableDefinitions().filter((d) => d.builtIn).length],
 			]),
 			...changed([
-				["settings.resetItemGlobalStyle", settings.globalStyle, DEFAULT_SETTINGS.globalStyle],
+				[
+					"settings.resetItemGlobalStyle",
+					{ style: settings.globalStyle, chosen: settings.blockStyleChosen },
+					{ style: DEFAULT_SETTINGS.globalStyle, chosen: DEFAULT_SETTINGS.blockStyleChosen },
+				],
 				["settings.resetItemContextMenu", settings.contextMenu, DEFAULT_SETTINGS.contextMenu],
 				["settings.resetItemHeading", settings.headingCallouts, DEFAULT_SETTINGS.headingCallouts],
 				["settings.resetItemInline", settings.inlineCallouts, DEFAULT_SETTINGS.inlineCallouts],

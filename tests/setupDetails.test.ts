@@ -7,6 +7,7 @@ import { SettingsRecoveryService, type RecoverySource } from "../src/manager/set
 import { setupDetails, setupFieldChanges } from "../src/manager/setupDetails";
 import { differingEntries } from "../src/manager/setupDifference";
 import type { PluginData, UserImageIcon } from "../src/types";
+import { chooseBlockRadius } from "../src/utils/blockStyleChoice";
 import { definition } from "./support/discoveryHarness";
 import { recoveryActionHarness } from "./support/recoveryActionHarness";
 
@@ -239,6 +240,28 @@ describe("all effective callouts in an earlier setup", () => {
 			report.callouts.every((row) => !row.artworkChanged),
 			"global style is shown in its own section, not per callout",
 		);
+	});
+
+	it("finds no difference in a version from before the block style's choices were saved", () => {
+		const current = data(),
+			earlier = data();
+		const { blockStyleChosen, ...settings } = earlier.settings;
+		assert.ok(blockStyleChosen);
+		const report = setupDetails(source({ ...earlier, settings } as PluginData), current);
+		assert.deepEqual(report.changes, []);
+	});
+
+	it("reports a choice that looks like the default as a change of the global style", () => {
+		const current = data(),
+			earlier = data();
+		chooseBlockRadius(current.settings, 4);
+		const before = JSON.stringify([current, earlier]);
+		const report = setupDetails(source(earlier), current);
+		assert.deepEqual(
+			report.changes.map((change) => change.key),
+			["settings:globalStyle"],
+		);
+		assert.equal(JSON.stringify([current, earlier]), before, "comparing changes neither setup");
 	});
 
 	it("detects only the artwork referenced by each visible saved icon", () => {

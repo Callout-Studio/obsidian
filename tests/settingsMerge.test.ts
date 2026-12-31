@@ -55,6 +55,7 @@ import type { ContextMenuItemConfig, CustomCommand, CustomPalette, PluginSetting
  */
 const FIELD_KIND: Record<keyof PluginSettings, "value" | "list"> = {
 	globalStyle: "value",
+	blockStyleChosen: "value",
 	contextMenu: "value",
 	autocomplete: "value",
 	suggestions: "value",
@@ -131,6 +132,8 @@ const LEAVES = leaves(DEFAULT_SETTINGS);
  */
 const EXPECTED_LEAVES: string[] = [
 	"autocomplete.enabled",
+	"blockStyleChosen.alignContentWithTitle",
+	"blockStyleChosen.borderRadius",
 	"competitorImportBannerHandled",
 	"contextMenu.enabled",
 	"fallbackCalloutId",

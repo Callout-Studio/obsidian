@@ -22,6 +22,7 @@ import { iconRenderKey, renderIconInto } from "../icons/renderIcon";
 import { IconPaintMemo } from "../icons/iconPaintMemo";
 import { createIconResolver } from "../icons/resolver";
 import type { IconResolver } from "../icons/types";
+import { chosenBlockAlignment, chosenBlockRadius } from "../utils/blockStyleChoice";
 import { bgGradientCss, DEFAULT_TEXT_COLOR_DARK, DEFAULT_TEXT_COLOR_LIGHT } from "../utils/colorUtils";
 import { accentDeclarations, ownAccentDeclarations, needsDarkBlock } from "./accentDeclarations";
 import { OBSIDIAN_CALLOUT_VAR, RESERVED_DEMO_IDS } from "../constants";
@@ -63,7 +64,7 @@ import { themeSurfaceCSS } from "./css/themeSurfaceCSS";
 import { calloutIconProp, fallbackCalloutIconProp } from "./css/calloutIconProp";
 import { emojiOverrideCSS, iconOverrideCSS } from "./css/iconOverrides";
 import { iconBoxWidth } from "./css/iconBox";
-import { blockAlignmentCSS } from "./css/alignmentCSS";
+import { blockAlignmentCSS, ownIndentCSS } from "./css/alignmentCSS";
 import { followsCalloutColor, userImageFor } from "../icons/packs/userImages";
 import { packFor } from "../icons/registry";
 import { resolveLucideId } from "../icons/lucideId";
@@ -870,7 +871,8 @@ export class CSSInjector {
 		// callout uses one of the user's pictures. Keep the title's reserved
 		// column and the content indent on that same width (also for aliases).
 		const picture = hidesIcon ? undefined : userImageFor(def.icon);
-		if (this.registry.settings.globalStyle.alignContentWithTitle && picture) {
+		const aligned = chosenBlockAlignment(this.registry.settings);
+		if (aligned && picture) {
 			lightProps.push(`  --cs-align-icon-inline-size: ${iconBoxWidth(picture)}${imp};`);
 		}
 		lightProps.push(...this.bgProps(def, "light", true));
@@ -930,6 +932,8 @@ export class CSSInjector {
 		// in the stylesheet (an uploaded picture can be 256 KB), so it is
 		// written once per callout rather than once per name.
 		const nameSels = names.map((name) => this.sel(name));
+		// While Obsidian places the text, the same width, said its way.
+		if (aligned === null) parts.push(...ownIndentCSS(nameSels, hidesIcon, picture));
 		const iconSvg = hidesIcon ? null : this.icons.resolveSvg(def.icon, "regular");
 		if (iconSvg) {
 			parts.push(iconOverrideCSS(nameSels, def.icon, iconSvg, imp));
@@ -1454,9 +1458,10 @@ export class CSSInjector {
 	 * global registered-id rule, so it beats that rule on weight alone. A
 	 * theme-owned callout never reaches this emitter; Studio-owned callouts take
 	 * the same `!important` here as every other declaration on native DOM.
+	 * (Obsidian's own indent is undone by `ownIndentCSS`.)
 	 */
 	private iconHiddenCSS(def: CalloutDefinition): string {
-		const aligned = this.registry.settings.globalStyle.alignContentWithTitle;
+		const aligned = chosenBlockAlignment(this.registry.settings);
 		const imp = this.emitImportant;
 		const parts: string[] = [];
 		for (const id of this.blockNames(def)) {
@@ -1833,14 +1838,13 @@ export class CSSInjector {
 			calloutSelectors.map((selector) => `${selector}${tail}`).join(",\n");
 
 		const imp = " !important";
-		const alignment = blockAlignmentCSS(calloutSelectors, gs.alignContentWithTitle);
+		const alignment = blockAlignmentCSS(calloutSelectors, chosenBlockAlignment(this.registry.settings));
 		parts.push(...alignment.iconRules);
 
 		const props: string[] = [];
 
-		if (gs.borderRadius !== 4) {
-			props.push(`  border-radius: ${gs.borderRadius}px${imp};`);
-		}
+		const radius = chosenBlockRadius(this.registry.settings);
+		if (radius !== null) props.push(`  border-radius: ${radius}px${imp};`);
 
 		// Border sides
 		const { top, right, bottom, left } = gs.borderSides;

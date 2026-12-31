@@ -54,7 +54,8 @@ export class CalloutStudioSettingsTab extends PluginSettingTab {
 	 * settings, read live each time. @see declarative/controlBinding.ts
 	 */
 	getControlValue(key: string): unknown {
-		return readSettingAt(this.plugin.settings, key);
+		const own = this.declarative?.ownControls.get(key);
+		return own ? own.read() : readSettingAt(this.plugin.settings, key);
 	}
 
 	/**
@@ -66,10 +67,11 @@ export class CalloutStudioSettingsTab extends PluginSettingTab {
 	 * @see declarative/controlBinding.ts
 	 */
 	setControlValue(key: string, value: unknown): void {
-		writeControlValue(this.plugin, key, value, {
+		const hooks = {
 			announce: () => this.plugin.registry.settingsChanged(),
 			onRefused: () => this.update(),
-		});
+		};
+		writeControlValue(this.plugin, key, value, hooks, this.declarative?.ownControls.get(key));
 	}
 
 	/** The tab was left, or the settings closed: end the visit the tree started. */

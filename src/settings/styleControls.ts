@@ -163,7 +163,13 @@ export function wireStyleSlider(
 	// The number beside the track is Obsidian's own — SliderComponent keeps it
 	// in sync, so this only says how to spell it.
 	setSliderDisplay(slider, (v) => `${spec.prefix ?? ""}${v.toFixed(spec.decimals)}${spec.suffix ?? ""}`);
-	slider.setLimits(spec.min, spec.max, spec.step).setValue(spec.get());
+	// A value can be beyond the slider's range (a theme's corners are rounder,
+	// say). The range then grows to it: the number shown is the one drawn.
+	const show = (): void => {
+		const value = spec.get();
+		slider.setLimits(spec.min, Math.max(spec.max, value), spec.step).setValue(value);
+	};
+	show();
 	slider.sliderEl.addEventListener("input", () => {
 		// Covers keyboard nudges, which fire `input` without a pointerdown.
 		beginDrag();
@@ -188,7 +194,7 @@ export function wireStyleSlider(
 	return () => {
 		frame = cancelFrame(frame);
 		syncing = true;
-		slider.setValue(spec.get());
+		show();
 		syncing = false;
 		endDrag();
 	};

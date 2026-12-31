@@ -42,6 +42,7 @@ import {
 import { quartzCss, WEB_TARGET_IDS, type WebTargetId } from "../src/manager/web/targets";
 import { buildWebBundleData, type WebExportPlugin } from "../src/manager/web/webData";
 import type { CalloutDefinition, UserImageIcon } from "../src/types";
+import { chooseBlockAlignment, chooseBlockRadius } from "../src/utils/blockStyleChoice";
 import { compareSpecificity, specificityOf } from "../src/utils/cssSpecificity";
 import {
 	definition,
@@ -397,6 +398,38 @@ describe("Global callout style on a site's block callouts", () => {
 			valueOf(must(aligned("publish")[0], "publish"), "padding-inline-start") ?? "",
 			/--cs-align-title-gap/,
 		);
+	});
+
+	it("rounds by 4 and starts the text under the icon where that was chosen", () => {
+		for (const site of SITES) {
+			const css = sheet([definition()], site, {
+				settings: (s) => {
+					chooseBlockRadius(s, 4);
+					chooseBlockAlignment(s, false);
+				},
+			});
+			assert.deepStrictEqual(must(parseRules(css)[0], site).decls, ["border-radius: 4px"], site);
+			assert.deepStrictEqual(declsOf(css, `${quiet} > .callout-content`), ["padding-inline-start: 0"], site);
+		}
+	});
+
+	it("says in Obsidian's own variable where the text of a callout with no icon or a wide one starts", () => {
+		const indent = (artwork: WebBlockArtwork, choose = (_: WebBlockCssContext["settings"]): void => {}) =>
+			SITES.map((site) =>
+				parseRules(sheet([definition()], site, { artwork: () => artwork, settings: choose }))
+					.filter((rule) => rule.selector === `${quiet} > .callout-content`)
+					.map((rule) => valueOf(rule, "--callout-content-indent")),
+			);
+		const wide: WebBlockArtwork = { kind: "image", svg: SVG, picture: picture({ width: 72 }) };
+		const byWidth = "var(--cs-indent-around, calc(calc(var(--icon-size, 1.2em) * 3.000) + var(--size-4-2, 8px)))";
+		// Quartz draws callouts of its own, which it does not indent.
+		assert.deepStrictEqual(indent({ kind: "hidden" }), [[], ["0px"], ["0px"]]);
+		assert.deepStrictEqual(indent(wide), [[], [byWidth], [byWidth]]);
+		assert.deepStrictEqual(indent(MASK), [[], [], []]);
+		for (const aligned of [true, false]) {
+			const said = indent({ kind: "hidden" }, (s) => chooseBlockAlignment(s, aligned)).flat();
+			assert.ok(said.every((value) => value === undefined));
+		}
 	});
 });
 

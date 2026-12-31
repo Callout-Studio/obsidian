@@ -55,14 +55,15 @@
  * `manager/web/targets.ts` rewrites it for Quartz.
  */
 import { svgToDataUri } from "../../icons/svg";
-import type { CalloutDefinition, GlobalStyleSettings, PluginSettings, UserImageIcon } from "../../types";
+import type { CalloutDefinition, PluginSettings, UserImageIcon } from "../../types";
+import { chosenBlockAlignment, chosenBlockRadius } from "../../utils/blockStyleChoice";
 import { obsidianCalloutAttrId } from "../../utils/calloutId";
 import { cssAttrValue } from "../../utils/calloutSelector";
 import { DEFAULT_TEXT_COLOR_DARK, DEFAULT_TEXT_COLOR_LIGHT, hexToRgbString } from "../../utils/colorUtils";
 import { iconTransform, isDefaultIconAdjust, resolveIconAdjust } from "../../utils/iconAdjust";
-import { blockAlignmentCSS } from "./alignmentCSS";
+import { blockAlignmentCSS, ownIndentCSS } from "./alignmentCSS";
 import { bgProps, transparentChildrenCSS } from "./backgroundProps";
-import { iconBoxWidth } from "./iconBox";
+import { wideIconBox } from "./iconBox";
 import { emojiOverrideCSS, iconMaskOverrideCSS, imageOverrideCSS } from "./iconOverrides";
 import { roleBorderProps } from "./roleFrameCSS";
 import { transparentBorderProps } from "./transparentBorder";
@@ -183,12 +184,6 @@ export function hasAuthoredText(def: CalloutDefinition): boolean {
 	);
 }
 
-/** The icon box's width for a picture that is not square, else `null`. */
-function wideBox(picture: UserImageIcon | undefined): string | null {
-	const width = iconBoxWidth(picture);
-	return width === iconBoxWidth(undefined) ? null : width;
-}
-
 /**
  * Quartz's icon slot is an empty box painted in `--color` through a mask it
  * reads from `--callout-icon`. A one-colour drawing therefore only needs that
@@ -200,7 +195,7 @@ function quartzIconRules(artwork: WebBlockArtwork, list: (prefix: string, tail?:
 	const noMask = ["  -webkit-mask-image: none;", "  mask-image: none;", "  background-color: transparent;"];
 	switch (artwork.kind) {
 		case "mask": {
-			const width = wideBox(artwork.picture);
+			const width = wideIconBox(artwork.picture);
 			if (!width) return [];
 			return [
 				rule(icon, [
@@ -212,7 +207,7 @@ function quartzIconRules(artwork: WebBlockArtwork, list: (prefix: string, tail?:
 			];
 		}
 		case "image": {
-			const width = wideBox(artwork.picture);
+			const width = wideIconBox(artwork.picture);
 			return [
 				rule(icon, [
 					...noMask,
@@ -271,7 +266,7 @@ function lookRules(def: CalloutDefinition, site: WebBlockSite, ctx: WebBlockCssC
 			.map((sel) => `${sel}${tail}`)
 			.join(",\n");
 	const artwork = ctx.artwork(def);
-	const aligned = gs.alignContentWithTitle;
+	const aligned = chosenBlockAlignment(ctx.settings);
 	const parts: string[] = [];
 
 	const lightOwn = [...ownAccent(def.colorLight), ...bgProps(def, "light")];
@@ -280,14 +275,20 @@ function lookRules(def: CalloutDefinition, site: WebBlockSite, ctx: WebBlockCssC
 	if (site === "quartz" && artwork.kind === "mask") light.push(`  --callout-icon: ${svgToDataUri(artwork.svg)};`);
 	// A picture's box can be wider than a square; the content indent follows it.
 	const picture = artwork.kind === "mask" || artwork.kind === "image" ? artwork.picture : undefined;
-	if (aligned && wideBox(picture)) {
+	const wideIcon = wideIconBox(picture);
+	if (aligned && wideIcon) {
 		const size = site === "quartz" ? QUARTZ_ICON_SIZE : "var(--icon-size, 1.2em)";
-		light.push(`  --cs-align-icon-inline-size: ${iconBoxWidth(picture).replace("var(--icon-size, 1.2em)", size)};`);
+		light.push(`  --cs-align-icon-inline-size: ${wideIcon.replace("var(--icon-size, 1.2em)", size)};`);
 	}
 	parts.push(rule(list(""), light));
 
 	const dark = [...webBlockAccentProps(def, "dark", site), ...bgProps(def, "dark")];
 	if (dark.join("") !== lightOwn.join("")) parts.push(rule(list(DARK), dark));
+
+	// Obsidian's indent, which Publish has too. Quartz has none.
+	if (aligned === null && site !== "quartz") {
+		parts.push(...ownIndentCSS(sels(""), artwork.kind === "hidden", picture));
+	}
 
 	if (def.transparentBg && site !== "quartz") parts.push(transparentChildrenCSS(sels("")));
 
@@ -338,17 +339,19 @@ function lookRules(def: CalloutDefinition, site: WebBlockSite, ctx: WebBlockCssC
  * importance: only a setting moved off its default is written, so a site
  * keeps its own frame until the user asked for another.
  */
-function globalRules(attrIds: readonly string[], site: WebBlockSite, gs: GlobalStyleSettings): string[] {
+function globalRules(attrIds: readonly string[], site: WebBlockSite, settings: PluginSettings): string[] {
 	if (attrIds.length === 0) return [];
+	const gs = settings.globalStyle;
 	const selectors = attrIds.map((id) => blockSel(id));
 	const selectorsFor = (tail: string): string => selectors.map((sel) => `${sel}${tail}`).join(",\n");
 	const parts: string[] = [];
-	const obsidianDom = site === "publish" || site === "garden";
-	const alignment = blockAlignmentCSS(selectors, gs.alignContentWithTitle && obsidianDom, false);
-	if (gs.alignContentWithTitle && obsidianDom) parts.push(...alignment.iconRules);
+	const aligned = chosenBlockAlignment(settings);
+	const alignment = blockAlignmentCSS(selectors, aligned, false);
+	if (aligned && site !== "quartz") parts.push(...alignment.iconRules);
 
 	const props: string[] = [];
-	if (gs.borderRadius !== 4) props.push(`  border-radius: ${gs.borderRadius}px;`);
+	const radius = chosenBlockRadius(settings);
+	if (radius !== null) props.push(`  border-radius: ${radius}px;`);
 	props.push(...roleBorderProps(gs));
 	if (props.length > 0) parts.push(rule(selectorsFor(""), props));
 
@@ -361,14 +364,15 @@ function globalRules(attrIds: readonly string[], site: WebBlockSite, gs: GlobalS
 		parts.push(rule(selectorsFor(" > .callout-content"), [`  font-size: ${gs.contentScale}em;`]));
 	}
 
-	if (gs.alignContentWithTitle && obsidianDom) parts.push(...alignment.contentRules);
-	if (gs.alignContentWithTitle && site === "quartz") {
+	if (aligned && site === "quartz") {
 		// Quartz's title is its icon box, a gap, then the text.
 		parts.push(
 			rule(selectorsFor(" > .callout-content"), [
 				`  padding-inline-start: calc(var(--cs-align-icon-inline-size, ${QUARTZ_ICON_SIZE}) + ${QUARTZ_TITLE_GAP});`,
 			]),
 		);
+	} else {
+		parts.push(...alignment.contentRules);
 	}
 	return parts.length > 0 ? ["/* Global callout style: block callouts */", ...parts] : [];
 }
@@ -382,7 +386,7 @@ function globalRules(attrIds: readonly string[], site: WebBlockSite, gs: GlobalS
  * never painted over.
  */
 export function webBlockCSS(defs: readonly CalloutDefinition[], site: WebBlockSite, ctx: WebBlockCssContext): string {
-	const parts: string[] = [...globalRules(attrIdsOf(defs), site, ctx.settings.globalStyle)];
+	const parts: string[] = [...globalRules(attrIdsOf(defs), site, ctx.settings)];
 
 	// An untouched built-in keeps the site's colours. Its accent still has to
 	// say what that colour is, for the global border and for anything else

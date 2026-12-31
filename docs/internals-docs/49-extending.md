@@ -44,6 +44,8 @@ old backup does not get a warning about an unknown field.
 These are the sizes, borders and corners that all callouts share.
 
 1. Add it to `GlobalStyleSettings` in `src/types.ts`, and its default to `DEFAULT_SETTINGS`.
+   If Obsidian or the theme sets it too, "not chosen" has to be
+   [a value of its own](04-data-model.md#chosen-or-left-to-obsidian).
 2. Read it in `src/utils/globalStyleMerge.ts`. Without this it is lost at every launch.
 3. If it is a number, limit it in `clampGlobalStyle()` in `src/utils/settingsGuards.ts`. A file
    that was edited by hand can hold anything.

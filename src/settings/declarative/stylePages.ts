@@ -29,22 +29,26 @@ import { DEFAULT_SETTINGS } from "../../constants";
 import { t, type LocaleKey } from "../../i18n";
 import type { BorderSidesSettings, CalloutRenderRole, PluginSettings } from "../../types";
 import { paintResetIdle } from "../../ui/resetArrow";
+import { chooseBlockAlignment, chosenBlockAlignment } from "../../utils/blockStyleChoice";
 import { followWindow } from "../../utils/elementWindow";
 import { specFromDef, wireStyleSlider, type StyleSliderSpec } from "../styleControls";
 import { StylePreview } from "../stylePreview";
 import {
+	blockRoundingSlider,
 	borderWidthSlider,
 	CONTENT_SCALE_SLIDER,
 	cornerRoundingSlider,
 	HEADING_GAP_SLIDER,
 	HEADING_PADDING_SLIDER,
 	INLINE_TEXT_SCALE_SLIDER,
+	isSliderChanged,
+	resetSlider,
 	roleFrame,
 	roleFramePath,
-	sliderDefault,
 	TITLE_SCALE_SLIDER,
 	type StyleSliderDef,
 } from "../styleSpecs";
+import type { OwnControl } from "./controlBinding";
 import { disabledWhilePaused } from "./pausedGuards";
 import type { PersistentPart } from "./persistentParts";
 import { boxResetButton, paintBoxReset } from "./rowParts";
@@ -95,13 +99,16 @@ function stylePage(ctx: TreeContext, role: CalloutRenderRole): CsPage {
 
 /** The boxes under the preview, in the order the page shows them. */
 function controlBoxes(ctx: TreeContext, role: CalloutRenderRole): CsGroup[] {
-	const rounding = sliderRow(ctx, cornerRoundingSlider(role));
+	const rounding = sliderRow(
+		ctx,
+		role === "regular" ? blockRoundingSlider(() => ctx.blockLook.read().radius) : cornerRoundingSlider(role),
+	);
 	switch (role) {
 		case "regular":
 			return [
 				standaloneBox(role, [
 					rounding,
-					toggleRow(ctx, "regular-align", "settings.alignContent", "globalStyle.alignContentWithTitle"),
+					toggleRow(ctx, "regular-align", "settings.alignContent", BLOCK_ALIGNMENT_KEY),
 				]),
 				bordersBox(ctx, role),
 				fontScaleBox(ctx),
@@ -244,6 +251,29 @@ function headingPreview(ctx: TreeContext): StylePreview | undefined {
 
 /* ---- Switches ---- */
 
+/** Where the Align content switch saves (see {@link blockAlignmentControl}). */
+const BLOCK_ALIGNMENT_KEY = "globalStyle.alignContentWithTitle";
+
+/**
+ * The Align content switch. Obsidian and the theme place the text by
+ * themselves, so until the user chooses, the switch shows what they do, and
+ * flipping it back to that is choosing nothing again.
+ */
+function blockAlignmentControl(ctx: TreeContext): OwnControl {
+	return {
+		read: () => chosenBlockAlignment(ctx.plugin.settings) ?? ctx.blockLook.read().aligned,
+		write: (value) => {
+			const aligned = value === true;
+			chooseBlockAlignment(ctx.plugin.settings, aligned === ctx.blockLook.read().aligned ? null : aligned);
+		},
+	};
+}
+
+/** The switches whose value is not simply a field of the settings, by their keys. */
+export function ownControls(ctx: TreeContext): ReadonlyMap<string, OwnControl> {
+	return new Map([[BLOCK_ALIGNMENT_KEY, blockAlignmentControl(ctx)]]);
+}
+
 /** One of Obsidian's switches, saved at `key` (a dotted path into the settings). */
 function toggleRow(ctx: TreeContext, id: string, name: LocaleKey, key: string, aliases?: string[]): CsControl {
 	return {
@@ -283,29 +313,40 @@ function sliderRow(ctx: TreeContext, def: StyleSliderDef, options: SliderRowOpti
 			let resetEl: HTMLElement | null = null;
 			/** Hide the ↺s that have nothing to reset. */
 			const paintResets = (): void => {
-				if (resetEl) paintResetIdle(resetEl, def.get(settings()) === sliderDefault(def));
+				if (resetEl) paintResetIdle(resetEl, !isSliderChanged(def, settings()));
 				if (options.box) paintBoxReset(group, options.box.isModified(settings()));
 			};
 			let showSavedValue = (): void => {};
+			const reset = (): void => {
+				if (!isSliderChanged(def, settings())) return;
+				resetSlider(def, settings());
+				showSavedValue();
+				commitStyle(ctx);
+				paintResets();
+			};
 			setting.addExtraButton((button) => {
 				resetEl = button.extraSettingsEl;
 				button
 					.setIcon("rotate-ccw")
 					.setTooltip(`${t("settings.resetAction")}: ${name}`)
-					.onClick(() => {
-						if (def.get(settings()) === sliderDefault(def)) return;
-						def.set(settings(), sliderDefault(def));
-						showSavedValue();
-						commitStyle(ctx);
-						paintResets();
-					});
+					.onClick(reset);
 			});
 			setting.addSlider((slider) => {
+				/** The value a drag began with, if nobody had chosen it. */
+				let unchosen: number | null = null;
 				const spec = specFromDef(ctx.plugin, def, {
-					...options.hooks,
+					onDragStart: () => {
+						unchosen = isSliderChanged(def, settings()) ? null : def.get(settings());
+						options.hooks?.onDragStart?.();
+					},
 					afterSet: (value) => {
 						options.hooks?.afterSet?.(value);
 						paintResets();
+					},
+					onDragEnd: () => {
+						// Dragged away and back to it in one go: nothing was chosen.
+						if (def.get(settings()) === unchosen) reset();
+						options.hooks?.onDragEnd?.();
 					},
 				});
 				showSavedValue = wireStyleSlider(ctx.plugin, slider, setting.settingEl, spec, () => commitStyle(ctx));
@@ -361,9 +402,9 @@ function slidersReset(id: string, heading: LocaleKey, defs: StyleSliderDef[]): R
 	return {
 		id,
 		heading,
-		isModified: (settings) => defs.some((def) => def.get(settings) !== sliderDefault(def)),
+		isModified: (settings) => defs.some((def) => isSliderChanged(def, settings)),
 		reset: (settings) => {
-			for (const def of defs) def.set(settings, sliderDefault(def));
+			for (const def of defs) resetSlider(def, settings);
 		},
 	};
 }

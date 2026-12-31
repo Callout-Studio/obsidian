@@ -1,12 +1,14 @@
 /**
  * e2e/stories/globalStyle.e2e.ts — Global styling: every slider and switch of the three
  * formats, moved with the keyboard, and what each does to the note that is open. Only
- * its own format may change, and ↺ takes the change back.
+ * its own format may change, and ↺ takes the change back. What a block callout looks
+ * like before anyone chose is Obsidian's and the theme's, and the page says what that is.
  */
 import { $, browser } from "@wdio/globals";
 import assert from "node:assert/strict";
+import { Key } from "webdriverio";
 import type { ChainablePromiseElement } from "webdriverio";
-import { addCalloutIn, ownCallout } from "../support/callouts";
+import { addCalloutIn, addCallouts, ownCallout } from "../support/callouts";
 import { closeWelcome } from "../support/firstLaunch";
 import { openNote, showNote } from "../support/notes";
 import { drag, type Point } from "../support/pointer";
@@ -17,12 +19,23 @@ import {
 	openSettings,
 	pressBoxReset,
 	pressSwitch,
+	readInRow,
+	readResets,
 	rowCalled,
 	slideToEnd,
 } from "../support/settingsScreen";
-import { eventually, isPhone, press, readTexts, story, text } from "../support/story";
+import { eventually, isOlderThan, isPhone, press, readTexts, story, text } from "../support/story";
+import { setSnippet } from "../support/themes";
 
-const NOTE = "> [!note] Block\n> text\n\nWords\n\n## [!tip] Heading\n\nWords [!info]{pill} words";
+const NOTE = [
+	"> [!note] Block\n> text",
+	"Words",
+	"## [!tip] Heading",
+	"Words [!info]{pill} words",
+	"> [!bare] Without an icon\n> text",
+	"> [!wide] With a wide picture\n> text",
+].join("\n\n");
+const WIDE_PICTURE = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 30"><rect width="90" height="30"/></svg>';
 const NOW = ".markdown-reading-view";
 const PREVIEW = ".cs-style-preview";
 const FORMS = {
@@ -74,8 +87,63 @@ async function readChanges(before: Looks): Promise<string[]> {
 	);
 }
 
+/** What the text of each block callout starts under: its title, its icon, or how far from the title it is. */
+const readStarts = (): Promise<Record<string, string>> =>
+	inMainWindow(() =>
+		browser.execute((host) => {
+			const callouts = Array.from(document.querySelectorAll<HTMLElement>(`${host} .callout`));
+			return Object.fromEntries(
+				callouts.map((callout) => {
+					const start = (part: string): number => callout.querySelector(part)!.getBoundingClientRect().left;
+					const words = start(".callout-content p");
+					const off = words - start(".callout-title-inner");
+					const underIcon = Math.abs(words - start(".callout-icon")) < 0.5;
+					const under = Math.abs(off) < 0.5 ? "title" : underIcon ? "icon" : `${off.toFixed(1)}px off`;
+					return [callout.dataset["callout"]!, under];
+				}),
+			);
+		}, NOW),
+	);
+
+/** How many times wider than an icon the wide picture is drawn. */
+const readPictureWidth = (): Promise<number> =>
+	browser.execute((host) => {
+		const [picture, icon] = ["wide", "note"].map((id) =>
+			document.querySelector(`${host} .callout[data-callout="${id}"] .callout-icon`)!.getBoundingClientRect(),
+		);
+		return Math.round(picture!.width / icon!.width);
+	}, NOW);
+
+/** Without an icon, the title is where the icon would have been. */
+const allUnder = (part: "title" | "icon"): Record<string, string> => ({ note: part, wide: part, bare: "title" });
+
 const rowOf = (name: string): ChainablePromiseElement => $(rowCalled(name).replace(".//", "//"));
-const pressReset = (name: string): Promise<void> => press($(`aria/${text("settings.resetAction")}: ${name}`));
+const resetOf = (name: string): string => `${text("settings.resetAction")}: ${name}`;
+const pressReset = (name: string): Promise<void> => press($(`aria/${resetOf(name)}`));
+/** The number beside a slider. */
+const readNumber = (name: string): Promise<string> =>
+	readInRow(name, ".setting-item-control").then(([number]) => number ?? "no slider");
+const isOn = (name: string): Promise<boolean> => rowOf(name).$(".checkbox-container.is-enabled").isExisting();
+
+/** Move a slider to `value` with the arrow keys. */
+async function slideTo(name: string, value: number): Promise<void> {
+	await browser.waitUntil(async () => {
+		const track = await rowOf(name).$("input[type=range]");
+		const now = Number(await track.getValue());
+		if (now === value) return true;
+		await browser.execute((range: HTMLElement) => range.focus(), track);
+		await browser.keys(now < value ? Key.ArrowRight : Key.ArrowLeft);
+		return false;
+	});
+}
+
+/** Where a slider is on the screen: at its start (0), at its end (1), or between them. */
+async function placesOn(name: string): Promise<(part: number) => Point> {
+	const track = rowOf(name).$("input[type=range]");
+	await track.scrollIntoView({ block: "center" });
+	const [{ x, y }, { width, height }] = [await track.getLocation(), await track.getSize()];
+	return (part) => ({ x: Math.round(x + width * part), y: Math.round(y + height / 2) });
+}
 
 story("Global styling", () => {
 	let before: Looks;
@@ -91,8 +159,17 @@ story("Global styling", () => {
 
 	it("rounds the corners of one format only", async () => {
 		await closeWelcome();
+		await addCallouts(
+			{ ...ownCallout("bare", "Bare"), hideIcon: true },
+			{ ...ownCallout("wide", "Wide"), icon: { type: "image", value: "wide" } },
+		);
+		await browser.executeObsidian(({ plugins }, svg) => {
+			const about = { id: "wide", name: "wide.svg", format: "svg", width: 90, height: 30 } as const;
+			plugins.calloutStudio.registry.setUserImages([{ ...about, svg, monochrome: false, rev: 1, addedAt: 1 }]);
+		}, WIDE_PICTURE);
 		await openNote("Style.md", NOTE, "reading");
 		await $(`${NOW} .cs-inline-callout`).waitForDisplayed();
+		await eventually(readPictureWidth, 3);
 		before = await readLooks(NOW);
 		await openSettings();
 		const rounding = text("settings.borderRadius");
@@ -127,6 +204,75 @@ story("Global styling", () => {
 		await leavePage();
 	});
 
+	it("says how Obsidian rounds the corners, and draws every number that is chosen", async () => {
+		const rounding = text("settings.borderRadius");
+		const natural = before.block["borderTopLeftRadius"]!;
+		await page("Regular");
+		await eventually(() => readNumber(rounding), natural);
+		for (const px of [4, 8]) {
+			await slideTo(rounding, px);
+			await eventually(() => readNote().then(({ block }) => block["borderTopLeftRadius"]), `${px}px`);
+		}
+		await pressReset(rounding);
+		await eventually(() => readChanges(before), []);
+		await eventually(() => readNumber(rounding), natural);
+	});
+
+	it("chooses nothing when a slider is dragged away and back", async () => {
+		const rounding = text("settings.borderRadius");
+		const [natural, at] = [await readNumber(rounding), await placesOn(rounding)];
+		// Where a number is on the track depends on the size of the thumb, so look for it.
+		let part = 0;
+		do {
+			part += 0.02;
+			await drag(at(0.9), at(part), 20);
+		} while (part < 0.9 && (await readNumber(rounding)) !== natural);
+		// It follows other numbers here, so it is a choice as well.
+		await eventually(readResets, [resetOf(rounding)]);
+		await pressReset(rounding);
+		await eventually(readResets, []);
+
+		await drag(at(0.9), at(part), 20);
+		await eventually(readResets, []);
+		assert.equal(await readNumber(rounding), natural);
+	});
+
+	it("says whether the text starts under the title, and starts it where it is told", async () => {
+		const align = text("settings.alignContent");
+		// Obsidian itself starts it there since 1.16.
+		const [natural, other] = isOlderThan("1.16.0") ? (["icon", "title"] as const) : (["title", "icon"] as const);
+		await eventually(readStarts, allUnder(natural));
+		assert.equal(await isOn(align), natural === "title");
+		await pressSwitch(align);
+		await eventually(readStarts, allUnder(other));
+		assert.equal(await isOn(align), other === "title");
+		await pressSwitch(align);
+		await eventually(readStarts, allUnder(natural));
+		await eventually(() => readChanges(before), []);
+		await leavePage();
+	});
+
+	it("follows a theme that draws both in another way", async () => {
+		const [rounding, align] = [text("settings.borderRadius"), text("settings.alignContent")];
+		await page("Regular");
+		const natural = await isOn(align);
+		const css = `.callout { border-radius: 12px; } .callout-content { padding-inline-start: ${natural ? 0 : 24}px; }`;
+		await inMainWindow(() => setSnippet("otherwise", css, true));
+		await eventually(() => readNumber(rounding), "12px");
+		await eventually(() => isOn(align), !natural);
+		await slideTo(rounding, 4);
+		await eventually(
+			() => readChanges(before).then((changes) => changes.includes("block: borderTopLeftRadius 12px")),
+			false,
+		);
+		await pressReset(rounding);
+		await eventually(() => readNumber(rounding), "12px");
+		await inMainWindow(() => setSnippet("otherwise", css, false));
+		await eventually(() => readNumber(rounding), before.block["borderTopLeftRadius"]!);
+		await eventually(() => isOn(align), natural);
+		await leavePage();
+	});
+
 	it("keeps the preview in sight on a computer while the page is scrolled", async () => {
 		await page("Regular");
 		await rowOf(text("settings.contentScale")).scrollIntoView({ block: "end" });
@@ -143,11 +289,8 @@ story("Global styling", () => {
 
 	it("leaves a slider under the finger while a change arrives from elsewhere", async () => {
 		await page("Regular");
-		const track = rowOf(text("settings.borderRadius")).$("input[type=range]");
-		await track.scrollIntoView({ block: "center" });
+		const at = await placesOn(text("settings.borderRadius"));
 		await addCalloutIn(500, ownCallout("arrives", "Arrives"));
-		const [{ x, y }, { width, height }] = [await track.getLocation(), await track.getSize()];
-		const at = (part: number): Point => ({ x: Math.round(x + width * part), y: Math.round(y + height / 2) });
 		await drag(at(0.2), at(1), 2500);
 		await eventually(() => readChanges(before), ["block: borderTopLeftRadius 24px"]);
 		await pressReset(text("settings.borderRadius"));
@@ -227,13 +370,16 @@ story("Global styling", () => {
 
 	it("is still there after Obsidian starts again", async () => {
 		await page("Regular");
-		await slideToEnd(rowOf(text("settings.borderRadius")));
-		await eventually(() => readChanges(before), ["block: borderTopLeftRadius 24px"]);
+		await slideTo(text("settings.borderRadius"), 4);
+		await pressSwitch(text("settings.alignContent"));
+		const chosen = allUnder(isOlderThan("1.16.0") ? "title" : "icon");
+		await eventually(readStarts, chosen);
 		await browser.pause(1000);
 		await browser.switchToWindow((await browser.getWindowHandles())[0]!);
 		await browser.reloadObsidian();
-		await $(`${NOW} .callout`).waitForDisplayed();
-		await eventually(() => readLooks(NOW).then(({ block }) => block["borderTopLeftRadius"]), "24px");
+		await $(`${NOW} .cs-inline-callout`).waitForDisplayed();
+		await eventually(() => readLooks(NOW).then(({ block }) => block["borderTopLeftRadius"]), "4px");
+		await eventually(readStarts, chosen);
 		await showNote("Style.md", "live preview");
 		await $(".markdown-source-view .cs-heading-callout").waitForDisplayed();
 		assert.equal(await $(".markdown-source-view .cs-fold-arrow").isExisting(), false);

@@ -4,7 +4,9 @@ import { Component } from "obsidian";
 import { DEFAULT_SETTINGS } from "../src/constants";
 import { findUserImage, setUserImages } from "../src/icons/packs/userImages";
 import { recoveryIconResolver, renderRecoveryImage, renderRecoveryPreview } from "../src/settings/recoveryPreview";
-import type { CalloutDefinition, PluginData, UserImageIcon } from "../src/types";
+import type { CalloutDefinition, PluginData, PluginSettings, UserImageIcon } from "../src/types";
+import { chooseBlockAlignment, chooseBlockRadius } from "../src/utils/blockStyleChoice";
+import { asObsidian, TEXT_UNDER_ICON, TEXT_UNDER_TITLE } from "./support/asObsidian";
 import { definition } from "./support/discoveryHarness";
 import { asEl, fakeDom, type FakeElement } from "./support/fakeDom";
 
@@ -108,6 +110,35 @@ describe("isolated recovery previews", () => {
 		} finally {
 			first.destroy();
 			second.destroy();
+		}
+	});
+
+	it("rounds and aligns as Obsidian does where nothing was chosen, and as chosen where it was", () => {
+		const look = (choose: (settings: PluginSettings) => void = () => {}): string[] => {
+			const settings = structuredClone(DEFAULT_SETTINGS);
+			choose(settings);
+			const h = render({ settings }, definition());
+			const read = (part: string, name: string): string =>
+				select(h.root, `.cs-recovery-preview${part}`).style.getPropertyValue(`--cs-recovery-${name}`);
+			const shown = [read("", "radius"), read("-content", "content-indent")];
+			h.destroy();
+			return shown;
+		};
+		const [radius, indent] = asObsidian(TEXT_UNDER_TITLE, look);
+		assert.equal(radius, "var(--callout-radius)");
+		assert.ok(indent);
+		assert.deepEqual(asObsidian(TEXT_UNDER_ICON, look), [radius, ""]);
+
+		for (const version of [TEXT_UNDER_ICON, TEXT_UNDER_TITLE]) {
+			const chosen = (aligned: boolean): string[] =>
+				asObsidian(version, () =>
+					look((settings) => {
+						chooseBlockRadius(settings, 4);
+						chooseBlockAlignment(settings, aligned);
+					}),
+				);
+			assert.deepEqual(chosen(true), ["4px", indent]);
+			assert.deepEqual(chosen(false), ["4px", ""]);
 		}
 	});
 

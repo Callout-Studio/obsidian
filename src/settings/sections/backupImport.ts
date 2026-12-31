@@ -97,10 +97,12 @@ export async function processImportedJSON(ctx: SettingsContext, file: File): Pro
 	// report above already asked when there were issues.
 	if (result.issues.length === 0) {
 		const replaced = defs.filter((def) => ctx.plugin.registry.has(def.id)).length;
+		// What was chosen in the global style is a part of it, not one more group.
+		const groups = restored.filter((key) => key !== "blockStyleChosen").length;
 		const confirmed = await new ConfirmModal(
 			ctx.app,
 			t("import.confirmTitle"),
-			t("import.confirmSummary", { added: defs.length - replaced, replaced, settings: restored.length }),
+			t("import.confirmSummary", { added: defs.length - replaced, replaced, settings: groups }),
 			t("import.confirmAction"),
 			undefined,
 			"cta",
@@ -254,6 +256,9 @@ function presentSettingGroups(parsed: unknown): Set<string> {
 	);
 	// 1.x kept the menu switch under `popup`; the merge reads it into contextMenu.
 	if (groups.has("popup")) groups.add("contextMenu");
+	// An older file's rounding and alignment mean what they meant in it, not
+	// what this vault chose (utils/blockStyleChoice.ts).
+	if (groups.has("globalStyle")) groups.add("blockStyleChosen");
 	return groups;
 }
 

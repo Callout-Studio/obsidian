@@ -20,12 +20,14 @@ import type { Component } from "obsidian";
 import { getLocale, t, type LocaleKey } from "../i18n";
 import {
 	effectiveCallouts,
+	setupFieldChanges,
 	type SetupCalloutComparison,
 	type SetupChange,
 	type SetupDetails,
 } from "../manager/setupDetails";
 import { canonical } from "../manager/syncTree";
 import type { CalloutDefinition, CalloutRenderRole, PluginData } from "../types";
+import { shownGlobalStyle } from "../utils/blockStyleChoice";
 import { compareText } from "../utils/sorting";
 import {
 	builtInCommandItems,
@@ -202,8 +204,16 @@ function sampleCallout(side: RecoverySide): CalloutDefinition | undefined {
 const FRAME_FIELDS: readonly FieldSpec[] = [
 	["borderSides", renderBorderSides],
 	["borderWidth", renderPx],
-	["borderRadius", renderPx],
+	["borderRadius", renderPx, absentText.default],
 ];
+
+/** The global style's change as the Block callout page shows it: what nobody chose is not a value. */
+function blockStyleChange(change: SetupChange | undefined, sides: RecoverySides): SetupChange | undefined {
+	if (!change) return undefined;
+	const before = shownGlobalStyle(sides.before.data.settings ?? {}),
+		after = shownGlobalStyle(sides.after.data.settings ?? {});
+	return { ...change, before, after, fields: setupFieldChanges(before, after) };
+}
 
 type RolePreview = (
 	parent: HTMLElement,
@@ -244,12 +254,12 @@ function styleItems(changes: ReadonlyMap<string, SetupChange>, sides: RecoverySi
 			]),
 		],
 		regular: groupFields(
-			style,
+			blockStyleChange(style, sides),
 			[
 				...FRAME_FIELDS,
 				["titleScale", renderScale],
 				["contentScale", renderScale],
-				["alignContentWithTitle", renderOnOff],
+				["alignContentWithTitle", renderOnOff, absentText.default],
 			],
 			{ skip: ["heading", "inline"] },
 		),

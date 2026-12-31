@@ -10,7 +10,14 @@ import type { App } from "obsidian";
 import { CalloutRegistry } from "../src/manager/CalloutRegistry";
 import { processImportedJSON } from "../src/settings/sections/backupImport";
 import type { SettingsContext } from "../src/settings/sections/types";
+import { t } from "../src/i18n";
 import { en } from "../src/i18n/en";
+import {
+	chooseBlockAlignment,
+	chooseBlockRadius,
+	chosenBlockAlignment,
+	chosenBlockRadius,
+} from "../src/utils/blockStyleChoice";
 import { definition } from "./support/discoveryHarness";
 import { memoryVault, PLUGIN_MANIFEST, savingWriter, stubConfirm } from "./support/importSafetyStubs";
 
@@ -81,6 +88,38 @@ describe("importing a Callout Studio backup", () => {
 			);
 			assert.equal(target.settings.language, "he", "a group the file lacks was reset to its default");
 			assert.equal(target.settings.globalStyle.borderRadius, 9, "a group the file carries was not restored");
+		} finally {
+			confirm.restore();
+		}
+	});
+
+	it("takes an older export's rounding and alignment as that vault had them, not as this one chose", async () => {
+		const confirm = stubConfirm(true);
+		try {
+			const target = vault((r) => {
+				chooseBlockRadius(r.settings, 4);
+				chooseBlockAlignment(r.settings, false);
+			});
+			// Up to 3.3.0 an untouched vault saved a 4 and an alignment that is off.
+			const file = JSON.parse(vault().exportToJSONv2()) as { settings: Record<string, unknown> };
+			delete file.settings.blockStyleChosen;
+			await processImportedJSON(run(target).ctx, fileOf(JSON.stringify(file)));
+			assert.equal(chosenBlockRadius(target.settings), null);
+			assert.equal(chosenBlockAlignment(target.settings), null);
+		} finally {
+			confirm.restore();
+		}
+	});
+
+	it("counts the global style as one group, with what was chosen in it", async () => {
+		const confirm = stubConfirm(false);
+		try {
+			const { settings, ...file } = JSON.parse(vault().exportToJSONv2()) as { settings: Record<string, unknown> };
+			const { globalStyle, blockStyleChosen } = settings;
+			assert.ok(blockStyleChosen);
+			const style = { ...file, callouts: [], settings: { globalStyle, blockStyleChosen } };
+			await processImportedJSON(run(vault()).ctx, fileOf(JSON.stringify(style)));
+			assert.deepEqual(confirm.messages, [t("import.confirmSummary", { added: 0, replaced: 0, settings: 1 })]);
 		} finally {
 			confirm.restore();
 		}

@@ -70,6 +70,7 @@ When the user picks another fallback, these change with it.
 | Group | What it controls |
 | --- | --- |
 | `globalStyle` | Borders, corners and sizes, for each format |
+| `blockStyleChosen` | Which of two block styles the user chose, although they look like the default ([more](#chosen-or-left-to-obsidian)) |
 | `headingCallouts`, `inlineCallouts` | Which formats are on |
 | `contextMenu` | What the right-click menu shows |
 | `suggestions`, `autocomplete` | What is suggested while typing |
@@ -85,6 +86,18 @@ When the user picks another fallback, these change with it.
 
 Some switches are always on and have no control: `autocomplete.enabled`,
 `headingCallouts.refCleanTitles` and `headingCallouts.refShowIcon`.
+
+### Chosen, or left to Obsidian
+
+Obsidian and the theme round the corners of a block callout and place its text by
+themselves. Until the user chooses something else, the plugin leaves both to them.
+
+In `globalStyle`, a rounding of 4 and an alignment that is off mean "not chosen". They were
+the defaults before Obsidian 1.16 changed its own look, so every older `data.json` has them.
+When the user really chooses one of these two values, `blockStyleChosen` says so.
+
+Do not read the two fields directly. Use `src/utils/blockStyleChoice.ts`, where "not chosen"
+is `null`.
 
 ## The 13 built-in callouts
 

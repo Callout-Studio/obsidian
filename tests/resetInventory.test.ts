@@ -6,9 +6,11 @@
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { DEFAULT_SETTINGS } from "../src/constants";
 import { CalloutRegistry } from "../src/manager/CalloutRegistry";
 import { isResetInventoryEmpty, resetInventory } from "../src/settings/resetInventory";
 import { en } from "../src/i18n/en";
+import { chooseBlockRadius, chosenBlockRadius } from "../src/utils/blockStyleChoice";
 import { definition } from "./support/discoveryHarness";
 
 function fresh(): CalloutRegistry {
@@ -41,6 +43,15 @@ describe("Reset inventory", () => {
 			deleted: [],
 			restored: [{ labelKey: "settings.resetItemGlobalStyle" }, { labelKey: "settings.resetItemFallback" }],
 		});
+	});
+
+	it("names the global style for a choice that looks like its default, and takes it back", () => {
+		const registry = fresh();
+		chooseBlockRadius(registry.settings, DEFAULT_SETTINGS.globalStyle.borderRadius);
+		assert.deepEqual(resetInventory(registry).restored, [{ labelKey: "settings.resetItemGlobalStyle" }]);
+		registry.resetAll();
+		assert.equal(chosenBlockRadius(registry.settings), null);
+		assert.ok(isResetInventoryEmpty(resetInventory(registry)));
 	});
 
 	it("is empty again after the reset", () => {

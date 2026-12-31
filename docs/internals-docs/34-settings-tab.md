@@ -51,6 +51,19 @@ So `SettingsTab` overrides both sides:
 
 A key that does not exist changes nothing and logs a warning.
 
+A switch that is more than one field has an `OwnControl`: its own way to read and write.
+`DeclarativeSettings` keeps these by their keys.
+
+## Showing what Obsidian does
+
+**Corner rounding** and **Align content with title** on the Block callout page start with the
+look that Obsidian and the theme give a callout. That look changed in Obsidian 1.16, and a
+theme can change it too, so no number for it is written in the code. `naturalBlockLook.ts`
+draws a callout out of sight, in the window of the notes, and measures it.
+
+It measures only after the page asked for the look. From then on the signature has it too, so
+the page follows when the user changes the theme.
+
 ## When the page is drawn again
 
 Many things can change what the page shows: a new callout, an icon that finished
@@ -168,6 +181,7 @@ registered in `ctx.rows`.
 | `settings/declarative/settingsTree.ts` | The order of the main page |
 | `settings/declarative/treeUpdater.ts` | When to redraw |
 | `settings/declarative/controlBinding.ts` | Saving a control safely |
+| `settings/naturalBlockLook.ts` | How a callout looks without the plugin |
 | `settings/declarative/persistentParts.ts` | Parts that survive a redraw |
 | `settings/declarative/rowParts.ts` | Ready-made rows |
 | `settings/declarative/types.ts` | The types of rows and boxes |

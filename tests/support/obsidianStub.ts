@@ -37,6 +37,9 @@
  *   downloader does with a truncated, mis-served or unverifiable response
  *   (`tests/localeStore.test.ts`). Empty it again in a `beforeEach`; nothing
  *   resets it on its own.
+ * - `__CS_API_VERSION__` — the Obsidian version `requireApiVersion` answers for.
+ *   Absent by default, and it is then newer than anything asked about. Set
+ *   through `support/asObsidian.ts`, which also puts it back.
  * - `__CS_MACOS__`      — whether `Platform.isMacOS` reports a Mac. Default
  *   `false`, so the spelled-out Windows/Linux chord is what a suite gets unless
  *   it says otherwise. Read once, at module scope, because that is when
@@ -71,6 +74,7 @@ interface TestGlobals {
 	__CS_MACOS__?: boolean;
 	__CS_REQUEST_URL__?: (url: string) => Promise<StubResponse>;
 	__CS_LANGUAGE__?: string;
+	__CS_API_VERSION__?: string;
 }
 
 const seams = globalThis as unknown as TestGlobals;
@@ -139,8 +143,10 @@ export function requestUrl(options: { url: string }): Promise<StubResponse> {
 	return serve(options.url);
 }
 
-export function requireApiVersion(): boolean {
-	return true;
+/** Whether the Obsidian a suite plays is at least `required`; see `support/asObsidian.ts`. */
+export function requireApiVersion(required: string): boolean {
+	const playing = seams.__CS_API_VERSION__;
+	return playing === undefined || playing.localeCompare(required, "en", { numeric: true }) >= 0;
 }
 
 /**

@@ -47,12 +47,14 @@ snippet needs `!important` and an `#id` in its selector:
 
 ## Rules that let others win
 
-Two parts do the opposite on purpose:
+Three parts do the opposite on purpose:
 
 - **The fallback** for unknown callouts has no `!important`. Any snippet that names the
   callout wins over it.
 - **Heading and inline callouts** use plain rules, because no theme styles them. Only
   the icon's size and position, and the fold arrow's color, have `!important`.
+- **[Where the text starts](08-css-generation.md#where-the-text-starts)** is the theme's
+  decision until the user makes one.
 
 ## Who wins
 

@@ -91,6 +91,11 @@ for the live preview.
 The sliders of the style pages are data, in `styleSpecs.ts`: label, range, step, unit,
 and how to read and write the value. The default comes from `DEFAULT_SETTINGS`.
 
+The corner rounding of a block callout has no fixed default, because
+[Obsidian and the theme decide it](04-data-model.md#chosen-or-left-to-obsidian). Such a
+slider has a `choice`, which says whether the user chose a value and how to take it back.
+Dragging it away and back in one go chooses nothing.
+
 `wireStyleSlider()` connects one:
 
 - **While dragging** it rebuilds the CSS at most once per frame, and saves nothing.

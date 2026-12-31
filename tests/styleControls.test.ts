@@ -2,13 +2,15 @@
  * tests/styleControls.test.ts — the live-update contract every style page's
  * slider follows (settings/styleControls.ts, `wireStyleSlider`).
  *
- * What a user sees of the sliders is in e2e/stories/globalStyle.e2e.ts. Two things are
- * left for here, because neither is a wrong picture:
+ * What a user sees of the sliders is in e2e/stories/globalStyle.e2e.ts. These are left
+ * for here:
  *
  * - **One inject per frame.** The reflow of each move is coalesced through
  *   `requestAnimationFrame`, so a fast drag repaints every frame instead of stalling
  *   behind a debounce until the thumb stops. A missing latch is only slow, and only on a
  *   fast drag.
+ * - **A value beyond the range.** Shown as it is, which takes a theme that rounds more
+ *   than the slider does.
  * - **One start and one end per drag.** Several events can each signal a start or an end
  *   (pointer and keyboard), and a caller that swaps in a preview of its own for the
  *   duration must see exactly one of each.
@@ -204,6 +206,21 @@ describe("wireStyleSlider — one inject per frame", () => {
 		h.drag(3);
 		fakeDom.window.flushFrames();
 		assert.strictEqual(h.injects[0], false);
+	});
+});
+
+describe("wireStyleSlider — a value beyond its range", () => {
+	it("grows to the value, and goes back once the value is inside again", () => {
+		// A theme can round a callout by more than the slider goes to, and the
+		// number beside the slider says how the callout is drawn.
+		const h = harness();
+		let value = 30;
+		const show = addWiredSlider(h.plugin, h.parent, spec({ min: 0, max: 24, get: () => value }));
+		const slider = createdSliders.at(-1)!;
+		assert.deepStrictEqual([slider.getValue(), slider.max], [30, 30]);
+		value = 4;
+		show();
+		assert.deepStrictEqual([slider.getValue(), slider.max], [4, 24]);
 	});
 });
 

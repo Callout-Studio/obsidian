@@ -9,10 +9,13 @@
  * no `!important`, and no direct icon pseudo-element. That lets an ordinary
  * exact snippet remain the standard Obsidian override for an unknown id.
  */
+import { userImageFor } from "../../icons/packs/userImages";
 import type { CalloutDefinition, PluginSettings } from "../../types";
-import { fallbackTokenCSS } from "./fallbackTokenCSS";
+import { chosenBlockAlignment } from "../../utils/blockStyleChoice";
 import { obsidianCalloutAttrId } from "../../utils/calloutId";
 import { tokenAttrSel } from "../../utils/calloutSelector";
+import { ownIndentCSS } from "./alignmentCSS";
+import { fallbackTokenCSS } from "./fallbackTokenCSS";
 
 /**
  * The injector's own emitters, named rather than inherited.
@@ -117,6 +120,13 @@ export function generateFallbackCSS(callouts: CalloutDefinition[], ctx: Fallback
 	}
 	if (fallbackDef.textColorDark && fallbackDef.textColorDark !== fallbackDef.textColorLight) {
 		parts.push(`${darkUnknownSelector} > .callout-content {\n  color: ${fallbackDef.textColorDark};\n}`);
+	}
+
+	// Drawn with the fallback's icon, so the text needs that icon's indent.
+	if (chosenBlockAlignment(ctx.settings) === null) {
+		const hidesIcon = fallbackDef.hideIcon === true;
+		const picture = hidesIcon ? undefined : userImageFor(fallbackDef.icon);
+		parts.push(...ownIndentCSS([unknownSelector], hidesIcon, picture));
 	}
 
 	// The plugin's own heading / inline / ref token DOM for these same unknown

@@ -12,6 +12,7 @@ import { recoveryFieldLabel } from "../src/settings/recoveryDetailFields";
 import { renderRecoveryDetails } from "../src/settings/recoveryDetailsView";
 import { formatNumber } from "../src/settings/recoveryValues";
 import type { CustomPalette, PluginData } from "../src/types";
+import { chooseBlockAlignment, chooseBlockRadius } from "../src/utils/blockStyleChoice";
 import { definition } from "./support/discoveryHarness";
 import { fakeDom, type FakeElement } from "./support/fakeDom";
 import { TestKeymap, TestScope } from "./support/fakeKeymap";
@@ -257,7 +258,29 @@ describe("earlier setup detail reports", () => {
 			assert.equal(text(rows[0]!.querySelector(".cs-recovery-field-label")), recoveryFieldLabel("borderRadius"));
 			assert.deepEqual(
 				rows[0]!.querySelectorAll("td").map((cell) => cell.textContent),
-				[t("recovery.details.value.px", { value: "4" }), t("recovery.details.value.px", { value: "19" })],
+				[t("recovery.details.value.default"), t("recovery.details.value.px", { value: "19" })],
+			);
+		} finally {
+			h.destroy();
+		}
+	});
+
+	it("tells a rounding and an alignment that were chosen from those nobody touched", async () => {
+		const current = savedSetup(),
+			earlier = savedSetup();
+		chooseBlockRadius(current.settings, 4);
+		chooseBlockAlignment(current.settings, false);
+		const h = await render(compare(current, earlier));
+		try {
+			assert.deepEqual(sections(h.root), ["style"]);
+			assert.equal(h.root.querySelectorAll("[data-recovery-item]").length, 1);
+			const rows = item(h.root, "style:regular").querySelectorAll(".cs-recovery-field-row");
+			assert.deepEqual(
+				rows.map((row) => row.querySelectorAll("td").map((cell) => cell.textContent)),
+				[
+					[t("recovery.details.value.px", { value: "4" }), t("recovery.details.value.default")],
+					[t("recovery.details.value.off"), t("recovery.details.value.default")],
+				],
 			);
 		} finally {
 			h.destroy();

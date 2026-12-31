@@ -15,7 +15,7 @@ A live preview sits at the top of each page.
 - **Reset one control:** click the arrow (↺) beside its value.
 - **Reset a whole box:** click the arrow in the box's heading, such as **Borders**.
 
-An arrow appears only when something differs from the default.
+An arrow appears only when you changed something.
 
 **Borders** are four switches: **Top**, **Right**, **Bottom** and **Left**. **Border thickness** appears once a side is on.
 
@@ -61,9 +61,17 @@ Block callouts have the most controls:
 
 - Border sides, thickness and corner rounding.
 - The size of the title and of the content, separately.
-- **Align content with title**: the content starts where the title text starts. It works in left-to-right and right-to-left layouts.
+- **Align content with title**: the content starts where the title text starts. When it is off, the content starts under the icon. Both work in left-to-right and right-to-left layouts.
 
 ![The Block callout style page, with a live preview and its controls](../../assets/user-guide/global-block.svg)
+
+### What Obsidian and your theme decide
+
+**Corner rounding** and **Align content with title** first show how Obsidian and your theme draw your callouts. If you change one of them, your choice wins. To undo it, click the arrow (↺) beside **Corner rounding**, or press the switch again.
+
+Obsidian 1.16 draws callouts differently from earlier versions: the corners are rounder, and the content starts under the title. To get the earlier look back, set **Corner rounding** to 4px and turn off **Align content with title**.
+
+The **Borders** switches are only for the border that Callout Studio adds. Obsidian 1.16 also draws a thin line of its own around a callout. It stays, and the switches don't count it.
 
 ## Callouts your theme draws
 

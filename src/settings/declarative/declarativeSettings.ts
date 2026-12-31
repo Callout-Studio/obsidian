@@ -32,6 +32,7 @@ import { registerMenuScopeHost } from "../../ui/menuEscape";
 import { watchEmptyListMascots } from "../../ui/mascot/mascotPlaces";
 import { webSetupHere } from "../../webPanel/setupHere";
 import { competitorsToOffer } from "../competitorImportBanner";
+import { measureBlockLook, NaturalBlockLook } from "../naturalBlockLook";
 import { isRowMenuActive } from "../sections/calloutRowMenu";
 import { calloutListsSignature } from "../sections/calloutListsSignature";
 import { languageDownloading, tellMissingLanguage } from "../sections/languagePicker";
@@ -40,12 +41,14 @@ import { activeThemeLabel, partitionCallouts } from "../sections/rowOwnership";
 import { subscribeSettingsTab } from "../sections/tabSubscriptions";
 import type { SettingsTabPlugin } from "../sections/types";
 import { revealCalloutRow } from "./calloutPages";
+import type { OwnControl } from "./controlBinding";
 import { jumpToRow } from "./jumpToRow";
 import { PersistentParts } from "./persistentParts";
 import { RowRegistry } from "./rowRegistry";
 import { iconLibrariesValue } from "./iconLibrariesPage";
 import { buildTreeSafely, treeAfterFailure } from "./safeTree";
 import { settingsTree } from "./settingsTree";
+import { ownControls } from "./stylePages";
 import { interactionInProgress, nextFrameOrSoon, TreeUpdater } from "./treeUpdater";
 import { toObsidianItems, type CsRender, type TreeContext } from "./types";
 import type { SettingDefinitionItem } from "obsidian";
@@ -61,10 +64,16 @@ export interface DeclarativeTabHost {
 }
 
 export class DeclarativeSettings {
+	/** The controls that read and write by themselves, by their keys. */
+	readonly ownControls: ReadonlyMap<string, OwnControl>;
 	private readonly ctx: TreeContext;
 	private readonly updater: TreeUpdater;
 	private readonly rows = new RowRegistry();
 	private readonly parts = new PersistentParts();
+	/** Measured where the notes are drawn, which is not the settings' own window. */
+	private readonly blockLook = new NaturalBlockLook(() =>
+		measureBlockLook(this.host.app.workspace.containerEl.ownerDocument),
+	);
 	/** Undoes the signals; null until they are wired. */
 	private stopListening: (() => void) | null = null;
 	/** What ends the visit under way; null while the tab is not open. */
@@ -93,6 +102,7 @@ export class DeclarativeSettings {
 			registerDisposer: (dispose) => this.visitDisposers.push(dispose),
 			rows: this.rows,
 			parts: this.parts,
+			blockLook: this.blockLook,
 			jumpTo: (rowId, fromKeyboard, pagePath = []) => {
 				jumpToRow(
 					{ app: host.app, tabId: host.plugin.manifest.id, rows: this.rows, schedule },
@@ -102,6 +112,7 @@ export class DeclarativeSettings {
 				);
 			},
 		};
+		this.ownControls = ownControls(this.ctx);
 	}
 
 	/**
@@ -130,6 +141,7 @@ export class DeclarativeSettings {
 			}
 		}
 		this.parts.disposeAll();
+		this.blockLook.forget();
 	}
 
 	/** Wire the signals, once, and undo them when the plugin unloads. */
@@ -244,6 +256,7 @@ export class DeclarativeSettings {
 				webServicesToOffer(plugin),
 				webSetupHere(),
 				iconLibrariesValue(plugin) ?? null,
+				this.blockLook.revision(),
 			],
 			(key, value: unknown) => (key === "userImages" ? undefined : value),
 		);

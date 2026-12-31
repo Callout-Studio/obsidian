@@ -20,6 +20,7 @@
 import { DEFAULT_SETTINGS } from "../constants";
 import { booleanPreference } from "./settingsGuards";
 import type {
+	BlockStyleChosenSettings,
 	BorderSidesSettings,
 	GlobalStyleSettings,
 	HeadingFrameStyleSettings,
@@ -90,5 +91,14 @@ export function mergeGlobalStyle(saved: Partial<GlobalStyleSettings> | undefined
 		alignContentWithTitle: booleanPreference(saved?.alignContentWithTitle, defaults.alignContentWithTitle),
 		heading: mergeHeadingStyle(saved?.heading),
 		inline: mergeInlineStyle(saved?.inline),
+	};
+}
+
+/** Merge which of the block style's values were chosen. An older file does not say, because none was. */
+export function mergeBlockStyleChosen(saved: Partial<BlockStyleChosenSettings> | undefined): BlockStyleChosenSettings {
+	const defaults = DEFAULT_SETTINGS.blockStyleChosen;
+	return {
+		borderRadius: booleanPreference(saved?.borderRadius, defaults.borderRadius),
+		alignContentWithTitle: booleanPreference(saved?.alignContentWithTitle, defaults.alignContentWithTitle),
 	};
 }

@@ -23,6 +23,7 @@
  * excess-property check, so the plugin builds its tree with these local types
  * (prefixed `Cs`) and converts it once, in {@link toObsidianItems}.
  */
+import type { NaturalBlockLook } from "../naturalBlockLook";
 import type { SettingsContext } from "../sections/types";
 import type { PersistentParts } from "./persistentParts";
 import type { RowRegistry } from "./rowRegistry";
@@ -113,6 +114,8 @@ export interface TreeContext extends SettingsContext {
 	rows: RowRegistry;
 	/** Parts that keep their state through a redraw (persistentParts.ts). */
 	parts: PersistentParts;
+	/** What Obsidian and the theme draw where the user chose nothing (naturalBlockLook.ts). */
+	blockLook: NaturalBlockLook;
 	/**
 	 * Open the page the row is on, scroll to the row registered as `rowId`
 	 * and flash it, as Obsidian shows a settings search result (jumpToRow.ts).

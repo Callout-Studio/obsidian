@@ -8,11 +8,14 @@
  * The main idea. A slider is described by what it changes (`get` and `set` on
  * the settings, given the live settings object every time, never a copy) and
  * by how it moves (its range and step, and the digits and unit its readout
- * shows). Its default is whatever `get` reads from DEFAULT_SETTINGS.
+ * shows). Its default is whatever `get` reads from DEFAULT_SETTINGS, except for
+ * the one value whose default is Obsidian's and the theme's
+ * ({@link blockRoundingSlider}).
  */
 import { DEFAULT_SETTINGS } from "../constants";
 import type { LocaleKey } from "../i18n";
 import type { CalloutRenderRole, PluginSettings, RoleFrameStyleSettings } from "../types";
+import { chooseBlockRadius, chosenBlockRadius } from "../utils/blockStyleChoice";
 
 /** One slider of a role's style. */
 export interface StyleSliderDef {
@@ -35,11 +38,26 @@ export interface StyleSliderDef {
 	get(settings: PluginSettings): number;
 	/** Put `value` into `settings`. */
 	set(settings: PluginSettings, value: number): void;
+	/**
+	 * Only for a value that is not the plugin's until the user chooses one:
+	 * whether the user did, and how to give it back. Any number can then be
+	 * chosen, also the one shown before.
+	 */
+	choice?: {
+		made(settings: PluginSettings): boolean;
+		undo(settings: PluginSettings): void;
+	};
 }
 
-/** The value a slider resets to. */
-export function sliderDefault(def: StyleSliderDef): number {
-	return def.get(DEFAULT_SETTINGS);
+/** Whether ↺ has something to reset. */
+export function isSliderChanged(def: StyleSliderDef, settings: PluginSettings): boolean {
+	return def.choice ? def.choice.made(settings) : def.get(settings) !== def.get(DEFAULT_SETTINGS);
+}
+
+/** What ↺ does: put the default back. */
+export function resetSlider(def: StyleSliderDef, settings: PluginSettings): void {
+	if (def.choice) def.choice.undo(settings);
+	else def.set(settings, def.get(DEFAULT_SETTINGS));
 }
 
 /**
@@ -77,6 +95,23 @@ export function cornerRoundingSlider(role: CalloutRenderRole): StyleSliderDef {
 		get: (settings) => roleFrame(settings, role).borderRadius,
 		set: (settings, value) => {
 			roleFrame(settings, role).borderRadius = value;
+		},
+	};
+}
+
+/**
+ * Corner rounding of block callouts. Obsidian and the theme round them by
+ * themselves, so until the user chooses, the slider shows what they draw
+ * (`drawn`, in px).
+ */
+export function blockRoundingSlider(drawn: () => number): StyleSliderDef {
+	return {
+		...cornerRoundingSlider("regular"),
+		get: (settings) => chosenBlockRadius(settings) ?? drawn(),
+		set: chooseBlockRadius,
+		choice: {
+			made: (settings) => chosenBlockRadius(settings) !== null,
+			undo: (settings) => chooseBlockRadius(settings, null),
 		},
 	};
 }

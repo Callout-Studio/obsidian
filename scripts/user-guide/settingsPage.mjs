@@ -20,6 +20,8 @@ import { toObsidianItems } from "../../src/settings/declarative/types.ts";
 import { RowRegistry } from "../../src/settings/declarative/rowRegistry.ts";
 import { PersistentParts } from "../../src/settings/declarative/persistentParts.ts";
 import { readSettingAt } from "../../src/settings/declarative/controlBinding.ts";
+import { ownControls } from "../../src/settings/declarative/stylePages.ts";
+import { measureBlockLook, NaturalBlockLook } from "../../src/settings/naturalBlockLook.ts";
 
 /** The row the real tab uses to notice a visit; it draws nothing, so here it does nothing. */
 const VISIT_ROW = { id: "settings-visit", name: "", searchable: false, visible: false, render: () => {} };
@@ -51,9 +53,11 @@ export function mountSettingsPage(plugin, { path = [], boxes, height, after, ...
 		registerDisposer() {},
 		rows: new RowRegistry(),
 		parts: new PersistentParts(),
+		blockLook: new NaturalBlockLook(() => measureBlockLook(document)),
 		jumpTo() {},
 		revealCallout() {},
 	};
+	const own = ownControls(ctx);
 	// What the renderer needs from a settings tab: the tree, and the control
 	// values read from the live settings (a scene never saves).
 	const tab = {
@@ -61,7 +65,7 @@ export function mountSettingsPage(plugin, { path = [], boxes, height, after, ...
 		containerEl: contentEl.createDiv({ cls: "vertical-tab-content" }),
 		update() { this.settingItems = toObsidianItems(settingsTree(ctx, VISIT_ROW)); },
 		refreshDomState() {},
-		getControlValue: (key) => readSettingAt(plugin.settings, key),
+		getControlValue: (key) => own.get(key)?.read() ?? readSettingAt(plugin.settings, key),
 		setControlValue() {},
 	};
 	const harness = new DeclarativeHarness(tab);

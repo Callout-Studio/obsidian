@@ -133,6 +133,19 @@ export async function pressBoxReset(name: string): Promise<void> {
 	await press(box(name).$(`aria/${text("settings.resetAction")}: ${name}`));
 }
 
+/**
+ * The ↺ that can be seen, by their labels. The others keep their room, and are out of sight.
+ * (The browser of the oldest Obsidian calls those displayed too, so this does not ask WebDriver.)
+ */
+export async function readResets(): Promise<string[]> {
+	return browser.execute((reset) => {
+		const buttons = Array.from(document.querySelectorAll<HTMLElement>(`[aria-label^="${reset}"]`));
+		return buttons
+			.filter((button) => button.offsetParent !== null && getComputedStyle(button).visibility === "visible")
+			.map((button) => button.getAttribute("aria-label")!);
+	}, text("settings.resetAction"));
+}
+
 /** Flip the switch at the end of the row called `name`. */
 export async function pressSwitch(name: string): Promise<void> {
 	await press($(rowCalled(name)).$(".checkbox-container"));

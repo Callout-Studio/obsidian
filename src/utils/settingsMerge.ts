@@ -35,7 +35,7 @@ import type {
 } from "../types";
 import { DEFAULT_CONTEXT_MENU_ITEMS, DEFAULT_SETTINGS } from "../constants";
 import { sanitizeCustomPalettes } from "./paletteSanitize";
-import { mergeGlobalStyle } from "./globalStyleMerge";
+import { mergeBlockStyleChosen, mergeGlobalStyle } from "./globalStyleMerge";
 import { isCalloutSourceFilter } from "./calloutSearch";
 import { booleanPreference, clampGlobalStyle, localePreference } from "./settingsGuards";
 import { sanitizeUserImages } from "./userImages";
@@ -145,6 +145,7 @@ export function mergeSavedSettings(savedSettings: LegacySavedSettings): PluginSe
 	const legacyMenu = legacyMenuState(savedSettings);
 	return {
 		globalStyle: clampGlobalStyle(mergeGlobalStyle(savedGlobal)),
+		blockStyleChosen: mergeBlockStyleChosen(savedSettings.blockStyleChosen),
 		contextMenu: {
 			enabled: booleanPreference(
 				savedSettings.contextMenu?.enabled,

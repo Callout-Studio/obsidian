@@ -6,6 +6,7 @@
  * nobody would call a changed icon-picker category a difference in their setup.
  */
 import type { PluginData } from "../types";
+import { shownGlobalStyle } from "../utils/blockStyleChoice";
 import { withoutIncidental } from "./settingsGenesis";
 import { canonical } from "./syncTree";
 
@@ -39,9 +40,15 @@ function rows(d: Partial<PluginData>): Map<string, string> {
 	return new Map((d.callouts ?? []).map((row) => [row.id, canonical(row)]));
 }
 
-/** Each group of settings as text, by name; a group that is absent and one that is `undefined` read the same. */
+/**
+ * Each group of settings as text, by name; a group that is absent and one that
+ * is `undefined` read the same. Which values of the global style were chosen
+ * (`blockStyleChosen`) is part of that style, not a difference of its own.
+ */
 function groups(d: Partial<PluginData>): Map<string, string> {
 	const settings = (withoutIncidental({ settings: d.settings ?? {} }).settings ?? {}) as Record<string, unknown>;
+	if ("globalStyle" in settings) settings.globalStyle = shownGlobalStyle(d.settings ?? {});
+	delete settings.blockStyleChosen;
 	return new Map(Object.entries(settings).map(([key, value]) => [key, canonical(value)]));
 }
 

@@ -25,7 +25,9 @@
  *
  * Keys are paths with dots, because the settings are nested:
  * `"globalStyle.block.alignContentWithTitle"` is
- * `settings.globalStyle.block.alignContentWithTitle`.
+ * `settings.globalStyle.block.alignContentWithTitle`. A control whose value is
+ * more than one field brings its own way to read and write it
+ * ({@link OwnControl}).
  */
 import { blockedWhilePaused } from "../pausedGuard";
 
@@ -38,6 +40,14 @@ export interface ControlBindingHost {
 	 */
 	readonly settings: object;
 	readonly settingsWriter: { isFrozen: boolean };
+}
+
+/** A control whose value is not simply a field of the settings. */
+export interface OwnControl {
+	/** The value to show. */
+	read(): unknown;
+	/** Put a new value into the settings. */
+	write(value: unknown): void;
 }
 
 /** What to do around a write. */
@@ -84,12 +94,15 @@ export function writeControlValue(
 	key: string,
 	value: unknown,
 	hooks: ControlWriteHooks,
+	own?: OwnControl,
 ): void {
 	if (blockedWhilePaused(host.settingsWriter)) {
 		hooks.onRefused(key);
 		return;
 	}
-	if (!writeSettingAt(host.settings, key, value)) {
+	if (own) {
+		own.write(value);
+	} else if (!writeSettingAt(host.settings, key, value)) {
 		console.warn(`Callout Studio: no setting "${key}" to change; nothing saved.`);
 		return;
 	}

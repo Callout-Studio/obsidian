@@ -70,6 +70,8 @@ When needed, more rules follow:
 - the color of the text inside
 - the icon itself, if Obsidian cannot draw it from its name
 - the icon's size and position
+- [how far the text is indented](#where-the-text-starts), if the callout has no icon or a
+  wide picture
 - a gradient in the title
 - colors for heading and inline callouts
 - a copy of the block rules for every other ID of the callout
@@ -95,6 +97,19 @@ palettes](16-color-system.md).
 
 If the user did not pick a background, the plugin writes none. Obsidian then makes
 one from `--callout-color`.
+
+### Where the text starts
+
+Since version 1.16, Obsidian starts the text of a callout under its title. It indents every
+text by the width of a normal icon. So the plugin adds something only where the title starts
+in another place: in a callout without an icon, and in one with a wide picture.
+
+It does not write a padding. It sets `--callout-content-indent`, the variable that Obsidian
+reads for this. So nothing moves in an older Obsidian, and a theme that indents the text in
+its own way still wins. A callout inside this one gets the old value back.
+
+When the user turns **Align content with title** on or off, the plugin does write the padding,
+with `!important`. All of this is in `css/alignmentCSS.ts`.
 
 ## Your own elements
 

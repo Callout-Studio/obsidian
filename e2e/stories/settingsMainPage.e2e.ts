@@ -13,7 +13,15 @@ import { closeWelcome } from "../support/firstLaunch";
 import { installPlugin } from "../support/otherPlugins";
 import { inE2e } from "../support/stagePlugin";
 import { openNote, readCallouts } from "../support/notes";
-import { closeSettings, inMainWindow, leavePage, openPage, openSettings, pageNames } from "../support/settingsScreen";
+import {
+	closeSettings,
+	inMainWindow,
+	leavePage,
+	openPage,
+	openSettings,
+	pageNames,
+	readResets,
+} from "../support/settingsScreen";
 import { eventually, isPhone, press, readTexts, settled, story, text } from "../support/story";
 import { cancelCallout, readName, saveCallout } from "../support/calloutEditor";
 import { chooseByTyping } from "../support/listField";
@@ -47,15 +55,6 @@ const readBoxes = (): Promise<{ heading: string; rows: string[] }[]> =>
 					.map((row) => words(row, ".setting-item-name")),
 			}));
 	});
-
-/** The ↺ that can be seen. The others keep their room, and are out of sight. */
-const readResets = (): Promise<string[]> =>
-	browser.execute((reset) => {
-		const buttons = Array.from(document.querySelectorAll<HTMLElement>(`[aria-label^="${reset}"]`));
-		return buttons
-			.filter((button) => button.offsetParent !== null && getComputedStyle(button).visibility === "visible")
-			.map((button) => button.getAttribute("aria-label")!);
-	}, text("settings.resetAction"));
 
 const PICKER = ".cs-settings-tab .cs-combobox";
 const readPicked = (): Promise<string> => $(`${PICKER} .cs-dropdown-field-label`).getText();

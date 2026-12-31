@@ -7,7 +7,8 @@
  * `plugin.saveData(plugin.settings)`, which in Callout Studio would overwrite
  * data.json with the settings alone and lose every callout. These tests pin
  * the replacement: dotted keys into the nested settings, a refusal while saving is
- * paused, and an announcement only for what was written. That every control of the real
+ * paused, an announcement only for what was written, and the same for a control that
+ * reads and writes by itself. That every control of the real
  * settings goes this way is in e2e/stories/savingPaused.e2e.ts and globalStyle.e2e.ts.
  */
 import assert from "node:assert/strict";
@@ -79,6 +80,17 @@ describe("writeControlValue", () => {
 			assert.equal(notices.length, 1, "the user is told why");
 		} finally {
 			delete (globalThis as { __CS_NOTICES__?: string[] }).__CS_NOTICES__;
+		}
+	});
+
+	it("lets a control with its own way to write do the writing, but not while saving is paused", () => {
+		for (const paused of [false, true]) {
+			const { plugin, log } = recordingPlugin(paused);
+			const own = { read: () => "", write: (value: unknown) => log.push(`wrote ${String(value)}`) };
+			const hooks = { announce: () => log.push("announce"), onRefused: () => log.push("refused") };
+			writeControlValue(plugin, "language", "he", hooks, own);
+			assert.deepEqual(log, paused ? ["refused"] : ["wrote he", "announce"]);
+			assert.equal(plugin.settings.language, "en", "and nothing else writes the field");
 		}
 	});
 

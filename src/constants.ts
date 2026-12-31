@@ -279,6 +279,7 @@ export const DEFAULT_SETTINGS: PluginSettings = {
 			fontScale: 1,
 		},
 	} satisfies GlobalStyleSettings,
+	blockStyleChosen: { borderRadius: false, alignContentWithTitle: false },
 	contextMenu: {
 		enabled: true,
 		items: DEFAULT_CONTEXT_MENU_ITEMS,

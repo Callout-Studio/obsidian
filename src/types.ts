@@ -756,9 +756,17 @@ export interface GlobalStyleSettings {
 	titleScale: number;
 	/** Scale factor for callout content font size (e.g. 0.8 – 1.5) */
 	contentScale: number;
-	/** Border-radius in px for callout corners (block callouts) */
+	/**
+	 * Border-radius in px for callout corners (block callouts). The default is
+	 * also what is saved while nothing was chosen; read it through
+	 * `utils/blockStyleChoice.ts`, which tells the two apart.
+	 */
 	borderRadius: number;
-	/** When true, indent callout body to align under the title text (not the icon) */
+	/**
+	 * When true, indent callout body to align under the title text (not the
+	 * icon). `false` is also what is saved while nothing was chosen; see
+	 * `borderRadius`.
+	 */
 	alignContentWithTitle: boolean;
 	/** Vault-wide frame style for heading callout bars. */
 	heading: HeadingFrameStyleSettings;
@@ -766,8 +774,23 @@ export interface GlobalStyleSettings {
 	inline: InlineFrameStyleSettings;
 }
 
+/**
+ * Which default-looking values of `globalStyle` the user really chose. Without
+ * its flag, a rounding of 4 and an alignment that is off mean "as Obsidian and
+ * the theme draw it" (`utils/blockStyleChoice.ts`).
+ *
+ * A group of its own, not fields of `globalStyle`: a version from before it
+ * keeps a group it does not know when it saves, and drops a field it does not
+ * know, so another device that is not updated yet cannot lose the choice.
+ */
+export interface BlockStyleChosenSettings {
+	borderRadius: boolean;
+	alignContentWithTitle: boolean;
+}
+
 export interface PluginSettings {
 	globalStyle: GlobalStyleSettings;
+	blockStyleChosen: BlockStyleChosenSettings;
 	contextMenu: ContextMenuSettings;
 	autocomplete: AutocompleteSettings;
 	/** What the `[!` and `|` dropdowns offer, and whether they open. */

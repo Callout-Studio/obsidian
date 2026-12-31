@@ -96,6 +96,10 @@ first change. Each point links to the page that explains it.
 - **Some parts of Obsidian that we use are not official**, such as `app.setting`,
   `app.customCss`, `app.hotkeyManager`, and the editor in our previews. They can change or
   disappear. Check that they exist, and do something simple when they do not.
+- **Do not write down how Obsidian draws something.** A default that repeats Obsidian's own
+  number is wrong as soon as Obsidian changes it, as it did in 1.16 with the corners of a
+  callout. Leave the value to Obsidian, and [measure it](34-settings-tab.md#showing-what-obsidian-does)
+  when you have to show it.
 - **It also runs on phones.** Do not use Node or Electron there.
 - **A browser says `mouseenter` also when nobody touched the mouse.** It is enough that a
   list moved under it. When the mouse and the arrow keys share one highlight, use

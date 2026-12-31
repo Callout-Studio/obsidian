@@ -5,11 +5,13 @@ import { packFor } from "../icons/registry";
 import { followsCalloutColor } from "../icons/packs/userImages";
 import { sanitizeUserSvg, svgToDataUri } from "../icons/svg";
 import type { IconResolver } from "../icons/types";
+import { obsidianAlignsText } from "../manager/css/alignmentCSS";
 import { bgProps } from "../manager/css/backgroundProps";
 import { iconBoxWidth } from "../manager/css/iconBox";
 import type { CalloutDefinition, CalloutIcon, PluginData, UserImageIcon } from "../types";
+import { chosenBlockAlignment, chosenBlockRadius } from "../utils/blockStyleChoice";
 import { bgGradientCss, isValidHexColor, sanitizeBgGradient } from "../utils/colorUtils";
-import { mergeGlobalStyle } from "../utils/globalStyleMerge";
+import { mergeBlockStyleChosen, mergeGlobalStyle } from "../utils/globalStyleMerge";
 import { resolveIconAdjust } from "../utils/iconAdjust";
 import { clampGlobalStyle } from "../utils/settingsGuards";
 
@@ -137,13 +139,15 @@ export function renderRecoveryPreview(
 	const mode = parent.closest(".theme-dark") ? "dark" : "light";
 	const accent = mode === "dark" ? def.colorDark : def.colorLight;
 	const style = clampGlobalStyle(mergeGlobalStyle(data.settings?.globalStyle));
+	const saved = { globalStyle: style, blockStyleChosen: mergeBlockStyleChosen(data.settings?.blockStyleChosen) };
+	const radius = chosenBlockRadius(saved);
 	const preview = parent.createDiv("cs-recovery-preview");
 	// These declarations come from the same pure background generator used by
 	// real callouts; every interpolated saved color has been validated above.
 	preview.setAttribute("style", bgProps(def, mode).join("\n"));
 	preview.setCssProps({
 		"--cs-recovery-accent": accent,
-		"--cs-recovery-radius": `${style.borderRadius}px`,
+		"--cs-recovery-radius": radius === null ? "var(--callout-radius)" : `${radius}px`,
 		"--cs-recovery-border-color": def.transparentBg
 			? "transparent"
 			: `color-mix(in srgb, ${accent} 25%, transparent)`,
@@ -168,7 +172,7 @@ export function renderRecoveryPreview(
 			(mode === "dark" ? def.textColorDark : def.textColorLight) ?? "var(--text-normal)",
 		"--cs-recovery-content-size": `${style.contentScale}em`,
 	});
-	if (style.alignContentWithTitle && def.hideIcon !== true) {
+	if ((chosenBlockAlignment(saved) ?? obsidianAlignsText()) && def.hideIcon !== true) {
 		const picture = data.settings?.userImages?.find(
 			(image) => def.icon.type === "image" && image.id === def.icon.value,
 		);
