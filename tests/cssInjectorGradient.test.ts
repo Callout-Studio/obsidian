@@ -1,6 +1,6 @@
 /**
  * tests/cssInjectorGradient.test.ts — the gradient surfaces: the title sweep
- * (`textGradientCss` / `textSweepProps` / `textSweepRules`), the PDF-export
+ * (`titleSweepFor` / `textSweepProps` / `textSweepRules`), the PDF-export
  * repaint (`printGradientCSS`), and the fold chevron that closes the sweep
  * (`generateFoldArrowCSS`).
  *
@@ -34,6 +34,7 @@
  * so a lone `background-clip: text` clips the element's solid background to its
  * own text — erasing the heading bar and the pill.
  */
+import { titleSweepFor } from "../src/manager/css/backgroundProps";
 import assert from "node:assert";
 import { describe, it } from "node:test";
 import { definition, harness, must, parseRules, ruleFor, valueOf } from "./support/cssInjectorHarness";
@@ -57,12 +58,11 @@ const sweptDef = (over = {}) =>
 		...over,
 	});
 
-describe("textGradientCss — the sweep runs between ACCENT colours", () => {
+describe("titleSweepFor — the sweep runs between ACCENT colours", () => {
 	it("is null without a gradient, and null while the text sweep is off", () => {
-		const { css } = harness();
-		assert.strictEqual(css.textGradientCss(definition(), "light"), null);
+		assert.strictEqual(titleSweepFor(definition(), "light"), null);
 		assert.strictEqual(
-			css.textGradientCss(
+			titleSweepFor(
 				definition({
 					bgColorLight: PALE_LIGHT,
 					bgGradient: {
@@ -78,11 +78,10 @@ describe("textGradientCss — the sweep runs between ACCENT colours", () => {
 	});
 
 	it("is null when the accent-strength end colour is missing", () => {
-		const { css } = harness();
 		// Gradients carrying no accent-strength pair (pre-text-sweep data, or an
 		// import) opt out rather than sweeping through an invisible pale tint.
 		assert.strictEqual(
-			css.textGradientCss(
+			titleSweepFor(
 				definition({
 					bgColorLight: PALE_LIGHT,
 					bgGradient: {
@@ -99,16 +98,14 @@ describe("textGradientCss — the sweep runs between ACCENT colours", () => {
 	});
 
 	it("runs from the callout's accent, never from the background's own stops", () => {
-		const { css } = harness();
 		// The background's stops are pale tints designed to sit BEHIND text;
 		// painted through the glyphs they would be all but invisible.
-		assert.strictEqual(css.textGradientCss(sweptDef(), "light"), "linear-gradient(90deg, #336699, #cc5500)");
-		assert.strictEqual(css.textGradientCss(sweptDef(), "dark"), "linear-gradient(90deg, #88bbee, #ffaa66)");
+		assert.strictEqual(titleSweepFor(sweptDef(), "light"), "linear-gradient(90deg, #336699, #cc5500)");
+		assert.strictEqual(titleSweepFor(sweptDef(), "dark"), "linear-gradient(90deg, #88bbee, #ffaa66)");
 	});
 
 	it("keeps the sweep at accent strength — no tint solve here", () => {
-		const { css } = harness();
-		const value = css.textGradientCss(sweptDef(), "light");
+		const value = titleSweepFor(sweptDef(), "light");
 		assert.ok(value);
 		assert.ok(!value.includes("color-mix"), "text is painted, not composited behind — a tint would wash it out");
 	});

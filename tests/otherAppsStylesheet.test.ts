@@ -14,20 +14,35 @@ import type { WebBlockArtwork } from "../src/manager/css/webBlockCSS";
 import { noteCopy } from "../src/manager/otherApps/noteCopy";
 import { otherAppsStylesheet } from "../src/manager/otherApps/stylesheet";
 import type { CalloutDefinition, PluginSettings, UserImageIcon } from "../src/types";
-import { chooseBlockAlignment, chooseBlockRadius, type BlockLook } from "../src/utils/blockStyleChoice";
+import {
+	chooseBlockAlignment,
+	chooseBlockRadius,
+	type BlockLook,
+	type DrawnBlock,
+} from "../src/utils/blockStyleChoice";
 import { definition, must, parseRules, valueOf, type CssRule } from "./support/cssInjectorHarness";
 
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 2h20v20H2z"/></svg>';
 const MASK: WebBlockArtwork = { kind: "mask", svg: SVG };
 
 /** How Obsidian draws a block callout before 1.16, and from it on. */
-const OLD: BlockLook = { radius: 4, aligned: false };
-const NEW: BlockLook = { radius: 8, aligned: true };
+const OLD: DrawnBlock = {
+	radius: 4,
+	aligned: false,
+	padding: { top: 12, end: 12, bottom: 12, start: 24 },
+	line: { width: 0, opacity: 0 },
+};
+const NEW: DrawnBlock = {
+	radius: 8,
+	aligned: true,
+	padding: { top: 16, end: 16, bottom: 16, start: 16 },
+	line: { width: 1, opacity: 0.05 },
+};
 
 interface Options {
 	settings?: (s: PluginSettings) => void;
 	artwork?: (def: CalloutDefinition) => WebBlockArtwork;
-	drawn?: BlockLook;
+	drawn?: DrawnBlock;
 }
 
 function sheet(
@@ -56,10 +71,15 @@ const LOOK = [
 	"--cs-back-dark",
 	"--cs-text-light",
 	"--cs-text-dark",
+	"--cs-sweep-light",
+	"--cs-sweep-dark",
+	"--cs-line",
+	"--cs-name-fill",
 	"--cs-icon",
 	"--cs-icon-paint",
 	"--cs-icon-mask",
 	"--cs-icon-width",
+	"--cs-icon-room",
 ];
 
 describe("CSS for other apps — a callout's own look", () => {
@@ -67,9 +87,9 @@ describe("CSS for other apps — a callout's own look", () => {
 		const all = rules([definition({ id: "plain" })]);
 		const plain = look(all, "#callout:plain+");
 		assert.deepStrictEqual(plain.props, LOOK);
-		assert.strictEqual(valueOf(plain, "--cs-accent-light"), "#336699");
-		assert.strictEqual(valueOf(plain, "--cs-accent-dark"), "#88bbee");
-		for (const name of ["--cs-back-light", "--cs-back-dark", "--cs-text-light", "--cs-text-dark"]) {
+		assert.strictEqual(valueOf(plain, "--cs-accent-light"), "51, 102, 153");
+		assert.strictEqual(valueOf(plain, "--cs-accent-dark"), "136, 187, 238");
+		for (const name of LOOK.slice(2, 8)) {
 			assert.strictEqual(valueOf(plain, name), "initial", name);
 		}
 	});
@@ -108,11 +128,11 @@ describe("CSS for other apps — a callout's own look", () => {
 			{ artwork: (def) => must(artwork[def.id], def.id) },
 		);
 		const icon = (id: string): (string | undefined)[] =>
-			LOOK.slice(6).map((name) => valueOf(look(all, `#callout:${id}+`), name)?.replace(/url\(.*\)/, "URL"));
-		assert.deepStrictEqual(icon("mask"), ['""', "currentcolor", "URL center / contain no-repeat", "1em"]);
-		assert.deepStrictEqual(icon("picture"), ['""', "URL center / contain no-repeat", "none", "3em"]);
-		assert.deepStrictEqual(icon("emoji"), ['"💡\\""', "none", "none", "1.25em"]);
-		assert.deepStrictEqual(icon("hidden"), ["none", "none", "none", "0em"]);
+			LOOK.slice(10).map((name) => valueOf(look(all, `#callout:${id}+`), name)?.replace(/url\(.*\)/, "URL"));
+		assert.deepStrictEqual(icon("mask"), ['""', "currentcolor", "URL center / contain no-repeat", "1em", "1.5em"]);
+		assert.deepStrictEqual(icon("picture"), ['""', "URL center / contain no-repeat", "none", "1em", "3.5em"]);
+		assert.deepStrictEqual(icon("emoji"), ['"💡\\""', "none", "none", "auto", "1.5em"]);
+		assert.deepStrictEqual(icon("hidden"), ["none", "none", "none", "0", "0.25em"]);
 		assert.deepStrictEqual(icon("missing"), icon("hidden"));
 	});
 
@@ -126,11 +146,31 @@ describe("CSS for other apps — a callout's own look", () => {
 		assert.deepStrictEqual(
 			looks.map((r) => [/#callout:[a-z]*/.exec(r.selector)?.[0], valueOf(r, "--cs-accent-light")]),
 			[
-				["#callout:", "#222222"],
-				["#callout:one", "#111111"],
-				["#callout:two", "#222222"],
+				["#callout:", "34, 34, 34"],
+				["#callout:one", "17, 17, 17"],
+				["#callout:two", "34, 34, 34"],
 			],
 		);
+	});
+
+	it("lets a gradient run through the name, and a transparent callout has no line around it", () => {
+		const ends = { toColorLight: "#ffeeee", toColorDark: "#331111", angleDeg: 90 };
+		const text = { textGradient: true, textToColorLight: "#cc5500", textToColorDark: "#ffaa66" };
+		const all = rules([
+			definition({ id: "sweep", bgColorLight: "#eeeeff", bgGradient: { ...ends, ...text } }),
+			definition({ id: "back", bgColorLight: "#eeeeff", bgGradient: ends }),
+			definition({ id: "clear", transparentBg: true }),
+		]);
+		const says = (id: string): (string | undefined)[] =>
+			LOOK.slice(6, 10).map((name) => valueOf(look(all, `#callout:${id}+`), name));
+		assert.deepStrictEqual(says("sweep"), [
+			"linear-gradient(90deg, #336699, #cc5500)",
+			"linear-gradient(90deg, #88bbee, #ffaa66)",
+			"1",
+			"transparent",
+		]);
+		assert.deepStrictEqual(says("back"), ["initial", "initial", "1", "currentcolor"]);
+		assert.deepStrictEqual(says("clear"), ["initial", "initial", "0", "currentcolor"]);
 	});
 
 	it("adds the colours that a word after the pipe can name, and only them", () => {
@@ -138,7 +178,7 @@ describe("CSS for other apps — a callout's own look", () => {
 			rules([]).find((r) => r.selector.includes('[href$="=pink"]')),
 			"the pink rule",
 		);
-		assert.deepStrictEqual(pink.props, LOOK.slice(0, 6));
+		assert.deepStrictEqual(pink.props, LOOK.slice(0, 10));
 		const off = sheet([], { settings: (s) => (s.metadataColors.enabled = false) });
 		assert.doesNotMatch(off, /href\$=/);
 	});
@@ -154,7 +194,7 @@ describe("CSS for other apps — a callout's own look", () => {
 });
 
 describe("CSS for other apps — the three forms", () => {
-	it("takes the dark colours in dark mode, and where VS Code's own theme says so", () => {
+	it("takes the dark colours in dark mode, and where the app says that it is dark", () => {
 		const uses = rules([]).filter((r) => r.props.includes("--cs-accent"));
 		assert.deepStrictEqual(
 			uses.map((r) => [r.at.join(), /^:is\(\.vscode-\w+/.exec(r.selector)?.[0] ?? "", valueOf(r, "--cs-accent")]),
@@ -165,6 +205,74 @@ describe("CSS for other apps — the three forms", () => {
 				["", ":is(.vscode-dark", "var(--cs-accent-dark)"],
 			],
 		);
+	});
+
+	it("writes every colour in the way that all browser engines know", () => {
+		const sides = { top: true, right: true, bottom: true, left: true };
+		const ends = { toColorLight: "#ffeeee", toColorDark: "#331111", angleDeg: 90 };
+		const defs = [definition({ bgColorLight: "#eeeeff", bgColorDark: "#111133", bgGradient: ends })];
+		for (const drawn of [OLD, NEW]) {
+			for (const borderSides of [sides, DEFAULT_SETTINGS.globalStyle.borderSides]) {
+				const css = sheet(defs, {
+					drawn,
+					settings: ({ globalStyle: gs }) => {
+						for (const frame of [gs, gs.heading, gs.inline]) Object.assign(frame, { borderSides });
+					},
+				});
+				assert.doesNotMatch(css, /color-mix|oklch|oklab|rgb\(from|light-dark/);
+				// The accent is three numbers, so it is a colour only inside of rgb() or rgba().
+				assert.doesNotMatch(css, /(?<!rgba?\()var\(--cs-accent\)/);
+			}
+		}
+	});
+
+	it("gives a box the room and the line that Obsidian draws, until the user adds a border", () => {
+		const box = (drawn: DrawnBlock, settings?: Options["settings"]): string =>
+			must(
+				rules([], { drawn, settings }).find(
+					(r) => r.props.includes("padding-block") && r.selector.startsWith(":is(blockquote"),
+				),
+				"the rule of a box",
+			).decls.join("; ");
+		assert.match(box(OLD), /padding-block: 12px 12px; padding-inline: 24px 12px; border: 0; border-radius/);
+		assert.match(
+			box(NEW),
+			/padding-inline: 16px 16px; .*border: 1px solid rgba\(.*calc\(0\.05 \* var\(--cs-line\)\)\)/,
+		);
+		const left = { top: false, right: false, bottom: false, left: true };
+		const own = box(NEW, ({ globalStyle: gs }) => Object.assign(gs, { borderSides: left, borderWidth: 4 }));
+		assert.match(own, /border: none; border-left: 4px solid rgba\(var\(--cs-accent\), 0\.45\)/);
+		assert.doesNotMatch(own, /1px solid/);
+	});
+
+	it("finds a callout also in a <span> of its own", () => {
+		const callout = look(rules([definition({ id: "tip" })]), "#callout:tip+").selector;
+		for (const place of [", > span:first-child > a", "> p:first-child > span:first-child > a"]) {
+			assert.ok(callout.includes(place), place);
+		}
+	});
+
+	it("draws GitHub's alerts as the callouts that they are, with their names and icons", () => {
+		const defs = [
+			definition({
+				id: "note",
+				displayName: "הערה",
+				iconAdjust: { regular: { offsetX: 0, offsetY: 2, size: 1 } },
+			}),
+			definition({ id: "tip", displayName: "Tip", aliases: ["hint", "important"], colorLight: "#111111" }),
+		];
+		const all = rules(defs);
+		const name = (word: string): CssRule =>
+			must(
+				all.find((r) => r.selector.startsWith(`.markdown-alert-${word} `) && r.props.includes("--cs-name")),
+				`the name of ${word}`,
+			);
+		assert.deepStrictEqual(name("note").decls, ['--cs-name: "הערה"', "direction: rtl"]);
+		assert.deepStrictEqual(name("important").decls, ['--cs-name: "Important"']);
+		assert.match(look(all, "#callout:tip+").selector, /\.markdown-alert-tip, \.markdown-alert-important\)$/);
+		// Nobody defined it, so it looks as any callout that the sheet does not know.
+		assert.deepStrictEqual(name("caution").props, ["--cs-name"]);
+		assert.ok(all.some((r) => r.props.includes("transform") && r.selector.includes(".markdown-alert-note > ")));
 	});
 
 	it("still draws every callout as an inline one in a browser without :has()", () => {
@@ -222,19 +330,25 @@ describe("CSS for other apps — the three forms", () => {
 	});
 
 	it("draws the corners and the place of the text as the vault does, until the user chooses them", () => {
-		const box = (drawn: BlockLook, settings?: Options["settings"]): BlockLook => {
+		const box = (drawn: DrawnBlock, settings?: Options["settings"]): BlockLook => {
 			const css = sheet([], { drawn, settings });
 			const own = must(
-				parseRules(css).find((r) => r.selector.startsWith("blockquote") && r.props.includes("border-radius")),
+				parseRules(css).find(
+					(r) => r.selector.startsWith(":is(blockquote") && r.props.includes("border-radius"),
+				),
 				"the rule of a box",
 			);
 			const radius = parseFloat(valueOf(own, "border-radius") ?? "");
 			return { radius, aligned: /text-indent: calc\(-1/.test(css) };
 		};
-		for (const drawn of [OLD, NEW, { radius: 0, aligned: true }]) {
-			assert.deepStrictEqual(box(drawn), drawn);
+		for (const drawn of [OLD, NEW, { ...NEW, radius: 0 }]) {
+			const natural = { radius: drawn.radius, aligned: drawn.aligned };
+			assert.deepStrictEqual(box(drawn), natural);
 			// 4 and off are also what is saved while nothing is chosen.
-			for (const chosen of [OLD, { radius: 12, aligned: true }]) {
+			for (const chosen of [
+				{ radius: 4, aligned: false },
+				{ radius: 12, aligned: true },
+			]) {
 				const choose = (s: PluginSettings): void => {
 					chooseBlockRadius(s, chosen.radius);
 					chooseBlockAlignment(s, chosen.aligned);
@@ -243,7 +357,7 @@ describe("CSS for other apps — the three forms", () => {
 			}
 			assert.deepStrictEqual(
 				box(drawn, (s) => chooseBlockRadius(s, 12)),
-				{ ...drawn, radius: 12 },
+				{ ...natural, radius: 12 },
 			);
 		}
 	});

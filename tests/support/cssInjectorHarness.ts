@@ -56,7 +56,6 @@ export interface InjectorInternals {
 	themeAccentVar(def: CalloutDefinition): string | undefined;
 	bgProps(def: CalloutDefinition, mode: "light" | "dark", important?: boolean): string[];
 	bgImageFor(def: CalloutDefinition, mode: "light" | "dark"): { image: string } | null;
-	textGradientCss(def: CalloutDefinition, mode: "light" | "dark"): string | null;
 	textSweepProps(image: string, under: string | null): string[];
 	textSweepRules(
 		def: CalloutDefinition,

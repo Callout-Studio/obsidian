@@ -150,9 +150,9 @@ A callout your theme draws under only some of its IDs is exported with all of th
 
 Other Markdown apps don't know your callouts. They show `[!example]` as text.
 
-An app that accepts CSS, such as VS Code, can show them with your colors and icons. It needs two files:
+An app that accepts CSS, such as VS Code, Cursor or IntelliJ IDEA, can show them with your colors and icons. It needs two files:
 
-1. **The CSS of your callouts.** Click **Export…** in the settings, then **Export…** on **CSS for other apps**. Add the file in the other app's settings. One file is enough for all your notes.
+1. **The CSS of your callouts.** Click **Export…** in the settings, then **Export…** on **CSS for other apps**. Add the file in the other app's settings. The same file is for all apps and all your notes.
 2. **A copy of the note.** Right-click the note in the file explorer, or open its **More options** menu (the three dots above it), and choose **Save a copy for other apps**. Then open the copy in the other app.
 
 The text in the copy is exactly your text. A few lines after it tell the app what each callout is. Your note stays as it is.
@@ -165,15 +165,24 @@ On a phone or tablet, only a recent version of Obsidian can save these files.
 > Keep the copy outside your vault. In Reading view, Obsidian would show its heading and inline callouts as plain links.
 
 <details>
-<summary>Add the CSS file to VS Code</summary>
+<summary>Add the CSS file to VS Code or Cursor</summary>
 
-1. Put the CSS file and the copy in one folder, and open that folder in VS Code. If VS Code asks whether you trust the folder, say yes.
-2. In VS Code's settings, choose the **Workspace** tab and search for **Markdown: Styles**. Click **Add Item** and type `callout-studio-other-apps.css`.
+1. Put the CSS file and the copy in one folder, and open that folder in the app. If it asks whether you trust the folder, say yes.
+2. In the app's settings, choose the **Workspace** tab and search for **Markdown: Styles**. Click **Add Item** and type `callout-studio-other-apps.css`.
 3. Open the copy and press `Ctrl+Shift+V` (`Command+Shift+V` on a Mac) to see it.
 
-In another app, look for a setting about CSS, styles or themes.
+</details>
+
+<details>
+<summary>Add the CSS file to IntelliJ IDEA, PyCharm or another JetBrains app</summary>
+
+1. Put the CSS file in the folder of your project. The app doesn't load it from anywhere else.
+2. In the app's settings, search for **Markdown**. Under **Custom CSS**, turn on **Load from** and choose the file.
+3. Open the copy and show its preview.
 
 </details>
+
+In another app, look for a setting about CSS, styles or themes.
 
 ### What looks different there
 
@@ -185,17 +194,19 @@ The other app draws the note, and CSS can only change how it looks. So this is n
 - **Nothing folds.** A foldable callout is always open, and its `+` or `-` shows beside the title.
 - **A heading callout without a title** shows only its icon, if another heading in the note starts with the same callout and has a title. The same goes for block callouts.
 - **A long title** of a block callout has its color only on the first line.
+- **What your theme does to callouts** stays in Obsidian, except for their corners and padding.
+- **The font, the size of the text and the space between lines** are the other app's own.
 - **What only Obsidian knows,** such as `[[links]]`, embeds and `==highlights==`, looks the way that app shows it. Pictures from your vault may be missing.
 
 <details>
 <summary>Smaller differences</summary>
 
-- **A title with a gradient** has one color.
+- **A title with a gradient** has one color. The name of an inline callout keeps its gradient.
 - **Square brackets right before a callout** disappear with what is in them: `[[Page]][!example]` and `[!note][!example]` show only the last callout. Put a space between them. An exclamation mark right before a callout, `Wow![!example]`, turns it into a missing picture.
 - **A callout in the text of a link** breaks the link.
 - **The app's own list of headings** shows `!example` before the title.
 - **The space between headings** is the other app's own. **Spacing between headers** has no effect there.
-- **The padding of a block callout** may differ a little from your version of Obsidian, and the thin line that Obsidian 1.16 draws around it is missing.
+- **A callout that isn't in your list** has your borders and sizes there. In Obsidian it has Obsidian's own.
 - **An icon that you moved or enlarged** may be cut off at its edge.
 - **A callout with a Hebrew or Arabic name and an English ID** may have its icon on the wrong side of the name, if a line starts with it. In a list, the bullet too.
 
@@ -207,8 +218,8 @@ The other app draws the note, and CSS can only change how it looks. So this is n
 - **You see `[!example]`:** you opened the note, and not the copy that you saved for other apps. Or the app doesn't read link definitions, which are part of standard Markdown.
 - **You see a link called `!example`:** the app doesn't use the CSS file.
 - **Headings and blocks look like inline callouts:** the app shows pages with an old browser engine, which can't color all of a heading or a block.
-- **Only blocks such as `> [!note]` look different:** the app draws GitHub's alerts in its own way.
-- **The app is dark, and the callouts are light:** they follow the light or dark mode of your computer. In VS Code they follow its own theme.
+- **Only blocks such as `> [!note]` look different:** the app draws GitHub's alerts itself, and doesn't use GitHub's names for their parts.
+- **The app is dark, and the callouts are light:** they follow the light or dark mode of your computer. In VS Code, Cursor and JupyterLab they follow the app's own theme.
 
 </details>
 

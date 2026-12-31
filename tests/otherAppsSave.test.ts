@@ -9,7 +9,7 @@ import "./support/fakeDom";
 import { MarkdownView, Menu, Notice, Platform, TFile, type App } from "obsidian";
 import { t } from "../src/i18n";
 import { registerNoteCopyMenu, saveNoteCopy, saveOtherAppsStylesheet } from "../src/manager/otherApps/save";
-import type { BlockLook } from "../src/utils/blockStyleChoice";
+import type { DrawnBlock } from "../src/utils/blockStyleChoice";
 import { harness } from "./support/cssInjectorHarness";
 import type { MenuItemRecord } from "./support/obsidianStub";
 
@@ -55,7 +55,12 @@ function note(path: string): TFile {
 }
 
 /** How Obsidian draws a block callout in this vault. */
-const DRAWN: BlockLook = { radius: 8, aligned: true };
+const DRAWN: DrawnBlock = {
+	radius: 8,
+	aligned: true,
+	padding: { top: 16, end: 16, bottom: 16, start: 16 },
+	line: { width: 1, opacity: 0.05 },
+};
 
 interface World {
 	saved?: string;

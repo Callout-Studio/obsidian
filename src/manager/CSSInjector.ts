@@ -23,7 +23,7 @@ import { IconPaintMemo } from "../icons/iconPaintMemo";
 import { createIconResolver } from "../icons/resolver";
 import type { IconResolver } from "../icons/types";
 import { chosenBlockAlignment, chosenBlockRadius } from "../utils/blockStyleChoice";
-import { bgGradientCss, DEFAULT_TEXT_COLOR_DARK, DEFAULT_TEXT_COLOR_LIGHT } from "../utils/colorUtils";
+import { DEFAULT_TEXT_COLOR_DARK, DEFAULT_TEXT_COLOR_LIGHT } from "../utils/colorUtils";
 import { accentDeclarations, ownAccentDeclarations, needsDarkBlock } from "./accentDeclarations";
 import { OBSIDIAN_CALLOUT_VAR, RESERVED_DEMO_IDS } from "../constants";
 import { applyTitleGradient, clearGradientChars } from "../reading/gradientTitleText";
@@ -59,7 +59,7 @@ import {
 	definitionWithMetadataColor,
 	type MetadataColorEntry,
 } from "../utils/calloutMetadata";
-import { bgImageFor, bgProps, transparentChildrenCSS, type BgLayer } from "./css/backgroundProps";
+import { bgImageFor, bgProps, transparentChildrenCSS, type BgLayer, titleSweepFor } from "./css/backgroundProps";
 import { themeSurfaceCSS } from "./css/themeSurfaceCSS";
 import { calloutIconProp, fallbackCalloutIconProp } from "./css/calloutIconProp";
 import { emojiOverrideCSS, iconOverrideCSS } from "./css/iconOverrides";
@@ -712,23 +712,6 @@ export class CSSInjector {
 	}
 
 	/**
-	 * The text sweep for one mode, or null when the def has no gradient, its
-	 * text sweep is off, or the accent-strength end color is missing.
-	 *
-	 * Runs from the mode's ACCENT color to `textToColor*` — deliberately not
-	 * the background's own stops, which are pale tints designed to sit behind
-	 * text and would be all but invisible painted through the glyphs.
-	 */
-	private textGradientCss(def: CalloutDefinition, mode: "light" | "dark"): string | null {
-		const g = def.bgGradient;
-		if (!g?.textGradient) return null;
-		const to = mode === "dark" ? g.textToColorDark : g.textToColorLight;
-		if (!to) return null;
-		const from = mode === "dark" ? def.colorDark : def.colorLight;
-		return bgGradientCss(from, to, g);
-	}
-
-	/**
 	 * Declarations that paint `image` through an element's own glyphs while
 	 * keeping what it already had behind them — two background layers: the
 	 * sweep clipped to the text, over `under` clipped normally.
@@ -773,13 +756,13 @@ export class CSSInjector {
 		ownsBackground: boolean,
 		imp = "",
 	): string[] {
-		const light = this.textGradientCss(def, "light");
+		const light = titleSweepFor(def, "light");
 		if (!light) return [];
 		const under = (mode: "light" | "dark"): string | null =>
 			ownsBackground ? (this.bgImageFor(def, mode)?.image ?? null) : null;
 		const lightProps = this.textSweepProps(light, under("light"), imp);
 		const rules = [`${selectorsFor("")} {\n${lightProps.join("\n")}\n}`];
-		const dark = this.textGradientCss(def, "dark");
+		const dark = titleSweepFor(def, "dark");
 		if (dark) {
 			const darkProps = this.textSweepProps(dark, under("dark"), imp);
 			if (darkProps.join("") !== lightProps.join("")) {
@@ -1121,7 +1104,7 @@ export class CSSInjector {
 	 * Gated on the `textGradient` (Gradient title text) option: the recoloring
 	 * exists to echo the title's own sweep, so with that option off there is no
 	 * title sweep to close and the arrow keeps the default accent color. This
-	 * matches where the title sweep itself is honored (`textGradientCss`,
+	 * matches where the title sweep itself is honored (`titleSweepFor`,
 	 * `applyTitleGradient`), both of which also require `textGradient`.
 	 *
 	 * Uses the accent-strength second color (`textToColor*`), never the pale

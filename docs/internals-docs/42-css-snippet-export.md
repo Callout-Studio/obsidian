@@ -105,17 +105,30 @@ come from. If a heading starts with `[!tip]`, then an inline `[!tip]` in another
 | A link with such an address | An inline callout |
 | A heading that starts with one that says `+heading` | A heading callout |
 | A quote that starts with one that says `+block` | A block callout |
+| One of GitHub's alerts | The block callout with that word |
 
-- **It asks for no class of an app.** So one file fits all of them. Only VS Code is named, because
-  its theme can be dark while the computer is light. The one other class it looks for has `anchor`
-  in its name: some apps put a link to the heading at its start.
+One file is for all apps, and it should work in as many as possible. That decides a lot:
+
+- **It asks for no class of an app**, except where an app says that it is light or dark. VS Code can
+  be dark while the computer is light. So can JupyterLab, and pages with `data-theme`.
+- **It finds the callout where the app puts it.** Some apps put every piece of a line in a `<span>`,
+  or a link to the heading at its start, with `anchor` in its class.
+- **It draws GitHub's alerts too.** Some apps, such as IntelliJ IDEA, make an alert of `> [!note]`
+  before they look for a link. An alert has the word but not the name, so the sheet says the name.
+- **Colors are written as `rgba()`**, and the accent as three numbers. An engine that does not know
+  `color-mix()` drops the whole declaration when there is a variable in it, so a second, older
+  one before it would not help.
 - **A heading and a quote need `:has()`.** An old browser engine leaves out only that part of a
   rule, and still draws the inline callouts.
 - **An unknown callout looks like the fallback callout**, and shows its own name.
 - **It reads nothing of the active theme.** The other app does not have it.
-- **It says the corners and the place of the text itself.** A website has its own callout to fall
-  back on, and another app has none. So where the user chose nothing, the file gets what Obsidian
-  and the theme draw at the time of the export. The settings measure it (`naturalBlockLook.ts`).
+- **It says the shape of a block callout itself.** A website has its own callout to fall back on, and
+  another app has none. So the file gets the padding, the corners, the thin line and the place of
+  the text as Obsidian and the theme draw them at the time of the export. `naturalBlockLook.ts`
+  measures it. What the user chose comes first.
+- **A title in a gradient has one color.** The gradient has to be the background of the text alone.
+  The name of an inline callout is an element of its own (`::after`), but a title is not, and
+  Chromium paints a gradient on `::first-line` in the wrong place.
 
 ## Where the code is
 

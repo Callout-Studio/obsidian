@@ -82,7 +82,7 @@ jobs:
             # without the source's comments.
             - name: Check bundle size
               run: |
-                  limit=2134016  # 2 MiB + 36 KiB
+                  limit=2138112  # 2 MiB + 40 KiB
                   styles_limit=126976  # 124 KiB
                   size=$(wc -c < main.js)
                   printf 'main.js is %s bytes (%.2f MiB), limit %s bytes.\n' \

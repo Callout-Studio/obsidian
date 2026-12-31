@@ -12,7 +12,7 @@
 import { MarkdownView, TFile, type App, type Plugin } from "obsidian";
 import { t } from "../../i18n";
 import { showNotice } from "../../ui/mascot/mascotNotices";
-import type { BlockLook } from "../../utils/blockStyleChoice";
+import type { DrawnBlock } from "../../utils/blockStyleChoice";
 import { downloadText } from "../../utils/downloadText";
 import { blockArtwork, webBundleDefinitions, type WebExportPlugin } from "../web/webData";
 import { noteCopy } from "./noteCopy";
@@ -41,7 +41,10 @@ const ABOUT = `/*
  * as the note shows it, as a pencil. `drawn` is how Obsidian and the theme draw a
  * block callout here, for what the user left to them.
  */
-export async function saveOtherAppsStylesheet(plugin: WebExportPlugin & { app: App }, drawn: BlockLook): Promise<void> {
+export async function saveOtherAppsStylesheet(
+	plugin: WebExportPlugin & { app: App },
+	drawn: DrawnBlock,
+): Promise<void> {
 	const { app, registry } = plugin;
 	// Each drawing is a picture of its own in the stylesheet, so they can share one token.
 	const css = otherAppsStylesheet(webBundleDefinitions(plugin), registry.settings, drawn, (def) =>

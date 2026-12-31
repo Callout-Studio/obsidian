@@ -15,7 +15,7 @@
  */
 import { setIcon } from "obsidian";
 import { finishTransitions } from "../manager/theme/finishTransitions";
-import type { BlockLook } from "../utils/blockStyleChoice";
+import type { BlockLook, DrawnBlock } from "../utils/blockStyleChoice";
 
 /** The look, measured only once a page asks for it: most visits to the settings never do. */
 export class NaturalBlockLook {
@@ -56,7 +56,7 @@ const NO_ONES_ID = "no-callout-has-this-id";
  * its look. It is built here rather than rendered as Markdown, because that
  * takes a moment and the page needs the numbers while it is drawn.
  */
-export function measureBlockLook(doc: Document): BlockLook {
+export function measureBlockLook(doc: Document): DrawnBlock {
 	// The class the theme checks draw their callouts under: off the screen
 	// (styles.css), and passed over when icons are painted (CSSInjector).
 	const host = doc.body.createDiv({ cls: "cs-theme-probe markdown-preview-view", attr: { "aria-hidden": "true" } });
@@ -68,10 +68,12 @@ export function measureBlockLook(doc: Document): BlockLook {
 		const icon = title.createDiv({ cls: "callout-icon" });
 		setIcon(icon, "lucide-pencil");
 		const name = title.createDiv({ cls: "callout-title-inner", text: NO_ONES_ID });
-		const text = callout.createDiv({ cls: "callout-content" }).createEl("p", { text: NO_ONES_ID });
+		const content = callout.createDiv({ cls: "callout-content" });
+		const text = content.createEl("p", { text: NO_ONES_ID });
 		finishTransitions(host);
 
-		const style = (doc.defaultView ?? window).getComputedStyle(callout);
+		const styleOf = (el: Element): CSSStyleDeclaration => (doc.defaultView ?? window).getComputedStyle(el);
+		const style = styleOf(callout);
 		// A theme can leave some corners square: the round ones say how round it is.
 		const corners = [
 			style.borderTopLeftRadius,
@@ -81,7 +83,23 @@ export function measureBlockLook(doc: Document): BlockLook {
 		].map((corner) => parseFloat(corner) || 0);
 		const fromText = (el: Element): number =>
 			Math.abs(el.getBoundingClientRect().left - text.getBoundingClientRect().left);
-		return { radius: Math.max(...corners), aligned: fromText(name) < fromText(icon) };
+		// Some themes give the room to the title and the content, and none to the callout.
+		const room = (side: "Top" | "Right" | "Bottom" | "Left", inside: Element): number =>
+			[style, styleOf(inside)].reduce((sum, part) => sum + (parseFloat(part[`padding${side}`]) || 0), 0);
+		return {
+			radius: Math.max(...corners),
+			aligned: fromText(name) < fromText(icon),
+			padding: {
+				top: room("Top", title),
+				end: room("Right", content),
+				bottom: room("Bottom", content),
+				start: room("Left", title),
+			},
+			line: {
+				width: parseFloat(style.borderTopWidth) || 0,
+				opacity: parseFloat(style.getPropertyValue("--callout-border-opacity")) || 0,
+			},
+		};
 	} finally {
 		host.remove();
 	}

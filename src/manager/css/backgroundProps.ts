@@ -88,13 +88,14 @@ export function bgProps(def: CalloutDefinition, mode: "light" | "dark", importan
 /**
  * The `background-color` of one mode: the translucent tint that `bgProps`
  * describes. Null when the mode has no background colour. It knows nothing of
- * `transparentBg`, which its callers check first.
+ * `transparentBg`, which its callers check first. `tint` writes a translucent
+ * colour, for a stylesheet that is not only for Obsidian.
  */
-export function bgColorFor(def: CalloutDefinition, mode: "light" | "dark"): string | null {
+export function bgColorFor(def: CalloutDefinition, mode: "light" | "dark", tint = tintCss): string | null {
 	const bg = mode === "dark" ? def.bgColorDark : def.bgColorLight;
 	if (!bg) return null;
 	const alpha = resolveBgAlpha(def, mode);
-	return alpha === null ? bg : tintCss(tintColorAt(bg, mode === "dark", alpha), alpha);
+	return alpha === null ? bg : tint(tintColorAt(bg, mode === "dark", alpha), alpha);
 }
 
 /**
@@ -120,7 +121,7 @@ function darkerThanPage(hex: string): boolean {
  * painted over a translucent `background-color` would put the opaque layer
  * back on top and re-hide the backdrop the tint just exposed.
  */
-export function bgImageFor(def: CalloutDefinition, mode: "light" | "dark"): BgLayer | null {
+export function bgImageFor(def: CalloutDefinition, mode: "light" | "dark", tint = tintCss): BgLayer | null {
 	// A sweep is a background, so transparency wins over it. `bgProps`
 	// already returns before reaching here; this guards the hand-edited case
 	// where a gradient survived alongside the flag.
@@ -136,11 +137,28 @@ export function bgImageFor(def: CalloutDefinition, mode: "light" | "dark"): BgLa
 	}
 	return {
 		image: bgGradientCss(
-			tintCss(tintColorAt(bg, isDark, alpha), alpha),
-			tintCss(tintColorAt(to, isDark, alpha), alpha),
+			tint(tintColorAt(bg, isDark, alpha), alpha),
+			tint(tintColorAt(to, isDark, alpha), alpha),
 			def.bgGradient,
 		),
 	};
+}
+
+/**
+ * The gradient that runs through a title's text for one mode, or null when the
+ * def has no gradient, its text sweep is off, or the accent-strength end color
+ * is missing.
+ *
+ * Runs from the mode's ACCENT color to `textToColor*` — deliberately not
+ * the background's own stops, which are pale tints designed to sit behind
+ * text and would be all but invisible painted through the glyphs.
+ */
+export function titleSweepFor(def: CalloutDefinition, mode: "light" | "dark"): string | null {
+	const g = def.bgGradient;
+	if (!g?.textGradient) return null;
+	const to = mode === "dark" ? g.textToColorDark : g.textToColorLight;
+	if (!to) return null;
+	return bgGradientCss(mode === "dark" ? def.colorDark : def.colorLight, to, g);
 }
 
 /**

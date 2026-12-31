@@ -117,7 +117,7 @@ export function accentAnchorAlpha(accent: string, opaque: string, isDark: boolea
  *
  * The gradient's far stop is capped ONLY against its own accent-strength colour
  * (`textToColor*`, the second colour the title sweep runs to — see
- * `CSSInjector.textGradientCss`), never against the primary accent as a stand-in.
+ * `titleSweepFor` in `backgroundProps.ts`), never against the primary accent as a stand-in.
  * That stop is a deliberately different hue (the palette editor's suggested
  * default rotates it — see `rotateHue`), so the primary accent says nothing about
  * how intense it is allowed to be. With no `textToColor*` there is no accent for

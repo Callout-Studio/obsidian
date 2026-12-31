@@ -32,6 +32,14 @@ export interface BlockLook {
 	aligned: boolean;
 }
 
+/** A callout as Obsidian and the theme draw it, for a page that has neither. */
+export interface DrawnBlock extends BlockLook {
+	/** The room between its edges and what is in it, in px. */
+	padding: { top: number; end: number; bottom: number; start: number };
+	/** The line that Obsidian draws around it in the callout's color. No width: there is none. */
+	line: { width: number; opacity: number };
+}
+
 /** The rounding saved while none was chosen. */
 const UNCHOSEN_RADIUS = DEFAULT_SETTINGS.globalStyle.borderRadius;
 

@@ -20,14 +20,17 @@ import type { GlobalStyleSettings, RoleFrameStyleSettings } from "../../types";
  * Border declarations for a role frame, mirroring the regular-callout border
  * logic: tinted by the element's own per-callout accent. Empty when no side is
  * enabled. Also read by the two stylesheets that draw a block callout outside
- * Obsidian: `webBlockCSS.ts` and `manager/otherApps/stylesheet.ts`.
+ * Obsidian: `webBlockCSS.ts` and `manager/otherApps/stylesheet.ts`, which writes
+ * the `color` in its own way.
  */
-export function roleBorderProps(frame: Pick<RoleFrameStyleSettings, "borderSides" | "borderWidth">): string[] {
+export function roleBorderProps(
+	frame: Pick<RoleFrameStyleSettings, "borderSides" | "borderWidth">,
+	color = "color-mix(in oklch, var(--cs-accent, currentColor) 45%, transparent)",
+): string[] {
 	const { top, right, bottom, left } = frame.borderSides;
 	const anySide = top || right || bottom || left;
 	if (!anySide) return [];
-	const bStyle =
-		`${frame.borderWidth}px solid ` + `color-mix(in oklch, var(--cs-accent, currentColor) 45%, transparent)`;
+	const bStyle = `${frame.borderWidth}px solid ${color}`;
 	if (top && right && bottom && left) {
 		return [`  border: ${bStyle};`];
 	}

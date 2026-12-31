@@ -203,7 +203,7 @@ const unswept = (imp: string): string[] => [
 const noPrintGradient = (selector: string, imp: string, ctx: MetadataColorCssContext): string =>
 	ctx.clears.gradient ? `@media print {\n${rule(`${selector}::before`, [`  background-image: none${imp};`])}\n}` : "";
 
-/** Whether the palette sweeps its title text — `CSSInjector.textGradientCss`'s own test. */
+/** Whether the palette sweeps its title text — `titleSweepFor`'s own test. */
 const sweeps = (def: CalloutDefinition): boolean =>
 	Boolean(def.bgGradient?.textGradient && def.bgGradient.textToColorLight);
 
