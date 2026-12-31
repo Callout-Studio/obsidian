@@ -18,10 +18,9 @@ export interface Printed {
 	background: string;
 }
 
-/** Export the open note, and give the file's contents. The system's Save window is answered for the user. */
-export async function exportPdf(): Promise<Buffer> {
-	const file = path.join(await mkdtemp(path.join(tmpdir(), "callout-studio-")), "note.pdf");
-	await browser.execute((filePath) => {
+/** The system's Save window, where nobody can press, gives `file` from now on. */
+const saveAs = (file: string): Promise<void> =>
+	browser.execute((filePath) => {
 		const electron = window as unknown as {
 			require: (name: string) => { dialog?: object; remote?: { dialog: object } } | undefined;
 		};
@@ -29,15 +28,22 @@ export async function exportPdf(): Promise<Buffer> {
 		const dialog = electron.require("electron")?.remote?.dialog ?? electron.require("@electron/remote")!.dialog!;
 		Object.assign(dialog, { showSaveDialog: () => Promise.resolve({ canceled: false, filePath }) });
 	}, file);
+
+/** Export the note that `open` puts on the screen, and give the file's contents. */
+export async function exportPdf(open: () => Promise<void>): Promise<Buffer> {
+	const file = path.join(await mkdtemp(path.join(tmpdir(), "callout-studio-")), "note.pdf");
 	let contents = Buffer.alloc(0);
 	/** Whether all of the file is there: it is made before it is written, and says where it ends. */
 	const isWhole = async (): Promise<boolean> => {
 		contents = await readFile(file).catch(() => contents);
 		return contents.subarray(-32).includes("%%EOF");
 	};
-	// Obsidian 1.13 sometimes waits for its print window for ever, also without this plugin.
+	// Obsidian 1.13 sometimes waits for its print window for ever, also without this plugin. It then
+	// prints nothing more until it starts again.
 	for (let attempt = 1; attempt <= 2 && !(await isWhole()); attempt++) {
-		if (await $(".modal").isExisting()) await press($(".modal .modal-close-button, .modal .modal-header-button"));
+		if (attempt > 1) await browser.reloadObsidian();
+		await open();
+		await saveAs(file);
 		await browser.executeObsidianCommand("workspace:export-pdf");
 		await press($(".modal .mod-cta"));
 		await browser.waitUntil(isWhole, { timeout: 20_000 }).catch(() => undefined);
