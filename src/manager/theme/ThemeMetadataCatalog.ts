@@ -26,7 +26,7 @@ import {
 	themeCss,
 } from "./customCssApi";
 import { scanMetadataWords, type ThemeMetadataWord } from "./themeMetadataScan";
-import { foldMetadataCase } from "../../utils/calloutMetadata";
+import { foldMetadataCase } from "../../utils/metadataWords";
 
 /** The words one stylesheet reacts to, labelled with where they come from. */
 export interface MetadataWordSource {

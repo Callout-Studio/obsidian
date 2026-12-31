@@ -26,7 +26,7 @@ import {
 	type Harness,
 } from "./support/cssInjectorHarness";
 import { metadataWordSelector } from "../src/manager/css/metadataColorCSS";
-import { metadataNamesWord } from "../src/utils/calloutMetadata";
+import { metadataNamesWord } from "../src/utils/metadataWords";
 import { compareSpecificity, specificityOf } from "../src/utils/cssSpecificity";
 import { splitSelectorList } from "../src/utils/selectorText";
 import type { CustomPalette } from "../src/types";
