@@ -12,7 +12,7 @@ import { openNote, readSource, writeAt } from "../support/notes";
 import { noticeSays } from "../support/notices";
 import { runFromPalette } from "../support/palette";
 import { closeSettings, openPage, openSettings, pressRowButton, pressSwitch } from "../support/settingsScreen";
-import { press, settled, story, text } from "../support/story";
+import { isOlderThan, press, settled, story, text } from "../support/story";
 
 const SAVE_COPY = text("cmd.saveNoteCopy");
 const CSS = text("export.formatOtherApps");
@@ -80,6 +80,11 @@ story("A note for other apps", () => {
 		await closeSettings();
 		assert.equal(css.name, "callout-studio-other-apps.css");
 		assert.deepEqual(await readColorsElsewhere(css.contents), ["rgb(0, 0, 0)", ITS_COLOR, ITS_COLOR]);
+		// Nobody chose these two, so the box is as this Obsidian draws it.
+		assert.deepEqual(
+			await readBoxElsewhere(css.contents),
+			isOlderThan("1.16.0") ? { corners: "4px", aligned: false } : { corners: "8px", aligned: true },
+		);
 	});
 
 	it("goes out of the menu when its command is switched off", async () => {
@@ -113,4 +118,25 @@ async function readColorsElsewhere(css: string): Promise<string[]> {
 		copy.contents,
 		css,
 	);
+}
+
+/**
+ * The corners of a block callout in such a page, and whether its text starts under its title.
+ * Written as HTML, because Obsidian's reader makes a callout of the quote and other readers do not.
+ */
+async function readBoxElsewhere(css: string): Promise<{ corners: string; aligned: boolean }> {
+	return browser.execute((sheet) => {
+		const page = document.body.appendChild(document.createElement("iframe"));
+		const { head, body } = page.contentDocument!;
+		head.appendChild(document.createElement("style")).textContent = sheet;
+		body.innerHTML =
+			'<blockquote><p><a href="#callout:tip+block" title="Tip">!tip</a> <b>Title</b></p><p><i>Text</i></p></blockquote>';
+		const start = (part: string) => body.querySelector(part)!.getBoundingClientRect().left;
+		const box = {
+			corners: getComputedStyle(body.querySelector("blockquote")!).borderRadius,
+			aligned: Math.abs(start("b") - start("i")) < 6,
+		};
+		page.remove();
+		return box;
+	}, css);
 }

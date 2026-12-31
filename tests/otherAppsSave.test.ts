@@ -9,6 +9,7 @@ import "./support/fakeDom";
 import { MarkdownView, Menu, Notice, Platform, TFile, type App } from "obsidian";
 import { t } from "../src/i18n";
 import { registerNoteCopyMenu, saveNoteCopy, saveOtherAppsStylesheet } from "../src/manager/otherApps/save";
+import type { BlockLook } from "../src/utils/blockStyleChoice";
 import { harness } from "./support/cssInjectorHarness";
 import type { MenuItemRecord } from "./support/obsidianStub";
 
@@ -53,6 +54,9 @@ function note(path: string): TFile {
 	return Object.assign(new TFile(), { path, name, basename, extension });
 }
 
+/** How Obsidian draws a block callout in this vault. */
+const DRAWN: BlockLook = { radius: 8, aligned: true };
+
 interface World {
 	saved?: string;
 	open?: { file: TFile; text: string; loading?: boolean }[];
@@ -95,7 +99,7 @@ function plugin({ saved = "", open = [] }: World = {}) {
 
 describe("the CSS for other apps", () => {
 	it("is offered as one CSS file that says what it is for and names the command", async () => {
-		await saveOtherAppsStylesheet(plugin().host);
+		await saveOtherAppsStylesheet(plugin().host, DRAWN);
 		const [file, ...others] = await offered();
 		assert.deepStrictEqual(others, []);
 		assert.strictEqual(file?.name, "callout-studio-other-apps.css");
@@ -104,12 +108,13 @@ describe("the CSS for other apps", () => {
 		assert.ok(file.text.includes('"Save a copy for other apps"'));
 		// Every callout of a new install, also the ones that nobody changed.
 		for (const id of ["note", "tip", "bug"]) assert.ok(file.text.includes(`#callout:${id}+`), id);
+		assert.ok(file.text.includes("border-radius: 8px;"), "the corners of this vault");
 	});
 
 	it("is the same file every time while nothing changed", async () => {
 		const { host } = plugin();
-		await saveOtherAppsStylesheet(host);
-		await saveOtherAppsStylesheet(host);
+		await saveOtherAppsStylesheet(host, DRAWN);
+		await saveOtherAppsStylesheet(host, DRAWN);
 		const [first, second] = await offered();
 		assert.strictEqual(first?.text, second?.text);
 	});

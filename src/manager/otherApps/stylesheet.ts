@@ -24,10 +24,13 @@
  * are inherited, and a callout may be inside another one.
  *
  * Like the website's CSS it reads nothing of the active theme, which the other
- * app does not have.
+ * app does not have. But a website has a callout of its own, and another app has
+ * none. So a corner rounding and an alignment that the user did not choose are
+ * told to this sheet as Obsidian and the theme draw them (`BlockLook`).
  */
 import { svgToDataUri } from "../../icons/svg";
 import type { CalloutDefinition, CalloutRenderRole, GlobalStyleSettings, PluginSettings } from "../../types";
+import { blockLookElsewhere, type BlockLook } from "../../utils/blockStyleChoice";
 import { activeMetadataColorEntries } from "../../utils/calloutMetadata";
 import { cssAttrValue } from "../../utils/calloutSelector";
 import { iconTransform, isDefaultIconAdjust, resolveIconAdjust } from "../../utils/iconAdjust";
@@ -120,7 +123,7 @@ function rtlRules(): string[] {
 }
 
 /** What a callout looks like in its three shapes, whichever callout it is. */
-function shapeRules(gs: GlobalStyleSettings): string[] {
+function shapeRules(gs: GlobalStyleSettings, block: BlockLook): string[] {
 	const { heading, inline } = gs;
 	// The size of a box is the size of its content, so the title is measured in it.
 	const title = gs.titleScale / gs.contentScale;
@@ -201,7 +204,7 @@ function shapeRules(gs: GlobalStyleSettings): string[] {
 			"  padding-inline-start: 24px;",
 			"  border: 0;",
 			...roleBorderProps(gs),
-			`  border-radius: ${gs.borderRadius}px;`,
+			`  border-radius: ${block.radius}px;`,
 			tint(10),
 			"  color: var(--cs-text, inherit);",
 			`  font-size: ${em(gs.contentScale)};`,
@@ -219,7 +222,7 @@ function shapeRules(gs: GlobalStyleSettings): string[] {
 		rule(`${BOX} > :last-child`, ["  margin-bottom: 0;"]),
 		rule(`${BOX} > p:first-child`, ["  text-align: start;", "  unicode-bidi: plaintext;"]),
 		rule(`${BOX} > p:first-child:not(:has(br))`, ["  white-space: pre-line;"]),
-		...(gs.alignContentWithTitle ? alignRules(title) : []),
+		...(block.aligned ? alignRules(title) : []),
 		rule(`${BOX} > p:first-child::first-line`, [
 			"  color: var(--cs-accent);",
 			`  font-size: ${em(title)};`,
@@ -320,9 +323,10 @@ function iconRules(def: CalloutDefinition, callout: string): string[] {
 export function otherAppsStylesheet(
 	defs: readonly CalloutDefinition[],
 	settings: PluginSettings,
+	drawn: BlockLook,
 	artwork: (def: CalloutDefinition) => WebBlockArtwork,
 ): string {
-	const parts = shapeRules(settings.globalStyle);
+	const parts = shapeRules(settings.globalStyle, blockLookElsewhere(settings, drawn));
 	const look = (callout: string, def: CalloutDefinition): string =>
 		rule(shapesOf(`a${callout}`), [...colorProps(def), ...iconProps(artwork(def))]);
 

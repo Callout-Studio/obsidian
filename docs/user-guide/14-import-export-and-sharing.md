@@ -195,7 +195,7 @@ The other app draws the note, and CSS can only change how it looks. So this is n
 - **A callout in the text of a link** breaks the link.
 - **The app's own list of headings** shows `!example` before the title.
 - **The space between headings** is the other app's own. **Spacing between headers** has no effect there.
-- **The corners and the padding of a block callout** may differ a little from your version of Obsidian.
+- **The padding of a block callout** may differ a little from your version of Obsidian, and the thin line that Obsidian 1.16 draws around it is missing.
 - **An icon that you moved or enlarged** may be cut off at its edge.
 - **A callout with a Hebrew or Arabic name and an English ID** may have its icon on the wrong side of the name, if a line starts with it. In a list, the bullet too.
 

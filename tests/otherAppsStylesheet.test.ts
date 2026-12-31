@@ -14,20 +14,29 @@ import type { WebBlockArtwork } from "../src/manager/css/webBlockCSS";
 import { noteCopy } from "../src/manager/otherApps/noteCopy";
 import { otherAppsStylesheet } from "../src/manager/otherApps/stylesheet";
 import type { CalloutDefinition, PluginSettings, UserImageIcon } from "../src/types";
+import { chooseBlockAlignment, chooseBlockRadius, type BlockLook } from "../src/utils/blockStyleChoice";
 import { definition, must, parseRules, valueOf, type CssRule } from "./support/cssInjectorHarness";
 
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 2h20v20H2z"/></svg>';
 const MASK: WebBlockArtwork = { kind: "mask", svg: SVG };
 
+/** How Obsidian draws a block callout before 1.16, and from it on. */
+const OLD: BlockLook = { radius: 4, aligned: false };
+const NEW: BlockLook = { radius: 8, aligned: true };
+
 interface Options {
 	settings?: (s: PluginSettings) => void;
 	artwork?: (def: CalloutDefinition) => WebBlockArtwork;
+	drawn?: BlockLook;
 }
 
-function sheet(defs: CalloutDefinition[], { settings = () => {}, artwork = () => MASK }: Options = {}): string {
+function sheet(
+	defs: CalloutDefinition[],
+	{ settings = () => {}, artwork = () => MASK, drawn = OLD }: Options = {},
+): string {
 	const all = structuredClone(DEFAULT_SETTINGS);
 	settings(all);
-	return otherAppsStylesheet(defs, all, artwork);
+	return otherAppsStylesheet(defs, all, drawn, artwork);
 }
 
 const rules = (defs: CalloutDefinition[], options?: Options): CssRule[] => parseRules(sheet(defs, options));
@@ -212,10 +221,31 @@ describe("CSS for other apps — the three forms", () => {
 		for (const part of ["+heading-name", "+block-name", "+rtl"]) assert.ok(right.selector.includes(part), part);
 	});
 
-	it("puts the content under the title's text only when the user chose that", () => {
-		const aligned = /text-indent: calc\(-1/;
-		assert.doesNotMatch(sheet([]), aligned);
-		assert.match(sheet([], { settings: (s) => (s.globalStyle.alignContentWithTitle = true) }), aligned);
+	it("draws the corners and the place of the text as the vault does, until the user chooses them", () => {
+		const box = (drawn: BlockLook, settings?: Options["settings"]): BlockLook => {
+			const css = sheet([], { drawn, settings });
+			const own = must(
+				parseRules(css).find((r) => r.selector.startsWith("blockquote") && r.props.includes("border-radius")),
+				"the rule of a box",
+			);
+			const radius = parseFloat(valueOf(own, "border-radius") ?? "");
+			return { radius, aligned: /text-indent: calc\(-1/.test(css) };
+		};
+		for (const drawn of [OLD, NEW, { radius: 0, aligned: true }]) {
+			assert.deepStrictEqual(box(drawn), drawn);
+			// 4 and off are also what is saved while nothing is chosen.
+			for (const chosen of [OLD, { radius: 12, aligned: true }]) {
+				const choose = (s: PluginSettings): void => {
+					chooseBlockRadius(s, chosen.radius);
+					chooseBlockAlignment(s, chosen.aligned);
+				};
+				assert.deepStrictEqual(box(drawn, choose), chosen);
+			}
+			assert.deepStrictEqual(
+				box(drawn, (s) => chooseBlockRadius(s, 12)),
+				{ ...drawn, radius: 12 },
+			);
+		}
 	});
 });
 
@@ -254,6 +284,6 @@ describe("CSS for other apps — with a note's copy", () => {
 		const copy = noteCopy("[!tip|ים-כחול]\n", defs, settings) ?? "";
 		const color = /=(\S+) "Tip"/.exec(copy)?.[1];
 		assert.ok(color, copy);
-		assert.ok(otherAppsStylesheet(defs, settings, () => MASK).includes(`[href$="=${color}"]`), color);
+		assert.ok(otherAppsStylesheet(defs, settings, OLD, () => MASK).includes(`[href$="=${color}"]`), color);
 	});
 });

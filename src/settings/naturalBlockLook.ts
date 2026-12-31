@@ -4,8 +4,9 @@
  * starts under the title.
  *
  * Who uses it. The Block callout page (declarative/stylePages.ts), for a
- * setting the user has not chosen (utils/blockStyleChoice.ts), and the settings
- * tab, to know when that page is no longer right (declarative/declarativeSettings.ts).
+ * setting the user has not chosen (utils/blockStyleChoice.ts), the settings
+ * tab, to know when that page is no longer right (declarative/declarativeSettings.ts),
+ * and the export window, for the CSS for other apps (ExportFormatModal.ts).
  *
  * The main idea. That look belongs to Obsidian and the theme, and it is not
  * always the same: Obsidian 1.16 rounds the corners by 8px where earlier
@@ -14,13 +15,7 @@
  */
 import { setIcon } from "obsidian";
 import { finishTransitions } from "../manager/theme/finishTransitions";
-
-export interface BlockLook {
-	/** The corner rounding, in px. */
-	radius: number;
-	/** Whether the text starts under the title, not under the icon. */
-	aligned: boolean;
-}
+import type { BlockLook } from "../utils/blockStyleChoice";
 
 /** The look, measured only once a page asks for it: most visits to the settings never do. */
 export class NaturalBlockLook {

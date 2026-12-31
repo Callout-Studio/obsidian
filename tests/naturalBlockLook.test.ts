@@ -10,7 +10,8 @@
 import "./support/fakeDom";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { NaturalBlockLook, type BlockLook } from "../src/settings/naturalBlockLook";
+import { NaturalBlockLook } from "../src/settings/naturalBlockLook";
+import type { BlockLook } from "../src/utils/blockStyleChoice";
 
 function play(drawn: BlockLook = { radius: 8, aligned: true }) {
 	const world = { drawn, measured: 0 };

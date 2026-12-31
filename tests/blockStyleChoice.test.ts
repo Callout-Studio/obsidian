@@ -21,9 +21,9 @@ import { CalloutRegistry } from "../src/manager/CalloutRegistry";
 import { buildSnippetCss } from "../src/manager/cssSnippetExport";
 import { ownControls } from "../src/settings/declarative/stylePages";
 import type { TreeContext } from "../src/settings/declarative/types";
-import type { BlockLook } from "../src/settings/naturalBlockLook";
 import type { PluginData } from "../src/types";
 import {
+	type BlockLook,
 	chooseBlockAlignment,
 	chooseBlockRadius,
 	chosenBlockAlignment,

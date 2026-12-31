@@ -113,6 +113,9 @@ come from. If a heading starts with `[!tip]`, then an inline `[!tip]` in another
   rule, and still draws the inline callouts.
 - **An unknown callout looks like the fallback callout**, and shows its own name.
 - **It reads nothing of the active theme.** The other app does not have it.
+- **It says the corners and the place of the text itself.** A website has its own callout to fall
+  back on, and another app has none. So where the user chose nothing, the file gets what Obsidian
+  and the theme draw at the time of the export. The settings measure it (`naturalBlockLook.ts`).
 
 ## Where the code is
 

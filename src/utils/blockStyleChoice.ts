@@ -4,8 +4,8 @@
  * theme.
  *
  * Who uses it. Whatever draws a block callout (the vault's stylesheet, the
- * websites', the comparison of two versions) asks what was chosen, and the
- * Block callout page writes it.
+ * websites', the one for other apps, the comparison of two versions) asks what
+ * was chosen, and the Block callout page writes it.
  *
  * The main idea. Obsidian and the theme round the corners and place the text by
  * themselves, and Obsidian 1.16 changed both. So "nothing chosen" is a state of
@@ -23,6 +23,14 @@ import { mergeBlockStyleChosen } from "./globalStyleMerge";
 
 /** The two groups the choices are saved in. */
 export type BlockStyleSettings = Pick<PluginSettings, "globalStyle" | "blockStyleChosen">;
+
+/** What the two come to in a drawn callout, whoever decided. */
+export interface BlockLook {
+	/** The corner rounding, in px. */
+	radius: number;
+	/** Whether the text starts under the title, not under the icon. */
+	aligned: boolean;
+}
 
 /** The rounding saved while none was chosen. */
 const UNCHOSEN_RADIUS = DEFAULT_SETTINGS.globalStyle.borderRadius;
@@ -52,6 +60,17 @@ export function chosenBlockAlignment(settings: BlockStyleSettings): boolean | nu
 export function chooseBlockAlignment(settings: BlockStyleSettings, aligned: boolean | null): void {
 	settings.globalStyle.alignContentWithTitle = aligned === true;
 	settings.blockStyleChosen.alignContentWithTitle = aligned === false;
+}
+
+/**
+ * The look where neither Obsidian nor the theme is there to decide: what was
+ * chosen, and otherwise what they draw in the vault (`drawn`).
+ */
+export function blockLookElsewhere(settings: BlockStyleSettings, drawn: BlockLook): BlockLook {
+	return {
+		radius: chosenBlockRadius(settings) ?? drawn.radius,
+		aligned: chosenBlockAlignment(settings) ?? drawn.aligned,
+	};
 }
 
 /**

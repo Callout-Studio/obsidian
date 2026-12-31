@@ -30,6 +30,7 @@ import { saveOtherAppsStylesheet } from "../manager/otherApps/save";
 import { applyModalChrome } from "./modalChrome";
 import { addChoiceRow, type ChoiceRowSpec } from "./choiceRow";
 import type { SettingsContext } from "./sections/types";
+import { measureBlockLook } from "./naturalBlockLook";
 import { downloadText } from "../utils/downloadText";
 import { showNotice } from "../ui/mascot/mascotNotices";
 
@@ -84,7 +85,9 @@ export class ExportFormatModal extends Modal {
 				buttonText: t("settings.export"),
 				onActivate: () => {
 					this.close();
-					void saveOtherAppsStylesheet(this.ctx.plugin);
+					// Measured where the notes are: the settings can be a window of their own.
+					const drawn = measureBlockLook(this.app.workspace.containerEl.ownerDocument);
+					void saveOtherAppsStylesheet(this.ctx.plugin, drawn);
 				},
 			},
 		];
