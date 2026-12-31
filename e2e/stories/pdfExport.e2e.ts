@@ -86,9 +86,9 @@ const PRINTED: Record<string, [title: string, icon: Icon]> = {
 const readIcon = ({ title, icon }: Printed): Icon =>
 	icon.length === 0 ? "none" : icon.length === 1 && icon[0] === title ? "own" : "emoji";
 
-/** Print the open note, and check every callout on the paper. */
-async function checkPrint(): Promise<void> {
-	const printed = await readPrinted(await exportPdf(), Object.keys(PRINTED));
+/** Print the note as `open` shows it, and check every callout on the paper. */
+async function checkPrint(open: () => Promise<void>): Promise<void> {
+	const printed = await readPrinted(await exportPdf(open), Object.keys(PRINTED));
 	const table = Object.entries(printed).map(([title, look]) => [title, look && [look.title, readIcon(look)]]);
 	assert.deepEqual(Object.fromEntries(table), PRINTED);
 	for (const [title, look] of Object.entries(printed)) assert.notEqual(look?.background, "#ffffff", title);
@@ -100,18 +100,18 @@ story(
 		it("prints every callout with its colors and its icon", async () => {
 			await closeWelcome();
 			await addCallouts(...CALLOUTS);
-			await openNote("Print.md", NOTE, "reading");
-			await checkPrint();
+			await checkPrint(() => openNote("Print.md", NOTE, "reading"));
 		});
 
 		it("prints the same from Live Preview", async () => {
-			await openNote("Print.md", NOTE, "live preview");
-			await checkPrint();
+			await checkPrint(() => openNote("Print.md", NOTE, "live preview"));
 		});
 
 		it("prints in light colors while Obsidian is dark", async () => {
-			await drawIn("dark");
-			await checkPrint();
+			await checkPrint(async () => {
+				await openNote("Print.md", NOTE, "live preview");
+				await drawIn("dark");
+			});
 		});
 	},
 	{ only: "computer" },
