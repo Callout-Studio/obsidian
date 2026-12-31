@@ -238,7 +238,7 @@ describe("A callout whose title starts elsewhere, while nothing is chosen", () =
 	it("is indented by the width its picture is painted in, unless a theme set the indent", () => {
 		assert.strictEqual(
 			valueOf(ruleFor(drawn(wide), '.callout[data-callout="wide"] > .callout-content'), INDENT),
-			"var(--cs-indent-around, calc(calc(var(--icon-size, 1.2em) * 3.000) + var(--size-4-2, 8px)))",
+			"var(--cs-indent-around, calc(calc(var(--cs-regular-icon-size, var(--icon-size, 1.2em)) * 3.000) + var(--size-4-2, 8px)))",
 		);
 	});
 

@@ -112,7 +112,16 @@ function styleIn(doc: FakeDocument, text: string, id = ""): StyleEl {
 }
 
 /** What the switch writes after the theme: Obsidian's own callout values. */
-const PINS = ["body", ".mod-rtl, .is-rtl, .rtl", ".theme-light", ".theme-dark", "@media print", ".callout-icon"];
+const PINS = [
+	"body",
+	".theme-light",
+	".theme-dark",
+	"@media print",
+	".callout-icon",
+	"body",
+	".callout-content:where(.callout-title:dir(ltr) + *)",
+	".callout-content:where(.callout-title:dir(rtl) + *)",
+];
 
 /** The theme's own rules, the switch's pins left out. */
 const selectors = (el: StyleEl): string[] => {
@@ -237,7 +246,7 @@ describe("switching the theme's callout styling off", () => {
 		assert.strictEqual(body?.style.getPropertyValue("--color-blue"), "#00f");
 		// …and Obsidian's own corners where the theme's general tokens would reach.
 		assert.ok(pinned(h.theme));
-		assert.strictEqual(h.theme.sheet.cssRules[3]?.style.getPropertyValue("--callout-radius"), "4px");
+		assert.strictEqual(h.theme.sheet.cssRules[8]?.style.getPropertyValue("--callout-radius"), "8px");
 		assert.strictEqual(h.refreshes, 1);
 	});
 

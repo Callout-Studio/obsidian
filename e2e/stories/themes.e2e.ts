@@ -43,6 +43,9 @@ const CSS = `
 .callout[data-callout-metadata~="wide"] { max-width: none; }
 `;
 
+/** What a theme gives the whole app, and Obsidian's callouts are built from. */
+const ANOTHER_SHAPE = "body { --radius-s: 0px; --radius-m: 0px; --size-4-3: 30px; --size-4-4: 30px; --icon-m: 40px; }";
+
 const COMMAND = "Insert Tip inline callout";
 
 const NOTE = "Sea.md";
@@ -68,6 +71,20 @@ async function commandIsOffered(): Promise<boolean> {
 	await writeAt("‸");
 	return isInPalette(COMMAND);
 }
+
+/** The shape of the first callout in the open note. Its icon can be another size, so its text is under something, and not at a place. */
+const readShape = (): Promise<string[]> =>
+	browser.execute(() => {
+		const part = (name: string): Element => document.querySelector(`.markdown-reading-view ${name}`)!;
+		const start = (name: string): number => {
+			const words = document.createRange();
+			words.selectNodeContents(part(name));
+			return words.getBoundingClientRect().left;
+		};
+		const { borderRadius, padding } = getComputedStyle(part(".callout"));
+		const isUnderTitle = Math.abs(start(".callout-content p") - start(".callout-title-inner")) < 1;
+		return [`corners ${borderRadius}`, `padding ${padding}`, `text under the ${isUnderTitle ? "title" : "icon"}`];
+	});
 
 const readSaved = (): Promise<string | null> => readConfigFile(DATA_FILE);
 const readRows = (): Promise<string[]> => readTexts(".setting-page .cs-row-name");
@@ -242,6 +259,24 @@ story("A theme that styles callouts", () => {
 		await eventually(() => inMainWindow(() => readColors("tip", "wave", "recipe")), [RED, SEA, OWN]);
 		await eventually(readRows, ["Tip", "Wave"]);
 		await closeSettings();
+	});
+
+	it("gives them Obsidian's own shape then, also where the theme changes the whole app's", async () => {
+		await chooseTheme("");
+		await openNote("Shape.md", "> [!bug] Title\n> Text", "reading");
+		const own = await settled(readShape);
+		await writeTheme(THEME, CSS + ANOTHER_SHAPE);
+		await chooseTheme(THEME);
+		await eventually(async () => (await readShape())[0], "corners 0px");
+		await openSettings();
+		await openPage(themePage);
+		await pressSwitch(text("settings.themeCalloutStyles"));
+		await eventually(() => inMainWindow(readShape), own);
+		await pressSwitch(text("settings.themeCalloutStyles"));
+		await closeSettings();
+		await writeTheme(THEME, CSS);
+		await showNote(NOTE, "reading");
+		await eventually(() => readColors("tip"), [RED]);
 	});
 
 	it("follows light and dark, where the theme styles a callout in one of them", async () => {

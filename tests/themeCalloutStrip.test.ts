@@ -11,6 +11,7 @@
 import assert from "node:assert";
 import { describe, it } from "node:test";
 import { pinCoreCalloutDefaults, stripCalloutRules, type RuleContainer } from "../src/manager/theme/themeCalloutStrip";
+import { asObsidian, TEXT_UNDER_ICON, TEXT_UNDER_TITLE } from "./support/asObsidian";
 
 interface FakeStyle {
 	readonly length: number;
@@ -164,7 +165,8 @@ describe("stripping a theme's callout styling", () => {
 		assert.strictEqual(sheet.cssRules.length, 1);
 	});
 
-	it("ends the sheet with Obsidian's own callout values, after everything the theme kept", () => {
+	/** What goes into the sheet of a theme, in the Obsidian of `version`. */
+	const pinsIn = (version: string): string[] => {
 		const inserted: string[] = [];
 		const sheet = Object.assign(list([styleRule(".markdown-rendered p", { color: "red" })]), {
 			insertRule(rule: string, index = 0) {
@@ -174,16 +176,34 @@ describe("stripping a theme's callout styling", () => {
 				return index;
 			},
 		});
-		assert.strictEqual(pinCoreCalloutDefaults(sheet), 6);
-		assert.ok(inserted[0]?.startsWith("body {") && inserted[0].includes("--callout-radius: 4px"));
-		assert.ok(
-			inserted.some(
-				(rule) => rule.startsWith(".mod-rtl, .is-rtl, .rtl {") && rule.includes("12px 24px 12px 12px"),
-			),
+		assert.strictEqual(
+			asObsidian(version, () => pinCoreCalloutDefaults(sheet)),
+			inserted.length,
 		);
-		assert.ok(inserted.some((rule) => rule === ".theme-dark { --callout-blend-mode: lighten; }"));
-		assert.ok(inserted.some((rule) => rule.startsWith("@media print")));
-		assert.ok(inserted.some((rule) => rule === ".callout-icon { --icon-size: 16px; --icon-stroke: 2px; }"));
+		return inserted;
+	};
+
+	it("ends the sheet with Obsidian's own callout values, after everything the theme kept", () => {
+		for (const version of [TEXT_UNDER_ICON, TEXT_UNDER_TITLE]) {
+			const pins = pinsIn(version);
+			assert.ok(pins.includes("body { --callout-title-weight: 600; }"));
+			assert.ok(pins.includes(".theme-dark { --callout-blend-mode: lighten; }"));
+			assert.ok(pins.some((rule) => rule.startsWith("@media print")));
+			assert.ok(pins.includes(".callout-icon { --icon-size: 16px; --icon-stroke: 2px; }"));
+		}
+	});
+
+	it("gives a callout the shape it has in the running Obsidian", () => {
+		const shape = (version: string): string[] => pinsIn(version).filter((rule) => /radius|padding/.test(rule));
+		assert.deepStrictEqual(shape(TEXT_UNDER_ICON), [
+			"body { --callout-radius: 4px; --callout-padding: 12px 12px 12px 24px; }",
+			".mod-rtl, .is-rtl, .rtl { --callout-padding: 12px 24px 12px 12px; }",
+		]);
+		assert.deepStrictEqual(shape(TEXT_UNDER_TITLE), [
+			"body { --callout-radius: 8px; --callout-padding: 16px; --cs-regular-icon-size: 16px; }",
+			".callout-content:where(.callout-title:dir(ltr) + *) { padding-left: var(--callout-content-indent, 24px); }",
+			".callout-content:where(.callout-title:dir(rtl) + *) { padding-right: var(--callout-content-indent, 24px); }",
+		]);
 	});
 
 	it("leaves to the theme a value whose rule the browser refuses", () => {
@@ -193,7 +213,7 @@ describe("stripping a theme's callout styling", () => {
 				return 0;
 			},
 		});
-		assert.strictEqual(pinCoreCalloutDefaults(sheet), 5);
+		assert.strictEqual(pinCoreCalloutDefaults(sheet), 7);
 	});
 
 	it("finds nothing more to take the second time", () => {

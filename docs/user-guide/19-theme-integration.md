@@ -73,7 +73,7 @@ Turn the switch back on and your theme returns at once. Nothing in your notes or
 
 Everything your theme did to callouts: colors, icons, stripes, borders, backgrounds, shadows, decorations and layouts, its **Style Settings** options for callouts, and its metadata variants such as `[!note|wide]`. Its words also leave the list after `|`.
 
-Shape means corners, padding, title weight, icon size and how the background tint blends with the page, even when your theme changes these for the whole app.
+Shape means corners, padding, where the text starts, title weight, icon size and how the background tint blends with the page, even when your theme changes these for the whole app. The corners, the padding and where the text starts are those of your version of Obsidian.
 
 This covers every window, including pop-outs, the settings window and PDF export. Callout Studio switches the rules off only in the copy Obsidian loaded.
 

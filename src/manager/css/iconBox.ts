@@ -25,16 +25,15 @@ export function iconAspect(picture: UserImageIcon | undefined): number {
 	return Math.abs(aspect - 1) < 0.01 ? 1 : aspect;
 }
 
-/** A picture's icon-box width, or the plain square for a glyph. */
-export function iconBoxWidth(picture: UserImageIcon | undefined): string {
-	const size = "var(--icon-size, 1.2em)";
+/** A picture's icon-box width, or the plain square for a glyph. `size` is the height of the box. */
+export function iconBoxWidth(picture: UserImageIcon | undefined, size = "var(--icon-size, 1.2em)"): string {
 	const aspect = iconAspect(picture);
 	// Of a square, the multiplication is noise in the output CSS.
 	return aspect === 1 ? size : `calc(${size} * ${aspect.toFixed(3)})`;
 }
 
 /** The icon box's width for a picture that is not square, else `null`. */
-export function wideIconBox(picture: UserImageIcon | undefined): string | null {
-	const width = iconBoxWidth(picture);
-	return width === iconBoxWidth(undefined) ? null : width;
+export function wideIconBox(picture: UserImageIcon | undefined, size?: string): string | null {
+	const width = iconBoxWidth(picture, size);
+	return width === iconBoxWidth(undefined, size) ? null : width;
 }

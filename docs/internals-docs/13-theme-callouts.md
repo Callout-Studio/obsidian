@@ -86,6 +86,11 @@ copy of the stylesheet, in every window. The theme's files do not change. When
 the switch goes back on, or the plugin is turned off, the original text is loaded
 again. The user's snippets stay as they are.
 
+Obsidian builds the shape of a callout from values that a theme sets for the whole app, such
+as `--radius-m`. So the copy ends with Obsidian's own values, written by hand in
+`themeCalloutStrip.ts`: one shape for Obsidian up to 1.15, and one from 1.16 on. When Obsidian
+changes them again, [a story fails](46-build-and-test.md#when-obsidian-changes-a-callout).
+
 While the switch is off, every question about the theme gets the answer "this
 theme names no callouts".
 

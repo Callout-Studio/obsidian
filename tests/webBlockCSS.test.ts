@@ -421,7 +421,8 @@ describe("Global callout style on a site's block callouts", () => {
 					.map((rule) => valueOf(rule, "--callout-content-indent")),
 			);
 		const wide: WebBlockArtwork = { kind: "image", svg: SVG, picture: picture({ width: 72 }) };
-		const byWidth = "var(--cs-indent-around, calc(calc(var(--icon-size, 1.2em) * 3.000) + var(--size-4-2, 8px)))";
+		const byWidth =
+			"var(--cs-indent-around, calc(calc(var(--cs-regular-icon-size, var(--icon-size, 1.2em)) * 3.000) + var(--size-4-2, 8px)))";
 		// Quartz draws callouts of its own, which it does not indent.
 		assert.deepStrictEqual(indent({ kind: "hidden" }), [[], ["0px"], ["0px"]]);
 		assert.deepStrictEqual(indent(wide), [[], [byWidth], [byWidth]]);

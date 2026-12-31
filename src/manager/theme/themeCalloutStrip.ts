@@ -23,6 +23,7 @@
  * Each rule is handled inside its own `try`: one unusual rule type throwing
  * must not leave the rest of the sheet as it was.
  */
+import { requireApiVersion } from "obsidian";
 import { isStyleRule } from "./themeClaimRules";
 import { isCalloutVariable, withoutCalloutBranches } from "./themeCalloutRules";
 
@@ -44,12 +45,8 @@ export interface RuleContainer {
 
 /**
  * Obsidian's own values for what its callout CSS is built on, as its default
- * theme resolves them (1.14: `--radius-s` 4px, `--size-4-3` 12px, `--size-4-6`
- * 24px, `--font-normal` 400 + `--bold-modifier` 200,
- * `--highlight-mix-blend-mode` darken in light mode and in print, lighten in
- * dark, and `--icon-m` 16px with a 2px stroke), on the selectors core declares
- * them on - and, for the icon, on the callout's icon box alone, so no other
- * icon in the app changes.
+ * theme resolves them, on the selectors core declares them on - and, for the
+ * icon, on the callout's icon box alone, so no other icon in the app changes.
  *
  * Core does not spell a callout's corners, padding, title weight or blend out:
  * `--callout-radius: var(--radius-s)` and its kin read tokens a theme sets for
@@ -62,20 +59,39 @@ export interface RuleContainer {
  * still win.
  */
 const CORE_CALLOUT_DEFAULTS: readonly string[] = [
-	"body { --callout-radius: 4px; --callout-padding: 12px 12px 12px 24px; --callout-title-weight: 600; }",
-	".mod-rtl, .is-rtl, .rtl { --callout-padding: 12px 24px 12px 12px; }",
+	"body { --callout-title-weight: 600; }",
 	".theme-light { --callout-blend-mode: darken; }",
 	".theme-dark { --callout-blend-mode: lighten; }",
 	"@media print { .theme-dark { --callout-blend-mode: darken; } }",
 	".callout-icon { --icon-size: 16px; --icon-stroke: 2px; }",
 ];
 
-/** End `sheet` with {@link CORE_CALLOUT_DEFAULTS}; returns how many rules went in. */
+/** The shape up to Obsidian 1.15: `--radius-s`, `--size-4-3` and `--size-4-6`. */
+const CORE_SHAPE_BEFORE_1_16: readonly string[] = [
+	"body { --callout-radius: 4px; --callout-padding: 12px 12px 12px 24px; }",
+	".mod-rtl, .is-rtl, .rtl { --callout-padding: 12px 24px 12px 12px; }",
+];
+
+/**
+ * The shape from 1.16 on: `--radius-m`, `--size-4-4`, and the text under the
+ * title. Core indents it by the icon and the gap, which it reads outside of the
+ * icon box, so these are core's two rules with the 16px of the icon above and
+ * the 8px of `--size-4-2` in them. A picture that is not square has an indent of
+ * its own (`ownIndentCSS`), which is told the size of the icon.
+ */
+const CORE_SHAPE: readonly string[] = [
+	"body { --callout-radius: 8px; --callout-padding: 16px; --cs-regular-icon-size: 16px; }",
+	".callout-content:where(.callout-title:dir(ltr) + *) { padding-left: var(--callout-content-indent, 24px); }",
+	".callout-content:where(.callout-title:dir(rtl) + *) { padding-right: var(--callout-content-indent, 24px); }",
+];
+
+/** End `sheet` with the values of the running Obsidian; returns how many rules went in. */
 export function pinCoreCalloutDefaults(
 	sheet: RuleContainer & { insertRule(rule: string, index?: number): number },
 ): number {
 	let pinned = 0;
-	for (const rule of CORE_CALLOUT_DEFAULTS) {
+	const shape = requireApiVersion("1.16.0") ? CORE_SHAPE : CORE_SHAPE_BEFORE_1_16;
+	for (const rule of [...CORE_CALLOUT_DEFAULTS, ...shape]) {
 		try {
 			sheet.insertRule(rule, sheet.cssRules.length);
 			pinned++;

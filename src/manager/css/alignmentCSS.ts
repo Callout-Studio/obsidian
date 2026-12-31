@@ -115,7 +115,10 @@ export function blockAlignmentCSS(
  * moves where Obsidian does not indent, nor under a theme that gives the text
  * a padding of its own.
  *
- * The variable is inherited, so a callout inside this one is given back what
+ * `--cs-regular-icon-size` is there where only the icon box has a size of its own
+ * (`themeCalloutStrip.ts`), which the text beside it cannot read.
+ *
+ * Obsidian's variable is inherited, so a callout inside this one is given back what
  * reached this one (`--cs-indent-around`). That is also how a picture's callout
  * follows a theme that sets the variable, say to start every text under the
  * icon.
@@ -125,7 +128,7 @@ export function ownIndentCSS(
 	hidesIcon: boolean,
 	picture: UserImageIcon | undefined,
 ): string[] {
-	const wideIcon = wideIconBox(picture);
+	const wideIcon = wideIconBox(picture, "var(--cs-regular-icon-size, var(--icon-size, 1.2em))");
 	if (!hidesIcon && !wideIcon) return [];
 	const selectorsFor = (tail: string): string => calloutSelectors.map((selector) => `${selector}${tail}`).join(",\n");
 	const indent = hidesIcon ? "0px" : `var(--cs-indent-around, calc(${wideIcon} + var(--size-4-2, 8px)))`;
