@@ -2,10 +2,13 @@
  * Offline browser host for documentation vectors. Production components create
  * the UI; this file supplies only Obsidian's DOM/API shell. Never loads a vault,
  * launches the user's app, saves settings, or permits network requests.
+ *
+ * Here is what draws: the DOM helpers, icons, dialogs, controls, rows and menus.
+ * The rest of the `obsidian` module that a scene needs is in obsidian-api.ts.
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
-export * from "../../tests/support/obsidianStub";
-import { Scope } from "../../tests/support/obsidianStub";
+export * from "./obsidian-api";
+import { Scope } from "./obsidian-api";
 
 type IconTable = Record<string, Array<Array<string | number>>>;
 let icons: IconTable = {};

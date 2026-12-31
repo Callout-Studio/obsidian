@@ -186,6 +186,7 @@ Some tests read the source files. When one fails, its message says what to do.
 | `repoStyles` | No `!important` and no `:has()` in `styles.css`. Every class there is used, and every class in use is there. |
 | `releaseStyles` | The released `styles.css` has no comments, says the same as the source, and is under its limit |
 | `repoGenerated` | Generated files are up to date |
+| `repoScripts` | Every file that a script loads exists |
 | `repoRelease` | The version files agree, and no command ID has changed. After a build, also the size of `main.js`. |
 | `i18nDynamicKeys`, `localeContent`, `uiCopyEllipsis` | The [texts](45-translations.md) |
 | `repoTestGate`, `repoLicenseDocs` | What the docs say about the tests and the license |
@@ -246,6 +247,20 @@ What you need:
 - **The AnuPpuccin theme**, for the pictures that show a theme. Install it in your vault, or
   put the path of its `theme.css` in `GUIDE_THEME_CSS`.
 - **`cwebp`**, only for the last step of the store pictures.
+
+Obsidian does not run here. These files stand in for it. They are separate from the ones in
+`tests/support/`, so you can clean up the tests without breaking the pictures:
+
+| File in `scripts/user-guide/` | What it gives |
+| --- | --- |
+| `obsidian-runtime.ts` | The controls of the `obsidian` module: buttons, toggles, menus, windows |
+| `obsidian-api.ts` | The rest of that module, only what the pictures need |
+| `settingsRenderer.mjs` | A settings page, drawn as Obsidian draws it |
+
+A new version of Obsidian can change a picture even when the plugin did not change. To see only
+your own change, draw with the version that the old pictures came from. If the new version puts
+something in the wrong place, look in `vector-exporter.mjs`. It turns what the browser shows into
+SVG, and it knows only the CSS that Obsidian used so far.
 
 If a scene fails, its old picture stays as it was. So read the list of failed scenes at the
 end. In most cases the scene in `scripts/user-guide/` still expects the old interface.
