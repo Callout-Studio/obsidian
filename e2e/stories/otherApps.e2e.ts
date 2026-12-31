@@ -22,12 +22,13 @@ const NEEDS_CSS = text("notice.noteCopyNeedsCss", { export: text("settings.expor
 const RECIPE = { ...ownCallout("recipe", "Recipe", ["food"]), colorDark: "#336699" };
 const ITS_COLOR = "rgb(51, 102, 153)";
 
-const NOTE = "# About [!mystery]\n\n## [!food] Soup\n\nSee [!recipe] and `[!recipe]`.\n";
+const NOTE = "# About [!mystery]\n\n## [!food] Soup\n\nSee [!recipe] and `[!recipe]`, or [!recipe|end-icon].\n";
 /** What the copy has after the note. */
 const LINES = [
 	'[!mystery]: #callout:mystery+inline "mystery"',
 	'[!food]: #callout:recipe+heading "Food"',
 	'[!recipe]: #callout:recipe+inline "Recipe"',
+	'[!recipe|end-icon]: #callout:recipe+inline+end-icon "Recipe"',
 ];
 
 let copy: SavedFile;

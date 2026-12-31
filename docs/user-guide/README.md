@@ -32,7 +32,7 @@ On iPhone and iPad, Callout Studio's styles need iOS 16.4 or later.
 | [10 - Find callouts](10-find-callouts.md) | Find where callouts are used across your notes. |
 | [11 - Quick insert](11-quick-insert.md) | Add a block callout from the ribbon. |
 | [12 - Advanced heading callouts](12-advanced-heading-callouts.md) | Heading callouts in the Outline, links and tables of contents. |
-| [13 - Callout metadata](13-callout-metadata.md) | Color one callout with `[!type\|pink]`, and add words your theme reads. |
+| [13 - Callout metadata](13-callout-metadata.md) | Color one callout with `[!type\|pink]`, hide its title or its icon, and add words your theme reads. |
 
 ### Sharing and sync
 

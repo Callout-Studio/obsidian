@@ -145,6 +145,32 @@ describe("the class names the three surfaces share", () => {
 	});
 });
 
+describe("a title that hide-title leaves out", () => {
+	const titleOf = (markup: string, selector = `.${CSS_INLINE_TOKEN}`): string | null =>
+		one(render(markup), selector).getAttribute("title");
+
+	it("is what the browser shows over the icon", () => {
+		assert.strictEqual(titleOf("<p>[!quiet|hide-title]</p>"), "Quiet");
+		assert.strictEqual(titleOf("<p>[!quiet|hide-title]{it <b>was</b>}</p>"), "it was");
+		assert.strictEqual(
+			titleOf("<h2>[!quiet|hide-title] My <b>title</b></h2>", `.${CSS_HEADING_TOKEN}`),
+			"My title",
+		);
+		assert.strictEqual(titleOf("<h2>[!quiet|pink hide-title]</h2>", `.${CSS_HEADING_TOKEN}`), "Quiet");
+	});
+
+	it("is not said where the title shows, or where there is no icon to point at", () => {
+		for (const markup of [
+			"<p>[!quiet]</p>",
+			"<p>[!quiet|end-icon]</p>",
+			"<p>[!quiet|hide-title hide-icon]</p>",
+			"<p>[!bare|hide-title]</p>",
+		]) {
+			assert.strictEqual(titleOf(markup), null, markup);
+		}
+	});
+});
+
 /* -------------------------------------------------------------------------- */
 /* Inline pills                                                               */
 /* -------------------------------------------------------------------------- */

@@ -40,6 +40,9 @@ text before a link. The copy knows, so the address says it:
 | `+inline` | It is only used inside lines |
 | `+heading`, `+block` | A heading, or a quote, starts with it |
 | `+heading-name`, `+block-name` | The same, but without a title. So the name is shown. |
+| `+heading-untitled`, `+block-untitled` | The same, and `hide-title` hides the title. `-apart` after it: an empty line follows the title. |
+| `+hide-title`, `+hide-icon`, `+end-icon` | [The layout words](11-unknown-callouts-and-metadata-colors.md#layout-words). Only those that do something there. |
+| `+line-rtl` | With a layout word: what is beside the icon is read from right to left. |
 | `+rtl` | The name is in Hebrew or Arabic, so it is read from right to left. |
 | `=pink` | The color after the pipe, as in `[!tip\|pink]` |
 
@@ -76,6 +79,10 @@ One file is for all apps, and it should work in as many as possible. That decide
   another app has none. So the file gets the padding, the corners, the thin line and the place of
   the text as Obsidian and the theme draw them at the time of the export. `naturalBlockLook.ts`
   measures it. What the user chose comes first.
+- **A hidden title is the user's own text**, with no element around it. So for `hide-title` the icon is
+  taken out of the line, and the line is pushed out of sight in a heading, or shrunk to nothing
+  (`::first-line`) in a quote. The side of the icon depends on the direction of the line, which only
+  the copy knows.
 - **A title in a gradient has one color.** The gradient has to be the background of the text alone.
   The name of an inline callout is an element of its own (`::after`), but a title is not, and
   Chromium paints a gradient on `::first-line` in the wrong place.
@@ -87,6 +94,8 @@ One file is for all apps, and it should work in as many as possible. That decide
 | `src/manager/otherApps/anchor.ts` | The address |
 | `src/manager/otherApps/noteCopy.ts` | The text of the copy |
 | `src/manager/otherApps/stylesheet.ts` | The CSS |
+| `src/manager/otherApps/shapes.ts` | How it finds the three shapes |
+| `src/manager/otherApps/layoutRules.ts` | The layout words in it |
 | `src/manager/otherApps/save.ts` | Saving both files, and the item in the menu |
 | `src/settings/ExportFormatModal.ts` | The button |
 

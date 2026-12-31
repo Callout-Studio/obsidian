@@ -99,6 +99,9 @@ const METADATA = {
 	"‸ + > [!warning|pi + ⇥": "> [!warning|pink‸]",
 	// One callout has one colour: the new one takes the old one's place.
 	"> [!warning|pink ‸] Mine + te + ⏎": "> [!warning|teal] Mine‸",
+	// A word for the layout goes beside the colour.
+	"> [!warning|pink ‸] Mine + end + ⏎": "> [!warning|pink end-icon] Mine‸",
+	"‸ + see [!warning|hide-t + ⏎": "see [!warning|hide-title] ‸",
 	"‸ + > [!warning|wide + ⏎": "> [!warning|wide] Warning\n> ‸",
 };
 

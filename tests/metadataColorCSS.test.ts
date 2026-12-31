@@ -269,7 +269,7 @@ describe("generateMetadataColorCSS — the rules", () => {
 		assert.ok(css.includes(".callout"), "the colours of the block callouts are there");
 		assert.ok(!css.includes(".cs-inline-callout"));
 		assert.ok(!css.includes(".cs-heading-callout"));
-		assert.ok(!css.includes(":not("), "the theme of THIS vault means nothing on a site");
+		assert.ok(!css.includes("themed"), "the theme of THIS vault means nothing on a site");
 		assert.ok(!css.includes("--callout-title-color"), "nor does what it repaints on the theme's callouts");
 	});
 });

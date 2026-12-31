@@ -5,7 +5,7 @@ Two lists help the user write a callout. Both are Obsidian `EditorSuggest` class
 | The user types | The list shows | Class |
 | --- | --- | --- |
 | `[!` | Callouts | `CalloutAutoComplete` |
-| `\|` after an ID | Colors and words | `CalloutMetadataSuggest` |
+| `\|` after an ID | Colors, layout words and other words | `CalloutMetadataSuggest` |
 
 The settings for both are on the page **Autocomplete and metadata**.
 
@@ -63,15 +63,17 @@ anymore, nothing is written and a notice says so.
 
 ## The metadata list
 
-This list opens after the `|` in `[!tip|`. It has four kinds of groups, and each snippet
+This list opens after the `|` in `[!tip|`. It has five kinds of groups, and each snippet
 gets a group of its own:
 
 1. **Colors**, like `red` and the user's saved palettes.
-2. **The user's own words** from the settings.
-3. **Theme words**, which the active theme reacts to.
-4. **Snippet words**, from the user's CSS snippets.
+2. **Layout**: `hide-title`, `hide-icon` and `end-icon`, each only
+   [where it changes something](11-unknown-callouts-and-metadata-colors.md#layout-words).
+3. **The user's own words** from the settings.
+4. **Theme words**, which the active theme reacts to.
+5. **Snippet words**, from the user's CSS snippets.
 
-It does not know what words mean. It reads them from the CSS: if a rule selects
+It does not know what the last three mean. It reads them from the CSS: if a rule selects
 `[data-callout-metadata~="wide"]`, then `wide` is a word. See
 [Theme appearance](14-theme-appearance.md).
 

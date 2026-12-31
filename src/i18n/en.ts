@@ -39,6 +39,10 @@ export const en: Record<string, string> = {
 	// Metadata suggestions (after `[!type|`)
 	"metadataSuggest.finish": "Done",
 	"metadataSuggest.colors": "Colors",
+	"metadataSuggest.layout": "Layout",
+	"metadataSuggest.hideTitle": "Hides the title",
+	"metadataSuggest.hideIcon": "Hides the icon",
+	"metadataSuggest.endIcon": "Moves the icon to the other end",
 	"metadataSuggest.yourWords": "Your words",
 	"metadataSuggest.useTyped": 'Use "{{text}}"',
 	"metadataSuggest.replaces": "Replaces {{word}}",

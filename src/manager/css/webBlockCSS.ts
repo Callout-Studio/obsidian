@@ -63,6 +63,7 @@ import { DEFAULT_TEXT_COLOR_DARK, DEFAULT_TEXT_COLOR_LIGHT, hexToRgbString } fro
 import { iconTransform, isDefaultIconAdjust, resolveIconAdjust } from "../../utils/iconAdjust";
 import { blockAlignmentCSS, ownIndentCSS } from "./alignmentCSS";
 import { bgProps, transparentChildrenCSS } from "./backgroundProps";
+import { rule } from "./cssText";
 import { wideIconBox } from "./iconBox";
 import { emojiOverrideCSS, iconMaskOverrideCSS, imageOverrideCSS } from "./iconOverrides";
 import { roleBorderProps } from "./roleFrameCSS";
@@ -135,8 +136,6 @@ const SITE_COLOUR: Record<WebBlockSite, string> = {
 	publish: "var(--callout-color)",
 	garden: "rgb(var(--callout-color))",
 };
-
-const rule = (selector: string, props: readonly string[]): string => `${selector} {\n${props.join("\n")}\n}`;
 
 /**
  * The spellings of one name a site may write into `data-callout`. Obsidian,

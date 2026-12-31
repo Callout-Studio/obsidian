@@ -31,6 +31,7 @@ import { describe, it } from "node:test";
 // anything under test loads (see tests/support/fakeDom.ts).
 import "./support/fakeDom";
 import type { App } from "obsidian";
+import { NO_INDENT } from "../src/manager/css/alignmentCSS";
 import { CSSInjector } from "../src/manager/CSSInjector";
 import {
 	WEB_BLOCK_WEIGHT,
@@ -344,8 +345,15 @@ describe("what a published site keeps for itself", () => {
 				// The children of a transparent metadata colour are the one
 				// place the `blocks` cut is important; they clear, never paint.
 				const loud = rule.decls.filter((decl) => decl.includes("!important") && !decl.includes("transparent"));
+				// The first line of a closed callout without a title has to be louder
+				// than the `display: none` that Publish writes on the element itself.
+				const isFirstLine = rule.selector.includes('"hide-title"') && rule.selector.includes(".is-collapsible");
 				assert.deepStrictEqual(
-					loud.filter((decl) => !decl.startsWith("background-image: none")),
+					loud.filter(
+						(decl) =>
+							!decl.startsWith("background-image: none") &&
+							!(isFirstLine && decl.startsWith("display: ")),
+					),
 					[],
 					`${target}: ${rule.selector}`,
 				);
@@ -424,7 +432,7 @@ describe("Global callout style on a site's block callouts", () => {
 		const byWidth =
 			"var(--cs-indent-around, calc(calc(var(--cs-regular-icon-size, var(--icon-size, 1.2em)) * 3.000) + var(--size-4-2, 8px)))";
 		// Quartz draws callouts of its own, which it does not indent.
-		assert.deepStrictEqual(indent({ kind: "hidden" }), [[], ["0px"], ["0px"]]);
+		assert.deepStrictEqual(indent({ kind: "hidden" }), [[], [NO_INDENT], [NO_INDENT]]);
 		assert.deepStrictEqual(indent(wide), [[], [byWidth], [byWidth]]);
 		assert.deepStrictEqual(indent(MASK), [[], [], []]);
 		for (const aligned of [true, false]) {

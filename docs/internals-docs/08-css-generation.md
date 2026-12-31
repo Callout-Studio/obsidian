@@ -46,7 +46,9 @@ In this order:
 3. One block for each callout.
 4. The fallback, for [callouts nobody defined](11-unknown-callouts-and-metadata-colors.md).
 5. Colors from words after the pipe, such as `[!note|purple]`.
-6. Rules for the Share Note plugin, only when it is on.
+6. The [layout words](11-unknown-callouts-and-metadata-colors.md#layout-words), such as
+   `[!note|hide-icon]`.
+7. Rules for the Share Note plugin, only when it is on.
 
 ## One callout
 

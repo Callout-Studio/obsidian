@@ -4,7 +4,7 @@ A heading callout is still a real heading. It works with the Outline, with links
 
 ## Outline
 
-In Obsidian's Outline, the heading appears at its normal level. The `[!type]` token is hidden, and the title keeps the callout's icon and color.
+In Obsidian's Outline, the heading appears at its normal level. The `[!type]` token is hidden, and the title keeps the callout's icon and color. A title that [`hide-title`](13-callout-metadata.md#hide-the-title-or-the-icon) hides in the note still shows here.
 
 ![Heading callouts in a note and in the Outline, with their icons and colors](../../assets/user-guide/heading-outline.svg)
 

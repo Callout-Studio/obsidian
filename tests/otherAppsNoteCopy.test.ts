@@ -190,3 +190,73 @@ describe("a note's copy for other apps — where the lines go", () => {
 		assert.ok(twice.startsWith(once));
 	});
 });
+
+describe("a note's copy for other apps — the words that lay a callout out", () => {
+	it("says them, and with a colour before the colour", () => {
+		assert.deepStrictEqual(added("[!note|hide-title] [!note|pink HIDE-ICON] [!note|end-icon]"), [
+			'[!note|hide-title]: #callout:note+inline+hide-title "Note"',
+			'[!note|pink HIDE-ICON]: #callout:note+inline+hide-icon=pink "Note"',
+			'[!note|end-icon]: #callout:note+inline+end-icon "Note"',
+		]);
+	});
+
+	it("says that a heading, or a box, has no title to show", () => {
+		assert.deepStrictEqual(added("# [!note|hide-title] Title\n\n> [!tip|hide-title]- Title\n> Body\n"), [
+			'[!note|hide-title]: #callout:note+heading-untitled+hide-title "Note"',
+			'[!tip|hide-title]: #callout:tip+block-untitled+hide-title "Tip"',
+		]);
+	});
+
+	it("says when an empty line follows the title that is hidden", () => {
+		assert.deepStrictEqual(added("> > [!tip|hide-title] Title\n> >\n> > Body\n"), [
+			'[!tip|hide-title]: #callout:tip+block-untitled-apart+hide-title "Tip"',
+		]);
+	});
+
+	it("keeps the title of a box that has nothing else", () => {
+		for (const note of ["> [!tip|hide-title] Title\n", "> [!tip|hide-title] Title\n>\n\nText\n"]) {
+			assert.deepStrictEqual(added(note), ['[!tip|hide-title]: #callout:tip+block+hide-title "Tip"'], note);
+		}
+		assert.deepStrictEqual(added("> [!tip|hide-title]\n"), [
+			'[!tip|hide-title]: #callout:tip+block-name+hide-title "Tip"',
+		]);
+		// One line stands for both of them, and neither may be left empty.
+		assert.deepStrictEqual(added("> [!tip|hide-title] One\n> Body\n\n> [!tip|hide-title] Two\n"), [
+			'[!tip|hide-title]: #callout:tip+block+hide-title "Tip"',
+		]);
+	});
+
+	it("keeps the name, or the title, where no icon is left", () => {
+		assert.deepStrictEqual(added("[!note|hide-title hide-icon]\n\n# [!tip|hide-title hide-icon] Title\n"), [
+			'[!note|hide-title hide-icon]: #callout:note+inline+hide-icon "Note"',
+			'[!tip|hide-title hide-icon]: #callout:tip+heading+hide-icon "Tip"',
+		]);
+		const bare = [definition({ id: "bare", displayName: "Bare", hideIcon: true })];
+		const copy = noteCopy("[!bare|hide-title] [!bare|end-icon]\n\n> [!other|hide-title]\n> Body\n", bare, {
+			...settings(),
+			fallbackCalloutId: "bare",
+		});
+		assert.deepStrictEqual(copy?.trim().split("\n").slice(-3), [
+			'[!bare|hide-title]: #callout:bare+inline "Bare"',
+			'[!bare|end-icon]: #callout:bare+inline "Bare"',
+			'[!other|hide-title]: #callout:other+block-untitled "other"',
+		]);
+	});
+
+	it("still hides the title of a box whose icon is hidden too", () => {
+		assert.deepStrictEqual(added("> [!tip|hide-title hide-icon] Title\n> Body\n"), [
+			'[!tip|hide-title hide-icon]: #callout:tip+block-untitled+hide-icon "Tip"',
+		]);
+	});
+
+	it("says which way the line beside the icon is read", () => {
+		assert.deepStrictEqual(added("# [!note|end-icon] כותרת\n\n> [!tip|hide-title] Title\n> תוכן\n"), [
+			'[!note|end-icon]: #callout:note+heading+end-icon+line-rtl "Note"',
+			'[!tip|hide-title]: #callout:tip+block-untitled+hide-title+line-rtl "Tip"',
+		]);
+		assert.deepStrictEqual(added("# [!note|hide-title] כותרת\n"), [
+			'[!note|hide-title]: #callout:note+heading-untitled+hide-title+line-rtl "Note"',
+		]);
+		assert.deepStrictEqual(added("# [!note] כותרת\n"), ['[!note]: #callout:note+heading "Note"']);
+	});
+});

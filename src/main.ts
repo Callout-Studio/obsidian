@@ -36,6 +36,7 @@ import { ReloadQueue } from "./manager/reloadQueue";
 import { registerThemeAppearance } from "./manager/theme/themeAppearanceSync";
 import { registerThemeCalloutsOff, type ThemeCalloutsOff } from "./manager/theme/themeCalloutsOff";
 import { watchWindowDocuments } from "./manager/windowDocuments";
+import { HiddenTitleTooltip } from "./ui/hiddenTitleTooltip";
 import { removeLegacyStartupSnippet } from "./manager/legacyStartupSnippet";
 import { runLaunchSequence } from "./manager/launchSequence";
 import { onActiveLayoutReady } from "./manager/activeLayoutReady";
@@ -176,9 +177,13 @@ export default class CalloutStudioPlugin extends Plugin {
 		this.cssInjector = new CSSInjector(this.app, this.registry);
 		this.cssInjector.injectFromCache();
 		// Every window gets the generated stylesheet as it is met.
+		const hiddenTitles = new HiddenTitleTooltip(this);
 		watchWindowDocuments(
 			this,
-			(doc) => this.cssInjector.adoptInto(doc),
+			(doc) => {
+				this.cssInjector.adoptInto(doc);
+				hiddenTitles.listenIn(doc);
+			},
 			(doc) => this.cssInjector.forgetDocument(doc),
 		);
 		// Before data.json is read: when the snapshot just replayed paints every

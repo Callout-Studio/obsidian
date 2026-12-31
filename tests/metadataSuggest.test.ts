@@ -26,8 +26,10 @@ import {
 	metadataRowHeadings,
 	slotAt,
 	type MetadataSuggestion,
+	type SuggestionInput,
 } from "../src/editor/metadataSuggestions";
 import { metadataColorEntries } from "../src/utils/calloutMetadata";
+import { LAYOUT_WORDS } from "../src/utils/metadataLayout";
 import type { ThemeMetadataWord } from "../src/manager/theme/themeMetadataScan";
 import type { CustomPalette } from "../src/types";
 
@@ -60,6 +62,8 @@ function rows(
 		words?: ThemeMetadataWord[];
 		calloutId?: string;
 		themeOwned?: boolean;
+		/** Who the layout words are offered to; none are, unless a suite asks. */
+		layout?: SuggestionInput["layout"];
 	} = {},
 ): MetadataSuggestion[] {
 	const cursor = metadata.indexOf("⎸");
@@ -68,6 +72,7 @@ function rows(
 		calloutId: opts.calloutId ?? "mark",
 		themeOwned: opts.themeOwned ?? false,
 		colors: metadataColorEntries(opts.palettes ?? []),
+		layout: opts.layout ?? null,
 		sources: opts.words ? [{ label: "Fixture theme", origin: "theme", words: opts.words }] : [],
 		locale: "en",
 	});
@@ -82,6 +87,8 @@ const label = (r: MetadataSuggestion): string => {
 			return `<use ${r.text}>`;
 		case "theme":
 			return `theme:${r.word.word}`;
+		case "layout":
+			return `layout:${r.word}`;
 		case "color":
 			return `${r.entry.key}${r.replaces ? `>${r.replaces.text}` : ""}`;
 	}
@@ -111,6 +118,7 @@ describe("buildMetadataSuggestions — rows and their order", () => {
 			calloutId: "mark",
 			themeOwned: true,
 			colors: [],
+			layout: null,
 			sources: [
 				{ label: "Theme", origin: "theme", words: [word("zeta"), word("alpha")] },
 				{ label: "Snippet", origin: "snippet", words: [word("mid"), word("beta")] },
@@ -222,6 +230,7 @@ describe("buildMetadataSuggestions — rows and their order", () => {
 			calloutId: "mark",
 			themeOwned: true,
 			colors: [],
+			layout: null,
 			sources: [
 				{ label: "Theme", origin: "theme", words: [word("wide"), word("wider")] },
 				{ label: "Snippet", origin: "snippet", words: [word("wild")] },
@@ -232,9 +241,79 @@ describe("buildMetadataSuggestions — rows and their order", () => {
 	});
 });
 
+describe("buildMetadataSuggestions — the layout words", () => {
+	const block = { role: "regular", hasIcon: true, words: LAYOUT_WORDS } as const;
+	const layoutOf = (rs: MetadataSuggestion[]): string[] => labels(rs).filter((l) => l.startsWith("layout:"));
+
+	it("are a group of their own, between the colours and everybody else's words", () => {
+		const got = labels(rows("⎸", { layout: block, words: [word("wide")] }));
+		const at = got.indexOf("layout:end-icon");
+		assert.ok(at > 0 && got.indexOf("blue") < at);
+		assert.deepStrictEqual(got.slice(at), [
+			"layout:end-icon",
+			"layout:hide-icon",
+			"layout:hide-title",
+			"theme:wide",
+		]);
+	});
+
+	it("lead once a colour is named, since a second colour is only a swap", () => {
+		const got = labels(rows("pink ⎸", { layout: block, words: [word("wide")] }));
+		assert.deepStrictEqual(got.slice(0, 5), [
+			"<done>",
+			"layout:end-icon",
+			"layout:hide-icon",
+			"layout:hide-title",
+			"theme:wide",
+		]);
+	});
+
+	it("are found by any part of the word, and by the word typed with a space", () => {
+		assert.deepStrictEqual(layoutOf(rows("icon⎸", { layout: block })), ["layout:end-icon", "layout:hide-icon"]);
+		const joined = rows("pink hide ti⎸", { layout: block })[0];
+		assert.ok(joined?.kind === "layout" && joined.word === "hide-title");
+		assert.deepStrictEqual(applyMetadataPick(slotAt("pink hide ti", 12), joined), {
+			metadata: "pink hide-title",
+			cursor: 15,
+		});
+	});
+
+	it("only those that would change something are offered", () => {
+		const inline = { role: "inline", hasIcon: true, words: LAYOUT_WORDS } as const;
+		assert.deepStrictEqual(layoutOf(rows("hide-title ⎸", { layout: inline })), []);
+		assert.deepStrictEqual(layoutOf(rows("hide-title ⎸", { layout: block })), [
+			"layout:end-icon",
+			"layout:hide-icon",
+		]);
+		assert.deepStrictEqual(layoutOf(rows("⎸", { layout: { ...block, hasIcon: false } })), ["layout:hide-title"]);
+	});
+
+	it("the word being typed is not one of the words already there", () => {
+		assert.deepStrictEqual(layoutOf(rows("hide-icon⎸", { layout: block })), ["layout:hide-icon"]);
+	});
+
+	it("a word written whole needs no Use row, and a theme's same word no row of its own", () => {
+		const got = labels(rows("hide-icon⎸", { layout: block, words: [word("hide-icon")] }));
+		assert.deepStrictEqual(got, ["layout:hide-icon"]);
+	});
+
+	it("go under a heading of their own", () => {
+		const list = rows("⎸", { layout: block });
+		const headings = metadataRowHeadings(list);
+		const at = list.findIndex((row) => row.kind === "layout");
+		assert.deepStrictEqual(headings[at], { kind: "layout" });
+		assert.strictEqual(headings[at + 1], null);
+	});
+
+	it("a pick beside another word leaves that word alone", () => {
+		const row: MetadataSuggestion = { kind: "layout", word: "end-icon" };
+		assert.deepStrictEqual(applyMetadataPick(slotAt("pink|e", 6), row), { metadata: "pink|end-icon", cursor: 13 });
+	});
+});
+
 describe("metadataRowHeadings — a heading over each group, when there are two", () => {
 	const names = (rs: MetadataSuggestion[]) =>
-		metadataRowHeadings(rs).map((h) => (h === null ? null : h.kind === "colors" ? "Colors" : h.label));
+		metadataRowHeadings(rs).map((h) => (h === null ? null : h.kind === "source" ? h.label : "Colors"));
 
 	it("heads the colours and the theme's words", () => {
 		const got = rows("⎸", { words: [word("wide")] });

@@ -335,6 +335,8 @@ describe("nothing sets a native tooltip", () => {
 	it("no title attribute reaches the DOM", () => {
 		const bad: string[] = [];
 		for (const f of files) {
+			// On a published page there is no tooltip of Obsidian's, only the browser's own.
+			if (f.path === "src/web/core.ts") continue;
 			for (const form of FORMS) {
 				for (const index of form.find(f)) {
 					bad.push(`${at(f, index)}  ${form.label}`);

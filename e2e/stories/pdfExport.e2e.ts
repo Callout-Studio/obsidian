@@ -45,6 +45,10 @@ An [!emoji]{pill} and *a [!emoji]{slanted}* one
 
 ## [!bean|pink] Pinkish
 
+> [!bean|hide-icon] Plain
+
+## [!bean|hide-icon] Iconless
+
 > [!sweep] Swept
 
 ## [!sweep] Sweeping
@@ -68,6 +72,8 @@ const PRINTED: Record<string, [title: string, icon: Icon]> = {
 	Bean: ["#336699", "own"],
 	Pink: ["#e91e63", "own"],
 	Pinkish: ["#e91e63", "own"],
+	Plain: ["#336699", "none"],
+	Iconless: ["#336699", "none"],
 	Swept: ["#336699 to #cc0000", "emoji"],
 	Sweeping: ["#336699 to #cc0000", "emoji"],
 	swarm: ["#336699 to #cc0000", "emoji"],

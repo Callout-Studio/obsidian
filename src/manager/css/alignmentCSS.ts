@@ -27,6 +27,15 @@ export function obsidianAlignsText(): boolean {
 	return requireApiVersion("1.16.0");
 }
 
+/**
+ * No indent at all: the text starts where the callout's own padding ends. Some themes
+ * (AnuPpuccin) give the callout none and pad its title and its content instead, through
+ * Obsidian's variables, and there it starts under the title's edge. Obsidian's own `0` has
+ * no unit, and a padding of several values is no length, so then this is no value and the
+ * padding is 0.
+ */
+export const NO_INDENT = "max(0px, var(--callout-content-padding, 0px))";
+
 interface BlockAlignmentRules {
 	/** Registrations, root lengths, and the icon's own box and trailing margin. */
 	iconRules: string[];
@@ -131,7 +140,7 @@ export function ownIndentCSS(
 	const wideIcon = wideIconBox(picture, "var(--cs-regular-icon-size, var(--icon-size, 1.2em))");
 	if (!hidesIcon && !wideIcon) return [];
 	const selectorsFor = (tail: string): string => calloutSelectors.map((selector) => `${selector}${tail}`).join(",\n");
-	const indent = hidesIcon ? "0px" : `var(--cs-indent-around, calc(${wideIcon} + var(--size-4-2, 8px)))`;
+	const indent = hidesIcon ? NO_INDENT : `var(--cs-indent-around, calc(${wideIcon} + var(--size-4-2, 8px)))`;
 	return [
 		`${selectorsFor("")} {\n  --cs-indent-around: var(--callout-content-indent);\n}`,
 		`${selectorsFor(" > .callout-content")} {\n` +

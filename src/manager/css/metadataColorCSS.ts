@@ -86,6 +86,7 @@ import { entryWords, type MetadataColorEntry } from "../../utils/calloutMetadata
 import { METADATA_WORD_FORMS } from "../../utils/metadataWords";
 import { cssAttrValue } from "../../utils/calloutSelector";
 import { transparentChildrenCSS } from "./backgroundProps";
+import { nest, rule } from "./cssText";
 import {
 	CSS_FOLD_ARROW,
 	CSS_HEADING_LINE,
@@ -172,13 +173,6 @@ export function metadataDefinition(entry: MetadataColorEntry): CalloutDefinition
 
 /** One mode's rule inside a colour's block: `:root &` or `.theme-dark &`. */
 const inMode = (themePrefix: string): string => `${themePrefix || ":root "}&`;
-
-/** A rule from its selector and declaration lines. */
-const rule = (selector: string, props: readonly string[]): string => `${selector} {\n${props.join("\n")}\n}`;
-
-/** One nested block: the colour's selector once, its rules inside. */
-const nest = (outer: string, rules: readonly string[]): string =>
-	`${outer} {\n${rules.filter(Boolean).join("\n\n")}\n}`;
 
 /**
  * `props` with `background-image: none` added when they paint none of their
