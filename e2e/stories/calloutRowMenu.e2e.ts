@@ -12,7 +12,7 @@ import { addCallouts, changeCallout, ownCallout, removeCallouts } from "../suppo
 import { readSavedCallouts } from "../support/dataFile";
 import { closeWelcome } from "../support/firstLaunch";
 import { chooseByTyping } from "../support/listField";
-import { closeMenu } from "../support/menu";
+import { closeMenu, menuListens } from "../support/menu";
 import { openNote, readCallouts } from "../support/notes";
 import { noticeIsShown, noticeSays, undoFromNotice, dismissNotices } from "../support/notices";
 import { answerQuestion } from "../support/questions";
@@ -84,12 +84,12 @@ story("The menu of a callout's row", () => {
 		const button = $(`aria/${text("settings.moreRowActionsAria", { name: "Recipe" })}`);
 		await press(button);
 		await eventually(menuIsOpen, true);
+		await menuListens();
 		await button.click();
 		await eventually(menuIsOpen, false);
 		await press(button);
 		await eventually(menuIsOpen, true);
-		await browser.keys(Key.Escape);
-		await eventually(menuIsOpen, false);
+		await closeMenu();
 		assert.deepEqual(await readRows(), ["Recipe", "Unused"]);
 
 		await inMainWindow(() => addCallouts(...FILLERS));
