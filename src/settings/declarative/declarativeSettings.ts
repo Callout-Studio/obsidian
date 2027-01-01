@@ -46,10 +46,11 @@ import { jumpToRow } from "./jumpToRow";
 import { PersistentParts } from "./persistentParts";
 import { RowRegistry } from "./rowRegistry";
 import { iconLibrariesValue } from "./iconLibrariesPage";
+import { nextFrameOrSoon } from "../../utils/elementFrame";
 import { buildTreeSafely, treeAfterFailure } from "./safeTree";
 import { settingsTree } from "./settingsTree";
 import { ownControls } from "./stylePages";
-import { interactionInProgress, nextFrameOrSoon, TreeUpdater } from "./treeUpdater";
+import { interactionInProgress, TreeUpdater } from "./treeUpdater";
 import { toObsidianItems, type CsRender, type TreeContext } from "./types";
 import type { SettingDefinitionItem } from "obsidian";
 

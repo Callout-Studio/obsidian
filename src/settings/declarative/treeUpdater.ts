@@ -25,13 +25,7 @@
  *   stored, it does not ask for a new one.
  */
 import { HELD_SLIDER_CLASS } from "../styleControls";
-import { cancelFrame, requestFrameFor, type FrameHandle } from "../../utils/elementFrame";
-
-/** Starts a wait; returns what cancels it. */
-export type Scheduler = (run: () => void) => () => void;
-
-/** How long the backup timer waits for a frame that may not come. */
-const BACKUP_DELAY_MS = 250;
+import type { Scheduler } from "../../utils/elementFrame";
 
 /**
  * How long an update may be held before it runs anyway, so that a menu element
@@ -110,40 +104,6 @@ export class TreeUpdater {
 		this.drawnSignature = signature;
 		this.options.update();
 	}
-}
-
-/**
- * The scheduler the tab uses: the next frame of the window showing `el`, or a
- * timer a moment later if that window is hidden or gone, whichever comes first.
- *
- * @param el Returns the element whose window should give the frame; read
- *   when the wait starts, because the settings can move between windows.
- */
-export function nextFrameOrSoon(el: () => Element): Scheduler {
-	return (run) => {
-		let done = false;
-		let frame: FrameHandle | null = null;
-		let timer: number | null = null;
-		// Stop whichever of the two waits is still pending.
-		const stopWaiting = (): void => {
-			frame = cancelFrame(frame);
-			if (timer !== null) window.clearTimeout(timer);
-			timer = null;
-		};
-		// Runs `run` once, whichever of the two fires first.
-		const finish = (): void => {
-			if (done) return;
-			done = true;
-			stopWaiting();
-			run();
-		};
-		frame = requestFrameFor(el(), finish);
-		if (!done) timer = window.setTimeout(finish, BACKUP_DELAY_MS);
-		return () => {
-			done = true;
-			stopWaiting();
-		};
-	};
 }
 
 /**
