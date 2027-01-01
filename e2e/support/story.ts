@@ -5,7 +5,7 @@
  * a user does, and then waits until something has really changed. So a step that
  * fails ends its story, because the next steps stand on it.
  */
-import { browser } from "@wdio/globals";
+import { $, browser } from "@wdio/globals";
 import assert from "node:assert/strict";
 import { isDeepStrictEqual } from "node:util";
 import type { ChainablePromiseElement } from "webdriverio";
@@ -120,12 +120,14 @@ const ROW_MS = 2_000;
 
 /**
  * Click `target` once it is there and has stopped moving. Obsidian slides windows and pages
- * in, and WebDriver clicks the place where the element was when it asked. On a slow computer
- * the slide can start only after the element was seen to stand still: then something else is
- * in that place, WebDriver clicks nothing, and it is tried again.
+ * in, and WebDriver clicks the place where the element was when it asked. A window can stand
+ * still for a moment before it slides, but Obsidian hides the pointer until it has arrived. On
+ * a slow computer a page can start to slide only after the element was seen to stand still: then
+ * something else is in that place, WebDriver clicks nothing, and it is tried again.
  */
 export async function press(target: ChainablePromiseElement): Promise<void> {
 	await target.waitForDisplayed();
+	await $("body.hide-cursor").waitForExist({ reverse: true });
 	await target.waitForStable();
 	let covered: unknown;
 	const click = async (): Promise<boolean> => {
