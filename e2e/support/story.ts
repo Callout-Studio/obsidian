@@ -19,6 +19,12 @@ import { en } from "../../src/i18n/en";
 const WINDOW_CLOSED = /0:0 Uncaught$/;
 
 /**
+ * What Obsidian 1.13 writes when it measures one of its windows that was closed a moment ago,
+ * as it can on a Mac. Obsidian 1.16 asks first whether the window is still there.
+ */
+const WINDOW_GONE = /obsidian\.md\/app\.js .*getZoomFactor is not a function$/;
+
+/**
  * One story. It also fails when anything wrote an error to the console, in
  * Obsidian's window or in the settings': the plugin catches most of its own
  * errors, so a step can look fine after one.
@@ -43,7 +49,12 @@ export function story(
 			const lines = (await browser.getLogs("browser")) as { level: string; message: string }[];
 			const written = lines.filter(({ level }) => level === "SEVERE").map(({ message }) => message);
 			assert.deepEqual(
-				written.filter((line) => !WINDOW_CLOSED.test(line) && !errors.some((part) => line.includes(part))),
+				written.filter(
+					(line) =>
+						!WINDOW_CLOSED.test(line) &&
+						!WINDOW_GONE.test(line) &&
+						!errors.some((part) => line.includes(part)),
+				),
 				[],
 			);
 		});
@@ -145,10 +156,18 @@ export async function press(target: ChainablePromiseElement): Promise<void> {
 	});
 }
 
-/** Put the cursor in `field`, take out what is there, and type `words` key by key. */
+/**
+ * Put the cursor in `field`, and select what is there. On a phone, two taps after each other or the
+ * keys for it also open a menu of the system, and on a Mac all of Obsidian stands still until that closes.
+ */
+export async function selectIn(field: ChainablePromiseElement): Promise<void> {
+	if (!(await field.isFocused())) await press(field);
+	await browser.execute(() => (document.activeElement as HTMLInputElement).select());
+}
+
+/** Take out what is in `field`, and type `words` key by key. */
 export async function typeInto(field: ChainablePromiseElement, words: string): Promise<void> {
-	await press(field);
-	await browser.keys(["Control", "a"]);
+	await selectIn(field);
 	await browser.keys("Backspace");
 	if (words) await browser.keys([...words]);
 }

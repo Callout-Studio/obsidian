@@ -81,8 +81,8 @@ export async function readPrinted(pdf: Buffer, titles: string[]): Promise<Record
 			const context = canvas.getContext("2d", { willReadFrequently: true })!;
 			await page.render({ canvasContext: context, viewport }).promise;
 
-			/** The colors in a box, most of it first, without those that only smooth an edge. */
-			const colors = (left: number, top: number, width: number, height: number): string[] => {
+			/** The colors in a box, most of it first, each with its part of the box. */
+			const colors = (left: number, top: number, width: number, height: number): [string, number][] => {
 				const { data: pixels } = context.getImageData(left, top, Math.max(1, width), Math.max(1, height));
 				const counts = new Map<string, number>();
 				for (let i = 0; i < pixels.length; i += 4) {
@@ -90,15 +90,21 @@ export async function readPrinted(pdf: Buffer, titles: string[]): Promise<Record
 					counts.set(color, (counts.get(color) ?? 0) + 1);
 				}
 				const all = pixels.length / 4;
-				return [...counts]
-					.sort((a, b) => b[1] - a[1])
-					.filter(([, count]) => count / all > 0.01)
-					.map(([color]) => color);
+				return [...counts].sort((a, b) => b[1] - a[1]).map(([color, count]) => [color, count / all]);
 			};
 
 			const channels = (color: string): number[] => [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16));
 			const distance = (one: string, other: string): number =>
 				channels(one).reduce((sum, channel, i) => sum + Math.abs(channel - channels(other)[i]!), 0);
+
+			/** Whether `color` lies between `one` and `other`, as on the edge of the one on the other. */
+			const isMix = (color: string, one: string, other: string): boolean => {
+				const part = Math.min(1, distance(color, other) / distance(one, other));
+				const [from, to] = [channels(other), channels(one)];
+				return channels(color).every(
+					(channel, i) => Math.abs(from[i]! + (to[i]! - from[i]!) * part - channel) <= 4,
+				);
+			};
 
 			const items = (await page.getTextContent()).items.filter((item) => item.str.trim());
 			const read = (title: string): Printed | null => {
@@ -115,12 +121,20 @@ export async function readPrinted(pdf: Buffer, titles: string[]): Promise<Record
 					const left = items[first]!.transform[4]! * SCALE;
 					const right = (items[last - 1]!.transform[4]! + items[last - 1]!.width) * SCALE;
 					const top = viewport.height - items[first]!.transform[5]! * SCALE - size;
-					const background = colors(right + size * 0.1, top, size * 0.25, size)[0]!;
-					// Not the paper, and not a border, which is hardly darker than what it is around.
-					const ink = (from: number, width: number): string[] =>
-						colors(from, top, width, size * 1.2).filter(
-							(color) => color !== "#ffffff" && distance(color, background) > 60,
+					const background = colors(right + size * 0.1, top, size * 0.25, size)[0]![0];
+					/** The colors in a box that are really drawn, the one with the most first. */
+					const ink = (from: number, width: number): string[] => {
+						// Not the paper, and not a border, which is hardly darker than what it is around.
+						const drawn = colors(from, top, width, size * 1.2).filter(
+							([color]) => color !== "#ffffff" && distance(color, background) > 60,
 						);
+						if (drawn.reduce((sum, [, part]) => sum + part, 0) < 0.01) return [];
+						const [first, most] = drawn[0]!;
+						// Little of a mix with what is behind it only smooths an edge.
+						const isEdge = ([color, part]: [string, number]): boolean =>
+							part < most / 4 && isMix(color, first, background);
+						return drawn.filter((one) => !isEdge(one)).map(([color]) => color);
+					};
 					const letters = [ink(left, size / 2)[0]!, ink(right - size / 2, size / 2)[0]!];
 					return {
 						title: [...new Set(letters)].join(" to "),

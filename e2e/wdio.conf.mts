@@ -41,7 +41,12 @@ function obsidian([appVersion, installerVersion]: [string, string], phone: boole
 	const chrome = {
 		// What story() reads the console with; WebdriverIO's typings leave it out.
 		"goog:loggingPrefs": { browser: "ALL" },
-		...(phone && { "goog:chromeOptions": { mobileEmulation: { deviceMetrics: PHONE } } }),
+		"goog:chromeOptions": {
+			// On a Mac as in Linux: a window behind another one is drawn, and on a computer a line is a
+			// whole pixel. A phone is as sharp as the screen it is shown on.
+			args: ["--disable-backgrounding-occluded-windows", ...(phone ? [] : ["--force-device-scale-factor=1"])],
+			...(phone && { mobileEmulation: { deviceMetrics: PHONE } }),
+		},
 	};
 	return {
 		browserName: "obsidian",

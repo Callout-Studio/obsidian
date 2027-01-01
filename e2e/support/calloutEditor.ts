@@ -7,7 +7,7 @@ import { Key } from "webdriverio";
 import type { ChainablePromiseElement } from "webdriverio";
 import { chooseByTyping } from "./listField";
 import { addButton } from "./settingsScreen";
-import { press, readTexts, text, typeInto } from "./story";
+import { press, readTexts, selectIn, text, typeInto } from "./story";
 
 const EDITOR = ".callout-studio-editor-modal";
 
@@ -56,8 +56,7 @@ export async function saveCallout(): Promise<void> {
 /** Type `id` in the editor's field for the callout's IDs. */
 export async function typeId(id: string): Promise<void> {
 	// Not typeInto: Backspace in the empty field would step onto the last ID.
-	await press($(`${EDITOR} .cs-tag-input-field`));
-	await browser.keys([Key.Ctrl, "a"]);
+	await selectIn($(`${EDITOR} .cs-tag-input-field`));
 	await browser.keys([...id]);
 }
 
