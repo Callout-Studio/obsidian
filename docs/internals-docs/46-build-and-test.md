@@ -92,20 +92,26 @@ When you write a test:
 chain of steps: add a callout, see it in a note, change it, restart Obsidian, delete it, undo.
 
 ```bash
-npm ci --prefix e2e       # once
 npm run test:obsidian
 ```
 
-The first run downloads Obsidian into `.cache/callout-studio-obsidian/` in your home folder
-(over 1 GB, which you can delete at any time). It never touches the Obsidian that is
-installed on your computer, or your vaults: every story gets a profile and a vault of its own.
+They run in [Docker](https://www.docker.com/), in the same Ubuntu as on GitHub, so start Docker
+first. Nothing opens on your screen, and you can go on working: the run has its own copy of the
+plugin. The Obsidian that is installed on your computer, and your vaults, are never touched. Every
+story gets a profile and a vault of its own.
+
+On a Mac with Apple silicon this is the Obsidian for ARM, and GitHub has the one for x64. The
+stories should end the same in both, but only GitHub's run proves it for x64.
+
+The first run downloads about 3 GB: Ubuntu, and Obsidian. To get the space back, delete the image
+and the volume, both called `callout-studio-stories`. `docker builder prune` clears the rest, also
+for your other projects.
 
 Each story runs four times: in the oldest Obsidian that the plugin supports (`minAppVersion`)
 and in the newest, each as a computer and as a phone. To choose another version, write it as
 `app/installer`: `OBSIDIAN_VERSIONS="1.15.1/latest" npm run test:obsidian`. For one device, add
-`OBSIDIAN_DEVICES="phone"`. Leave the computer alone while it runs: a window that takes the
-keyboard focus closes the menu a story has just opened. On GitHub each of the four has a screen
-of its own, so they run at the same time.
+`OBSIDIAN_DEVICES="phone"`. Each of the four has a screen of its own, so they run at the same
+time. Every line of the log starts with the one it is from.
 
 A story that fails starts over once, in a new Obsidian: now and then Obsidian or its WebDriver
 dies in the middle of one. A fault of the plugin fails the second time too. The log says
@@ -113,13 +119,25 @@ dies in the middle of one. A fault of the plugin fails the second time too. The 
 is there again and again, look for the reason.
 
 One run of all the stories takes many minutes. While you work on one, write its name:
-`npm --prefix e2e test -- --spec stories/icons.e2e.ts`.
+`npm run test:obsidian -- --spec stories/icons.e2e.ts`.
+
+To see a story happen, or to check your own system, run them on your own screen. Leave the
+computer alone while it runs: a window that takes the keyboard focus closes the menu a story has
+just opened.
+
+```bash
+npm ci --prefix e2e       # once
+npm run test:obsidian:here
+```
+
+Here Obsidian is kept in `.cache/callout-studio-obsidian/` in your home folder.
 
 | Folder in `e2e/` | What it has |
 | --- | --- |
 | `stories/` | One file for each story |
 | `support/` | What the stories press and read: the settings, the callout editor, a note, `data.json` |
 | `vault/` | The vault they start with |
+| `docker/` | The Linux they run in, and its screen |
 
 When you write a story:
 

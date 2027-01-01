@@ -1,0 +1,16 @@
+# Only what the stories read: the built plugin, the sources they import, and the files they download from.
+*
+!package.json
+!package-lock.json
+!main.js
+!manifest.json
+!dist/styles.css
+!src
+!locales
+!packs
+!tests/fixtures
+!scripts/tsconfig.json
+!e2e
+e2e/node_modules
+e2e/.plugin
+e2e/.screens
