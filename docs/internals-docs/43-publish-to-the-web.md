@@ -126,6 +126,7 @@ new note goes into the `content` folder.
 | --- | --- |
 | `src/webPanel/WebPanelView.ts` | The panel |
 | `src/webPanel/webPanelCopy.ts`, `webPanelFrame.ts` | Its texts, and how a step is drawn |
+| `src/webPanel/servicePicker.ts` | The list of services at the top |
 | `src/webPanel/siteActions.ts` | The buttons that open other plugins |
 | `src/ui/sidebarDrawer.ts` | Closes the drawer on a phone or tablet |
 | `src/manager/web/webData.ts` | The snapshot |

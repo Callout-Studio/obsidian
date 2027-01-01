@@ -1020,6 +1020,51 @@ describe("the Publish to the web panel", () => {
 		}
 	});
 
+	describe("when the vault changes behind the open list of services", () => {
+		/** Long enough for the vault to be read and the panel drawn, had nothing held it. */
+		async function letItRead(): Promise<void> {
+			for (let turn = 0; turn < 100; turn++) {
+				fakeDom.window.flushTimers();
+				await new Promise((resolve) => setImmediate(resolve));
+			}
+		}
+
+		async function withOpenList(run: (h: ReturnType<typeof mount>, menu: Menu) => Promise<void>): Promise<void> {
+			const h = mount({ memory: { service: "garden" } });
+			try {
+				await until(() => drawn(h.content), "the panel");
+				press(action(h.content, t("web.writeNote")));
+				await until(() => markAt(h.content, t("web.rowNote")) === "seen", "the note as written");
+				const field = serviceField(h.content);
+				const menu = openServices(h.content);
+				h.remove(GARDEN_NOTE_PATH);
+				await letItRead();
+				// Obsidian closes a menu whose field is off the page.
+				assert.ok(serviceField(h.content) === field, "the field is the one the menu hangs on");
+				assert.ok(menu.shown);
+				await run(h, menu);
+			} finally {
+				h.destroy();
+			}
+		}
+
+		it("keeps the list open, and shows the change once it is closed", () =>
+			withOpenList(async (h, menu) => {
+				menu.hide();
+				await until(() => hasAction(h.content, t("web.writeNote")), "Create note again");
+			}));
+
+		it("shows the service that is chosen in it, with the list's closing still to come", () =>
+			withOpenList(async (h, menu) => {
+				menu.delayHideCallback = true;
+				menu.clickItemAt(menu.items.findIndex((item) => titleText(item.title) === t("web.servicePublish")));
+				assert.equal(serviceShown(h.content), t("web.servicePublish"));
+				const field = serviceField(h.content);
+				menu.finishHide();
+				assert.ok(serviceField(h.content) === field, "nothing is left to draw");
+			}));
+	});
+
 	it("draws nothing after the panel was closed, however late the vault answers", async () => {
 		const h = mount({ memory: { service: "publish" } });
 		try {

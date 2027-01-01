@@ -15,6 +15,7 @@ import { installPlugin } from "../support/otherPlugins";
 import { runFromPalette } from "../support/palette";
 import { answerQuestion } from "../support/questions";
 import { chooseFromField } from "../support/listField";
+import { pressMenuItem } from "../support/menu";
 import { closeSettings, openSettings, pressRowButton, showOpenedSettings, rowCalled } from "../support/settingsScreen";
 import { eventually, press, readTexts, story, text } from "../support/story";
 
@@ -226,8 +227,16 @@ story(
 			await eventually(() => exists("publish.css"), true);
 		});
 
+		it("keeps its list of services open while the vault changes behind it", async () => {
+			await press($(`${VIEW} .cs-web-top .dropdown`));
+			await obsidianPage.write("Another.md", "Words");
+			await browser.pause(2000);
+			assert.ok(await $(".menu").isDisplayed());
+			await pressMenuItem(text("web.serviceGarden"));
+			await eventually(async () => (await readButtons()).includes(text("web.writeNote")), true);
+		});
+
 		it("keeps the steps in view when it writes the garden's note, and shows the note when asked", async () => {
-			await chooseFromField($(`${VIEW} .cs-web-top`), text("web.serviceGarden"));
 			await pressButton("web.writeNote");
 			await eventually(async () => (await readButtons()).includes(text("web.actionOpenNote")), true);
 			assert.deepEqual(await readTooWide(), []);
