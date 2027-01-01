@@ -338,7 +338,8 @@ export const ar: Record<string, string> = {
 	"editor.idThemePattern":
 		"تنبيه: يقوم القالب الخاص بك بتنسيق كل callout يطابق {{pattern}}، لذا قد يتجاوز شكل هذا الـ callout.",
 	"editor.untitledCallout": "Callout بدون عنوان",
-	"editor.loremIpsum": "تداعب نسمة لطيفة أوراق الأشجار. وتغمر أشعة الشمس الدافئة ممراً هادئاً، فتبعث الحياة في المشهد.",
+	"editor.loremIpsum":
+		"تداعب نسمة لطيفة أوراق الأشجار. وتغمر أشعة الشمس الدافئة ممراً هادئاً، فتبعث الحياة في المشهد.",
 	"editor.loremIpsumShort": "تداعب نسمة لطيفة أوراق الأشجار.",
 	"editor.sampleInlineText": "إليك شارة [!{id}]{{title}} مضمّنة داخل فقرة.",
 	"editor.previewReadOnly": "لا يمكن تعديل المعاينة المباشرة",
