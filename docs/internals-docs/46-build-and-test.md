@@ -107,6 +107,11 @@ and in the newest, each as a computer and as a phone. To choose another version,
 keyboard focus closes the menu a story has just opened. On GitHub each of the four has a screen
 of its own, so they run at the same time.
 
+A story that fails starts over once, in a new Obsidian: now and then Obsidian or its WebDriver
+dies in the middle of one. A fault of the plugin fails the second time too. The log says
+`RETRYING` beside such a story, and every failure keeps its own picture. If the same step
+is there again and again, look for the reason.
+
 One run of all the stories takes many minutes. While you work on one, write its name:
 `npm --prefix e2e test -- --spec stories/icons.e2e.ts`.
 

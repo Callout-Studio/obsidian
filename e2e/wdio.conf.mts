@@ -14,7 +14,7 @@
  * One Obsidian runs at a time. Two on one screen take the keyboard focus from each
  * other, which closes an open list or menu in the middle of a story.
  */
-import { mkdirSync, rmSync } from "node:fs";
+import { mkdirSync, readdirSync, rmSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
 import { env } from "node:process";
@@ -60,6 +60,9 @@ export const config: WebdriverIO.Config = {
 	framework: "mocha",
 	specs: [inE2e("stories/**/*.e2e.ts")],
 	maxInstances: 1,
+	// Obsidian or its WebDriver sometimes dies or hangs in the middle of a story. The story then
+	// starts over once, in a new Obsidian; a fault of the plugin fails there again.
+	specFileRetries: 1,
 	capabilities: devices.flatMap((device) => versions.map((version) => obsidian(version, device === "phone"))),
 	services: ["obsidian"],
 	reporters: ["obsidian"],
@@ -68,6 +71,16 @@ export const config: WebdriverIO.Config = {
 	waitforInterval: 50,
 	waitforTimeout: 10_000,
 	logLevel: "warn",
+	// An element that was drawn again is "stale", and WebdriverIO then finds the new one. But once
+	// the browser has cleared the old one from memory, the oldest Obsidian's WebDriver answers
+	// "no such element", and WebdriverIO takes that for success: it goes on without having pressed.
+	transformResponse: (response) => {
+		const answer = (response.body as { value?: { error?: string; message?: string } } | undefined)?.value;
+		if (answer?.error === "no such element" && answer.message?.includes("No node with given id")) {
+			answer.error = "stale element reference";
+		}
+		return response;
+	},
 	onPrepare: () => {
 		stagePlugin();
 		rmSync(SCREENS, { recursive: true, force: true });
@@ -77,6 +90,8 @@ export const config: WebdriverIO.Config = {
 		if (passed) return;
 		mkdirSync(SCREENS, { recursive: true });
 		const name = `${test.parent}, ${test.title}, ${browser.getObsidianVersion()}`.replace(/[^\w.,-]+/g, " ");
-		await browser.saveScreenshot(path.join(SCREENS, `${name}.png`));
+		// The same step can fail again: when its story starts over, or on the other device.
+		const earlier = readdirSync(SCREENS).filter((file) => file.startsWith(name)).length;
+		await browser.saveScreenshot(path.join(SCREENS, `${name}${earlier ? ` (${earlier + 1})` : ""}.png`));
 	},
 };

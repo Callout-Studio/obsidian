@@ -97,22 +97,25 @@ export async function settled(readList: () => Promise<string[]>): Promise<string
 /**
  * Check every row of a table, and then show all that are wrong together. `read`
  * gives what a row comes to; it is asked again until it is what the table says.
+ * A slow computer gets the usual time, until a row is wrong: a table has many, and
+ * after a fault all of them can be.
  */
 export async function eventuallyEach<T>(
 	table: Record<string, T>,
 	prepare: (row: string) => Promise<() => Promise<T>>,
 ): Promise<void> {
 	const actual: Record<string, T> = {};
+	let timeout: number | undefined;
 	for (const [row, expected] of Object.entries(table)) {
 		const read = await prepare(row);
 		await browser
-			.waitUntil(async () => isDeepStrictEqual((actual[row] = await read()), expected), { timeout: ROW_MS })
-			.catch(() => undefined);
+			.waitUntil(async () => isDeepStrictEqual((actual[row] = await read()), expected), { timeout })
+			.catch(() => (timeout = ROW_MS));
 	}
 	assert.deepEqual(actual, table);
 }
 
-/** Every wrong row of a table costs this once, and a table has many. */
+/** How long a row of a table gets after one was wrong. */
 const ROW_MS = 2_000;
 
 /**

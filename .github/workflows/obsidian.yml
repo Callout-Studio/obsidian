@@ -72,10 +72,11 @@ jobs:
                   OBSIDIAN_VERSIONS: ${{ matrix.obsidian }}
                   OBSIDIAN_DEVICES: ${{ matrix.device }}
 
-            # What was on screen when a step failed.
+            # What was on screen when a step failed, also when its story then passed the second time.
             - uses: actions/upload-artifact@v4
-              if: failure()
+              if: always()
               with:
                   name: screens-${{ strategy.job-index }}
                   path: e2e/.screens
                   include-hidden-files: true # the folder's name starts with a dot
+                  if-no-files-found: ignore
