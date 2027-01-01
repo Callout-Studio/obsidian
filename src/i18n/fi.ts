@@ -1122,8 +1122,6 @@ export const fi: Record<string, string> = {
 	"web.desc":
 		"Näytä callouttisi sellaisina kuin olet ne määrittänyt Obsidian Publishissa, Quartzissa tai Digital Gardenissa.",
 	"web.setUp": "Ota käyttöön",
-	"web.phoneDesc":
-		"Ota tämä käyttöön tietokoneella tai tabletilla. Sen jälkeen sen tiedostot pysyvät ajan tasalla myös tässä puhelimessa.",
 	"web.openFailed": "Sivupalkkia Julkaise verkossa ei voitu avata.",
 	"web.closeSettings": "Sulje asetukset nähdäksesi Julkaise verkossa sivupalkissa.",
 	"web.intro": "Valitse palvelu, joka isännöi sivustoasi.",
@@ -1166,6 +1164,7 @@ export const fi: Record<string, string> = {
 	"web.update": "Päivitä nyt",
 	"web.copy": "Kopioi",
 	"web.rowQuartzPlugin": "Asenna Quartz-lisäosa",
+	"web.quartzOnComputer": "Tee tämä kerran tietokoneella. Avaa siellä {{panel}} ja seuraa tätä vaihetta.",
 	"web.quartzVersion": "Quartzin versio",
 	"web.quartzVersionDesc": "Sivusto, jolla on tiedosto quartz.config.yaml, on Quartz 5. Muuten se on Quartz 4.",
 	"web.quartzVersion4": "Quartz 4",
@@ -1192,8 +1191,6 @@ export const fi: Record<string, string> = {
 		"Siirry Digital Gardenin Publication Centerissä kohtaan Site → Plugins → Browse & install.",
 	"web.stepGardenGoPlugins": "Siirry kohtaan Site → Plugins → Browse & install.",
 	"web.stepGardenSearch": "Hae Callout Studio ja asenna se.",
-	"web.gardenNotListed":
-		"Etkö löydä Callout Studiota luettelosta? Vieritä kohtaan Install from GitHub URL ja liitä tämä osoite:",
 	"web.rowPublishDomain": "Oma verkkotunnus",
 	"web.stepPublishDomain":
 		"Jotta voit käyttää rivinsisäisiä tai otsikko-callouteja, sinun on määritettävä oma verkkotunnus.",

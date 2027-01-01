@@ -1150,7 +1150,6 @@ export const he: Record<string, string> = {
 	"web.command": "פרסום באינטרנט",
 	"web.desc": "הציגו את תיבות־ההבלטה שלכם כפי שהגדרתם אותן ב־Obsidian Publish, ב־Quartz או ב־Digital Garden.",
 	"web.setUp": "הגדרה",
-	"web.phoneDesc": "הגדירו את זה במחשב או בטאבלט. אחר כך הקבצים שלו נשמרים מעודכנים גם בטלפון הזה.",
 	"web.openFailed": "לא ניתן היה לפתוח את סרגל הצד „פרסום באינטרנט”.",
 	"web.closeSettings": "סגרו את ההגדרות כדי לראות את „פרסום באינטרנט” בסרגל הצד.",
 	"web.intro": "בחרו את השירות שמארח את האתר שלכם.",
@@ -1190,6 +1189,7 @@ export const he: Record<string, string> = {
 	"web.update": "עדכון עכשיו",
 	"web.copy": "העתקה",
 	"web.rowQuartzPlugin": "התקנת תוסף Quartz",
+	"web.quartzOnComputer": "עשו את זה פעם אחת, במחשב. פתחו שם את „{{panel}}” ובצעו את השלב הזה.",
 	"web.quartzVersion": "גרסת Quartz",
 	"web.quartzVersionDesc": "אתר עם קובץ quartz.config.yaml הוא Quartz 5. אחרת הוא Quartz 4.",
 	"web.quartzVersion4": "Quartz 4",
@@ -1215,8 +1215,6 @@ export const he: Record<string, string> = {
 	"web.stepGardenOpenPlugins": "ב־Publication Center של Digital Garden, עברו אל Site → Plugins → Browse & install.",
 	"web.stepGardenGoPlugins": "עברו אל Site → Plugins → Browse & install.",
 	"web.stepGardenSearch": "חפשו את Callout Studio והתקינו אותו.",
-	"web.gardenNotListed":
-		"לא מוצאים את Callout Studio ברשימה? גללו למטה אל Install from GitHub URL והדביקו את הכתובת הזו:",
 	"web.rowPublishDomain": "דומיין מותאם אישית",
 	"web.stepPublishDomain": "כדי להשתמש בתיבות־הבלטה בתוך שורה או בכותרות, יש להגדיר דומיין מותאם אישית.",
 	"web.stepPublishDomainWhy":

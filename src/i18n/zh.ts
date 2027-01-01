@@ -1068,7 +1068,6 @@ export const zh: Record<string, string> = {
 	"web.command": "发布到网络",
 	"web.desc": "按照您在 Obsidian Publish、Quartz 或 Digital Garden 上的设置显示您的 callout。",
 	"web.setUp": "设置",
-	"web.phoneDesc": "请在电脑或平板上设置。设置后，相关文件在这部手机上也会保持最新。",
 	"web.openFailed": "无法打开侧边栏中的“发布到网络”。",
 	"web.closeSettings": "关闭设置即可在侧边栏中看到“发布到网络”。",
 	"web.intro": "选择托管您网站的服务。",
@@ -1108,6 +1107,7 @@ export const zh: Record<string, string> = {
 	"web.update": "立即更新",
 	"web.copy": "复制",
 	"web.rowQuartzPlugin": "安装 Quartz 插件",
+	"web.quartzOnComputer": "只需在电脑上操作一次。请在电脑上打开“{{panel}}”，然后按此步骤操作。",
 	"web.quartzVersion": "Quartz 版本",
 	"web.quartzVersionDesc": "带有 quartz.config.yaml 文件的网站是 Quartz 5。否则是 Quartz 4。",
 	"web.quartzVersion4": "Quartz 4",
@@ -1133,7 +1133,6 @@ export const zh: Record<string, string> = {
 	"web.stepGardenOpenPlugins": "在 Digital Garden 的 Publication Center 中，前往 Site → Plugins → Browse & install。",
 	"web.stepGardenGoPlugins": "前往 Site → Plugins → Browse & install。",
 	"web.stepGardenSearch": "搜索 Callout Studio 并安装。",
-	"web.gardenNotListed": "在列表中找不到 Callout Studio？请向下滚动到 Install from GitHub URL，并粘贴以下地址：",
 	"web.rowPublishDomain": "自定义域名",
 	"web.stepPublishDomain": "要使用行内或标题 callout，必须设置自定义域名。",
 	"web.stepPublishDomainWhy":

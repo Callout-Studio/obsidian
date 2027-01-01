@@ -207,12 +207,6 @@ story("The main page of the settings", () => {
 		await closeSettings();
 		await browser.executeObsidian(({ app }) => app.vault.adapter.write("quartz.config.ts", ""));
 		await openSettings();
-		if (await isPhone()) {
-			// A site is set up on a computer.
-			await settled(() => readTexts(`${FOOT} > *`));
-			assert.equal(await $(OFFER).isExisting(), false);
-			return;
-		}
 		const service = text("web.serviceQuartz");
 		await eventually(() => readTexts(`${OFFER}-message`), [text("webOffer.message", { services: service })]);
 		await press($(`${OFFER}-action`));

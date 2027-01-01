@@ -1065,8 +1065,6 @@ export const pl: Record<string, string> = {
 	"web.command": "Opublikuj w sieci",
 	"web.desc": "Pokaż swoje callouty tak, jak je skonfigurowałeś, w Obsidian Publish, Quartz lub Digital Garden.",
 	"web.setUp": "Skonfiguruj",
-	"web.phoneDesc":
-		"Skonfiguruj to na komputerze lub tablecie. Potem jego pliki pozostaną aktualne także na tym telefonie.",
 	"web.openFailed": "Nie udało się otworzyć paska bocznego Opublikuj w sieci.",
 	"web.closeSettings": "Zamknij ustawienia, aby zobaczyć Opublikuj w sieci na pasku bocznym.",
 	"web.intro": "Wybierz usługę, która hostuje Twoją stronę.",
@@ -1110,6 +1108,7 @@ export const pl: Record<string, string> = {
 	"web.update": "Zaktualizuj teraz",
 	"web.copy": "Kopiuj",
 	"web.rowQuartzPlugin": "Zainstaluj wtyczkę Quartz",
+	"web.quartzOnComputer": "Zrób to raz, na komputerze. Otwórz tam {{panel}} i wykonaj ten krok.",
 	"web.quartzVersion": "Wersja Quartz",
 	"web.quartzVersionDesc": "Strona z plikiem quartz.config.yaml to Quartz 5. W przeciwnym razie to Quartz 4.",
 	"web.quartzVersion4": "Quartz 4",
@@ -1135,8 +1134,6 @@ export const pl: Record<string, string> = {
 	"web.stepGardenOpenPlugins": "W Publication Center Digital Garden przejdź do Site → Plugins → Browse & install.",
 	"web.stepGardenGoPlugins": "Przejdź do Site → Plugins → Browse & install.",
 	"web.stepGardenSearch": "Wyszukaj Callout Studio i zainstaluj go.",
-	"web.gardenNotListed":
-		"Nie możesz znaleźć Callout Studio na liście? Przewiń w dół do Install from GitHub URL i wklej ten adres:",
 	"web.rowPublishDomain": "Własna domena",
 	"web.stepPublishDomain": "Aby używać calloutów śródliniowych lub w nagłówkach, musisz skonfigurować własną domenę.",
 	"web.stepPublishDomainWhy":

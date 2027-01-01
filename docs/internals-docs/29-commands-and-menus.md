@@ -16,7 +16,7 @@ They are in `src/editor/commands.ts`:
 | `callout-unwrap` | Unwrap from callout |
 | `open-quick-insert` | Quick insert block callout |
 | `show-callout-occurrences` | Find callouts |
-| `open-publish-to-web` | Publish to the web (not on a phone) |
+| `open-publish-to-web` | Publish to the web |
 | `save-copy-for-other-apps` | Save a copy for other apps (only while a note is open) |
 
 > [!WARNING]

@@ -1136,8 +1136,6 @@ export const ru: Record<string, string> = {
 	"web.command": "Опубликовать в вебе",
 	"web.desc": "Показывайте свои callout так, как вы их настроили, в Obsidian Publish, Quartz или Digital Garden.",
 	"web.setUp": "Настроить",
-	"web.phoneDesc":
-		"Настройте это на компьютере или планшете. После этого его файлы будут обновляться и на этом телефоне.",
 	"web.openFailed": "Не удалось открыть боковую панель «Опубликовать в вебе».",
 	"web.closeSettings": "Закройте настройки, чтобы увидеть «Опубликовать в вебе» в боковой панели.",
 	"web.intro": "Выберите сервис, на котором размещён ваш сайт.",
@@ -1181,6 +1179,7 @@ export const ru: Record<string, string> = {
 	"web.update": "Обновить сейчас",
 	"web.copy": "Копировать",
 	"web.rowQuartzPlugin": "Установить плагин Quartz",
+	"web.quartzOnComputer": "Сделайте это один раз, на компьютере. Откройте там «{{panel}}» и выполните этот шаг.",
 	"web.quartzVersion": "Версия Quartz",
 	"web.quartzVersionDesc": "Сайт с файлом quartz.config.yaml — это Quartz 5. В остальных случаях — Quartz 4.",
 	"web.quartzVersion4": "Quartz 4",
@@ -1206,8 +1205,6 @@ export const ru: Record<string, string> = {
 	"web.stepGardenOpenPlugins": "В Publication Center Digital Garden перейдите в Site → Plugins → Browse & install.",
 	"web.stepGardenGoPlugins": "Перейдите в Site → Plugins → Browse & install.",
 	"web.stepGardenSearch": "Найдите Callout Studio и установите его.",
-	"web.gardenNotListed":
-		"Не находите Callout Studio в списке? Прокрутите вниз до Install from GitHub URL и вставьте этот адрес:",
 	"web.rowPublishDomain": "Собственный домен",
 	"web.stepPublishDomain":
 		"Чтобы использовать строчные callout или callout в заголовках, нужно настроить собственный домен.",

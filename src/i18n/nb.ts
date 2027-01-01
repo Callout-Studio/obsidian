@@ -1039,8 +1039,6 @@ export const nb: Record<string, string> = {
 	"web.command": "Publiser på nettet",
 	"web.desc": "Vis calloutsene dine slik du har satt dem opp, på Obsidian Publish, Quartz eller Digital Garden.",
 	"web.setUp": "Sett opp",
-	"web.phoneDesc":
-		"Sett dette opp på en datamaskin eller et nettbrett. Deretter holdes filene oppdatert på denne telefonen også.",
 	"web.openFailed": "Sidepanelet Publiser på nettet kunne ikke åpnes.",
 	"web.closeSettings": "Lukk innstillingene for å se Publiser på nettet i sidepanelet.",
 	"web.intro": "Velg tjenesten som er vert for nettstedet ditt.",
@@ -1083,6 +1081,7 @@ export const nb: Record<string, string> = {
 	"web.update": "Oppdater nå",
 	"web.copy": "Kopier",
 	"web.rowQuartzPlugin": "Installer Quartz-pluginen",
+	"web.quartzOnComputer": "Gjør dette én gang, på en datamaskin. Åpne {{panel}} der, og følg dette trinnet.",
 	"web.quartzVersion": "Quartz-versjon",
 	"web.quartzVersionDesc": "Et nettsted med en quartz.config.yaml-fil er Quartz 5. Ellers er det Quartz 4.",
 	"web.quartzVersion4": "Quartz 4",
@@ -1108,8 +1107,6 @@ export const nb: Record<string, string> = {
 	"web.stepGardenOpenPlugins": "Gå til Site → Plugins → Browse & install i Digital Gardens Publication Center.",
 	"web.stepGardenGoPlugins": "Gå til Site → Plugins → Browse & install.",
 	"web.stepGardenSearch": "Søk etter Callout Studio og installer det.",
-	"web.gardenNotListed":
-		"Finner du ikke Callout Studio i listen? Rull ned til Install from GitHub URL og lim inn denne adressen:",
 	"web.rowPublishDomain": "Eget domene",
 	"web.stepPublishDomain": "For å bruke innebygde callouts eller overskrift-callouts må du sette opp et eget domene.",
 	"web.stepPublishDomainWhy":

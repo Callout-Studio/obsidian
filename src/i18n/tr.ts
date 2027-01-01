@@ -1130,7 +1130,6 @@ export const tr: Record<string, string> = {
 	"web.command": "Web'de yayımla",
 	"web.desc": "Callout'larınızı Obsidian Publish, Quartz veya Digital Garden üzerinde ayarladığınız gibi gösterin.",
 	"web.setUp": "Kur",
-	"web.phoneDesc": "Bunu bir bilgisayarda veya tablette ayarlayın. Ardından dosyaları bu telefonda da güncel kalır.",
 	"web.openFailed": "Web'de yayımla kenar çubuğu açılamadı.",
 	"web.closeSettings": "Kenar çubuğunda Web'de yayımla'yı görmek için ayarları kapatın.",
 	"web.intro": "Sitenizi barındıran hizmeti seçin.",
@@ -1171,6 +1170,8 @@ export const tr: Record<string, string> = {
 	"web.update": "Şimdi güncelle",
 	"web.copy": "Kopyala",
 	"web.rowQuartzPlugin": "Quartz eklentisini kur",
+	"web.quartzOnComputer":
+		"Bunu bir kez, bir bilgisayarda yapın. Orada “{{panel}}” panelini açın ve bu adımı izleyin.",
 	"web.quartzVersion": "Quartz sürümü",
 	"web.quartzVersionDesc": "quartz.config.yaml dosyası olan bir site Quartz 5'tir. Aksi halde Quartz 4'tür.",
 	"web.quartzVersion4": "Quartz 4",
@@ -1197,8 +1198,6 @@ export const tr: Record<string, string> = {
 		"Digital Garden'ın Publication Center'ında Site → Plugins → Browse & install bölümüne gidin.",
 	"web.stepGardenGoPlugins": "Site → Plugins → Browse & install bölümüne gidin.",
 	"web.stepGardenSearch": "Callout Studio'yu arayın ve kurun.",
-	"web.gardenNotListed":
-		"Listede Callout Studio'yu bulamıyor musunuz? Install from GitHub URL bölümüne inin ve şu adresi yapıştırın:",
 	"web.rowPublishDomain": "Özel alan adı",
 	"web.stepPublishDomain":
 		"Satır içi veya başlık callout'larını kullanmak için özel bir alan adı ayarlamanız gerekir.",

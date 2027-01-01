@@ -1067,7 +1067,6 @@ export const id: Record<string, string> = {
 	"web.command": "Publikasikan ke web",
 	"web.desc": "Tampilkan callout Anda seperti yang Anda atur di Obsidian Publish, Quartz, atau Digital Garden.",
 	"web.setUp": "Siapkan",
-	"web.phoneDesc": "Siapkan ini di komputer atau tablet. Setelah itu, berkasnya tetap diperbarui di ponsel ini juga.",
 	"web.openFailed": "Bilah samping Publikasikan ke web tidak dapat dibuka.",
 	"web.closeSettings": "Tutup pengaturan untuk melihat Publikasikan ke web di bilah samping.",
 	"web.intro": "Pilih layanan yang menghosting situs Anda.",
@@ -1112,6 +1111,7 @@ export const id: Record<string, string> = {
 	"web.update": "Perbarui sekarang",
 	"web.copy": "Salin",
 	"web.rowQuartzPlugin": "Instal plugin Quartz",
+	"web.quartzOnComputer": "Lakukan ini sekali saja, di komputer. Buka {{panel}} di sana dan ikuti langkah ini.",
 	"web.quartzVersion": "Versi Quartz",
 	"web.quartzVersionDesc": "Situs dengan file quartz.config.yaml adalah Quartz 5. Jika tidak, itu Quartz 4.",
 	"web.quartzVersion4": "Quartz 4",
@@ -1137,8 +1137,6 @@ export const id: Record<string, string> = {
 	"web.stepGardenOpenPlugins": "Di Publication Center Digital Garden, buka Site → Plugins → Browse & install.",
 	"web.stepGardenGoPlugins": "Buka Site → Plugins → Browse & install.",
 	"web.stepGardenSearch": "Cari Callout Studio dan instal.",
-	"web.gardenNotListed":
-		"Tidak menemukan Callout Studio di daftar? Gulir ke bawah ke Install from GitHub URL dan tempel alamat ini:",
 	"web.rowPublishDomain": "Domain kustom",
 	"web.stepPublishDomain": "Untuk menggunakan callout inline atau judul, Anda harus mengatur domain kustom.",
 	"web.stepPublishDomainWhy":

@@ -4793,6 +4793,13 @@ body:not(.is-phone) .cs-choice-row {
 	padding: var(--size-4-3) var(--size-4-3) var(--size-4-8);
 }
 
+/* In a phone's or tablet's drawer Obsidian fades the last 48px of a view into
+   the drawer (`.is-floating-nav … .workspace-leaf-content::after`), so the
+   last step scrolls clear of that. */
+.is-mobile .cs-web-scroll {
+	padding-block-end: var(--size-4-12);
+}
+
 /* Before a service is chosen the question is the whole pane (there is no
    list at the top yet): the question, one button per service, each a row,
    and a quiet line, together in the middle of the pane's height, as Find

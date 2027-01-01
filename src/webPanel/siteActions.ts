@@ -53,6 +53,11 @@
  *   ("outside the vault"), and a phone or tablet has no way to open its
  *   Files app at a folder. So there the steps are words.
  * - **Open note**: `openWebNote.ts`, in Reading view beside the panel.
+ * - **On a phone or tablet** the panel is a drawer over the main area, where
+ *   the Publication Center (a tab, read in Digital Garden 2.104.0) and the
+ *   note open. So the drawer closes once one of them is there. What opens as
+ *   a window of its own (Publish changes, Quartz Syncer's center, the
+ *   settings) lies over the drawer, and needs nothing.
  * - **A help page**: in the browser, as every link out of Callout Studio.
  *
  * None of it is in Obsidian's typings (`app.commands`, `app.plugins`,
@@ -60,8 +65,9 @@
  * read through a type of its own and checked before it is called, as
  * `app.setting` is elsewhere (`settings/declarative/jumpToRow.ts`).
  */
-import { Platform, type App, type EventRef } from "obsidian";
+import { Platform, type App, type EventRef, type WorkspaceLeaf } from "obsidian";
 import { GARDEN_PLUGIN_ID } from "../manager/web/targets";
+import { closeSidebarDrawer } from "../ui/sidebarDrawer";
 import { openWebNote } from "./openWebNote";
 
 /** What a button on the panel does. */
@@ -101,6 +107,8 @@ export interface ActionsHere {
 	syncerCenter: boolean;
 	/** Whether a file can be shown in the system's file manager, and which one it is, for the button's words. */
 	reveal: false | "finder" | "explorer";
+	/** Whether this device can have a terminal: a computer, and not a phone or tablet. */
+	terminal: boolean;
 }
 
 /** None of them: what a test or a picture gets where it says nothing. */
@@ -114,10 +122,13 @@ export const NO_ACTIONS: ActionsHere = {
 	publishSettings: false,
 	syncerCenter: false,
 	reveal: false,
+	terminal: true,
 };
 
 const GARDEN_PLUGIN = "digitalgarden";
 const GARDEN_CENTER_COMMAND = "digitalgarden:dg-open-publish-modal";
+/** The type of the tab Digital Garden's Publication Center is. */
+const GARDEN_CENTER_VIEW = "digital-garden-publication-center";
 const PUBLISH_CHANGES_COMMAND = "publish:view-changes";
 const PUBLISH_PLUGIN = "publish";
 /** The id of Obsidian's own **Core plugins** settings tab. */
@@ -226,30 +237,38 @@ export function actionsHere(app: App): ActionsHere {
 						? "finder"
 						: "explorer"
 					: false,
+			terminal: !Platform.isMobile,
 		};
 	} catch {
 		return NO_ACTIONS;
 	}
 }
 
+/** Show the Publication Center's tab, where there is one: with no garden connected, none opens. */
+function uncoverGardenCenter(app: App, panel: WorkspaceLeaf): void {
+	if (app.workspace.getLeavesOfType(GARDEN_CENTER_VIEW).length > 0) closeSidebarDrawer(app, panel);
+}
+
 /**
- * Run `action`. Resolves to whether it ran; a button whose work went away
- * since the panel was drawn (a plugin turned off) does nothing, and the
- * caller says so. Never throws.
+ * Run `action`, pressed in the sidebar tab `panel`. Resolves to whether it
+ * ran; a button whose work went away since the panel was drawn (a plugin
+ * turned off) does nothing, and the caller says so. Never throws.
  */
-export async function runAction(app: App, action: PanelAction): Promise<boolean> {
+export async function runAction(app: App, action: PanelAction, panel: WorkspaceLeaf): Promise<boolean> {
 	try {
 		switch (action.kind) {
 			case "gardenPlugins": {
 				const garden = gardenPlugin(app);
 				if (typeof garden?.openGardenPlugins !== "function") return false;
 				await garden.openGardenPlugins(GARDEN_PLUGIN_ID);
+				uncoverGardenCenter(app, panel);
 				return true;
 			}
 			case "gardenNotes": {
 				const garden = gardenPlugin(app);
 				if (typeof garden?.activatePublicationCenter === "function") {
 					await garden.activatePublicationCenter({ tab: "notes" });
+					uncoverGardenCenter(app, panel);
 					return true;
 				}
 				return runCommand(app, GARDEN_CENTER_COMMAND);
@@ -275,7 +294,7 @@ export async function runAction(app: App, action: PanelAction): Promise<boolean>
 				return true;
 			}
 			case "openNote":
-				await openWebNote(app, action.path);
+				if (await openWebNote(app, action.path)) closeSidebarDrawer(app, panel);
 				return true;
 			case "openPage":
 				window.open(action.href, "_blank", "noopener");

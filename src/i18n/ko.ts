@@ -1063,7 +1063,6 @@ export const ko: Record<string, string> = {
 	"web.command": "웹에 게시",
 	"web.desc": "Obsidian Publish, Quartz 또는 Digital Garden에서 설정한 대로 callout을 표시합니다.",
 	"web.setUp": "설정",
-	"web.phoneDesc": "컴퓨터나 태블릿에서 설정하세요. 그 후에는 이 휴대폰에서도 파일이 최신 상태로 유지됩니다.",
 	"web.openFailed": "사이드바의 '웹에 게시'를 열 수 없습니다.",
 	"web.closeSettings": "설정을 닫으면 사이드바에서 '웹에 게시'를 볼 수 있습니다.",
 	"web.intro": "사이트를 호스팅하는 서비스를 선택하세요.",
@@ -1105,6 +1104,7 @@ export const ko: Record<string, string> = {
 	"web.update": "지금 업데이트",
 	"web.copy": "복사",
 	"web.rowQuartzPlugin": "Quartz 플러그인 설치",
+	"web.quartzOnComputer": "컴퓨터에서 한 번만 하면 됩니다. 컴퓨터에서 '{{panel}}' 패널을 열고 이 단계를 따르세요.",
 	"web.quartzVersion": "Quartz 버전",
 	"web.quartzVersionDesc": "quartz.config.yaml 파일이 있는 사이트는 Quartz 5입니다. 그렇지 않으면 Quartz 4입니다.",
 	"web.quartzVersion4": "Quartz 4",
@@ -1131,8 +1131,6 @@ export const ko: Record<string, string> = {
 		"Digital Garden의 Publication Center에서 Site → Plugins → Browse & install로 이동하세요.",
 	"web.stepGardenGoPlugins": "Site → Plugins → Browse & install로 이동하세요.",
 	"web.stepGardenSearch": "Callout Studio를 검색해서 설치하세요.",
-	"web.gardenNotListed":
-		"목록에서 Callout Studio를 찾을 수 없나요? Install from GitHub URL까지 스크롤한 다음 이 주소를 붙여넣으세요:",
 	"web.rowPublishDomain": "사용자 지정 도메인",
 	"web.stepPublishDomain": "인라인 callout이나 제목 callout을 사용하려면 사용자 지정 도메인을 설정해야 합니다.",
 	"web.stepPublishDomainWhy":

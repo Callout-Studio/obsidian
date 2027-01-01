@@ -1048,7 +1048,6 @@ export const zhTW: Record<string, string> = {
 	"web.command": "發布到網路",
 	"web.desc": "依照您在 Obsidian Publish、Quartz 或 Digital Garden 上的設定顯示您的 callout。",
 	"web.setUp": "設定",
-	"web.phoneDesc": "請在電腦或平板上設定。設定後，相關檔案在這支手機上也會保持最新。",
 	"web.openFailed": "無法開啟側邊欄中的「發布到網路」。",
 	"web.closeSettings": "關閉設定即可在側邊欄中看到「發布到網路」。",
 	"web.intro": "選擇代管您網站的服務。",
@@ -1088,6 +1087,7 @@ export const zhTW: Record<string, string> = {
 	"web.update": "立即更新",
 	"web.copy": "複製",
 	"web.rowQuartzPlugin": "安裝 Quartz 外掛",
+	"web.quartzOnComputer": "只需在電腦上操作一次。請在電腦上開啟「{{panel}}」，然後依此步驟操作。",
 	"web.quartzVersion": "Quartz 版本",
 	"web.quartzVersionDesc": "有 quartz.config.yaml 檔案的網站是 Quartz 5。否則是 Quartz 4。",
 	"web.quartzVersion4": "Quartz 4",
@@ -1113,7 +1113,6 @@ export const zhTW: Record<string, string> = {
 	"web.stepGardenOpenPlugins": "在 Digital Garden 的 Publication Center 中，前往 Site → Plugins → Browse & install。",
 	"web.stepGardenGoPlugins": "前往 Site → Plugins → Browse & install。",
 	"web.stepGardenSearch": "搜尋 Callout Studio 並安裝。",
-	"web.gardenNotListed": "在清單中找不到 Callout Studio？請向下捲動到 Install from GitHub URL，並貼上以下位址：",
 	"web.rowPublishDomain": "自訂網域",
 	"web.stepPublishDomain": "要使用行內或標題 callout，必須設定自訂網域。",
 	"web.stepPublishDomainWhy":

@@ -30,7 +30,6 @@ import { getLocale } from "../../i18n";
 import { refreshWebOffer, webServicesToOffer } from "../../manager/web/webOffer";
 import { registerMenuScopeHost } from "../../ui/menuEscape";
 import { watchEmptyListMascots } from "../../ui/mascot/mascotPlaces";
-import { webSetupHere } from "../../webPanel/setupHere";
 import { competitorsToOffer } from "../competitorImportBanner";
 import { measureBlockLook, NaturalBlockLook } from "../naturalBlockLook";
 import { isRowMenuActive } from "../sections/calloutRowMenu";
@@ -201,17 +200,10 @@ export class DeclarativeSettings {
 		const telling = window.setTimeout(() => tellMissingLanguage(plugin, () => this.ctx.redraw()));
 		// A vault that looks published is offered the website export. Looking
 		// takes file reads, so the answer comes a moment later, and the page is
-		// drawn again only if it changed (manager/web/webOffer.ts). A phone sets
-		// no site up, so it does not look (webPanel/setupHere.ts).
-		if (webSetupHere())
-			void refreshWebOffer(app, plugin).then((changed) => {
-				if (changed) this.ctx.redraw();
-			});
-		// Opening draws the tree last built, and whether this is a phone can
-		// have changed since without a signal (a foldable folded shut). The
-		// signature reads it, so comparing now draws the Website row and the
-		// command list again only if it did.
-		this.updater.request();
+		// drawn again only if it changed (manager/web/webOffer.ts).
+		void refreshWebOffer(app, plugin).then((changed) => {
+			if (changed) this.ctx.redraw();
+		});
 		// The Icon libraries row's count was known before the tab opened (the
 		// look at startup). Looking again catches a pack file a sync brought or
 		// someone dropped in since; the row is drawn again only if its count
@@ -255,7 +247,6 @@ export class DeclarativeSettings {
 				scanRunning(plugin),
 				competitorsToOffer(app, plugin).map((competitor) => competitor.id),
 				webServicesToOffer(plugin),
-				webSetupHere(),
 				iconLibrariesValue(plugin) ?? null,
 				this.blockLook.revision(),
 			],

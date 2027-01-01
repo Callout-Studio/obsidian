@@ -83,13 +83,7 @@ import { t } from "../i18n";
 import { QUARTZ_CONFIG_FILE, type QuartzVersion } from "../manager/web/quartzConfig";
 import type { NotePublisher, NotePublisherId } from "../manager/web/notePublisher";
 import type { QuartzConfigFacts } from "../manager/web/siteFacts";
-import {
-	GARDEN_PLUGIN_REPO_URL,
-	PUBLISH_JS,
-	QUARTZ_PLUGIN_PACKAGE,
-	QUARTZ_PLUGIN_SOURCE,
-	type WebTargetId,
-} from "../manager/web/targets";
+import { PUBLISH_JS, QUARTZ_PLUGIN_PACKAGE, QUARTZ_PLUGIN_SOURCE, type WebTargetId } from "../manager/web/targets";
 import type { ChecklistRow, Verdict } from "../manager/web/webChecklist";
 import type { WebTargetStatus } from "../manager/web/writeTarget";
 import { VAULT_FOLDER, type ActionsHere, type PanelAction } from "./siteActions";
@@ -325,10 +319,21 @@ function quartzFound(facts: QuartzConfigFacts): RowPart {
 	}
 }
 
+/**
+ * On a phone or tablet the steps are one sentence: do them on a computer.
+ * Quartz 4 cannot do without one, because its `package-lock.json` is npm's to
+ * write. Quartz 5 could: its build installs whatever `quartz.config.yaml`
+ * lists, and that file can be edited on a Git host's website. But that is not
+ * a step for a phone's screen.
+ */
 function quartzPluginWords(ctx: WordsContext): RowWords {
 	const facts = ctx.quartzConfig;
 	const parts: RowPart[] = [];
 	if (facts) parts.push(quartzFound(facts));
+	if (!ctx.actions.terminal) {
+		if (facts?.state !== "ok") parts.push(text(t("web.quartzOnComputer", { panel: t("web.title") })));
+		return { title: t("web.rowQuartzPlugin"), parts };
+	}
 	parts.push(...quartzRevealPart(ctx));
 	parts.push({ kind: "steps", steps: quartzSteps(ctx) });
 	return { title: t("web.rowQuartzPlugin"), parts };
@@ -348,13 +353,7 @@ function gardenPluginsStep(ctx: WordsContext): RowPart[] {
 function gardenPluginWords(ctx: WordsContext): RowWords {
 	return {
 		title: t("web.rowGardenPlugin"),
-		parts: [
-			{ kind: "steps", steps: [gardenPluginsStep(ctx), [text(t("web.stepGardenSearch"))]] },
-			// Until the garden plugin is in Digital Garden's list, it is installed from its address.
-			// Not a numbered step: a line of its own under the hairline.
-			text(t("web.gardenNotListed")),
-			{ kind: "code", code: GARDEN_PLUGIN_REPO_URL },
-		],
+		parts: [{ kind: "steps", steps: [gardenPluginsStep(ctx), [text(t("web.stepGardenSearch"))]] }],
 	};
 }
 

@@ -603,8 +603,9 @@ export class WebPanelView extends ItemView {
 		const words = rowWords(row, ctx);
 		const box = drawRow(list, { number, mark: row.mark, title: words.title });
 		// Which Quartz it is decides the lines below, so it is asked first, and
-		// only where the configuration file is not there to say.
-		if (row.kind === "quartzPlugin" && !ctx.quartzConfig) this.drawVersion(addLine(box));
+		// only where the configuration file is not there to say, and where the
+		// lines are shown.
+		if (row.kind === "quartzPlugin" && !ctx.quartzConfig && ctx.actions.terminal) this.drawVersion(addLine(box));
 		this.drawLines(box, words.parts, id, row, { code: 0, action: 0 });
 	}
 
@@ -712,7 +713,7 @@ export class WebPanelView extends ItemView {
 	 * says it in words.
 	 */
 	private async go(action: PanelAction): Promise<void> {
-		if (await runAction(this.app, action)) return;
+		if (await runAction(this.app, action, this.leaf)) return;
 		showNotice("problem", t("web.actionFailed"));
 		this.draw();
 	}

@@ -1081,8 +1081,6 @@ export const nl: Record<string, string> = {
 	"web.command": "Publiceren op het web",
 	"web.desc": "Toon uw callouts zoals u ze hebt ingesteld op Obsidian Publish, Quartz of Digital Garden.",
 	"web.setUp": "Instellen",
-	"web.phoneDesc":
-		"Stel dit in op een computer of tablet. Daarna blijven de bestanden ook op deze telefoon bijgewerkt.",
 	"web.openFailed": "De zijbalk Publiceren op het web kon niet worden geopend.",
 	"web.closeSettings": "Sluit de instellingen om Publiceren op het web in de zijbalk te zien.",
 	"web.intro": "Kies de dienst die uw site host.",
@@ -1126,6 +1124,7 @@ export const nl: Record<string, string> = {
 	"web.update": "Nu bijwerken",
 	"web.copy": "Kopiëren",
 	"web.rowQuartzPlugin": "De Quartz-plugin installeren",
+	"web.quartzOnComputer": "Doe dit één keer, op een computer. Open daar {{panel}} en volg deze stap.",
 	"web.quartzVersion": "Quartz-versie",
 	"web.quartzVersionDesc": "Een site met een bestand quartz.config.yaml is Quartz 5. Anders is het Quartz 4.",
 	"web.quartzVersion4": "Quartz 4",
@@ -1152,8 +1151,6 @@ export const nl: Record<string, string> = {
 		"Ga in het Publication Center van Digital Garden naar Site → Plugins → Browse & install.",
 	"web.stepGardenGoPlugins": "Ga naar Site → Plugins → Browse & install.",
 	"web.stepGardenSearch": "Zoek naar Callout Studio en installeer het.",
-	"web.gardenNotListed":
-		"Staat Callout Studio niet in de lijst? Scroll omlaag naar Install from GitHub URL en plak dit adres:",
 	"web.rowPublishDomain": "Eigen domein",
 	"web.stepPublishDomain": "Om inline- of koptekst-callouts te gebruiken, moet u een eigen domein instellen.",
 	"web.stepPublishDomainWhy":

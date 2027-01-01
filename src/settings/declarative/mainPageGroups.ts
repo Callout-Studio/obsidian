@@ -22,9 +22,8 @@ import { ImportSourceModal } from "../ImportSourceModal";
 import { confirmAndResetEverything } from "../resetEverything";
 import { openPortableConversionFromSettings } from "../../portable/registerPortableConversionView";
 import { openWebPanel } from "../../webPanel/registerWebPanel";
-import { webSetupHere } from "../../webPanel/setupHere";
 import { buttonRow, pausedReason } from "./rowParts";
-import type { CsEmpty, CsGroup, CsRender, TreeContext } from "./types";
+import type { CsGroup, CsRender, TreeContext } from "./types";
 import { versionHistoryRow } from "./versionHistoryPage";
 
 /** The rows other parts of the settings jump to, by name. */
@@ -45,16 +44,13 @@ export const MAIN_PAGE_ROWS = {
  * panel now and closes the settings, as the conversion review's row does: the
  * steps are done elsewhere in Obsidian, and the settings would be in the way.
  * It stays usable while saving is paused: the panel changes no setting.
- *
- * On a phone the row has no button, and its line says to set it up on a
- * computer or tablet (`webPanel/setupHere.ts`).
  */
 export function websiteGroup(ctx: TreeContext): CsGroup {
 	return {
 		type: "group",
 		id: "website",
 		heading: t("settings.websiteBox"),
-		items: [webSetupHere() ? websiteRow(ctx) : websitePhoneRow()],
+		items: [websiteRow(ctx)],
 	};
 }
 
@@ -74,15 +70,6 @@ function websiteRow(ctx: TreeContext): CsRender {
 			void openWebPanel(ctx.app);
 		},
 	});
-}
-
-/**
- * The Website row on a phone: its name, and a line saying where it is set up
- * in place of the button. It is not a jump target: on a phone nothing offers
- * to show it.
- */
-function websitePhoneRow(): CsEmpty {
-	return { id: MAIN_PAGE_ROWS.website, name: t("web.title"), desc: t("web.phoneDesc"), aliases: WEBSITE_ALIASES };
 }
 
 /** Import and export: two rows, each opening its window. */

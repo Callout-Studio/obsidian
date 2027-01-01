@@ -32,6 +32,9 @@
  * - **A button where a step can be done by one**, and the same step in
  *   words where it cannot: no Digital Garden, the Publish core plugin off, a
  *   phone. A button that leads elsewhere writes nothing.
+ * - **It works on a phone**, where the panel is a drawer over the notes: a
+ *   button that opens a tab closes the drawer, a "?" is written out, and the
+ *   one step that needs a computer says so.
  * - **Digital Garden's note step has its sentence under its buttons**, on a
  *   line of its own and not above them: the button first, then why the note
  *   is needed.
@@ -48,7 +51,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { performance } from "node:perf_hooks";
-import { describe, it } from "node:test";
+import { afterEach, beforeEach, describe, it } from "node:test";
 // Listed first among the project imports: it installs the DOM globals before
 // anything under test loads (see tests/support/fakeDom.ts).
 import { fakeDom, type FakeDocumentFragment, type FakeElement } from "./support/fakeDom";
@@ -71,7 +74,6 @@ import {
 	GARDEN_NOTE_KEY,
 	GARDEN_NOTE_PATH,
 	GARDEN_PLUGIN_ID,
-	GARDEN_PLUGIN_REPO_URL,
 	PUBLISH_CSS,
 	PUBLISH_JS,
 	QUARTZ_NOTE,
@@ -118,6 +120,8 @@ interface Mounted {
 	tabs: TabStandIn[];
 	/** Whether the last tab made active was given the keyboard. */
 	focused: () => boolean | null;
+	/** Whether the sidebar the panel is in is closed. */
+	drawerClosed: () => boolean;
 	/** What the panel's buttons asked of Obsidian and of other plugins, in order. */
 	ran: string[];
 	/** Turn the Digital Garden plugin and its commands off, as a user can while the panel is open. */
@@ -146,6 +150,8 @@ interface Internals {
 	publishCore?: "on" | "off";
 	/** The settings can be opened on a tab. */
 	settings?: boolean;
+	/** Digital Garden asks for a garden to be connected, and opens nothing. */
+	gardenNotConnected?: true;
 }
 
 interface TabStandIn {
@@ -195,6 +201,12 @@ function mount(options: MountOptions = {}): Mounted {
 	};
 	for (const path of files.keys()) listed.set(path, Object.assign(new TFile(), { path }));
 	const rootSplit = {};
+	const rightSplit = {
+		collapsed: false,
+		collapse(): void {
+			this.collapsed = true;
+		},
+	};
 	const tabs: TabStandIn[] = [];
 	let focused: boolean | null = null;
 	const leafOf = (tab: TabStandIn) => ({
@@ -226,15 +238,21 @@ function mount(options: MountOptions = {}): Mounted {
 	const ran: string[] = [];
 	const internals = options.internals ?? {};
 	const commands = new Set(internals.commands ?? []);
+	/** The Publication Center is a tab of the main area, as Digital Garden opens it. */
+	let centerOpen = false;
+	const openCenter = (said: string): void => {
+		ran.push(said);
+		centerOpen ||= !internals.gardenNotConnected;
+	};
 	let garden: Record<string, unknown> | null = null;
 	if (internals.garden) {
 		commands.add("digitalgarden:dg-open-publish-modal");
 		garden =
 			internals.garden === "current"
 				? {
-						openGardenPlugins: (id?: string) => void ran.push(`garden plugins ${String(id)}`),
+						openGardenPlugins: (id?: string) => openCenter(`garden plugins ${String(id)}`),
 						activatePublicationCenter: (target?: { tab: string }) =>
-							void ran.push(`publication center ${String(target?.tab)}`),
+							openCenter(`publication center ${String(target?.tab)}`),
 					}
 				: {};
 	}
@@ -272,7 +290,13 @@ function mount(options: MountOptions = {}): Mounted {
 		...(internals.reveal ? { showInFolder: (path: string) => void ran.push(`reveal ${path}`) } : {}),
 		workspace: {
 			rootSplit,
-			getLeavesOfType: (type: string) => leaves.filter((leaf) => leaf.view.getViewType() === type),
+			rightSplit,
+			getLeavesOfType: (type: string) =>
+				type === "digital-garden-publication-center"
+					? centerOpen
+						? [{}]
+						: []
+					: leaves.filter((leaf) => leaf.view.getViewType() === type),
 			getMostRecentLeaf: () => leaves.find((leaf) => leaf.tab.active) ?? null,
 			getLeaf: (where: string) => {
 				assert.equal(where, "tab", "a note of the user's is never replaced");
@@ -343,7 +367,7 @@ function mount(options: MountOptions = {}): Mounted {
 		settingsTab: { update: () => void settingsUpdates++ },
 		...(options.webFiles ? { webFiles: options.webFiles } : {}),
 	} as unknown as WebPanelHost;
-	const view = new WebPanelView({ app } as unknown as WorkspaceLeaf, host, 0);
+	const view = new WebPanelView({ app, getRoot: () => rightSplit } as unknown as WorkspaceLeaf, host, 0);
 	const content = view.contentEl as unknown as FakeElement;
 	fakeDom.document.body.appendChild(view.containerEl as unknown as FakeElement);
 	if (!options.closed) void view.onOpen();
@@ -374,6 +398,7 @@ function mount(options: MountOptions = {}): Mounted {
 		},
 		tabs,
 		focused: () => focused,
+		drawerClosed: () => rightSplit.collapsed,
 		ran,
 		setPublishCore(on) {
 			publishCore.enabled = on;
@@ -1517,12 +1542,8 @@ describe("the panel for Quartz", () => {
 			assert.equal(plugin.mark, "todo");
 			// No Digital Garden in this vault to open: the first step says where to go, in words.
 			assert.deepEqual(stepsOf(plugin.el), [t("web.stepGardenOpenPlugins"), t("web.stepGardenSearch")]);
-			// The only address is the fallback's, for a plugin the list does not show yet.
-			assert.deepEqual(
-				copies(plugin.el).map((c) => c.code),
-				[GARDEN_PLUGIN_REPO_URL],
-			);
-			assert.deepEqual(wordsOf(plugin.el), [...stepsOf(plugin.el), t("web.gardenNotListed")]);
+			assert.deepEqual(copies(plugin.el), [], "the plugin is in the list, so there is no address to paste");
+			assert.deepEqual(wordsOf(plugin.el), stepsOf(plugin.el));
 		} finally {
 			h.destroy();
 		}
@@ -1710,15 +1731,12 @@ describe("the panel's buttons that lead somewhere else", () => {
 			const plugin = row(h.content, t("web.rowGardenPlugin"));
 			// The first smaller step is the button alone, on a line of its own, with no number.
 			assert.deepEqual(stepsOf(plugin.el), [t("web.actionGardenPlugins"), t("web.stepGardenSearch")]);
-			// And nothing else but the fallback under them: no box to tick, and no number on it.
+			// And nothing else: no box to tick, and no address to paste.
 			assert.deepEqual(
 				plugin.el.querySelectorAll(".cs-web-line").map((el) => el.textContent),
-				[...stepsOf(plugin.el), `${t("web.gardenNotListed")}${GARDEN_PLUGIN_REPO_URL}`],
+				stepsOf(plugin.el),
 			);
-			assert.deepEqual(
-				copies(plugin.el).map((c) => c.code),
-				[GARDEN_PLUGIN_REPO_URL],
-			);
+			assert.deepEqual(copies(plugin.el), []);
 			const open = action(plugin.el, t("web.actionGardenPlugins"));
 			assert.equal(open.hasClass("mod-cta"), false, "only the button that writes is the accent");
 			press(open);
@@ -1877,18 +1895,142 @@ describe("the panel's buttons that lead somewhere else", () => {
 	it("Quartz: says where to open the terminal in words where nothing says where the site is, or nothing can show it", async () => {
 		// A vault Quartz reaches some other way: the folder that holds it is not Quartz's.
 		const elsewhere = mount({ memory: { service: "quartz", quartzVersion: 5 }, internals: { reveal: true } });
-		// A phone: a vault named content, and no file manager to show it in.
-		const phone = mount({ vaultName: "content", memory: { service: "quartz", quartzVersion: 5 } });
+		// A vault named content, and no file manager to show it in.
+		const unseen = mount({ vaultName: "content", memory: { service: "quartz", quartzVersion: 5 } });
 		try {
-			await until(() => drawn(elsewhere.content) && drawn(phone.content), "both panels");
-			for (const h of [elsewhere, phone]) {
+			await until(() => drawn(elsewhere.content) && drawn(unseen.content), "both panels");
+			for (const h of [elsewhere, unseen]) {
 				const plugin = row(h.content, t("web.rowQuartzPlugin"));
 				assert.equal(stepsOf(plugin.el)[0], t("web.stepQuartzTerminal", { file: "quartz.config.yaml" }));
 				assert.equal(hasAction(plugin.el, revealWords()), false);
 			}
 		} finally {
 			elsewhere.destroy();
-			phone.destroy();
+			unseen.destroy();
+		}
+	});
+});
+
+describe("the panel on a phone or tablet", () => {
+	const TOUCH = { isMobile: true, isDesktop: false, isDesktopApp: false };
+	const COMPUTER = { isMobile: false, isDesktop: true, isDesktopApp: true };
+	beforeEach(() => void Object.assign(Platform, TOUCH));
+	afterEach(() => void Object.assign(Platform, COMPUTER));
+
+	it("Quartz: says that its plugin is installed on a computer, in place of the terminal's steps", async () => {
+		const h = mount({ memory: { service: "quartz" } });
+		try {
+			await until(() => drawn(h.content), "the panel");
+			const plugin = row(h.content, t("web.rowQuartzPlugin"));
+			assert.deepEqual(wordsOf(plugin.el), [t("web.quartzOnComputer", { panel: t("web.title") })]);
+			assert.deepEqual(copies(plugin.el), []);
+			assert.ok(!versionList(h.content), "which Quartz it is changes nothing here");
+			assert.deepEqual(
+				rows(h.content).map(({ number }) => number),
+				["1.", "2.", "3."],
+				"the same steps as on a computer",
+			);
+		} finally {
+			h.destroy();
+		}
+	});
+
+	it("Quartz: still creates its note", async () => {
+		const h = mount({ memory: { service: "quartz" } });
+		try {
+			await until(() => drawn(h.content), "the panel");
+			press(action(h.content, t("web.writeNote")));
+			await until(() => markAt(h.content, t("web.rowNote")) === "seen", "the note as written");
+			assert.deepEqual(h.writes, [QUARTZ_NOTE_NAME]);
+		} finally {
+			h.destroy();
+		}
+	});
+
+	it("Quartz: asks for no computer once the site loads the plugin", async () => {
+		const h = mount({
+			files: { "quartz.config.yaml": `plugins:\n${QUARTZ5_ENTRY}\n` },
+			memory: { service: "quartz" },
+		});
+		try {
+			await until(() => drawn(h.content), "the panel");
+			const plugin = row(h.content, t("web.rowQuartzPlugin"));
+			assert.deepEqual(wordsOf(plugin.el), [t("web.quartzOk", { file: "quartz.config.yaml" })]);
+		} finally {
+			h.destroy();
+		}
+	});
+
+	it('Obsidian Publish: writes out what a "?" says, which a finger cannot point at', async () => {
+		const h = mount({ memory: { service: "publish" } });
+		try {
+			await until(() => drawn(h.content), "the panel");
+			const domain = row(h.content, t("web.rowPublishDomain"));
+			assert.deepEqual(wordsOf(domain.el), [t("web.stepPublishDomain"), t("web.stepPublishDomainWhy")]);
+			assert.equal(h.content.querySelectorAll(".cs-web-help").length, 0);
+		} finally {
+			h.destroy();
+		}
+	});
+
+	it("keeps the steps in view when it creates the note, and closes its drawer when the note is opened", async () => {
+		const h = mount({ memory: { service: "garden" } });
+		try {
+			await until(() => drawn(h.content), "the panel");
+			press(action(h.content, t("web.writeNote")));
+			await until(() => h.tabs.some((tab) => tab.file === GARDEN_NOTE_PATH), "the note behind the drawer");
+			assert.equal(h.drawerClosed(), false);
+			press(action(h.content, t("web.actionOpenNote")));
+			await until(() => h.drawerClosed(), "the note in view");
+			assert.equal(h.tabs.length, 1, "the tab that already shows it");
+		} finally {
+			h.destroy();
+		}
+	});
+
+	for (const button of ["web.actionGardenPlugins", "web.actionPublicationCenter"]) {
+		it(`Digital Garden: closes its drawer over the tab that "${t(button)}" opens`, async () => {
+			const h = mount({ memory: { service: "garden" }, internals: { garden: "current" } });
+			try {
+				await until(() => drawn(h.content), "the panel");
+				press(action(h.content, t(button)));
+				await until(() => h.drawerClosed(), "the Publication Center in view");
+			} finally {
+				h.destroy();
+			}
+		});
+	}
+
+	it("stays open where the button opened nothing", async () => {
+		const h = mount({
+			memory: { service: "garden" },
+			internals: { garden: "current", gardenNotConnected: true },
+		});
+		try {
+			await until(() => drawn(h.content), "the panel");
+			press(action(h.content, t("web.actionGardenPlugins")));
+			await until(() => h.ran.length > 0, "Digital Garden asked");
+			assert.equal(h.drawerClosed(), false);
+		} finally {
+			h.destroy();
+		}
+	});
+});
+
+describe("the panel beside the notes, on a computer", () => {
+	it("stays open when a button opens a tab", async () => {
+		const h = mount({ memory: { service: "garden" }, internals: { garden: "current" } });
+		try {
+			await until(() => drawn(h.content), "the panel");
+			press(action(h.content, t("web.actionGardenPlugins")));
+			await until(() => h.ran.length > 0, "Digital Garden asked");
+			press(action(h.content, t("web.writeNote")));
+			await until(() => hasAction(h.content, t("web.actionOpenNote")), "the note as written");
+			press(action(h.content, t("web.actionOpenNote")));
+			await until(() => h.tabs.some((tab) => tab.active), "the note opened");
+			assert.equal(h.drawerClosed(), false);
+		} finally {
+			h.destroy();
 		}
 	});
 });

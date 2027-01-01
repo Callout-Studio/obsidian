@@ -1,7 +1,7 @@
 /**
  * e2e/stories/publishToWeb.e2e.ts — Publish to the web: the sidebar asks for the service,
  * writes its files into the vault, keeps them up to date, and never writes over a file
- * that the user changed without asking. A phone has none of it.
+ * that the user changed without asking. On a phone it is a drawer over the notes.
  */
 import { $, browser } from "@wdio/globals";
 import assert from "node:assert/strict";
@@ -10,11 +10,12 @@ import path from "node:path";
 import { obsidianPage } from "wdio-obsidian-service";
 import { addCallouts, changeCallout, ownCallout } from "../support/callouts";
 import { closeWelcome } from "../support/firstLaunch";
-import { openNote } from "../support/notes";
+import { openNote, readOpenNote } from "../support/notes";
+import { installPlugin } from "../support/otherPlugins";
 import { runFromPalette } from "../support/palette";
 import { answerQuestion } from "../support/questions";
 import { chooseFromField } from "../support/listField";
-import { closeSettings, openSettings, readInRow, showOpenedSettings, rowCalled } from "../support/settingsScreen";
+import { closeSettings, openSettings, pressRowButton, showOpenedSettings, rowCalled } from "../support/settingsScreen";
 import { eventually, press, readTexts, story, text } from "../support/story";
 
 const VIEW = ".workspace-leaf-content[data-type=callout-studio-publish-to-web]";
@@ -43,6 +44,29 @@ async function turnPublish(on: boolean): Promise<void> {
 		await internalPlugins.getPluginById("publish")[wanted ? "enable" : "disable"](true);
 	}, on);
 }
+
+/** The tab of Digital Garden's that its Publication Center is. */
+const CENTER = "digital-garden-publication-center";
+
+/** Digital Garden, as far as the panel uses it: a tab that is opened once, and brought forward after that. */
+const DIGITAL_GARDEN = `
+const { ItemView, Plugin } = require("obsidian");
+class Center extends ItemView {
+	getViewType() { return "${CENTER}"; }
+	getDisplayText() { return "Publication Center"; }
+}
+module.exports = class extends Plugin {
+	onload() { this.registerView("${CENTER}", (leaf) => new Center(leaf)); }
+	async openGardenPlugins() {
+		const { workspace } = this.app;
+		let leaf = workspace.getLeavesOfType("${CENTER}")[0];
+		if (!leaf) {
+			leaf = workspace.getLeaf("tab");
+			await leaf.setViewState({ type: "${CENTER}", active: true });
+		}
+		workspace.revealLeaf(leaf);
+	}
+};`;
 
 const pressButton = (name: string): Promise<void> => press($(VIEW).$(`button=${text(name)}`));
 const readButtons = (): Promise<string[]> => readTexts(`${VIEW} button`);
@@ -163,14 +187,73 @@ story(
 story(
 	"Publishing to the web on a phone",
 	() => {
-		it("says where it is set up, and offers no button for it", async () => {
+		const drawerIsGone = (): Promise<unknown> => $(VIEW).waitForDisplayed({ reverse: true });
+
+		/** What sticks out of the panel at the sides, by its words. */
+		const readTooWide = (): Promise<string[]> =>
+			browser.execute((view) => {
+				const panel = document.querySelector(view)!.getBoundingClientRect();
+				return Array.from(
+					document.querySelectorAll<HTMLElement>(`${view} .cs-web-top, ${view} .cs-web-scroll *`),
+				)
+					.filter((el) => el.isShown())
+					.filter((el) => {
+						const { left, right } = el.getBoundingClientRect();
+						return left < panel.left - 1 || right > panel.right + 1;
+					})
+					.map((el) => el.innerText);
+			}, VIEW);
+
+		it("starts from the settings, in a drawer over the note", async () => {
 			await closeWelcome();
+			await installPlugin("digitalgarden", "Digital Garden", DIGITAL_GARDEN);
+			await openNote("Site.md", "Words", "live preview");
 			await openSettings();
+			await pressRowButton(text("web.title"));
 			await eventually(
-				async () => await readInRow(text("web.title"), ".setting-item-description"),
-				[text("web.phoneDesc")],
+				async () => (await readTexts(`${VIEW} .cs-web-choice-name`)).sort(),
+				["web.serviceGarden", "web.servicePublish", "web.serviceQuartz"].map((name) => text(name)).sort(),
 			);
-			assert.deepEqual(await readInRow(text("web.title"), "button"), []);
+		});
+
+		it("writes the files of Obsidian Publish, and says what a computer says at a ?", async () => {
+			await press($(`${VIEW} .cs-web-choices`).$(`.cs-web-choice-name=${text("web.servicePublish")}`));
+			const words = await readTexts(`${VIEW} .cs-web-row-text`);
+			assert.ok(words.includes(text("web.stepPublishDomainWhy")));
+			assert.deepEqual(await readTooWide(), []);
+			await pressButton("web.write");
+			await eventually(() => exists("publish.js"), true);
+			await eventually(() => exists("publish.css"), true);
+		});
+
+		it("keeps the steps in view when it writes the garden's note, and shows the note when asked", async () => {
+			await chooseFromField($(`${VIEW} .cs-web-top`), text("web.serviceGarden"));
+			await pressButton("web.writeNote");
+			await eventually(async () => (await readButtons()).includes(text("web.actionOpenNote")), true);
+			assert.deepEqual(await readTooWide(), []);
+			await pressButton("web.actionOpenNote");
+			await drawerIsGone();
+			await eventually(readOpenNote, "callout-studio-web.md");
+		});
+
+		it("shows what Digital Garden opens, also when it was open already", async () => {
+			for (const time of ["first", "second"]) {
+				await runFromPalette(text("web.command"));
+				await pressButton("web.actionGardenPlugins");
+				await drawerIsGone();
+				assert.ok(await $(`.mod-root [data-type=${CENTER}]`).isDisplayed(), `the ${time} time`);
+			}
+		});
+
+		it("writes Quartz's note, and leaves its plugin to a computer", async () => {
+			await runFromPalette(text("web.command"));
+			await chooseFromField($(`${VIEW} .cs-web-top`), text("web.serviceQuartz"));
+			const words = await readTexts(`${VIEW} .cs-web-row-text`);
+			assert.ok(words.includes(text("web.quartzOnComputer", { panel: text("web.title") })));
+			assert.deepEqual(await readTexts(`${VIEW} .cs-web-code`), []);
+			assert.deepEqual(await readTooWide(), []);
+			await pressButton("web.writeNote");
+			await eventually(async () => Object.keys(await readWrittenNotes()).length, 2);
 		});
 	},
 	{ only: "phone" },

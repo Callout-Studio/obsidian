@@ -1614,10 +1614,6 @@ export const en: Record<string, string> = {
 	// box, and the row's button.
 	"web.desc": "Show your callouts as you set them up on Obsidian Publish, Quartz or Digital Garden.",
 	"web.setUp": "Set up",
-	// On a phone, the Website row's line in place of its Set up button: a site
-	// is set up on a computer or tablet (webPanel/setupHere.ts). "Its files" are
-	// the files the panel writes for the site, which every device keeps current.
-	"web.phoneDesc": "Set this up on a computer or tablet. Its files then stay up to date on this phone too.",
 	"web.openFailed": "The Publish to the web sidebar could not be opened.",
 	"web.closeSettings": "Close settings to see Publish to the web in the sidebar.",
 	// The panel before a service is chosen: the question over one button per
@@ -1702,6 +1698,9 @@ export const en: Record<string, string> = {
 	// (Quartz 4) two lines to add, and the files to commit. The file names,
 	// transformers and Plugin.Description() are code, and stay as they are.
 	"web.rowQuartzPlugin": "Install the Quartz plugin",
+	// The whole of that step on a phone or tablet, which has no terminal.
+	// {{panel}} is the panel's name (web.title).
+	"web.quartzOnComputer": "Do this once, on a computer. Open {{panel}} there and follow this step.",
 	"web.quartzVersion": "Quartz version",
 	// A tooltip wraps where it likes: the no-break spaces keep each number with "Quartz".
 	"web.quartzVersionDesc": "A site with a quartz.config.yaml file is Quartz 5. Otherwise it is Quartz 4.",
@@ -1747,13 +1746,11 @@ export const en: Record<string, string> = {
 	"web.stepGardenOpenPlugins": "In Digital Garden's Publication Center, go to Site → Plugins → Browse & install.",
 	"web.stepGardenGoPlugins": "Go to Site → Plugins → Browse & install.",
 	"web.stepGardenSearch": "Search for Callout Studio and install it.",
-	// Under the steps, after a hairline, with the repository address as a line to copy.
-	"web.gardenNotListed":
-		"Can't find Callout Studio in the list? Scroll down to Install from GitHub URL and paste this address:",
 
 	// Obsidian Publish: the custom domain step. The reason is said by a "?"
-	// after the sentence (web.stepPublishDomainWhy), when it is pointed at, and
-	// a button under it leads to Obsidian's help page on custom domains.
+	// after the sentence (web.stepPublishDomainWhy), when it is pointed at (on
+	// a phone or tablet it stands under the sentence), and a button under it
+	// leads to Obsidian's help page on custom domains.
 	"web.rowPublishDomain": "Custom domain",
 	"web.stepPublishDomain": "To use inline or heading callouts, you must set up a custom domain.",
 	"web.stepPublishDomainWhy":

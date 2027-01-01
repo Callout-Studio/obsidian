@@ -1,16 +1,9 @@
-import {
-	MarkdownView,
-	Platform,
-	TFile,
-	type App,
-	type Editor,
-	type EditorPosition,
-	type WorkspaceLeaf,
-} from "obsidian";
+import { MarkdownView, TFile, type App, type Editor, type EditorPosition, type WorkspaceLeaf } from "obsidian";
 import { t } from "../i18n";
 import { linesOf } from "../editor/calloutExtent";
 import { revealCalloutInEditor } from "../editor/calloutFlash";
 import { showNotice } from "./mascot/mascotNotices";
+import { closeSidebarDrawer } from "./sidebarDrawer";
 
 export interface SidebarSourceRange {
 	from: EditorPosition;
@@ -144,18 +137,4 @@ function defaultsToSourceMode(app: App): boolean {
 	} catch {
 		return false;
 	}
-}
-
-/**
- * On a phone or tablet the sidebar is a drawer over the note. Close it, as core
- * does when a note gains focus. True when a drawer is now sliding away.
- */
-function closeSidebarDrawer(app: App, origin: WorkspaceLeaf | undefined): boolean {
-	if (!Platform.isMobile || !origin) return false;
-	const { leftSplit, rightSplit } = app.workspace;
-	const root = origin.getRoot();
-	const drawer = root === leftSplit ? leftSplit : root === rightSplit ? rightSplit : null;
-	if (!drawer || drawer.collapsed) return false;
-	drawer.collapse();
-	return true;
 }

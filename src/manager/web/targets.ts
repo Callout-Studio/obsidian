@@ -147,15 +147,6 @@ export const QUARTZ_PLUGIN_SOURCE = "github:Callout-Studio/quartz";
 export const QUARTZ_PLUGIN_PACKAGE = "quartz-plugin-callout-studio";
 
 /**
- * The Callout Studio garden plugin's own repository — what the Digital Garden
- * plugin's **Install from GitHub** is given, for as long as the plugin is not
- * in that plugin's community list, and what the list itself points at once it
- * is. It has to be a repository of its own: the installer copies every file
- * in the one it is pointed at.
- */
-export const GARDEN_PLUGIN_REPO_URL = "https://github.com/Callout-Studio/digital-garden";
-
-/**
  * The garden plugin's id in its `garden-plugin.json`, which is how Digital
  * Garden's community list names it: the Publish to the web panel asks Digital
  * Garden to open its list with this one selected (`webPanel/siteActions.ts`).
