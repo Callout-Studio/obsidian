@@ -80,6 +80,17 @@ describe("drag reorder gesture lifetime", () => {
 		}
 	});
 
+	it("keeps Obsidian from taking the drag for a swipe of the window the list is in", () => {
+		const h = dragSortHarness();
+		try {
+			h.down(h.rows[0]!);
+			assert.equal(h.rows[0]!.children[0]!.dataset.ignoreSwipe, "true");
+			h.up();
+		} finally {
+			h.cleanup();
+		}
+	});
+
 	it("cancels a neighbour's slide when its handle is grabbed", () => {
 		const h = dragSortHarness();
 		try {

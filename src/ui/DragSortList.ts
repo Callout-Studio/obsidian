@@ -330,12 +330,15 @@ export function makeDragSortable(container: HTMLElement, opts: DragSortOptions):
 	const onPointerDown = (e: PointerEvent): void => {
 		if (dragging || e.button !== 0) return; // ignore extra touches/buttons
 		const target = e.target as HTMLElement | null;
-		const handle = target?.closest(opts.handleSelector);
+		const handle = target?.closest<HTMLElement>(opts.handleSelector);
 		if (!handle) return;
 		const row = handle.closest(opts.rowSelector);
 		if (!row?.instanceOf(HTMLElement) || row.parentElement !== container) return;
 
 		e.preventDefault();
+		// On a phone, Obsidian moves the whole window down with a finger, and looks for this mark
+		// at the touchstart that follows. It does not read `touch-action` from the CSS.
+		handle.dataset.ignoreSwipe = "true";
 		const visualTop = row.getBoundingClientRect().top;
 		stopSettling?.();
 		// A neighbour may still be sliding from the previous move. Its animation
