@@ -5,7 +5,8 @@ export const th: Record<string, string> = {
 	"portable.help": "เกี่ยวกับการแปลง",
 	"portable.roleLink": "ลิงก์ไปยังหัวข้อ",
 	"portable.convertSelected": "แปลงรายการที่เลือก",
-	"portable.selectionSummary": "เลือก {{selected}} จาก {{total}} รายการแทนที่ · ลิงก์หัวข้อที่ต้องอัปเดต {{links}} รายการ",
+	"portable.selectionSummary":
+		"เลือก {{selected}} จาก {{total}} รายการแทนที่ · ลิงก์หัวข้อที่ต้องอัปเดต {{links}} รายการ",
 	"portable.selectionSummaryNoLinks": "เลือก {{selected}} จาก {{total}} รายการแทนที่",
 	"portable.selectionConflict": "ตัวเลือกนี้จะทำให้ลิงก์หัวข้อกำกวม จึงคงการเลือกเดิมไว้",
 	"portable.selectAll": "เลือกทั้งหมด",
@@ -26,7 +27,8 @@ export const th: Record<string, string> = {
 	"portable.recoveryUnavailable":
 		"ไม่สามารถกู้คืนการอัปเดตลิงก์ที่ค้างอยู่บางรายการได้อย่างปลอดภัย โปรดตรวจสอบโน้ตที่เกี่ยวข้องก่อนเริ่มการแปลงใหม่",
 	"portable.title": "แปลงเป็น Markdown มาตรฐาน",
-	"portable.settingDesc": "แทนที่ callout ในหัวข้อและแบบอินไลน์ทั่วทั้งคลังด้วยข้อความปกติที่พร้อมใช้งานโดยไม่ต้องมี Callout Studio",
+	"portable.settingDesc":
+		"แทนที่ callout ในหัวข้อและแบบอินไลน์ทั่วทั้งคลังด้วยข้อความปกติที่พร้อมใช้งานโดยไม่ต้องมี Callout Studio",
 	"portable.review": "ตรวจสอบการแปลง",
 	"portable.intro":
 		"หากต้องการเลิกใช้ Callout Studio หรือย้ายคลังไปยังแอปที่ไม่รองรับ ให้แปลง callout ในหัวข้อและแบบอินไลน์เป็น Markdown มาตรฐาน",
@@ -37,7 +39,8 @@ export const th: Record<string, string> = {
 	"portable.type": "ประเภท",
 	"portable.text": "ข้อความ",
 	"portable.headingText": "หัวข้อ",
-	"portable.backup": "แนะนำให้สำรองข้อมูลคลังก่อนแปลง การดำเนินการนี้แก้ไขโน้ตต้นฉบับและไม่สามารถเลิกทำใน Callout Studio ได้",
+	"portable.backup":
+		"แนะนำให้สำรองข้อมูลคลังก่อนแปลง การดำเนินการนี้แก้ไขโน้ตต้นฉบับและไม่สามารถเลิกทำใน Callout Studio ได้",
 	"portable.scanning": "กำลังอ่านโน้ต Markdown…",
 	"portable.progress": "กำลังอ่านโน้ต: {{done}} จาก {{total}}",
 	"portable.empty": "ไม่พบ callout ในหัวข้อหรือแบบอินไลน์ที่แปลงได้ จะไม่มีการเปลี่ยนแปลงใด ๆ",
@@ -117,7 +120,8 @@ export const th: Record<string, string> = {
 	"importBanner.message": "เราสังเกตเห็นว่าคุณใช้ {{plugins}} คุณต้องการนำเข้า callout ของคุณหรือไม่?",
 	"importBanner.action": "นำเข้า",
 	"importBanner.dismiss": "ปิด",
-	"webOffer.message": "ดูเหมือนว่าคลังนี้เผยแพร่ด้วย {{services}} คุณต้องการให้ callout ของคุณดูเหมือนกันบนเว็บไซต์ของคุณหรือไม่?",
+	"webOffer.message":
+		"ดูเหมือนว่าคลังนี้เผยแพร่ด้วย {{services}} คุณต้องการให้ callout ของคุณดูเหมือนกันบนเว็บไซต์ของคุณหรือไม่?",
 	"webOffer.action": "แสดงให้ดู",
 	"welcome.demoName": "Callout Studio",
 	"welcome.sample":
@@ -140,7 +144,8 @@ export const th: Record<string, string> = {
 	"convertModal.title": "แปลงเป็นข้อความธรรมดา",
 	"convertModal.subtitle": "“{{name}}” ทุกรายการใน vault ของคุณ",
 	// Convert-uses confirmation (the ⋯ menu's "Convert uses to plain text")
-	"convertModal.explain": "แต่ละรายการจะกลายเป็นข้อความธรรมดา: หัวเรื่องและเนื้อหายังคงอยู่ มีเพียงรูปแบบ callout ที่หายไป",
+	"convertModal.explain":
+		"แต่ละรายการจะกลายเป็นข้อความธรรมดา: หัวเรื่องและเนื้อหายังคงอยู่ มีเพียงรูปแบบ callout ที่หายไป",
 	"convertModal.typeStays": "ประเภท callout นี้ยังคงอยู่ในรายการของคุณ",
 	"convertModal.confirm": "แปลง",
 	// The variant for a callout whose definition Callout Studio cannot remove:
@@ -259,7 +264,8 @@ export const th: Record<string, string> = {
 	"commandBuilder.headingLevelDesc": "ระดับหัวข้อที่จะเขียน",
 	"commandBuilder.action": "การกระทำ",
 	"commandBuilder.actionDesc": "ห่อจะเปลี่ยนข้อความที่เลือกให้เป็น callout ส่วนแทรกจะเพิ่ม callout เปล่า",
-	"commandBuilder.actionDescHeading": "ห่อจะเปลี่ยนบรรทัดที่เคอร์เซอร์อยู่ให้เป็น callout หัวข้อ\nแทรกจะเพิ่ม callout เปล่าในบรรทัดใหม่",
+	"commandBuilder.actionDescHeading":
+		"ห่อจะเปลี่ยนบรรทัดที่เคอร์เซอร์อยู่ให้เป็น callout หัวข้อ\nแทรกจะเพิ่ม callout เปล่าในบรรทัดใหม่",
 	"commandBuilder.actionDescInline":
 		"ห่อจะนำข้อความที่เลือกไปไว้ใน callout\nแทรกจะเพิ่ม callout แบบอินไลน์เปล่าที่เคอร์เซอร์ และคงข้อความไว้ตามเดิม",
 	"commandBuilder.actionWrap": "ห่อข้อความที่เลือก",
@@ -380,11 +386,13 @@ export const th: Record<string, string> = {
 	"editor.idTooLong": "ID ต้องยาวไม่เกิน {{max}} อักขระ",
 	"editor.idExists": "มี callout ที่มี ID นี้อยู่แล้ว",
 	"editor.idConflict": "ID นี้ขัดแย้งกับ callout ที่มีอยู่",
-	"editor.idFromTheme": "{{theme}} มี callout ที่ใช้ ID นี้อยู่แล้ว Callout Studio จึงไม่สามารถจัดสไตล์ได้ กรุณาเลือก ID อื่น",
+	"editor.idFromTheme":
+		"{{theme}} มี callout ที่ใช้ ID นี้อยู่แล้ว Callout Studio จึงไม่สามารถจัดสไตล์ได้ กรุณาเลือก ID อื่น",
 	"editor.namesFromTheme": "{{theme}} วาด callout แบบบล็อก {{names}} เอง ID อื่นๆ ของคุณยังคงใช้ดีไซน์นี้",
 	"editor.namesFromThemeAndObsidian":
 		"{{theme}} วาด callout แบบบล็อก {{names}} เอง และ Obsidian วาด {{stock}} ID อื่นๆ ของคุณยังคงใช้ดีไซน์นี้",
-	"editor.idThemePattern": "โปรดทราบ: ธีมของคุณจัดสไตล์ callout ทุกรายการที่ตรงกับ {{pattern}} จึงอาจแทนที่รูปลักษณ์ของ callout นี้",
+	"editor.idThemePattern":
+		"โปรดทราบ: ธีมของคุณจัดสไตล์ callout ทุกรายการที่ตรงกับ {{pattern}} จึงอาจแทนที่รูปลักษณ์ของ callout นี้",
 	"editor.idDashConflict": 'Obsidian เขียนช่องว่างเป็นขีดกลาง ดังนั้น ID นี้จึงขัดแย้งกับ "{{other}}"',
 	"editor.idOwnedBy": '"{{id}}" เป็น ID ของ {{name}} คุณสามารถ{{link}}',
 	"editor.idMoveHere": "ย้ายมาไว้ที่นี่ได้",
@@ -393,7 +401,8 @@ export const th: Record<string, string> = {
 	"editor.idMoving": 'เมื่อบันทึก "{{id}}" จะย้ายมาที่นี่จาก {{name}}',
 	"editor.idMovingNotes": "โน้ตของคุณจะไม่เปลี่ยน และจะใช้สไตล์ของ callout นี้",
 	"editor.untitledCallout": "Callout ไม่มีชื่อ",
-	"editor.loremIpsum": "สายลมอ่อน ๆ พัดผ่านต้นไม้ แสงแดดอบอุ่นส่องลงบนทางเดินอันเงียบสงบและทำให้ทิวทัศน์ดูมีชีวิตชีวา",
+	"editor.loremIpsum":
+		"สายลมอ่อน ๆ พัดผ่านต้นไม้ แสงแดดอบอุ่นส่องลงบนทางเดินอันเงียบสงบและทำให้ทิวทัศน์ดูมีชีวิตชีวา",
 	"editor.loremIpsumShort": "สายลมอ่อน ๆ พัดผ่านต้นไม้",
 	"editor.sampleInlineText": "นี่คือแคปซูล [!{id}]{{title}} แบบอินไลน์ภายในย่อหน้า",
 	"editor.previewReadOnly": "ไม่สามารถแก้ไขตัวอย่างสดได้",
@@ -427,7 +436,8 @@ export const th: Record<string, string> = {
 	"palette.nameExists": "มีชุดสีชื่อนี้อยู่แล้ว",
 	"palette.saveBlockedName": "มีชุดสีชื่อนี้อยู่แล้ว เลือกชื่ออื่นเพื่อบันทึก",
 	"palette.metadataNameExists": 'มีชุดสีอื่นเขียนเป็น "{{key}}" ในเมทาดาทาของ callout อยู่แล้ว เลือกชื่ออื่น',
-	"palette.metadataNameShared": "ในเมทาดาทาของ callout: {{key}} ชุดสีอื่นที่บันทึกไว้ก็มีคำนี้เช่นกัน จึงมีเพียงชุดเดียวที่ตอบสนองต่อคำนี้",
+	"palette.metadataNameShared":
+		"ในเมทาดาทาของ callout: {{key}} ชุดสีอื่นที่บันทึกไว้ก็มีคำนี้เช่นกัน จึงมีเพียงชุดเดียวที่ตอบสนองต่อคำนี้",
 	"palette.renameNotesChange":
 		'คุณเปลี่ยนชื่อชุดสีจาก "{{old}}" เป็น "{{new}}" คำของชุดสีนี้ในเมทาดาทาของ callout จึงเปลี่ยนจาก "{{oldWord}}" เป็น "{{newWord}}"',
 	"palette.renameNotesLeaveDesc": 'ยังคงใช้ "{{word}}" และกลับไปใช้สีของตัวเอง',
@@ -540,12 +550,14 @@ export const th: Record<string, string> = {
 	"iconPicker.customDecodeFailed": "ไม่สามารถอ่าน {{name}} เป็นไอคอนกำหนดเองได้",
 	"iconPicker.customDuplicate": "{{name}} มีอยู่แล้วในไอคอนกำหนดเองของคุณ เปลี่ยนชื่อไฟล์หรือลบไอคอนที่มีอยู่",
 	"iconPicker.uploadCustom": "อัปโหลดไฟล์รูปภาพ",
-	"iconPicker.customEmpty": "ยังไม่มีไอคอนกำหนดเอง เพิ่มไฟล์ SVG, PNG, JPEG หรือ WebP จากคอมพิวเตอร์ของคุณ หรือลากมาวางที่นี่",
+	"iconPicker.customEmpty":
+		"ยังไม่มีไอคอนกำหนดเอง เพิ่มไฟล์ SVG, PNG, JPEG หรือ WebP จากคอมพิวเตอร์ของคุณ หรือลากมาวางที่นี่",
 	"iconPicker.customEmptyTitle": "ยังไม่มีไอคอนที่กำหนดเอง",
 	"iconPicker.customEmptyHint": "คลิกปุ่มรูปภาพด้านบนหรือลากไฟล์มาวางที่นี่",
 	"iconPicker.customEmptyFormats": "รูปแบบไฟล์ที่รองรับ: SVG, PNG, JPEG และ WebP",
 	"iconPicker.customDeleteConfirm": "ลบ “{{name}}” หรือไม่?",
-	"iconPicker.customDeleteInUse": "{{count}} callouts ใช้ไอคอนกำหนดเองนี้ จะกลับไปใช้ไอคอนตัวแทนจนกว่าคุณจะเลือกไอคอนใหม่",
+	"iconPicker.customDeleteInUse":
+		"{{count}} callouts ใช้ไอคอนกำหนดเองนี้ จะกลับไปใช้ไอคอนตัวแทนจนกว่าคุณจะเลือกไอคอนใหม่",
 	"iconPicker.customRecolor": "ตามสี Callout",
 	"iconPicker.allSources": "ทุกแหล่งข้อมูล",
 	"iconPicker.searchAllSources": "ค้นหาในทุกแหล่งไอคอน",
@@ -703,7 +715,8 @@ export const th: Record<string, string> = {
 	"settings.colorsAndIcons": "สีและไอคอน",
 	"settings.iconLibrariesCount": "ใช้ได้ {{available}} จาก {{total}}",
 	"settings.iconLibrariesAll": "ใช้ได้ทั้งหมด {{total}}",
-	"settings.iconLibrariesEditorOpen": "ทำงานในตัวแก้ไข callout ให้เสร็จก่อน ไอคอนที่ยังไม่ได้บันทึกในนั้นอาจมาจากคลังที่คุณลบตรงนี้",
+	"settings.iconLibrariesEditorOpen":
+		"ทำงานในตัวแก้ไข callout ให้เสร็จก่อน ไอคอนที่ยังไม่ได้บันทึกในนั้นอาจมาจากคลังที่คุณลบตรงนี้",
 	"iconLibraries.manage": "จัดการคลังไอคอน",
 	"iconLibraries.title": "คลังไอคอน",
 	"iconLibraries.desc":
@@ -832,7 +845,8 @@ export const th: Record<string, string> = {
 	"vault.replacePromptUnused": 'เลือก callout เพื่อแทนที่ "{{name}}":',
 	"vault.noReplacementAvailable": "ไม่มี callout อื่นที่พร้อมใช้งานเพื่อแทนที่",
 	"vault.convertedToPlainText": "แปลง {{blocks}} บล็อก callout ใน {{files}} ไฟล์เป็นข้อความธรรมดาแล้ว",
-	"vault.resetNotesFailed": "อัปเดตบางบันทึกไม่สำเร็จ จึงไม่ได้รีเซ็ต callout เลือกรีเซ็ตเป็นค่าเริ่มต้นอีกครั้งเพื่อให้เสร็จสิ้น",
+	"vault.resetNotesFailed":
+		"อัปเดตบางบันทึกไม่สำเร็จ จึงไม่ได้รีเซ็ต callout เลือกรีเซ็ตเป็นค่าเริ่มต้นอีกครั้งเพื่อให้เสร็จสิ้น",
 
 	"quickInsert.title": "แทรก callout แบบบล็อกอย่างรวดเร็ว",
 	"quickInsert.desc": "เลือก callout เพื่อแทรกที่ตำแหน่งเคอร์เซอร์ เฉพาะ callout แบบบล็อกเท่านั้น",
@@ -904,7 +918,8 @@ export const th: Record<string, string> = {
 	"import.summary": "{{valid}} จาก {{total}} รายการถูกต้อง · พบ {{issues}} ปัญหา",
 	"import.btnCancel": "ยกเลิก",
 	"import.btnImportValid": "นำเข้าเฉพาะที่ถูกต้อง ({{count}})",
-	"import.nothingValid": "ไม่มีรายการใดถูกต้อง จึงไม่มีอะไรให้นำเข้า ยกเลิก แก้ไขปัญหาที่แสดงไว้ที่นี่ แล้วนำเข้าอีกครั้ง",
+	"import.nothingValid":
+		"ไม่มีรายการใดถูกต้อง จึงไม่มีอะไรให้นำเข้า ยกเลิก แก้ไขปัญหาที่แสดงไว้ที่นี่ แล้วนำเข้าอีกครั้ง",
 	"import.err.notRecognized": "ไฟล์ที่ไม่รู้จัก: คาดว่าเป็น array ของนิยาม callout หรือไฟล์ส่งออกของ Callout Studio",
 	"import.warn.settingsIgnored": "บล็อกการตั้งค่าไม่ใช่ object ที่ถูกต้องและถูกละเว้น",
 	"import.warn.invalidGradient": "การไล่ระดับสีพื้นหลังไม่ถูกต้องและถูกละเว้น",
@@ -920,21 +935,26 @@ export const th: Record<string, string> = {
 	"import.err.requiredMissing": 'ฟิลด์ที่จำเป็น "{{field}}" หายไปหรือมีประเภทที่ไม่ถูกต้อง',
 	"import.err.idEmpty": "ID ต้องไม่ว่างเปล่า",
 	"import.err.idTooLong": 'ID "{{value}}" มี {{length}} อักขระ สูงสุด {{max}}',
-	"import.err.idBadChar": 'ID "{{value}}" มีอักขระที่ไม่ถูกต้อง (ไม่อนุญาตให้ใช้ "|" "[" "]" แท็บ และการขึ้นบรรทัดใหม่)',
+	"import.err.idBadChar":
+		'ID "{{value}}" มีอักขระที่ไม่ถูกต้อง (ไม่อนุญาตให้ใช้ "|" "[" "]" แท็บ และการขึ้นบรรทัดใหม่)',
 	"import.err.idMetadata":
 		'ID "{{value}}" มี "|" อยู่ด้วย ใน Obsidian ทุกอย่างหลัง "|" แรกคือ metadata ของ callout ไม่ใช่ส่วนหนึ่งของประเภท ดังนั้น entry นี้อธิบาย callout "{{id}}" ถูกข้ามไป เพื่อให้ "{{id}}" ที่มีอยู่ของคุณไม่ถูกเปลี่ยนแปลง',
-	"import.err.idReserved": 'ID "{{value}}" ถูกสงวนไว้โดย Callout Studio สำหรับการแสดงตัวอย่างของตัวเอง และไม่สามารถนำเข้าได้',
+	"import.err.idReserved":
+		'ID "{{value}}" ถูกสงวนไว้โดย Callout Studio สำหรับการแสดงตัวอย่างของตัวเอง และไม่สามารถนำเข้าได้',
 	"import.err.displayNameEmpty": "ชื่อที่แสดงต้องไม่ว่างเปล่า",
 	"import.err.displayNameTooLong": "ชื่อที่แสดงมี {{length}} อักขระ สูงสุด {{max}}",
 	"import.err.boolField": '"{{field}}" ต้องเป็น boolean (true หรือ false)',
 	"import.err.iconNotObject": "ไอคอนต้องเป็น object",
 	"import.err.iconTypeInvalid": 'ประเภทไอคอน "{{value}}" ต้องเป็นหนึ่งใน: {{types}}',
-	"import.warn.iconFieldIgnored": '"{{field}}" ใช้เฉพาะกับไอคอน Material เท่านั้น และถูกละเว้นสำหรับประเภทไอคอน {{type}}',
+	"import.warn.iconFieldIgnored":
+		'"{{field}}" ใช้เฉพาะกับไอคอน Material เท่านั้น และถูกละเว้นสำหรับประเภทไอคอน {{type}}',
 	"import.err.iconValueEmpty": "ค่าไอคอนต้องเป็น string ที่ไม่ว่างเปล่า",
 	"import.err.iconValueTooLong": "ค่าไอคอนเกินขีดจำกัด 200 อักขระ ({{length}} อักขระ)",
 	"import.err.materialStyle": 'สไตล์ไอคอน Material "{{value}}" ต้องเป็นหนึ่งใน: outlined, filled, rounded, sharp',
-	"import.err.materialWeight": 'น้ำหนักไอคอน Material "{{value}}" ต้องเป็นจำนวนเต็มระหว่าง 100 ถึง 700 ด้วยขั้นตอน 100',
-	"import.warn.iconRecolorIgnored": '"recolor" ใช้เฉพาะกับรูปภาพของคุณเองเท่านั้น และถูกละเว้นสำหรับประเภทไอคอน {{type}}',
+	"import.err.materialWeight":
+		'น้ำหนักไอคอน Material "{{value}}" ต้องเป็นจำนวนเต็มระหว่าง 100 ถึง 700 ด้วยขั้นตอน 100',
+	"import.warn.iconRecolorIgnored":
+		'"recolor" ใช้เฉพาะกับรูปภาพของคุณเองเท่านั้น และถูกละเว้นสำหรับประเภทไอคอน {{type}}',
 	"import.err.iconRecolorInvalid": '"recolor" ต้องเป็น true หรือ false (ได้รับ: "{{value}}")',
 	"import.err.colorInvalid": '"{{field}}" ต้องเป็นสี hex เช่น "#448aff" (ได้รับ "{{value}}")',
 	"import.err.numberRange": '"{{field}}" ต้องเป็นตัวเลขระหว่าง {{min}} ถึง {{max}} (ได้รับ "{{value}}")',
@@ -951,12 +971,14 @@ export const th: Record<string, string> = {
 	"import.err.aliasConflict": 'นามแฝง "{{value}}" ถูกใช้โดย callout อื่น ("{{other}}") ใน vault ของคุณแล้ว',
 	"import.warn.defaultFoldedAutofix":
 		'"defaultFolded" เป็น true ในขณะที่ "foldable" เป็น false; defaultFolded ถูกรีเซ็ตเป็น false แล้ว',
-	"import.warn.imageMissing": "Callout นี้ใช้รูปภาพที่ไม่มีในไฟล์และไม่มีใน vault นี้ จึงจะแสดงไอคอนตัวแทนจนกว่าคุณจะกำหนดใหม่",
+	"import.warn.imageMissing":
+		"Callout นี้ใช้รูปภาพที่ไม่มีในไฟล์และไม่มีใน vault นี้ จึงจะแสดงไอคอนตัวแทนจนกว่าคุณจะกำหนดใหม่",
 
 	"import.err.paletteIdInvalid": '"paletteId" ต้องเป็น ID ข้อความที่ไม่ว่างเปล่า (ได้รับ "{{value}}")',
 	"import.warn.iconNameUnknown": 'ไม่มีไอคอน "{{value}}" ใน {{type}} จึงใช้ไอคอนเริ่มต้นแทน',
 	"import.warn.cmIconUnknownNew": 'ไอคอน "{{value}}" ไม่พร้อมใช้งานในโวลต์นี้ จึงใช้ไอคอนเริ่มต้นแทน',
-	"import.warn.cmIconUnknownExisting": 'ไอคอน "{{value}}" ไม่พร้อมใช้งานในโวลต์นี้ ดังนั้น "{{id}}" จึงยังคงใช้ไอคอนเดิม',
+	"import.warn.cmIconUnknownExisting":
+		'ไอคอน "{{value}}" ไม่พร้อมใช้งานในโวลต์นี้ ดังนั้น "{{id}}" จึงยังคงใช้ไอคอนเดิม',
 	"import.chooseSource": "นำเข้าจาก",
 	"import.sourceStudio": "Callout Studio",
 	"import.sourceStudioDesc": "ไฟล์ .json ที่ส่งออกจาก Callout Studio",
@@ -1001,7 +1023,8 @@ export const th: Record<string, string> = {
 		"ไม่สามารถคงรูปแบบที่ขึ้นกับธีมไว้ได้ โดยจะเลือกใช้ค่าแบบไม่มีเงื่อนไขก่อน ส่วนค่าทดแทนแบบมีเงื่อนไขจะใช้กับทุกธีม",
 	"import.warn.cmCustomStylesSkipped":
 		"จะไม่นำเข้า CSS ที่กำหนดเองจาก Callout Manager สามารถย้ายได้เฉพาะการตั้งค่าไอคอนและสีที่รองรับ",
-	"import.warn.cmSchemeIcon": "Callout Studio ใช้ไอคอนเดียวกันสำหรับชุดสีทั้งสองแบบ โดยไอคอนที่นำเข้าจะใช้กับทั้งสองแบบ",
+	"import.warn.cmSchemeIcon":
+		"Callout Studio ใช้ไอคอนเดียวกันสำหรับชุดสีทั้งสองแบบ โดยไอคอนที่นำเข้าจะใช้กับทั้งสองแบบ",
 	"import.err.cmDuplicateId": "ID {{value}} ซ้ำกับ {{other}} ในการนำเข้านี้ จึงข้ามรายการดังกล่าว",
 	"import.admTitle": "นำเข้าจาก Admonition",
 	"import.admInstructions":
@@ -1019,11 +1042,13 @@ export const th: Record<string, string> = {
 	"import.err.admNoEntries": "ไม่พบ admonition ที่จะนำเข้า",
 	"import.err.admTypeMissing": 'admonition นี้ไม่มี "type" จึงถูกข้ามไป',
 	"import.warn.admIconUnknown": 'ไม่พบไอคอนชื่อ "{{value}}" ในคลังไอคอนใดเลย ' + "จึงใช้ไอคอนเริ่มต้นแทน",
-	"import.warn.admIconUnknownExisting": 'ไม่พบไอคอนชื่อ "{{value}}" ในคลังไอคอนใดเลย "{{id}}" ' + "จึงยังคงใช้ไอคอนเดิม",
+	"import.warn.admIconUnknownExisting":
+		'ไม่พบไอคอนชื่อ "{{value}}" ในคลังไอคอนใดเลย "{{id}}" ' + "จึงยังคงใช้ไอคอนเดิม",
 	"import.warn.admUnsupportedOptions": "ไม่นำเข้าตัวเลือก Admonition เหล่านี้: {{fields}}",
 	"import.warn.admImageSkipped": "อ่านรูปภาพที่อัปโหลดไม่ได้ จึงไม่นำเข้ารูปภาพดังกล่าว",
 	"import.warn.admIconWithCss":
-		"admonition นี้จัดรูปแบบด้วยสไนปเป็ต CSS ใน Admonition " + "สไตล์นั้นไม่ได้รวมอยู่ในการนำเข้า จึงนำมาเฉพาะชื่อ ไอคอน และสี",
+		"admonition นี้จัดรูปแบบด้วยสไนปเป็ต CSS ใน Admonition " +
+		"สไตล์นั้นไม่ได้รวมอยู่ในการนำเข้า จึงนำมาเฉพาะชื่อ ไอคอน และสี",
 	"import.warn.admNoColor": "ไม่ได้ตั้งค่าสีไว้ จึงใช้สีน้ำเงินเริ่มต้น",
 	"import.warn.admTitleTruncated": "หัวเรื่องยาว {{length}} อักขระ ถูกย่อเหลือ {{max}}",
 
@@ -1105,7 +1130,8 @@ export const th: Record<string, string> = {
 	"web.statusElsewhere":
 		"เขียนบนอุปกรณ์เครื่องอื่นด้วย callout หรือเวอร์ชันอื่น อุปกรณ์นี้จะไม่แตะต้องไฟล์เหล่านั้น “อัปเดตตอนนี้” จะแทนที่ด้วยเวอร์ชันของอุปกรณ์นี้",
 	"web.statusEdited": "ถูกแก้ไขด้วยมือ เว็บไซต์ของคุณจึงอ่านไม่ได้ “อัปเดตตอนนี้” จะนำ callout ของคุณกลับมา",
-	"web.statusDuplicates": "โน้ตอื่นก็มีคุณสมบัติ {{key}} เช่นกัน: {{files}} ลบโน้ตเหล่านั้นเพื่อให้เว็บไซต์ของคุณอ่านเฉพาะโน้ตนี้",
+	"web.statusDuplicates":
+		"โน้ตอื่นก็มีคุณสมบัติ {{key}} เช่นกัน: {{files}} ลบโน้ตเหล่านั้นเพื่อให้เว็บไซต์ของคุณอ่านเฉพาะโน้ตนี้",
 	"web.noteSwitchedOff": "dg-publish ปิดอยู่ Digital Garden จึงจะไม่เผยแพร่โน้ตนี้ เปิดได้ในคุณสมบัติของโน้ต",
 	"web.noteNotMarked": "{{key}} ปิดอยู่ {{publisher}} จึงจะไม่เผยแพร่โน้ตนี้ เปิดได้ในคุณสมบัติของโน้ต",
 	"web.noteOutsideFolder": "{{publisher}} เผยแพร่จาก {{folder}} เท่านั้น ย้ายโน้ตไปที่นั่น",
@@ -1187,7 +1213,8 @@ export const th: Record<string, string> = {
 	"saveStatus.recoverInSettings":
 		"หากต้องการกู้คืนไฟล์ที่หายไปบนอุปกรณ์นี้ ให้เปิดการตั้งค่า Callout Studio ก่อนปิดตัวแก้ไขนี้ ให้คัดลอกการแก้ไขที่ยังไม่ได้บันทึกซึ่งคุณต้องการเก็บไว้ การแก้ไขเหล่านั้นยังไม่ได้ถูกบันทึก",
 	"saveStatus.openSettings": "เปิดการตั้งค่า Callout Studio",
-	"notice.openSettingsFailed": "ไม่สามารถเปิดการตั้งค่า Callout Studio ได้ เปิดการตั้งค่า → Callout Studio เพื่อเลือกสิ่งที่จะทำ",
+	"notice.openSettingsFailed":
+		"ไม่สามารถเปิดการตั้งค่า Callout Studio ได้ เปิดการตั้งค่า → Callout Studio เพื่อเลือกสิ่งที่จะทำ",
 	"saveStatus.notesFailed":
 		"นิยาม callout ถูกบันทึกแล้ว แต่การอัปเดตบันทึกบางส่วนไม่สามารถทำให้เสร็จสมบูรณ์ได้ เปิดตัวแก้ไขนี้ค้างไว้แล้วเลือกบันทึกเพื่อลองการอัปเดตที่ยังไม่เสร็จอีกครั้ง",
 	"saveStatus.recoveryRead":
@@ -1211,7 +1238,8 @@ export const th: Record<string, string> = {
 		"ไม่สามารถบันทึกไฟล์การตั้งค่าได้ ตรวจสอบพื้นที่จัดเก็บข้อมูลที่ว่าง สิทธิ์ของโฟลเดอร์ และการซิงค์ แล้วลองใหม่อีกครั้งก่อนปิด Obsidian",
 	"saveStatus.writePermission":
 		"ไม่สามารถบันทึกไฟล์การตั้งค่าได้ เนื่องจากพื้นที่จัดเก็บข้อมูลปฏิเสธการเข้าถึงเพื่อเขียน ตรวจสอบว่า vault และโฟลเดอร์ปลั๊กอินสามารถเขียนได้ แล้วลองใหม่อีกครั้ง",
-	"saveStatus.writeSpace": "ไม่สามารถบันทึกไฟล์การตั้งค่าได้ เนื่องจากพื้นที่จัดเก็บข้อมูลเต็มหรือเกินโควตา เพิ่มพื้นที่ว่างแล้วลองใหม่อีกครั้ง",
+	"saveStatus.writeSpace":
+		"ไม่สามารถบันทึกไฟล์การตั้งค่าได้ เนื่องจากพื้นที่จัดเก็บข้อมูลเต็มหรือเกินโควตา เพิ่มพื้นที่ว่างแล้วลองใหม่อีกครั้ง",
 	"settings.readOnly":
 		"Callout Studio ไม่สามารถใช้ไฟล์การตั้งค่าของตนตอนที่ Obsidian เริ่มทำงาน ดังนั้นสิ่งใดในหน้านี้จะไม่ถูกบันทึกบนอุปกรณ์นี้ การเปลี่ยนแปลงของคุณจะคงอยู่จนกว่าคุณจะปิด Obsidian โหลด Obsidian ใหม่ทันทีที่ไฟล์กลับมา — หากคุณซิงค์ vault นี้ ให้รอให้การซิงค์เสร็จสิ้นก่อน",
 
@@ -1234,13 +1262,16 @@ export const th: Record<string, string> = {
 	"saveStatus.calm.safe": "โน้ตของคุณปลอดภัย",
 	"saveStatus.explain.missing": "Callout Studio หาไฟล์การตั้งค่าของตัวเองไม่พบ",
 	"saveStatus.explain.stillMissing": "ไฟล์การตั้งค่ายังไม่กลับมา",
-	"saveStatus.explain.unreadable": "ตอนนี้ Callout Studio อ่านไฟล์การตั้งค่าของตัวเองไม่ได้ จึงปล่อยไฟล์ไว้ตามเดิมทุกประการ",
+	"saveStatus.explain.unreadable":
+		"ตอนนี้ Callout Studio อ่านไฟล์การตั้งค่าของตัวเองไม่ได้ จึงปล่อยไฟล์ไว้ตามเดิมทุกประการ",
 	"saveStatus.explain.recoveryRead":
 		"Callout Studio เก็บสำเนาสำรองของการตั้งค่าไว้บนอุปกรณ์เครื่องนี้ และตอนนี้อ่านสำเนานั้นไม่ได้ ตัวไฟล์การตั้งค่าเองอาจยังปกติดี",
 	"saveStatus.explain.newerVersion":
 		"การตั้งค่าของคุณถูกบันทึกโดย Callout Studio เวอร์ชันที่ใหม่กว่า เวอร์ชันเก่านี้จึงจะไม่เปลี่ยนแปลงการตั้งค่า",
-	"saveStatus.explain.changed": "ไฟล์การตั้งค่าเปลี่ยนแปลงขณะที่ Callout Studio กำลังทำงานกับไฟล์นั้น จึงหยุดโดยไม่แทนที่สิ่งใด",
-	"saveStatus.guide.rechecks": "Callout Studio จะตรวจสอบอีกครั้งทุกนาทีตราบเท่าที่ Obsidian เปิดอยู่ ปัญหานี้จึงมักหายเอง",
+	"saveStatus.explain.changed":
+		"ไฟล์การตั้งค่าเปลี่ยนแปลงขณะที่ Callout Studio กำลังทำงานกับไฟล์นั้น จึงหยุดโดยไม่แทนที่สิ่งใด",
+	"saveStatus.guide.rechecks":
+		"Callout Studio จะตรวจสอบอีกครั้งทุกนาทีตราบเท่าที่ Obsidian เปิดอยู่ ปัญหานี้จึงมักหายเอง",
 	"saveStatus.guide.restore":
 		"หากไฟล์ยังซิงก์อยู่ การบันทึกจะกลับมาทำงานต่อโดยอัตโนมัติเมื่อไฟล์มาถึง หากไม่ใช่ ให้เลือก กู้คืนการตั้งค่าเหล่านี้ เพื่อเก็บ callout ที่คุณเห็นอยู่ตรงนี้ไว้",
 	"saveStatus.guide.create":
@@ -1249,7 +1280,8 @@ export const th: Record<string, string> = {
 	"saveStatus.guide.recoveryDiscard":
 		"หากยังไม่ได้ผล ให้เลือก ยกเลิกสำเนากู้คืน ระบบจะบันทึกสำเนาที่ตรงกันทุกประการก่อน และไม่แตะต้องไฟล์การตั้งค่าของคุณ",
 	"saveStatus.guide.newerVersion": "อัปเดต Callout Studio ที่การตั้งค่า → ปลั๊กอินชุมชน แล้วโหลด Obsidian ใหม่",
-	"saveStatus.missingNotice": "โน้ตของคุณปลอดภัย Callout Studio หยุดการบันทึกชั่วคราวเพราะตอนนี้หาไฟล์การตั้งค่าของตัวเองไม่พบ",
+	"saveStatus.missingNotice":
+		"โน้ตของคุณปลอดภัย Callout Studio หยุดการบันทึกชั่วคราวเพราะตอนนี้หาไฟล์การตั้งค่าของตัวเองไม่พบ",
 	"statusBar.paused": "หยุดการบันทึกชั่วคราว",
 	"statusBar.pausedTooltip": "Callout Studio ไม่ได้บันทึกการเปลี่ยนแปลงการตั้งค่า คลิกเพื่อดูสาเหตุ",
 	"statusBar.pausedNotice": "ขณะนี้ Callout Studio ไม่ได้บันทึกการเปลี่ยนแปลงการตั้งค่า",
@@ -1261,7 +1293,8 @@ export const th: Record<string, string> = {
 	"recovery.unreadable": "ไม่สามารถอ่านเป็นการตั้งค่าได้",
 	"recovery.same": "เหมือนกับชุดตั้งค่าปัจจุบันของคุณ",
 	"recovery.restore": "กู้คืน",
-	"recovery.stale": "ไม่มีการกู้คืนใดๆ เนื่องจากการตั้งค่าของคุณเปลี่ยนไปหรือไม่สามารถตรวจสอบได้ เปิดหน้าต่างนี้อีกครั้งแล้วตรวจสอบรายการ",
+	"recovery.stale":
+		"ไม่มีการกู้คืนใดๆ เนื่องจากการตั้งค่าของคุณเปลี่ยนไปหรือไม่สามารถตรวจสอบได้ เปิดหน้าต่างนี้อีกครั้งแล้วตรวจสอบรายการ",
 	"notice.recoveryCopyStale":
 		"บันทึกการตั้งค่าของคุณแล้ว แต่ไม่สามารถอัปเดตสำเนากู้คืนของอุปกรณ์นี้ได้ ตรวจสอบพื้นที่จัดเก็บข้อมูลที่ว่างบนอุปกรณ์นี้ Callout Studio จะลองใหม่อีกครั้งในการเปลี่ยนแปลงครั้งถัดไปของคุณ",
 	"notice.blockedWhilePaused":
@@ -1283,7 +1316,8 @@ export const th: Record<string, string> = {
 		"ไม่สามารถอ่านสำเนากู้คืนของอุปกรณ์นี้ได้ ดังนั้นการบันทึกจึงถูกหยุดชั่วคราวบนอุปกรณ์นี้ จะมีการบันทึกสำเนาที่เหมือนกันของสำเนานั้นไว้ในโฟลเดอร์สำรองข้อมูลของปลั๊กอินก่อน จากนั้นจะถูกแทนที่ด้วยชุดตั้งค่าที่แสดงที่นี่ ไฟล์การตั้งค่าของคุณจะไม่เปลี่ยนแปลง",
 	"vault.undoRewrite": "เลิกทำ",
 	"vault.undoRestored": "กู้คืนโน้ตแล้ว {{count}} ฉบับ",
-	"vault.undoPartial": "กู้คืนโน้ตแล้ว {{count}} ฉบับ มีโน้ต {{skipped}} ฉบับที่เปลี่ยนแปลงหลังการเขียนใหม่ จึงถูกปล่อยไว้ตามเดิม",
+	"vault.undoPartial":
+		"กู้คืนโน้ตแล้ว {{count}} ฉบับ มีโน้ต {{skipped}} ฉบับที่เปลี่ยนแปลงหลังการเขียนใหม่ จึงถูกปล่อยไว้ตามเดิม",
 	"import.confirmTitle": "นำเข้าข้อมูลสำรองของ Callout Studio",
 	"import.confirmSummary":
 		"การดำเนินการนี้จะเพิ่ม callout {{added}} ประเภท แทนที่ callout ที่มีอยู่ {{replaced}} ประเภทด้วยเวอร์ชันจากไฟล์ และกู้คืนการตั้งค่า {{settings}} กลุ่มจากไฟล์ จะมีการบันทึกสำเนาสำรองของชุดตั้งค่าปัจจุบันของคุณก่อน",
@@ -1503,11 +1537,13 @@ export const th: Record<string, string> = {
 		"การตั้งค่าปัจจุบันของคุณจะถูกแทนที่ (ต่างกัน {{count}} จุด)\nระบบจะบันทึกเป็นเวอร์ชันก่อน คุณจึงย้อนกลับมาได้\nจากนั้นบริการซิงก์ของคุณจะส่งการตั้งค่าที่กู้คืนไปยังอุปกรณ์เครื่องอื่นของคุณ",
 	"versions.restoreSame": "เวอร์ชันนี้เหมือนกับการตั้งค่าปัจจุบัน จึงไม่มีอะไรให้คืนค่า",
 	"versions.restored": "คืนค่า “{{name}}” จาก {{when}} แล้ว",
-	"versions.backupFailed": "ไม่ได้คืนค่าอะไร: ไม่สามารถบันทึกการตั้งค่าปัจจุบันเป็นเวอร์ชันก่อนได้ ตรวจสอบพื้นที่ว่างแล้วลองอีกครั้ง",
+	"versions.backupFailed":
+		"ไม่ได้คืนค่าอะไร: ไม่สามารถบันทึกการตั้งค่าปัจจุบันเป็นเวอร์ชันก่อนได้ ตรวจสอบพื้นที่ว่างแล้วลองอีกครั้ง",
 	"versions.restoreFailed": "คืนค่าเวอร์ชันไม่ได้ ไม่มีอะไรเปลี่ยนแปลง",
 	"versions.deleteTitle": "ลบเวอร์ชันนี้",
 	"versions.deleteAvailableBody": "เวอร์ชันนี้และสำเนาที่มีอยู่ทั้งหมดจะถูกลบถาวร",
-	"versions.deleteSyncedFiles": "การลบไฟล์เหล่านี้อาจซิงค์ไปยังอุปกรณ์อื่นของคุณ สำเนาในเครื่องบนอุปกรณ์เหล่านั้นอาจยังคงอยู่",
+	"versions.deleteSyncedFiles":
+		"การลบไฟล์เหล่านี้อาจซิงค์ไปยังอุปกรณ์อื่นของคุณ สำเนาในเครื่องบนอุปกรณ์เหล่านั้นอาจยังคงอยู่",
 	"versions.deleteFinal": "การดำเนินการนี้ย้อนกลับไม่ได้ การตั้งค่าปัจจุบันจะไม่ได้รับผลกระทบ",
 	"versions.deleted": "ลบ “{{name}}” จาก {{when}} แล้ว",
 	"versions.deleteFailed": "ลบสำเนาบางส่วนของเวอร์ชันนี้ไม่ได้ รายการแสดงสำเนาที่ยังเหลืออยู่แล้ว",
