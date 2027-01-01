@@ -22,6 +22,7 @@
  */
 import type { Editor, EditorPosition } from "obsidian";
 import { scanLineForCalloutTokens } from "./calloutTokens";
+import { nextFrameOrSoon } from "../utils/elementFrame";
 import { markdownPrefix } from "./markdownContainers";
 
 const CALLOUT_QUOTE_PREFIX_REGEX = /^((?:\s*> ?|\t)+)/;
@@ -57,6 +58,14 @@ function moveToCalloutContent(editor: Editor, line: number, role: "regular" | "h
 }
 
 /**
+ * Run `act` once the popover has closed, and Obsidian has put its own selection back.
+ * Also when the window draws no frame: what is waiting here writes in the note.
+ */
+function afterPopover(act: () => void): void {
+	nextFrameOrSoon(() => activeDocument.body)(() => window.setTimeout(act, 50));
+}
+
+/**
  * Place the cursor for a pick that wrote a `role` token on `line`, once the
  * popover has finished closing. `finishedNewCallout` is whether the pick
  * completed a callout that had no title yet, rather than retyping one.
@@ -67,15 +76,13 @@ export function placeCursorAfterPick(
 	role: "regular" | "heading",
 	finishedNewCallout: boolean,
 ): void {
-	window.requestAnimationFrame(() => {
-		window.setTimeout(() => {
-			if (line >= editor.lineCount()) return;
-			if (finishedNewCallout) {
-				moveToCalloutContent(editor, line, role);
-				return;
-			}
-			editor.setCursor({ line, ch: editor.getLine(line).length });
-		}, 50);
+	afterPopover(() => {
+		if (line >= editor.lineCount()) return;
+		if (finishedNewCallout) {
+			moveToCalloutContent(editor, line, role);
+			return;
+		}
+		editor.setCursor({ line, ch: editor.getLine(line).length });
 	});
 }
 
@@ -94,14 +101,12 @@ export function placeCursorAfterPick(
 export function parkCursor(editor: Editor, pos: EditorPosition, then?: () => void): void {
 	editor.setCursor(pos);
 	const expected = editor.getLine(pos.line);
-	window.requestAnimationFrame(() => {
-		window.setTimeout(() => {
-			if (pos.line >= editor.lineCount()) return;
-			if (editor.getLine(pos.line) !== expected) return;
-			const now = editor.getCursor();
-			if (now.line !== pos.line || now.ch !== pos.ch) editor.setCursor(pos);
-			then?.();
-		}, 50);
+	afterPopover(() => {
+		if (pos.line >= editor.lineCount()) return;
+		if (editor.getLine(pos.line) !== expected) return;
+		const now = editor.getCursor();
+		if (now.line !== pos.line || now.ch !== pos.ch) editor.setCursor(pos);
+		then?.();
 	});
 }
 

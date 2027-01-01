@@ -66,8 +66,9 @@ first change. Each point links to the page that explains it.
 - **Show ↺ only when there is something to reset.**
 - **On a computer, the settings are a window of their own** (since Obsidian 1.14). When the main
   window is hidden behind them, its animation frames stop. Use `requestFrameFor(el, …)` and not
-  `window.requestAnimationFrame`. To watch the size of an element, make the `ResizeObserver`
-  with `followWindow(el, …)`. Both are in `src/utils/`.
+  `window.requestAnimationFrame`. For work that must be done also when nothing is drawn, such as
+  writing in the note, use `nextFrameOrSoon()`. To watch the size of an element, make the
+  `ResizeObserver` with `followWindow(el, …)`. All three are in `src/utils/`.
 - **Do not use `instanceof` on an element or an event.** The settings, and a note that was
   moved to a window of its own, have their own `HTMLElement` and `KeyboardEvent`, so the
   answer is *no*. Ask what you need to know: `"key" in event`, or `el.nodeType`.

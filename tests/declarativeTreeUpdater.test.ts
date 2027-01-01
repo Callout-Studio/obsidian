@@ -10,7 +10,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { fakeDom, installFakeDom, type FakeWindow } from "./support/fakeDom";
-import { TreeUpdater, nextFrameOrSoon, type Scheduler } from "../src/settings/declarative/treeUpdater";
+import { TreeUpdater } from "../src/settings/declarative/treeUpdater";
+import { nextFrameOrSoon, type Scheduler } from "../src/utils/elementFrame";
 
 installFakeDom();
 

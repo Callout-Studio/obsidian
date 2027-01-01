@@ -24,7 +24,7 @@
  */
 import type { App } from "obsidian";
 import type { RowRegistry } from "./rowRegistry";
-import type { Scheduler } from "./treeUpdater";
+import type { Scheduler } from "../../utils/elementFrame";
 
 /** What a jump needs from the settings tab. */
 export interface JumpHost {

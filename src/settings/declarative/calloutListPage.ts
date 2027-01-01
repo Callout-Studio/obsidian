@@ -42,7 +42,8 @@ import { subscribeSettingsTab } from "../sections/tabSubscriptions";
 import { calloutCount, calloutRowHandlers } from "./calloutPages";
 import { NoMatchesRow } from "./noMatchesRow";
 import { ThemeStylesSwitch } from "./themeStylesSwitch";
-import { interactionInProgress, nextFrameOrSoon, TreeUpdater, type Scheduler } from "./treeUpdater";
+import { nextFrameOrSoon, type Scheduler } from "../../utils/elementFrame";
+import { interactionInProgress, TreeUpdater } from "./treeUpdater";
 import type { CsPage, TreeContext } from "./types";
 
 /** The ids of the two pages: they key them, and name them in a page path. */

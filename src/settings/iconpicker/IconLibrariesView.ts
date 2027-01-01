@@ -216,8 +216,6 @@ function actionFor({ id, shown }: LibraryRow): LibraryAction {
 export class IconLibrariesView {
 	/** Whether anything was changed, so the picker knows to rebuild. */
 	private changed = false;
-	/** Invalidates the disk load when the list closes or opens again. */
-	private generation = 0;
 	/** The frame the list is in, while it is open. */
 	private frame: IconLibrariesFrame | null = null;
 	/** The description and the groups' wrapper: what the list drew, and takes away. */
@@ -261,7 +259,6 @@ export class IconLibrariesView {
 
 	/** Draw the list into its frame, and follow the pack files from then on. */
 	open(frame: IconLibrariesFrame): void {
-		const generation = ++this.generation;
 		this.changed = false;
 		this.frame = frame;
 
@@ -321,8 +318,10 @@ export class IconLibrariesView {
 			scroller: frame.scroller,
 			onReorder: (from, to) => this.moveAvailable(from, to),
 		});
-		this.refresh(false);
-		void this.watchPacks(generation);
+		this.stopWatchingPacks = this.host.icons.packs.onChange(() => this.refresh());
+		this.rows = this.computeRows();
+		this.render();
+		this.syncReset();
 	}
 
 	/**
@@ -331,7 +330,6 @@ export class IconLibrariesView {
 	 * promise that settles once every one has finished.
 	 */
 	close(): Promise<void> | null {
-		this.generation++;
 		this.detachDrag?.();
 		this.detachDrag = null;
 		this.boxes = null;
@@ -345,20 +343,6 @@ export class IconLibrariesView {
 		this.frame = null;
 		if (this.deletions.size === 0) return null;
 		return Promise.allSettled([...this.deletions]).then(() => undefined);
-	}
-
-	/**
-	 * Read what is on disk, then follow every download and deletion — including
-	 * one started from the picker's own download prompt — so a row always sits
-	 * in the band its files put it in. The frame has normally read the disk
-	 * already; this only matters when the list opens first.
-	 */
-	private async watchPacks(generation: number): Promise<void> {
-		const packs = this.host.icons.packs;
-		await packs.loadAllFromDisk();
-		if (generation !== this.generation) return;
-		this.stopWatchingPacks = packs.onChange(() => this.refresh());
-		this.refresh(false);
 	}
 
 	// ── Rows ────────────────────────────────────────────────────────────
@@ -384,12 +368,11 @@ export class IconLibrariesView {
 	}
 
 	/**
-	 * Recompute which group every library is in, and redraw. `animated` slides
-	 * the Available rows that moved, and scrolls to a pressed library that
-	 * changed group; the first draw, and the one after reading the disk, are
-	 * not anyone's move and do neither.
+	 * Recompute which group every library is in, and redraw. The Available rows
+	 * that moved slide, and the frame scrolls to a pressed library that changed
+	 * group.
 	 */
-	private refresh(animated = true): void {
+	private refresh(): void {
 		const boxes = this.boxes;
 		if (!boxes) return;
 		// Rebuilding under the pointer would leave the dragged row detached.
@@ -402,13 +385,9 @@ export class IconLibrariesView {
 		const recompute = (): void => {
 			const before = this.rows;
 			this.rows = this.computeRows();
-			if (animated) followed = this.takeMovedFollowed(before, this.rows);
+			followed = this.takeMovedFollowed(before, this.rows);
 		};
-		if (animated) this.animateAvailable(recompute, () => followed);
-		else {
-			recompute();
-			this.render();
-		}
+		this.animateAvailable(recompute, () => followed);
 		this.syncReset?.();
 	}
 

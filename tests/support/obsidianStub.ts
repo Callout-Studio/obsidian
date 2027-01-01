@@ -698,13 +698,19 @@ export class ButtonLike {
 	readonly buttonEl: ElementLike;
 	readonly extraSettingsEl: ElementLike;
 	private click: (() => void) | null = null;
+	private disabled = false;
 
 	constructor(containerEl: ElementLike) {
 		this.buttonEl = containerEl.createDiv({ cls: "clickable-icon" });
 		this.extraSettingsEl = this.buttonEl;
 		this.buttonEl.addEventListener?.("click", () => {
-			this.click?.();
+			if (!this.disabled) this.click?.();
 		});
+	}
+
+	setDisabled(disabled: boolean): this {
+		this.disabled = disabled;
+		return this;
 	}
 
 	setButtonText(text: string): this {
@@ -783,6 +789,11 @@ export class Setting {
 			for (const child of Array.from(name.childNodes)) this.nameEl.appendChild?.(child);
 		}
 		if (this.settingEl.dataset) this.settingEl.dataset.csName = this.nameEl.textContent;
+		return this;
+	}
+
+	setDesc(text: string): this {
+		this.descEl.textContent = text;
 		return this;
 	}
 
@@ -868,6 +879,13 @@ export class SettingGroup {
 
 	addClass(...classes: string[]): this {
 		this.groupEl.addClass?.(...classes);
+		return this;
+	}
+
+	addExtraButton(cb: (button: ButtonLike) => unknown): this {
+		const button = new ButtonLike(this.header().controlEl);
+		this.extraButtons.push(button);
+		cb(button);
 		return this;
 	}
 

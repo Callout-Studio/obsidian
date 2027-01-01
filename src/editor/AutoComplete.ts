@@ -37,6 +37,7 @@ import type { CalloutDefinition, CalloutRenderRole } from "../types";
 import { CalloutEditor } from "../settings/CalloutEditor";
 import { getLocale, t } from "../i18n";
 import { suggestableCallouts } from "../utils/usableCallouts";
+import { nextFrameOrSoon } from "../utils/elementFrame";
 import { calloutMatchesQuery, matchedCalloutId } from "../utils/calloutSearch";
 import { readCalloutTrigger, tokenBodyAt, triggerInCode } from "./calloutTriggerContext";
 import { landAfterInlineToken, parkCursor, placeCursorAfterPick } from "./autoCompleteCursor";
@@ -108,7 +109,7 @@ export class CalloutAutoComplete extends EditorSuggest<CalloutSuggestion> {
 	 */
 	triggerNow(editor: Editor, file: TFile | null, fromCommand = false): void {
 		if (!file) return;
-		window.requestAnimationFrame(() => {
+		nextFrameOrSoon(() => activeDocument.body)(() => {
 			editor.focus();
 			if (fromCommand) this.askedAt = this.tokenAtCursor(editor);
 			const manager = (
