@@ -25,7 +25,16 @@ export async function pressMenuItem(name: string): Promise<void> {
 	await press(menu().$(`.menu-item-title=${name}`));
 }
 
+/**
+ * Wait until the open menu can be closed. Obsidian draws it, and starts to listen to the keys and to
+ * presses beside it in a `setTimeout` after that. A timer that starts now ends after that one.
+ */
+export async function menuListens(): Promise<void> {
+	await browser.executeObsidian(({ obsidian }) => new Promise<void>((done) => obsidian.debounce(done, 0)()));
+}
+
 export async function closeMenu(): Promise<void> {
+	await menuListens();
 	await browser.keys(Key.Escape);
 	await menu().waitForExist({ reverse: true });
 }

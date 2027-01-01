@@ -104,8 +104,7 @@ story("Settings: lists and their search", () => {
 		assert.deepEqual(await readRowIcons(), [1, 1, 1]);
 		await openRowMenu("Recite");
 		assert.equal(await $$(".menu").length, 1);
-		await browser.keys("Escape");
-		await $(".menu").waitForExist({ reverse: true });
+		await closeMenu();
 	});
 
 	it("shows only what matches, by name or by ID", async () => {
