@@ -241,7 +241,9 @@ story(
 				await runFromPalette(text("web.command"));
 				await pressButton("web.actionGardenPlugins");
 				await drawerIsGone();
-				assert.ok(await $(`.mod-root [data-type=${CENTER}]`).isDisplayed(), `the ${time} time`);
+				await $(`.mod-root .workspace-leaf-content[data-type=${CENTER}]`).waitForDisplayed({
+					timeoutMsg: `the Publication Center is not on the screen the ${time} time`,
+				});
 			}
 		});
 
