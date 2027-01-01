@@ -1,0 +1,2 @@
+# The stories run these in Linux, also when Docker is on Windows.
+*.sh text eol=lf

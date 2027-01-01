@@ -56,18 +56,14 @@ jobs:
                   path: ~/.cache/callout-studio-obsidian
                   key: obsidian-${{ matrix.obsidian }}-${{ steps.obsidian.outputs.versions }}
 
-            # Obsidian needs a screen, and a window manager for its second window.
             - name: Start a screen
               run: |
                   sudo apt-get update -q
                   sudo apt-get install -yq xvfb herbstluftwm
-                  Xvfb "$DISPLAY" -screen 0 1600x1200x24 +extension GLX -noreset &
-                  sleep 1
-                  herbstluftwm &
-                  sleep 1
-                  herbstclient rule floating=on # windows as large as Obsidian makes them
+                  bash e2e/docker/screen.sh
 
-            - run: npm run test:obsidian
+            # Here it is already the Linux that e2e/docker/ gives a computer at home.
+            - run: npm run test:obsidian:here
               env:
                   OBSIDIAN_VERSIONS: ${{ matrix.obsidian }}
                   OBSIDIAN_DEVICES: ${{ matrix.device }}

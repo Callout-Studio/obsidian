@@ -28,11 +28,10 @@ The suite covers the pure utilities, the registry, the CSS it generates, both ed
 What it deliberately cannot see is Obsidian: the DOM is a stand-in (`tests/support/fakeDom.ts`) and the `obsidian` module is a stub (`tests/support/obsidianStub.ts`). The stories in `e2e/` test the plugin in the real app:
 
 ```bash
-npm ci --prefix e2e       # once
-npm run test:obsidian
+npm run test:obsidian     # start Docker first
 ```
 
-They download Obsidian into a folder of their own and do not touch the one you use. See [Stories in the real Obsidian](internals-docs/46-build-and-test.md#stories-in-the-real-obsidian). How something *looks* is still checked by hand - build, copy `main.js`, `manifest.json`, and `styles.css` into `<Vault>/.obsidian/plugins/callout-studio/`, and reload Obsidian.
+They run in Docker with an Obsidian of their own, and do not touch the one you use. See [Stories in the real Obsidian](internals-docs/46-build-and-test.md#stories-in-the-real-obsidian). How something *looks* is still checked by hand - build, copy `main.js`, `manifest.json`, and `styles.css` into `<Vault>/.obsidian/plugins/callout-studio/`, and reload Obsidian.
 
 ## Reporting a bug
 

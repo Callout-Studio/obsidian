@@ -24,7 +24,7 @@ npm run dev       # watch-mode build (esbuild, inline sourcemaps)
 npm run build     # production build (typecheck + minify)
 npm run lint      # ESLint across the repository
 npm test          # every tests/*.test.ts, bundled by esbuild and run by node:test
-npm run test:obsidian   # the stories in e2e/, in the real Obsidian (first: npm ci --prefix e2e)
+npm run test:obsidian   # the stories in e2e/, in the real Obsidian (in Docker, as on GitHub)
 ```
 
 `npm test` is a gate, not a courtesy - CI runs it beside the lint (`.github/workflows/lint.yml`), and it covers the pure utilities, the registry, the CSS it generates, both editor surfaces, the public API and the repo's own rules. Take it as the first place a change is proved, and add to it: a `todo` entry in a suite is a known bug someone wrote down, not a test that is allowed to stay red.

@@ -1,6 +1,7 @@
 /**
- * e2e/wdio.conf.mts — `npm run test:obsidian`: the stories in e2e/stories/, run
- * in the real Obsidian.
+ * e2e/wdio.conf.mts — the stories in e2e/stories/, run in the real Obsidian.
+ * `npm run test:obsidian` starts them in Docker (scripts/run-stories.mjs), and
+ * `npm run test:obsidian:here` on this computer's own screen.
  *
  * wdio-obsidian-service downloads Obsidian into ~/.cache/callout-studio-obsidian/ and opens a copy of
  * e2e/vault/ in a profile of its own, so nothing here touches an Obsidian that is
@@ -11,7 +12,7 @@
  * and as a phone. To choose others:
  * `OBSIDIAN_VERSIONS="1.15.1/latest" OBSIDIAN_DEVICES="phone" npm run test:obsidian`.
  *
- * One Obsidian runs at a time. Two on one screen take the keyboard focus from each
+ * One Obsidian runs at a time on a screen. Two take the keyboard focus from each
  * other, which closes an open list or menu in the middle of a story.
  */
 import { mkdirSync, readdirSync, rmSync } from "node:fs";
