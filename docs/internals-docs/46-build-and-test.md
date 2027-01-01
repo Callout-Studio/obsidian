@@ -130,6 +130,9 @@ npm ci --prefix e2e       # once
 npm run test:obsidian:here
 ```
 
+On a Mac, choose an English keyboard layout first. The WebDriver types through the layout that is
+on, and with a Hebrew one the `|` and `,` of some stories do not arrive.
+
 Here Obsidian is kept in `.cache/callout-studio-obsidian/` in your home folder.
 
 | Folder in `e2e/` | What it has |

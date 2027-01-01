@@ -4,6 +4,7 @@
  */
 import { $, browser } from "@wdio/globals";
 import assert from "node:assert/strict";
+import { platform } from "node:process";
 import { Key } from "webdriverio";
 import { addCallouts, changeCallout, ownCallout } from "../support/callouts";
 import { fillCommand, pressAddCommand, pressEditCommand, saveCommand } from "../support/commandEditor";
@@ -26,6 +27,9 @@ const NAME = "Wrap in Library Voice block callout";
 const RENAMED = "Wrap in Whisper block callout";
 const UNWRAP = text("cmd.calloutUnwrap");
 const CHORD = [Key.Ctrl, Key.Shift, "k"];
+/** How CHORD is written, and then the shortcut of {@link UNWRAP}. */
+const [CHORD_SHOWN, UNWRAP_SHOWN] =
+	platform === "darwin" ? ["⌘ ⇧ K", "⌘ ⇧ Y"] : ["Ctrl + Shift + K", "Ctrl + Shift + Y"];
 
 /** Shortcuts of every shape. Ours have to look like Obsidian's own. */
 const SHAPES: Hotkey[] = [
@@ -79,9 +83,9 @@ story(
 			await openHotkeysOf(NAME);
 			await press($(".setting-add-hotkey-button"));
 			await browser.keys(CHORD);
-			await eventually(readObsidianShortcuts(NAME), ["Ctrl + Shift + K"]);
+			await eventually(readObsidianShortcuts(NAME), [CHORD_SHOWN]);
 			await openCommands();
-			await eventually(readShortcuts(NAME), ["Ctrl + Shift + K"]);
+			await eventually(readShortcuts(NAME), [CHORD_SHOWN]);
 			await closeSettings();
 			await chordWraps("Library Voice");
 		});
@@ -107,20 +111,20 @@ story(
 		});
 
 		it("comes back with a built-in command that was switched off", async () => {
-			await bind("callout-unwrap", [{ modifiers: ["Mod", "Alt"], key: "U" }]);
+			await bind("callout-unwrap", [{ modifiers: ["Mod", "Shift"], key: "Y" }]);
 			await openCommands();
-			await eventually(readShortcuts(UNWRAP), ["Ctrl + Alt + U"]);
+			await eventually(readShortcuts(UNWRAP), [UNWRAP_SHOWN]);
 			await pressSwitch(UNWRAP);
 			await eventually(readShortcuts(UNWRAP), []);
 			await inMainWindow(async () => {
 				await writeAt("> [!tip] text‸");
-				await browser.keys([Key.Ctrl, Key.Alt, "u"]);
+				await browser.keys([Key.Ctrl, Key.Shift, "y"]);
 				assert.equal(await readSource(), "> [!tip] text");
 			});
 			await pressSwitch(UNWRAP);
-			await eventually(readShortcuts(UNWRAP), ["Ctrl + Alt + U"]);
+			await eventually(readShortcuts(UNWRAP), [UNWRAP_SHOWN]);
 			await closeSettings();
-			await browser.keys([Key.Ctrl, Key.Alt, "u"]);
+			await browser.keys([Key.Ctrl, Key.Shift, "y"]);
 			await eventually(readSource, "text");
 		});
 

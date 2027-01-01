@@ -33,16 +33,9 @@ const LINES = [
 
 let copy: SavedFile;
 
-/**
- * Open the menu of the note on screen, with the ⋮ over it. The menu is Obsidian's own: on a
- * Mac the system draws it, where WebDriver cannot see it, unless **Native menus** is off.
- */
-async function openNoteMenu(): Promise<void> {
-	await browser.executeObsidian(({ app }) =>
-		(app.vault as unknown as { setConfig(key: string, value: unknown): void }).setConfig("nativeMenus", false),
-	);
-	await press($('.workspace-leaf.mod-active .view-action[aria-label="More options"]'));
-}
+/** Open the menu of the note on screen, with the ⋮ over it. */
+const openNoteMenu = (): Promise<void> =>
+	press($('.workspace-leaf.mod-active .view-action[aria-label="More options"]'));
 
 story("A note for other apps", () => {
 	it("saves a copy from the Command palette, and leaves the note as it is", async () => {
@@ -81,7 +74,7 @@ story("A note for other apps", () => {
 		await closeSettings();
 		assert.equal(css.name, "callout-studio-other-apps.css");
 		assert.deepEqual(await readColorsElsewhere(css.contents), ["rgb(0, 0, 0)", ITS_COLOR, ITS_COLOR]);
-		// Nobody chose these two, so the box is as this Obsidian draws it.
+		// Nobody chose these, so the box is as this Obsidian draws it.
 		assert.deepEqual(
 			await readBoxElsewhere(css.contents),
 			isOlderThan("1.16.0")
