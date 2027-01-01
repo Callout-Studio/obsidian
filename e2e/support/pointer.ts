@@ -10,14 +10,16 @@ export interface Point {
 	y: number;
 }
 
-/** Press at `from`, move to `to` in `duration` milliseconds, and let go. */
-export async function drag(from: Point, to: Point, duration = 200): Promise<void> {
+/** Press at `from`, move to `to` in `duration` milliseconds, do what is to be done `held` there, and let go. */
+export async function drag(from: Point, to: Point, duration = 200, held?: () => Promise<void>): Promise<void> {
+	const parameters = { pointerType: (await isPhone()) ? ("touch" as const) : ("mouse" as const) };
 	await browser
-		.action("pointer", { parameters: { pointerType: (await isPhone()) ? "touch" : "mouse" } })
+		.action("pointer", { parameters })
 		.move(from)
 		.down()
 		.move({ ...to, duration })
 		.pause(50)
-		.up()
-		.perform();
+		.perform(true);
+	await held?.();
+	await browser.action("pointer", { parameters }).up().perform();
 }

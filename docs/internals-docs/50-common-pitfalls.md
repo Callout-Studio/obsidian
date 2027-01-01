@@ -112,6 +112,9 @@ first change. Each point links to the page that explains it.
   the screen. `autofocusOnDesktop()` does the right thing.
 - **A tap on a preview must not open the keyboard.** `src/settings/previewReadOnly.ts` takes
   care of it.
+- **A finger that drags something down can take the whole window along.** Since Obsidian 1.16 a
+  window follows the finger. Mark what is dragged with `data-ignore-swipe`, as
+  `ui/DragSortList.ts` does. Obsidian does not read `touch-action` from the CSS.
 - **A callout in the editor can appear a little late.** Obsidian waits 700 ms after each move
   of the cursor.
 

@@ -72,7 +72,17 @@ async function dragLibrary(from: number, to: number, past = 0, duration = 200): 
 	);
 	const [start, end] = [handles[from]!, handles[to]!];
 	const bottom = await browser.execute(() => innerHeight - 5);
-	await drag(start, { x: end.x, y: Math.min(end.y + past, bottom) }, duration);
+	const before = await readWindowTop();
+	await drag(start, { x: end.x, y: Math.min(end.y + past, bottom) }, duration, async () => {
+		assert.equal(await readWindowTop(), before, "the window moves with the library");
+	});
+}
+
+/** Where the window of the list begins. On a phone, a finger that moves down takes a window along. */
+function readWindowTop(): Promise<number | undefined> {
+	return browser.execute(
+		() => document.querySelector(".cs-icon-library-available")!.closest(".modal")?.getBoundingClientRect().top,
+	);
 }
 
 /** What the field of libraries in Pick an icon offers for Recipe. */
