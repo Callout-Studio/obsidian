@@ -1047,8 +1047,6 @@ export const ms: Record<string, string> = {
 	"web.command": "Terbitkan ke web",
 	"web.desc": "Paparkan callout anda seperti yang anda tetapkan di Obsidian Publish, Quartz atau Digital Garden.",
 	"web.setUp": "Sediakan",
-	"web.phoneDesc":
-		"Sediakan ini pada komputer atau tablet. Selepas itu, failnya kekal terkini pada telefon ini juga.",
 	"web.openFailed": "Bar sisi Terbitkan ke web tidak dapat dibuka.",
 	"web.closeSettings": "Tutup tetapan untuk melihat Terbitkan ke web di bar sisi.",
 	"web.intro": "Pilih perkhidmatan yang menjadi hos laman anda.",
@@ -1093,6 +1091,7 @@ export const ms: Record<string, string> = {
 	"web.update": "Kemas kini sekarang",
 	"web.copy": "Salin",
 	"web.rowQuartzPlugin": "Pasang plugin Quartz",
+	"web.quartzOnComputer": "Lakukan ini sekali sahaja, pada komputer. Buka {{panel}} di sana dan ikut langkah ini.",
 	"web.quartzVersion": "Versi Quartz",
 	"web.quartzVersionDesc": "Laman dengan fail quartz.config.yaml ialah Quartz 5. Jika tidak, ia Quartz 4.",
 	"web.quartzVersion4": "Quartz 4",
@@ -1118,8 +1117,6 @@ export const ms: Record<string, string> = {
 	"web.stepGardenOpenPlugins": "Dalam Publication Center Digital Garden, pergi ke Site → Plugins → Browse & install.",
 	"web.stepGardenGoPlugins": "Pergi ke Site → Plugins → Browse & install.",
 	"web.stepGardenSearch": "Cari Callout Studio dan pasangkannya.",
-	"web.gardenNotListed":
-		"Tidak jumpa Callout Studio dalam senarai? Tatal ke bawah ke Install from GitHub URL dan tampal alamat ini:",
 	"web.rowPublishDomain": "Domain tersuai",
 	"web.stepPublishDomain": "Untuk menggunakan callout sebaris atau tajuk, anda mesti menetapkan domain tersuai.",
 	"web.stepPublishDomainWhy":

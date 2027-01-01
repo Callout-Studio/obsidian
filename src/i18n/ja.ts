@@ -1070,8 +1070,6 @@ export const ja: Record<string, string> = {
 	"web.command": "Webに公開",
 	"web.desc": "Obsidian Publish、Quartz、Digital Gardenで、設定したとおりにcalloutを表示します。",
 	"web.setUp": "設定する",
-	"web.phoneDesc":
-		"これはパソコンかタブレットで設定してください。設定後は、このスマートフォンでもファイルが最新の状態に保たれます。",
 	"web.openFailed": "サイドバーの「Webに公開」を開けませんでした。",
 	"web.closeSettings": "設定を閉じると、サイドバーで「Webに公開」を確認できます。",
 	"web.intro": "サイトをホストしているサービスを選んでください。",
@@ -1117,6 +1115,8 @@ export const ja: Record<string, string> = {
 	"web.update": "今すぐ更新",
 	"web.copy": "コピー",
 	"web.rowQuartzPlugin": "Quartzプラグインをインストール",
+	"web.quartzOnComputer":
+		"これはパソコンで一度だけ行います。パソコンで「{{panel}}」を開き、この手順に従ってください。",
 	"web.quartzVersion": "Quartzのバージョン",
 	"web.quartzVersionDesc": "quartz.config.yamlファイルがあるサイトはQuartz 5です。ない場合はQuartz 4です。",
 	"web.quartzVersion4": "Quartz 4",
@@ -1142,8 +1142,6 @@ export const ja: Record<string, string> = {
 	"web.stepGardenOpenPlugins": "Digital GardenのPublication Centerで、Site → Plugins → Browse & installを開きます。",
 	"web.stepGardenGoPlugins": "Site → Plugins → Browse & installを開きます。",
 	"web.stepGardenSearch": "Callout Studioを検索してインストールします。",
-	"web.gardenNotListed":
-		"一覧にCallout Studioが見つかりませんか?Install from GitHub URLまでスクロールして、次のアドレスを貼り付けてください:",
 	"web.rowPublishDomain": "独自ドメイン",
 	"web.stepPublishDomain": "インラインcalloutや見出しcalloutを使うには、独自ドメインの設定が必要です。",
 	"web.stepPublishDomainWhy":

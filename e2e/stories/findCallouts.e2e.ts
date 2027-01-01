@@ -11,7 +11,7 @@ import { readDrawn } from "../support/drawing";
 import { closeWelcome } from "../support/firstLaunch";
 import { chooseByTyping } from "../support/listField";
 import { pressMenuItem, readMenu } from "../support/menu";
-import { closeDrawer, focusNote, type NoteMode, openNote, showNote } from "../support/notes";
+import { closeDrawer, focusNote, type NoteMode, openNote, readOpenNote, showNote } from "../support/notes";
 import { openPage, openRowMenu, openSettings, settingsAreClosed } from "../support/settingsScreen";
 import { eventually, eventuallyEach, isPhone, press, readTexts, story, text } from "../support/story";
 
@@ -167,9 +167,6 @@ const repairReading = (): Promise<void> =>
 	browser.executeObsidian(({ app }) => {
 		delete (app.vault as Partial<typeof app.vault>).cachedRead;
 	});
-
-const readOpenNote = (): Promise<string | undefined> =>
-	browser.executeObsidian(({ app }) => app.workspace.getActiveFile()?.path);
 
 /** The callouts whose row is marked as the one the cursor is in. */
 const readMarked = (): Promise<string[]> =>

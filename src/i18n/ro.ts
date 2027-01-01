@@ -1139,8 +1139,6 @@ export const ro: Record<string, string> = {
 	"web.command": "Publică pe web",
 	"web.desc": "Afișați callout-urile dvs. așa cum le-ați configurat pe Obsidian Publish, Quartz sau Digital Garden.",
 	"web.setUp": "Configurează",
-	"web.phoneDesc":
-		"Configurați acest lucru pe un computer sau pe o tabletă. Apoi fișierele rămân actualizate și pe acest telefon.",
 	"web.openFailed": "Bara laterală Publică pe web nu a putut fi deschisă.",
 	"web.closeSettings": "Închideți setările pentru a vedea Publică pe web în bara laterală.",
 	"web.intro": "Alegeți serviciul care găzduiește site-ul dvs.",
@@ -1184,6 +1182,8 @@ export const ro: Record<string, string> = {
 	"web.update": "Actualizează acum",
 	"web.copy": "Copiază",
 	"web.rowQuartzPlugin": "Instalează pluginul Quartz",
+	"web.quartzOnComputer":
+		"Faceți acest lucru o singură dată, pe un computer. Deschideți acolo {{panel}} și urmați acest pas.",
 	"web.quartzVersion": "Versiunea Quartz",
 	"web.quartzVersionDesc": "Un site cu un fișier quartz.config.yaml este Quartz 5. Altfel, este Quartz 4.",
 	"web.quartzVersion4": "Quartz 4",
@@ -1210,8 +1210,6 @@ export const ro: Record<string, string> = {
 		"În Publication Center din Digital Garden, mergeți la Site → Plugins → Browse & install.",
 	"web.stepGardenGoPlugins": "Mergeți la Site → Plugins → Browse & install.",
 	"web.stepGardenSearch": "Căutați Callout Studio și instalați-l.",
-	"web.gardenNotListed":
-		"Nu găsiți Callout Studio în listă? Derulați până la Install from GitHub URL și lipiți această adresă:",
 	"web.rowPublishDomain": "Domeniu personalizat",
 	"web.stepPublishDomain":
 		"Pentru a folosi callout-uri în linie sau în titluri, trebuie să configurați un domeniu personalizat.",

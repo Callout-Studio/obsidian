@@ -1139,8 +1139,6 @@ export const pt: Record<string, string> = {
 	"web.command": "Publicar na web",
 	"web.desc": "Mostre seus callouts como você os configurou no Obsidian Publish, Quartz ou Digital Garden.",
 	"web.setUp": "Configurar",
-	"web.phoneDesc":
-		"Configure isto em um computador ou tablet. Depois, os arquivos também ficam atualizados neste telefone.",
 	"web.openFailed": "Não foi possível abrir a barra lateral Publicar na web.",
 	"web.closeSettings": "Feche as configurações para ver Publicar na web na barra lateral.",
 	"web.intro": "Escolha o serviço que hospeda seu site.",
@@ -1184,6 +1182,7 @@ export const pt: Record<string, string> = {
 	"web.update": "Atualizar agora",
 	"web.copy": "Copiar",
 	"web.rowQuartzPlugin": "Instalar o plugin do Quartz",
+	"web.quartzOnComputer": "Faça isto uma única vez, em um computador. Abra {{panel}} lá e siga esta etapa.",
 	"web.quartzVersion": "Versão do Quartz",
 	"web.quartzVersionDesc": "Um site com um arquivo quartz.config.yaml é Quartz 5. Caso contrário, é Quartz 4.",
 	"web.quartzVersion4": "Quartz 4",
@@ -1209,8 +1208,6 @@ export const pt: Record<string, string> = {
 	"web.stepGardenOpenPlugins": "No Publication Center do Digital Garden, vá em Site → Plugins → Browse & install.",
 	"web.stepGardenGoPlugins": "Vá em Site → Plugins → Browse & install.",
 	"web.stepGardenSearch": "Procure por Callout Studio e instale-o.",
-	"web.gardenNotListed":
-		"Não encontra o Callout Studio na lista? Role até Install from GitHub URL e cole este endereço:",
 	"web.rowPublishDomain": "Domínio personalizado",
 	"web.stepPublishDomain":
 		"Para usar callouts em linha ou de título, você precisa configurar um domínio personalizado.",

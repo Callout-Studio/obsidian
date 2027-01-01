@@ -42,6 +42,10 @@ export async function showNote(path: string, mode: NoteMode): Promise<void> {
 	);
 }
 
+/** The path of the note in the open tab. */
+export const readOpenNote = (): Promise<string | undefined> =>
+	browser.executeObsidian(({ app }) => app.workspace.getActiveFile()?.path);
+
 /** Slide a phone's right drawer away from the note. There is nothing to do on a computer. */
 export async function closeDrawer(): Promise<void> {
 	await browser.executeObsidian(({ app, obsidian }) => {

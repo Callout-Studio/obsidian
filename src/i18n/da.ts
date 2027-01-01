@@ -1101,8 +1101,6 @@ export const da: Record<string, string> = {
 	"web.command": "Udgiv på nettet",
 	"web.desc": "Vis dine callouts, som du har sat dem op, på Obsidian Publish, Quartz eller Digital Garden.",
 	"web.setUp": "Opsæt",
-	"web.phoneDesc":
-		"Konfigurer dette på en computer eller tablet. Derefter holdes filerne opdaterede på denne telefon også.",
 	"web.openFailed": "Sidepanelet Udgiv på nettet kunne ikke åbnes.",
 	"web.closeSettings": "Luk indstillingerne for at se Udgiv på nettet i sidepanelet.",
 	"web.intro": "Vælg den tjeneste, der hoster dit websted.",
@@ -1145,6 +1143,7 @@ export const da: Record<string, string> = {
 	"web.update": "Opdater nu",
 	"web.copy": "Kopiér",
 	"web.rowQuartzPlugin": "Installér Quartz-pluginet",
+	"web.quartzOnComputer": "Gør dette én gang på en computer. Åbn {{panel}} dér, og følg dette trin.",
 	"web.quartzVersion": "Quartz-version",
 	"web.quartzVersionDesc": "Et websted med en quartz.config.yaml-fil er Quartz 5. Ellers er det Quartz 4.",
 	"web.quartzVersion4": "Quartz 4",
@@ -1170,8 +1169,6 @@ export const da: Record<string, string> = {
 	"web.stepGardenOpenPlugins": "Gå til Site → Plugins → Browse & install i Digital Gardens Publication Center.",
 	"web.stepGardenGoPlugins": "Gå til Site → Plugins → Browse & install.",
 	"web.stepGardenSearch": "Søg efter Callout Studio og installér det.",
-	"web.gardenNotListed":
-		"Kan du ikke finde Callout Studio på listen? Rul ned til Install from GitHub URL og indsæt denne adresse:",
 	"web.rowPublishDomain": "Eget domæne",
 	"web.stepPublishDomain": "For at bruge inline- eller overskrift-callouts skal du sætte et eget domæne op.",
 	"web.stepPublishDomainWhy":

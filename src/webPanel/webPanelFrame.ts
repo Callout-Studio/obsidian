@@ -42,7 +42,7 @@
  * the vault changes, and the key is how the keyboard's place is found again
  * afterwards (`WebPanelView.draw`).
  */
-import { ExtraButtonComponent, setIcon, setTooltip } from "obsidian";
+import { ExtraButtonComponent, Platform, setIcon, setTooltip } from "obsidian";
 import { HELP_ICON_ID } from "../constants";
 import { t } from "../i18n";
 import type { RowMark, Verdict } from "../manager/web/webChecklist";
@@ -63,10 +63,9 @@ export function drawServiceBadge(parent: HTMLElement, verdict: Verdict): void {
 
 /**
  * A "?" that says `words` when pointed at, and to a screen reader. It is not
- * a button: nothing happens when it is pressed. What it explains is for a
- * desktop (a terminal, a site's folder), where something can be pointed at.
- * It stood as a button that opened the sentence under the line for a day
- * (2026-11-17), for a phone nobody sets a Quartz site up from.
+ * a button: nothing happens when it is pressed. It is for a mouse; where there
+ * is none, `addText` writes the words out instead. It stood as a button that
+ * opened the sentence under the line for a day (2026-11-17).
  */
 export function drawHelpMark(parent: HTMLElement, words: string): void {
 	const el = parent.createSpan({ cls: "cs-web-help", attr: { role: "img", "aria-label": words } });
@@ -129,14 +128,21 @@ export function addLine(box: HTMLElement, step = false): HTMLElement {
 	return box.createDiv({ cls: step ? "cs-web-line is-step" : "cs-web-line" });
 }
 
-/** A sentence in a step's box. `help` puts a "?" after it that says more when pointed at (`drawHelpMark`). */
-export function addText(body: HTMLElement, text: string, tone?: "warning", help?: string): HTMLElement {
+/**
+ * A sentence in a step's box. `help` puts a "?" after it that says more when
+ * pointed at (`drawHelpMark`). Obsidian shows no tooltip for a finger, so on a
+ * phone or tablet `help` stands under the sentence.
+ */
+export function addText(body: HTMLElement, text: string, tone?: "warning", help?: string): void {
 	const cls = tone ? `cs-web-row-text is-${tone}` : "cs-web-row-text";
-	if (help === undefined) return body.createDiv({ cls, text });
+	if (help === undefined || Platform.isMobile) {
+		body.createDiv({ cls, text });
+		if (help !== undefined) body.createDiv({ cls: "cs-web-row-text", text: help });
+		return;
+	}
 	const line = body.createDiv({ cls: "cs-web-row-text-help" });
 	line.createDiv({ cls, text });
 	drawHelpMark(line, help);
-	return line;
 }
 
 /**

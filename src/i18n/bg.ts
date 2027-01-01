@@ -1120,8 +1120,6 @@ export const bg: Record<string, string> = {
 	"web.desc":
 		"Показвайте вашите callout-и така, както сте ги настроили, в Obsidian Publish, Quartz или Digital Garden.",
 	"web.setUp": "Настройване",
-	"web.phoneDesc":
-		"Настройте това на компютър или таблет. След това файловете му остават актуални и на този телефон.",
 	"web.openFailed": "Страничната лента „Публикуване в мрежата“ не можа да бъде отворена.",
 	"web.closeSettings": "Затворете настройките, за да видите „Публикуване в мрежата“ в страничната лента.",
 	"web.intro": "Изберете услугата, която хоства вашия сайт.",
@@ -1165,6 +1163,7 @@ export const bg: Record<string, string> = {
 	"web.update": "Обнови сега",
 	"web.copy": "Копиране",
 	"web.rowQuartzPlugin": "Инсталиране на плъгина за Quartz",
+	"web.quartzOnComputer": "Направете това веднъж, на компютър. Отворете „{{panel}}“ там и следвайте тази стъпка.",
 	"web.quartzVersion": "Версия на Quartz",
 	"web.quartzVersionDesc": "Сайт с файл quartz.config.yaml е Quartz 5. Иначе е Quartz 4.",
 	"web.quartzVersion4": "Quartz 4",
@@ -1190,8 +1189,6 @@ export const bg: Record<string, string> = {
 	"web.stepGardenOpenPlugins": "В Publication Center на Digital Garden отидете на Site → Plugins → Browse & install.",
 	"web.stepGardenGoPlugins": "Отидете на Site → Plugins → Browse & install.",
 	"web.stepGardenSearch": "Потърсете Callout Studio и го инсталирайте.",
-	"web.gardenNotListed":
-		"Не откривате Callout Studio в списъка? Превъртете до Install from GitHub URL и поставете този адрес:",
 	"web.rowPublishDomain": "Собствен домейн",
 	"web.stepPublishDomain":
 		"За да използвате вградени callout-и или callout-и в заглавия, трябва да настроите собствен домейн.",

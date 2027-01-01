@@ -338,8 +338,7 @@ export const ar: Record<string, string> = {
 	"editor.idThemePattern":
 		"تنبيه: يقوم القالب الخاص بك بتنسيق كل callout يطابق {{pattern}}، لذا قد يتجاوز شكل هذا الـ callout.",
 	"editor.untitledCallout": "Callout بدون عنوان",
-	"editor.loremIpsum":
-		"تداعب نسمة لطيفة أوراق الأشجار. وتغمر أشعة الشمس الدافئة ممراً هادئاً، فتبعث الحياة في المشهد.",
+	"editor.loremIpsum": "تداعب نسمة لطيفة أوراق الأشجار. وتغمر أشعة الشمس الدافئة ممراً هادئاً، فتبعث الحياة في المشهد.",
 	"editor.loremIpsumShort": "تداعب نسمة لطيفة أوراق الأشجار.",
 	"editor.sampleInlineText": "إليك شارة [!{id}]{{title}} مضمّنة داخل فقرة.",
 	"editor.previewReadOnly": "لا يمكن تعديل المعاينة المباشرة",
@@ -1106,7 +1105,6 @@ export const ar: Record<string, string> = {
 	"web.command": "النشر على الويب",
 	"web.desc": "اعرض callouts الخاصة بك كما أعددتها على Obsidian Publish أو Quartz أو Digital Garden.",
 	"web.setUp": "إعداد",
-	"web.phoneDesc": "أعدّ هذا على حاسوب أو جهاز لوحي. بعدها تبقى ملفاته محدَّثة على هذا الهاتف أيضًا.",
 	"web.openFailed": "تعذّر فتح الشريط الجانبي «النشر على الويب».",
 	"web.closeSettings": "أغلق الإعدادات لرؤية «النشر على الويب» في الشريط الجانبي.",
 	"web.intro": "اختر الخدمة التي تستضيف موقعك.",
@@ -1146,6 +1144,7 @@ export const ar: Record<string, string> = {
 	"web.update": "التحديث الآن",
 	"web.copy": "نسخ",
 	"web.rowQuartzPlugin": "تثبيت إضافة Quartz",
+	"web.quartzOnComputer": "نفّذ هذا مرة واحدة على حاسوب. افتح «{{panel}}» هناك واتبع هذه الخطوة.",
 	"web.quartzVersion": "إصدار Quartz",
 	"web.quartzVersionDesc": "الموقع الذي يحتوي على ملف quartz.config.yaml هو Quartz 5. وإلا فهو Quartz 4.",
 	"web.quartzVersion4": "Quartz 4",
@@ -1172,8 +1171,6 @@ export const ar: Record<string, string> = {
 		"في Publication Center الخاص بـ Digital Garden، انتقل إلى Site → Plugins → Browse & install.",
 	"web.stepGardenGoPlugins": "انتقل إلى Site → Plugins → Browse & install.",
 	"web.stepGardenSearch": "ابحث عن Callout Studio وثبّته.",
-	"web.gardenNotListed":
-		"لا تجد Callout Studio في القائمة؟ مرّر للأسفل إلى Install from GitHub URL والصق هذا العنوان:",
 	"web.rowPublishDomain": "نطاق مخصص",
 	"web.stepPublishDomain": "لاستخدام callouts المضمّنة أو callouts العناوين، يجب إعداد نطاق مخصص.",
 	"web.stepPublishDomainWhy":

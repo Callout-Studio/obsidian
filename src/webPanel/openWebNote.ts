@@ -14,6 +14,10 @@
  * so a note it has just created is on disk a moment before the vault lists
  * it. It is waited for, briefly. A note that never shows up is not opened, and
  * nothing more is said: the write's own notice has said what happened.
+ *
+ * On a phone or tablet the panel lies over the main area. A note the panel has
+ * just written opens under it, so the steps stay in view; the **Open note**
+ * button closes the panel's drawer as well (`siteActions.ts`).
  */
 import { TFile, type App, type WorkspaceLeaf } from "obsidian";
 
@@ -51,11 +55,11 @@ function showing(app: App, path: string): WorkspaceLeaf | null {
 	);
 }
 
-/** Open the note at `path` as the module comment says. Never throws. */
-export async function openWebNote(app: App, path: string): Promise<void> {
+/** Open the note at `path` as the module comment says. Resolves to whether it is open. Never throws. */
+export async function openWebNote(app: App, path: string): Promise<boolean> {
 	try {
 		const file = await listed(app, path);
-		if (!file) return;
+		if (!file) return false;
 		const { workspace } = app;
 		let leaf = showing(app, file.path);
 		if (!leaf) {
@@ -66,7 +70,9 @@ export async function openWebNote(app: App, path: string): Promise<void> {
 		}
 		workspace.setActiveLeaf(leaf, { focus: false });
 		await leaf.loadIfDeferred();
+		return true;
 	} catch (e) {
 		console.warn(`[CalloutStudio] could not open "${path}"`, e);
+		return false;
 	}
 }

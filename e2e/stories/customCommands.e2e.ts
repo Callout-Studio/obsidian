@@ -38,7 +38,7 @@ import {
 	MAIN_PAGE,
 	showOpenedSettings,
 } from "../support/settingsScreen";
-import { eventually, eventuallyEach, isPhone, press, readTexts, story, text } from "../support/story";
+import { eventually, eventuallyEach, press, readTexts, story, text } from "../support/story";
 import { cancelCallout, typeName } from "../support/calloutEditor";
 
 const MINE = text("commandBuilder.yourCommands");
@@ -223,12 +223,11 @@ async function deleteFirst(answer: string): Promise<void> {
 story("The built-in commands", () => {
 	const WRAP = text("cmd.calloutWrap");
 
-	it("lists the ones this device has", async () => {
-		const hasPublish = !(await isPhone());
+	it("are all listed, on every device", async () => {
 		await openCommands();
 		const names = await readBox(BUILT_IN);
 		assert.ok(names.includes(WRAP));
-		assert.equal(names.includes(text("web.command")), hasPublish);
+		assert.ok(names.includes(text("web.command")));
 	});
 
 	it("takes one out of the palette, and ↺ brings it back", async () => {

@@ -1078,8 +1078,6 @@ export const hu: Record<string, string> = {
 	"web.desc":
 		"Jelenítse meg a callout-jait úgy, ahogy beállította őket az Obsidian Publishen, a Quartzon vagy a Digital Gardenen.",
 	"web.setUp": "Beállítás",
-	"web.phoneDesc":
-		"Ezt számítógépen vagy táblagépen állítsa be. Utána a fájljai ezen a telefonon is naprakészek maradnak.",
 	"web.openFailed": "A Közzététel a weben oldalsáv nem nyitható meg.",
 	"web.closeSettings": "Zárja be a beállításokat, hogy lássa a Közzététel a weben részt az oldalsávban.",
 	"web.intro": "Válassza ki a webhelyét üzemeltető szolgáltatást.",
@@ -1124,6 +1122,8 @@ export const hu: Record<string, string> = {
 	"web.update": "Frissítés most",
 	"web.copy": "Másolás",
 	"web.rowQuartzPlugin": "A Quartz-bővítmény telepítése",
+	"web.quartzOnComputer":
+		"Ezt egyszer kell elvégeznie, számítógépen. Nyissa meg ott a következőt: {{panel}}, és kövesse ezt a lépést.",
 	"web.quartzVersion": "Quartz-verzió",
 	"web.quartzVersionDesc": "A quartz.config.yaml fájlt tartalmazó webhely Quartz 5. Egyébként Quartz 4.",
 	"web.quartzVersion4": "Quartz 4",
@@ -1151,8 +1151,6 @@ export const hu: Record<string, string> = {
 		"A Digital Garden Publication Centerében lépjen a Site → Plugins → Browse & install részre.",
 	"web.stepGardenGoPlugins": "Lépjen a Site → Plugins → Browse & install részre.",
 	"web.stepGardenSearch": "Keresse meg a Callout Studiót, és telepítse.",
-	"web.gardenNotListed":
-		"Nem találja a Callout Studiót a listában? Görgessen le az Install from GitHub URL részhez, és illessze be ezt a címet:",
 	"web.rowPublishDomain": "Egyéni domain",
 	"web.stepPublishDomain": "A soron belüli vagy címsor-callout-ok használatához egyéni domaint kell beállítania.",
 	"web.stepPublishDomainWhy":

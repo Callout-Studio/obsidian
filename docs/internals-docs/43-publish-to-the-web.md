@@ -55,7 +55,15 @@ page, because most steps are done in other windows, and the panel stays open nex
 - **The panel follows the vault.** If the note is deleted, the step offers to create it
   again.
 
-A phone has no panel. The files are still kept up to date there.
+On a phone or tablet the sidebar is a drawer on top of the notes, so the panel does three
+things in another way:
+
+- **It gets out of the way.** When a button opens a tab, such as the note or Digital Garden's
+  Publication Center, the drawer closes. A note that was just created opens behind the drawer,
+  so the steps stay on the screen.
+- **A "?" becomes a sentence.** Obsidian shows no tooltips for a finger.
+- **Quartz's plugin needs a computer.** Instead of the terminal steps there is one line that
+  says so. Everything else in the panel works.
 
 ## Keeping the files up to date
 
@@ -119,7 +127,7 @@ new note goes into the `content` folder.
 | `src/webPanel/WebPanelView.ts` | The panel |
 | `src/webPanel/webPanelCopy.ts`, `webPanelFrame.ts` | Its texts, and how a step is drawn |
 | `src/webPanel/siteActions.ts` | The buttons that open other plugins |
-| `src/webPanel/setupHere.ts` | Is this a phone? |
+| `src/ui/sidebarDrawer.ts` | Closes the drawer on a phone or tablet |
 | `src/manager/web/webData.ts` | The snapshot |
 | `src/manager/web/targets.ts` | The files of each service |
 | `src/manager/web/writeTarget.ts` | Decides what to do with each file, and writes it |

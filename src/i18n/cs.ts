@@ -1123,7 +1123,6 @@ export const cs: Record<string, string> = {
 	"web.command": "Publikovat na webu",
 	"web.desc": "Zobrazte své callouty tak, jak jste je nastavili, v Obsidian Publish, Quartz nebo Digital Garden.",
 	"web.setUp": "Nastavit",
-	"web.phoneDesc": "Nastavte to na počítači nebo tabletu. Jeho soubory pak zůstanou aktuální i na tomto telefonu.",
 	"web.openFailed": "Postranní panel Publikovat na webu se nepodařilo otevřít.",
 	"web.closeSettings": "Zavřete nastavení, abyste viděli Publikovat na webu v postranním panelu.",
 	"web.intro": "Vyberte službu, která hostuje váš web.",
@@ -1165,6 +1164,7 @@ export const cs: Record<string, string> = {
 	"web.update": "Aktualizovat nyní",
 	"web.copy": "Kopírovat",
 	"web.rowQuartzPlugin": "Nainstalovat plugin Quartz",
+	"web.quartzOnComputer": "Udělejte to jednou, na počítači. Otevřete tam {{panel}} a postupujte podle tohoto kroku.",
 	"web.quartzVersion": "Verze Quartz",
 	"web.quartzVersionDesc": "Web se souborem quartz.config.yaml je Quartz 5. Jinak je to Quartz 4.",
 	"web.quartzVersion4": "Quartz 4",
@@ -1190,8 +1190,6 @@ export const cs: Record<string, string> = {
 	"web.stepGardenOpenPlugins": "V Publication Center Digital Garden přejděte na Site → Plugins → Browse & install.",
 	"web.stepGardenGoPlugins": "Přejděte na Site → Plugins → Browse & install.",
 	"web.stepGardenSearch": "Vyhledejte Callout Studio a nainstalujte ho.",
-	"web.gardenNotListed":
-		"Callout Studio v seznamu nevidíte? Sjeďte dolů k Install from GitHub URL a vložte tuto adresu:",
 	"web.rowPublishDomain": "Vlastní doména",
 	"web.stepPublishDomain":
 		"Chcete-li používat řádkové callouty nebo callouty v nadpisech, musíte nastavit vlastní doménu.",

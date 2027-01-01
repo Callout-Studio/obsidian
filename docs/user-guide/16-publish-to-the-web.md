@@ -29,7 +29,7 @@ Open **Settings → Callout Studio**, scroll to **Website** and click **Set up**
 
 A panel opens in the right sidebar. You can also run **Callout Studio: Publish to the web** from the Command Palette.
 
-**On a phone** there is no **Set up** and no command: set it up on a computer or tablet. The files then stay up to date on the phone too. An iPad keeps both in any window, even a narrow Split View or Slide Over.
+**On a phone or tablet** the panel covers your note, and closes when a step opens something behind it. Open the right sidebar again to go on with the steps. Only one step needs a computer: installing the [Quartz](#quartz) plugin.
 
 The first time, the panel asks which service hosts your site. Click yours.
 
@@ -63,13 +63,13 @@ The buttons:
 - **Reveal in Finder** (**Show in system explorer** on Windows and Linux) shows files that Obsidian's file list hides.
 - **Copy** copies a line of configuration.
 
-If a needed plugin is off, or you are on a tablet, the step explains in words. You can set up more than one service, and the panel remembers the last one you chose.
+If a needed plugin is off, or you are on a phone or tablet, the step explains in words. You can set up more than one service, and the panel remembers the last one you chose.
 
 </details>
 
 ### The notice at the top of the settings
 
-When your vault looks published, a notice at the top of the settings says so. A phone doesn't show it.
+When your vault looks published, a notice at the top of the settings says so.
 
 ![The notice saying the vault looks published with Quartz](../../assets/user-guide/web-notice.svg)
 
@@ -119,6 +119,8 @@ Set it up:
 
 The order of steps 1 and 2 doesn't matter.
 
+**On a phone or tablet** you can do everything but step 2, which needs a terminal. Do it once, on a computer.
+
 ### Where the note goes
 
 The note is created at the top of your vault, or in `content/` if your vault is the whole Quartz repository.
@@ -134,7 +136,7 @@ On a computer, **Reveal in Finder** appears:
 - When your vault's folder is named `content`. It shows that folder, inside your site's.
 - When your vault is the whole repository. It shows the configuration file, and the panel also checks your version and whether the plugin is loaded.
 
-Otherwise, for example through a linked folder, there is no button. On a tablet there is none either: the plugin is installed where your site is built.
+Otherwise, for example through a linked folder, there is no button.
 
 </details>
 
@@ -281,8 +283,6 @@ Your site rebuilds by itself. Then check a note that has a heading callout.
 
 > [!IMPORTANT]
 > Install the garden plugin **before** you publish the note. Without it, the note becomes an ordinary page.
-
-If the plugin isn't in the list, paste the GitHub address the panel shows into **Install from GitHub URL**.
 
 ### The note
 

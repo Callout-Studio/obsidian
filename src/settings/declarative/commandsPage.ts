@@ -29,8 +29,8 @@ import { Platform, setIcon, setTooltip } from "obsidian";
 import { t } from "../../i18n";
 import { emptyListState } from "../../ui/mascot/mascotPlaces";
 import {
+	FIXED_COMMAND_IDS,
 	FIXED_COMMAND_NAME_KEYS,
-	fixedCommandIdsHere,
 	isFixedCommandEnabled,
 	type FixedCommandId,
 } from "../../editor/commands";
@@ -194,7 +194,7 @@ function builtInCommandsBox(ctx: TreeContext): CsGroup {
 				void enableAllFixedCommands(ctx.plugin).then(() => ctx.redraw());
 			}),
 		],
-		items: fixedCommandIdsHere().map((id) => fixedCommandRow(ctx, id)),
+		items: FIXED_COMMAND_IDS.map((id) => fixedCommandRow(ctx, id)),
 	};
 }
 

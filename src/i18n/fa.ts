@@ -1129,7 +1129,6 @@ export const fa: Record<string, string> = {
 	"web.desc":
 		"callout‌های خود را همان‌طور که در Obsidian Publish، Quartz یا Digital Garden تنظیم کرده‌اید نمایش دهید.",
 	"web.setUp": "راه‌اندازی",
-	"web.phoneDesc": "این را در رایانه یا تبلت راه‌اندازی کنید. پس از آن، فایل‌هایش در این تلفن هم به‌روز می‌مانند.",
 	"web.openFailed": "نوار کناری «انتشار در وب» باز نشد.",
 	"web.closeSettings": "برای دیدن «انتشار در وب» در نوار کناری، تنظیمات را ببندید.",
 	"web.intro": "سرویسی را که میزبان سایت شماست انتخاب کنید.",
@@ -1174,6 +1173,8 @@ export const fa: Record<string, string> = {
 	"web.update": "به‌روزرسانی اکنون",
 	"web.copy": "کپی",
 	"web.rowQuartzPlugin": "نصب افزونهٔ Quartz",
+	"web.quartzOnComputer":
+		"این کار را یک بار در رایانه انجام دهید. آنجا «{{panel}}» را باز کنید و این مرحله را دنبال کنید.",
 	"web.quartzVersion": "نسخهٔ Quartz",
 	"web.quartzVersionDesc": "سایتی که فایل quartz.config.yaml دارد Quartz 5 است. در غیر این صورت Quartz 4 است.",
 	"web.quartzVersion4": "Quartz 4",
@@ -1200,8 +1201,6 @@ export const fa: Record<string, string> = {
 		"در Publication Center مربوط به Digital Garden، به Site → Plugins → Browse & install بروید.",
 	"web.stepGardenGoPlugins": "به Site → Plugins → Browse & install بروید.",
 	"web.stepGardenSearch": "Callout Studio را جست‌وجو و نصب کنید.",
-	"web.gardenNotListed":
-		"Callout Studio را در فهرست پیدا نمی‌کنید؟ تا Install from GitHub URL پایین بروید و این نشانی را بچسبانید:",
 	"web.rowPublishDomain": "دامنهٔ سفارشی",
 	"web.stepPublishDomain": "برای استفاده از callout‌های درون‌خطی یا عنوان، باید یک دامنهٔ سفارشی تنظیم کنید.",
 	"web.stepPublishDomainWhy":

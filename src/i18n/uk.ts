@@ -1138,8 +1138,6 @@ export const uk: Record<string, string> = {
 	"web.command": "Опублікувати в вебі",
 	"web.desc": "Показуйте свої callout так, як ви їх налаштували, в Obsidian Publish, Quartz або Digital Garden.",
 	"web.setUp": "Налаштувати",
-	"web.phoneDesc":
-		"Налаштуйте це на комп’ютері або планшеті. Після цього його файли оновлюватимуться й на цьому телефоні.",
 	"web.openFailed": "Не вдалося відкрити бічну панель «Опублікувати в вебі».",
 	"web.closeSettings": "Закрийте налаштування, щоб побачити «Опублікувати в вебі» в бічній панелі.",
 	"web.intro": "Виберіть сервіс, на якому розміщено ваш сайт.",
@@ -1180,6 +1178,7 @@ export const uk: Record<string, string> = {
 	"web.update": "Оновити зараз",
 	"web.copy": "Копіювати",
 	"web.rowQuartzPlugin": "Встановити плагін Quartz",
+	"web.quartzOnComputer": "Зробіть це один раз, на комп’ютері. Відкрийте там «{{panel}}» і виконайте цей крок.",
 	"web.quartzVersion": "Версія Quartz",
 	"web.quartzVersionDesc": "Сайт із файлом quartz.config.yaml — це Quartz 5. В інших випадках — Quartz 4.",
 	"web.quartzVersion4": "Quartz 4",
@@ -1205,8 +1204,6 @@ export const uk: Record<string, string> = {
 	"web.stepGardenOpenPlugins": "У Publication Center Digital Garden перейдіть до Site → Plugins → Browse & install.",
 	"web.stepGardenGoPlugins": "Перейдіть до Site → Plugins → Browse & install.",
 	"web.stepGardenSearch": "Знайдіть Callout Studio і встановіть його.",
-	"web.gardenNotListed":
-		"Не бачите Callout Studio в списку? Прокрутіть донизу до Install from GitHub URL і вставте цю адресу:",
 	"web.rowPublishDomain": "Власний домен",
 	"web.stepPublishDomain":
 		"Щоб використовувати рядкові callout або callout у заголовках, потрібно налаштувати власний домен.",

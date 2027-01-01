@@ -1139,8 +1139,6 @@ export const el: Record<string, string> = {
 	"web.command": "Δημοσίευση στον ιστό",
 	"web.desc": "Εμφανίστε τα callouts σας όπως τα ρυθμίσατε στο Obsidian Publish, στο Quartz ή στο Digital Garden.",
 	"web.setUp": "Ρύθμιση",
-	"web.phoneDesc":
-		"Ρυθμίστε το σε υπολογιστή ή tablet. Στη συνέχεια τα αρχεία του μένουν ενημερωμένα και σε αυτό το τηλέφωνο.",
 	"web.openFailed": "Δεν ήταν δυνατό το άνοιγμα της πλευρικής στήλης Δημοσίευση στον ιστό.",
 	"web.closeSettings": "Κλείστε τις ρυθμίσεις για να δείτε τη Δημοσίευση στον ιστό στην πλευρική στήλη.",
 	"web.intro": "Επιλέξτε την υπηρεσία που φιλοξενεί τον ιστότοπό σας.",
@@ -1184,6 +1182,8 @@ export const el: Record<string, string> = {
 	"web.update": "Ενημέρωση τώρα",
 	"web.copy": "Αντιγραφή",
 	"web.rowQuartzPlugin": "Εγκατάσταση του πρόσθετου Quartz",
+	"web.quartzOnComputer":
+		"Κάντε το μία φορά, σε υπολογιστή. Ανοίξτε εκεί το «{{panel}}» και ακολουθήστε αυτό το βήμα.",
 	"web.quartzVersion": "Έκδοση Quartz",
 	"web.quartzVersionDesc": "Ένας ιστότοπος με αρχείο quartz.config.yaml είναι Quartz 5. Διαφορετικά είναι Quartz 4.",
 	"web.quartzVersion4": "Quartz 4",
@@ -1210,8 +1210,6 @@ export const el: Record<string, string> = {
 		"Στο Publication Center του Digital Garden, μεταβείτε στο Site → Plugins → Browse & install.",
 	"web.stepGardenGoPlugins": "Μεταβείτε στο Site → Plugins → Browse & install.",
 	"web.stepGardenSearch": "Αναζητήστε το Callout Studio και εγκαταστήστε το.",
-	"web.gardenNotListed":
-		"Δεν βρίσκετε το Callout Studio στη λίστα; Κάντε κύλιση προς τα κάτω στο Install from GitHub URL και επικολλήστε αυτή τη διεύθυνση:",
 	"web.rowPublishDomain": "Προσαρμοσμένο domain",
 	"web.stepPublishDomain":
 		"Για να χρησιμοποιήσετε callouts εντός γραμμής ή επικεφαλίδων, πρέπει να ρυθμίσετε προσαρμοσμένο domain.",

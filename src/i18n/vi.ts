@@ -1137,8 +1137,6 @@ export const vi: Record<string, string> = {
 	"web.command": "Xuất bản lên web",
 	"web.desc": "Hiển thị callout của bạn như đã thiết lập trên Obsidian Publish, Quartz hoặc Digital Garden.",
 	"web.setUp": "Thiết lập",
-	"web.phoneDesc":
-		"Hãy thiết lập trên máy tính hoặc máy tính bảng. Sau đó, các tệp cũng được cập nhật trên điện thoại này.",
 	"web.openFailed": "Không thể mở thanh bên Xuất bản lên web.",
 	"web.closeSettings": "Đóng cài đặt để xem Xuất bản lên web trong thanh bên.",
 	"web.intro": "Chọn dịch vụ lưu trữ trang web của bạn.",
@@ -1182,6 +1180,7 @@ export const vi: Record<string, string> = {
 	"web.update": "Cập nhật ngay",
 	"web.copy": "Sao chép",
 	"web.rowQuartzPlugin": "Cài đặt plugin Quartz",
+	"web.quartzOnComputer": "Chỉ cần làm một lần, trên máy tính. Mở {{panel}} ở đó và làm theo bước này.",
 	"web.quartzVersion": "Phiên bản Quartz",
 	"web.quartzVersionDesc": "Trang web có tệp quartz.config.yaml là Quartz 5. Nếu không thì là Quartz 4.",
 	"web.quartzVersion4": "Quartz 4",
@@ -1207,8 +1206,6 @@ export const vi: Record<string, string> = {
 	"web.stepGardenOpenPlugins": "Trong Publication Center của Digital Garden, vào Site → Plugins → Browse & install.",
 	"web.stepGardenGoPlugins": "Vào Site → Plugins → Browse & install.",
 	"web.stepGardenSearch": "Tìm Callout Studio và cài đặt nó.",
-	"web.gardenNotListed":
-		"Không thấy Callout Studio trong danh sách? Cuộn xuống Install from GitHub URL và dán địa chỉ này:",
 	"web.rowPublishDomain": "Tên miền tùy chỉnh",
 	"web.stepPublishDomain": "Để dùng callout nội dòng hoặc tiêu đề, bạn phải thiết lập tên miền tùy chỉnh.",
 	"web.stepPublishDomainWhy":

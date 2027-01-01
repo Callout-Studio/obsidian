@@ -81,8 +81,7 @@ export const hi: Record<string, string> = {
 	"convertModal.title": "सादे टेक्स्ट में बदलें",
 	"convertModal.subtitle": "आपके वॉल्ट में हर “{{name}}”",
 	// Convert-uses confirmation (the ⋯ menu's "Convert uses to plain text")
-	"convertModal.explain":
-		"हर एक सामान्य टेक्स्ट बन जाता है: शीर्षक और सामग्री बनी रहती है, केवल callout की फ़ॉर्मैटिंग हटती है।",
+	"convertModal.explain": "हर एक सामान्य टेक्स्ट बन जाता है: शीर्षक और सामग्री बनी रहती है, केवल callout की फ़ॉर्मैटिंग हटती है।",
 	"convertModal.typeStays": "callout प्रकार स्वयं आपकी सूची में बना रहता है।",
 	"convertModal.confirm": "बदलें",
 	// The variant for a callout whose definition Callout Studio cannot remove:
@@ -101,8 +100,7 @@ export const hi: Record<string, string> = {
 	"settings.export": "निर्यात…",
 	"settings.importTitle": "callout आयात करें",
 	"settings.exportTitle": "callout निर्यात करें",
-	"settings.importDesc":
-		"दूसरे vault से अपनी Callout Studio की प्रगति आयात करें, या किसी दूसरे प्लगइन से अपने callout लाएँ।",
+	"settings.importDesc": "दूसरे vault से अपनी Callout Studio की प्रगति आयात करें, या किसी दूसरे प्लगइन से अपने callout लाएँ।",
 	"settings.exportDesc": "अपने callout को Callout Studio बैकअप के रूप में या अन्य ऐप्स के लिए CSS के रूप में सहेजें।",
 	"settings.importConflictNotice":
 		"{{count}} callout प्रकार आयात किए गए; {{overwritten}} मौजूदा प्रविष्टियाँ ओवरराइट की गईं।",
@@ -193,11 +191,9 @@ export const hi: Record<string, string> = {
 	"commandBuilder.formatHeading": "हेडिंग",
 	"commandBuilder.formatInline": "इनलाइन",
 	"commandBuilder.formatBlock": "ब्लॉक",
-	"commandBuilder.roleDisabled":
-		"यह प्रारूप बंद है, इसलिए जब तक आप इसे फिर से चालू नहीं करते, कमांड सादा टेक्स्ट डालेगा।",
+	"commandBuilder.roleDisabled": "यह प्रारूप बंद है, इसलिए जब तक आप इसे फिर से चालू नहीं करते, कमांड सादा टेक्स्ट डालेगा।",
 	"commandBuilder.roleThemeOwned": "आपकी थीम यह callout प्रदान करती है, इसलिए इसका केवल ब्लॉक प्रारूप ही है।",
-	"commandBuilder.commandSuspended":
-		"जब तक आपका थीम यह callout देता है तब तक रुका हुआ; तब इसमें केवल ब्लॉक फ़ॉर्मैट होता है।",
+	"commandBuilder.commandSuspended": "जब तक आपका थीम यह callout देता है तब तक रुका हुआ; तब इसमें केवल ब्लॉक फ़ॉर्मैट होता है।",
 	"commandBuilder.pausedTag": "थीम के कारण रुका हुआ",
 	"commandBuilder.missingTag": "Callout गुम है",
 	"commandBuilder.callout": "Callout प्रकार",
@@ -263,15 +259,13 @@ export const hi: Record<string, string> = {
 
 	"notice.externalCssRetired":
 		"व्यक्तिगत CSS स्टाइलिंग विकल्प हटा दिया गया है। ये callout अब अपना सहेजा हुआ Callout Studio डिज़ाइन उपयोग करते हैं, जब तक कि आपकी थीम उन्हें स्टाइल न करे। आपके नोट और व्यक्तिगत CSS स्निपेट नहीं बदले गए।",
-	"notice.vaultRewritePartial":
-		"{{count}} नोट अपडेट नहीं हो सके और बिना बदलाव के रह गए। विवरण के लिए डेवलपर कंसोल देखें।",
+	"notice.vaultRewritePartial": "{{count}} नोट अपडेट नहीं हो सके और बिना बदलाव के रह गए। विवरण के लिए डेवलपर कंसोल देखें।",
 	"notice.calloutDeleteIncomplete":
 		"कुछ नोट रूपांतरित नहीं किए जा सके। callout प्रकार रखा गया। पूर्ण हो चुके रूपांतरण सहेजे गए हैं; फ़ाइल समस्या हल करें, फिर पूरा करने के लिए क्रिया दोबारा चलाएँ।",
 	"notice.nothingToWrap": "लपेटने के लिए कुछ नहीं।",
 	"notice.cursorNotInsideCallout": "कर्सर callout के अंदर नहीं है।",
 	"notice.headingAlreadyCallout": "यह हेडिंग पहले से ही एक callout है।",
-	"notice.unwrapLeftAsIs":
-		"इस callout को सुरक्षित रूप से हटाया नहीं जा सका, इसलिए इसे जैसा था वैसा ही छोड़ दिया गया।",
+	"notice.unwrapLeftAsIs": "इस callout को सुरक्षित रूप से हटाया नहीं जा सका, इसलिए इसे जैसा था वैसा ही छोड़ दिया गया।",
 	"notice.autocompleteTargetMoved": "कुछ भी नहीं जोड़ा गया — संपादक खुला रहते हुए पंक्ति बदल गई।",
 	"notice.autocompleteOnAgain":
 		'ऑटोकम्प्लीट फिर से चालू है। इसे बंद करने के लिए सेटिंग्स → Callout Studio → {{page}} खोलें और "{{setting}}" बंद करें।',
@@ -313,8 +307,7 @@ export const hi: Record<string, string> = {
 	"editor.paletteGroupCustom": "कस्टम",
 	"editor.contrastWarning": "पृष्ठभूमि की तुलना में कम कंट्रास्ट — पढ़ना मुश्किल हो सकता है",
 	"editor.foldable": "मोड़ने योग्य",
-	"editor.foldableDesc":
-		"चुनें कि callout को मोड़ा जा सकता है या नहीं और पूरे vault में लागू करने के लिए डिफ़ॉल्ट स्थिति।",
+	"editor.foldableDesc": "चुनें कि callout को मोड़ा जा सकता है या नहीं और पूरे vault में लागू करने के लिए डिफ़ॉल्ट स्थिति।",
 	"editor.foldOff": "बंद",
 	"editor.foldOpen": "डिफ़ॉल्ट रूप से खुला",
 	"editor.foldClosed": "डिफ़ॉल्ट रूप से बंद",
@@ -332,8 +325,7 @@ export const hi: Record<string, string> = {
 	"editor.idConflict": "यह ID किसी मौजूदा callout से टकराती है",
 	"editor.idFromTheme":
 		"{{theme}} पहले से ही इस ID वाला एक callout प्रदान करती है, इसलिए Callout Studio इसे स्टाइल नहीं कर सकता। कोई दूसरी ID चुनें।",
-	"editor.namesFromTheme":
-		"{{theme}} {{names}} ब्लॉक callouts को खुद बनाती है। आपकी बाकी ID इसी डिज़ाइन को बनाए रखती हैं।",
+	"editor.namesFromTheme": "{{theme}} {{names}} ब्लॉक callouts को खुद बनाती है। आपकी बाकी ID इसी डिज़ाइन को बनाए रखती हैं।",
 	"editor.namesFromThemeAndObsidian":
 		"{{theme}} {{names}} ब्लॉक callouts को खुद बनाती है, और Obsidian {{stock}} को बनाता है। आपकी बाकी ID इसी डिज़ाइन को बनाए रखती हैं।",
 	"editor.idThemePattern":
@@ -346,8 +338,7 @@ export const hi: Record<string, string> = {
 	"editor.idMoving": 'सहेजने पर "{{id}}" {{name}} से यहाँ आ जाएगी।',
 	"editor.idMovingNotes": "आपके नोट नहीं बदलेंगे। वे इस callout की शैली अपना लेंगे।",
 	"editor.untitledCallout": "बिना शीर्षक Callout",
-	"editor.loremIpsum":
-		"पेड़ों के बीच से हल्की हवा गुजरती है। धूप की गर्म किरणें शांत पगडंडी पर पड़ती हैं और दृश्य को जीवंत बनाती हैं।",
+	"editor.loremIpsum": "पेड़ों के बीच से हल्की हवा गुजरती है। धूप की गर्म किरणें शांत पगडंडी पर पड़ती हैं और दृश्य को जीवंत बनाती हैं।",
 	"editor.loremIpsumShort": "पेड़ों के बीच से हल्की हवा गुजरती है।",
 	"editor.sampleInlineText": "यहाँ एक पैराग्राफ के भीतर एक इनलाइन [!{id}]{{title}} पिल है।",
 	"editor.previewReadOnly": "लाइव पूर्वावलोकन संपादित नहीं किया जा सकता",
@@ -380,16 +371,14 @@ export const hi: Record<string, string> = {
 	"palette.namePlaceholder": "मेरा पैलेट",
 	"palette.nameExists": "इस नाम का पैलेट पहले से मौजूद है",
 	"palette.saveBlockedName": "इस नाम का पैलेट पहले से मौजूद है। उसे सहेजने के लिए कोई दूसरा नाम चुनें।",
-	"palette.metadataNameExists":
-		'कोई दूसरा पैलेट पहले से callout के मेटाडेटा में "{{key}}" लिखा गया है। कोई दूसरा नाम चुनें।',
+	"palette.metadataNameExists": 'कोई दूसरा पैलेट पहले से callout के मेटाडेटा में "{{key}}" लिखा गया है। कोई दूसरा नाम चुनें।',
 	"palette.metadataNameShared":
 		"callout के मेटाडेटा में: {{key}}। एक और सहेजे गए पैलेट में भी यही शब्द है, इसलिए उनमें से केवल एक ही इसका जवाब देता है।",
 	"palette.renameNotesChange":
 		'आपने पैलेट का नाम "{{old}}" से बदलकर "{{new}}" किया, इसलिए callout मेटाडेटा में उसका शब्द "{{oldWord}}" से "{{newWord}}" हो जाएगा।',
 	"palette.renameNotesLeaveDesc": 'वे "{{word}}" रखेंगे और अपने रंग पर लौट जाएँगे।',
 	"palette.renameNotesChangeDesc": "आपके नोट का हर |{{old}} |{{new}} बन जाएगा।",
-	"palette.renameNotesFailed":
-		"कुछ नोट अपडेट नहीं हो सके। जो अपडेट हुए वे सहेज लिए गए हैं; बाकी अब भी पुराना नाम इस्तेमाल करते हैं।",
+	"palette.renameNotesFailed": "कुछ नोट अपडेट नहीं हो सके। जो अपडेट हुए वे सहेज लिए गए हैं; बाकी अब भी पुराना नाम इस्तेमाल करते हैं।",
 	"palette.baseColor": "आधार रंग",
 	"palette.colorViewAdvanced": "हर रंग अलग से सेट करें",
 	"palette.colorViewSimple": "एक ही आधार रंग पर वापस लौटें",
@@ -497,8 +486,7 @@ export const hi: Record<string, string> = {
 	"iconPicker.customDecodeFailed": "{{name}} को कस्टम आइकन के रूप में पढ़ा नहीं जा सका।",
 	"iconPicker.customDuplicate": "{{name}} आपके कस्टम आइकन में पहले से है। फ़ाइल का नाम बदलें या मौजूदा आइकन हटाएँ।",
 	"iconPicker.uploadCustom": "छवि फ़ाइलें अपलोड करें",
-	"iconPicker.customEmpty":
-		"अभी कोई कस्टम आइकन नहीं है। अपने कंप्यूटर से SVG, PNG, JPEG या WebP फ़ाइल जोड़ें, या उसे यहाँ छोड़ें।",
+	"iconPicker.customEmpty": "अभी कोई कस्टम आइकन नहीं है। अपने कंप्यूटर से SVG, PNG, JPEG या WebP फ़ाइल जोड़ें, या उसे यहाँ छोड़ें।",
 	"iconPicker.customEmptyTitle": "अभी तक कोई कस्टम आइकन नहीं हैं",
 	"iconPicker.customEmptyHint": "ऊपर दिए गए इमेज बटन पर क्लिक करें या फ़ाइल को यहाँ खींचकर छोड़ें",
 	"iconPicker.customEmptyFormats": "समर्थित फ़ॉर्मैट: SVG, PNG, JPEG और WebP",
@@ -712,8 +700,7 @@ export const hi: Record<string, string> = {
 	"contextMenu.setFoldNone": "callout को मोड़ने योग्य न बनाएं",
 	"contextMenu.cutSection": "शीर्षक अनुभाग काटें",
 	"notice.clipboardWriteFailed": "क्लिपबोर्ड पर कॉपी नहीं किया जा सका। नोट अपरिवर्तित रहा।",
-	"notice.sectionChangedAfterCopy":
-		"अनुभाग कॉपी किया गया, लेकिन काटे जाने से पहले नोट बदल गया। कुछ भी नहीं हटाया गया।",
+	"notice.sectionChangedAfterCopy": "अनुभाग कॉपी किया गया, लेकिन काटे जाने से पहले नोट बदल गया। कुछ भी नहीं हटाया गया।",
 	"contextMenu.copySection": "शीर्षक अनुभाग कॉपी करें",
 	"contextMenu.deleteSection": "शीर्षक अनुभाग हटाएँ",
 	"heading.toggleFold": "मोड़ना टॉगल करें",
@@ -876,8 +863,7 @@ export const hi: Record<string, string> = {
 	"import.err.imageBudget":
 		"चित्रों का कुल संग्रह आकार या जटिलता की सीमा से अधिक है। इंपोर्ट करने से पहले बड़े चित्र हटाएँ या सरल करें।",
 	"import.err.processingFailed": "इंपोर्ट पूरा नहीं हो सका। डेटा जाँचें और फिर कोशिश करें।",
-	"import.reportTruncated":
-		"कुल {{total}} समस्याओं में से पहली {{shown}} दिखाई जा रही हैं। इस रिपोर्ट में लंबे मान छोटे किए गए हैं।",
+	"import.reportTruncated": "कुल {{total}} समस्याओं में से पहली {{shown}} दिखाई जा रही हैं। इस रिपोर्ट में लंबे मान छोटे किए गए हैं।",
 	"import.err.entryNotObject": "प्रविष्टि एक ऑब्जेक्ट होनी चाहिए।",
 	"import.err.requiredMissing": 'आवश्यक फ़ील्ड "{{field}}" गायब है या गलत प्रकार का है।',
 	"import.err.idEmpty": "ID खाली नहीं होनी चाहिए।",
@@ -896,10 +882,8 @@ export const hi: Record<string, string> = {
 		'"{{field}}" केवल Material आइकन पर लागू होता है और आइकन प्रकार {{type}} के लिए अनदेखा किया जाता है।',
 	"import.err.iconValueEmpty": "आइकन मान एक गैर-खाली स्ट्रिंग होना चाहिए।",
 	"import.err.iconValueTooLong": "आइकन मान 200 अक्षरों की सीमा से अधिक है ({{length}} अक्षर)।",
-	"import.err.materialStyle":
-		'Material आइकन शैली "{{value}}" इनमें से एक होनी चाहिए: outlined, filled, rounded, sharp।',
-	"import.err.materialWeight":
-		'Material आइकन वज़न "{{value}}" 100 से 700 के बीच 100 के चरणों में पूर्णांक होना चाहिए।',
+	"import.err.materialStyle": 'Material आइकन शैली "{{value}}" इनमें से एक होनी चाहिए: outlined, filled, rounded, sharp।',
+	"import.err.materialWeight": 'Material आइकन वज़न "{{value}}" 100 से 700 के बीच 100 के चरणों में पूर्णांक होना चाहिए।',
 	"import.warn.iconRecolorIgnored":
 		'"recolor" केवल आपके अपने चित्रों पर लागू होता है और आइकन प्रकार {{type}} के लिए अनदेखा किया जाता है।',
 	"import.err.iconRecolorInvalid": '"recolor" true या false होना चाहिए (प्राप्त: "{{value}}")।',
@@ -911,13 +895,11 @@ export const hi: Record<string, string> = {
 	"import.err.aliasesNotArray": '"aliases" स्ट्रिंग्स का array होना चाहिए।',
 	"import.err.aliasNotString": "उपनाम एक स्ट्रिंग होना चाहिए।",
 	"import.err.aliasDup": '"{{value}}" उपनाम इस प्रविष्टि में दोहराया गया है।',
-	"import.err.tooManyIds":
-		"बहुत अधिक ID ({{count}}); प्रत्येक callout में अधिकतम {{max}} ID हो सकती हैं (मुख्य + उपनाम)।",
+	"import.err.tooManyIds": "बहुत अधिक ID ({{count}}); प्रत्येक callout में अधिकतम {{max}} ID हो सकती हैं (मुख्य + उपनाम)।",
 	"import.err.metadataShape": '"metadata" एक ऑब्जेक्ट होना चाहिए जिसके सभी मान स्ट्रिंग हों।',
 	"import.warn.unknownFields": "अज्ञात फ़ील्ड अनदेखी की गईं: {{fields}}।",
 	"import.err.duplicateInFile": 'ID/उपनाम "{{value}}" इस फ़ाइल की प्रविष्टि #{{first}} द्वारा पहले से उपयोग में है।',
-	"import.err.aliasConflict":
-		'उपनाम "{{value}}" आपके vault में दूसरे callout ("{{other}}") द्वारा पहले से उपयोग में है।',
+	"import.err.aliasConflict": 'उपनाम "{{value}}" आपके vault में दूसरे callout ("{{other}}") द्वारा पहले से उपयोग में है।',
 	"import.warn.defaultFoldedAutofix":
 		'"defaultFolded" true था जबकि "foldable" false था; defaultFolded को false पर रीसेट किया गया।',
 	"import.warn.imageMissing":
@@ -925,8 +907,7 @@ export const hi: Record<string, string> = {
 
 	"import.err.paletteIdInvalid": '"paletteId" एक गैर-रिक्त टेक्स्ट ID होनी चाहिए ("{{value}}" प्राप्त हुई)।',
 	"import.warn.iconNameUnknown": '"{{value}}" आइकन {{type}} में नहीं है, इसलिए डिफ़ॉल्ट आइकन का उपयोग किया गया।',
-	"import.warn.cmIconUnknownNew":
-		'"{{value}}" आइकन इस vault में उपलब्ध नहीं है, इसलिए डिफ़ॉल्ट आइकन का उपयोग किया गया।',
+	"import.warn.cmIconUnknownNew": '"{{value}}" आइकन इस vault में उपलब्ध नहीं है, इसलिए डिफ़ॉल्ट आइकन का उपयोग किया गया।',
 	"import.warn.cmIconUnknownExisting":
 		'"{{value}}" आइकन इस vault में उपलब्ध नहीं है, इसलिए "{{id}}" का मौजूदा आइकन बना रहा।',
 	"import.chooseSource": "इससे आयात करें",
@@ -967,8 +948,7 @@ export const hi: Record<string, string> = {
 	"import.err.cmNoColorForNew": 'नए callout "{{value}}" के लिए कोई उपयोगी रंग नहीं मिला; इसे छोड़ दिया गया।',
 	"import.err.cmIdConflict":
 		'ID "{{value}}" पहले से ही एक अन्य callout ("{{other}}") द्वारा alias के रूप में उपयोग की जा रही है और इसे छोड़ दिया गया।',
-	"import.warn.cmNoColorDefault":
-		"Callout Manager में कोई रंग सेट नहीं था, इसलिए उसका डिफ़ॉल्ट ग्रे इस्तेमाल किया गया।",
+	"import.warn.cmNoColorDefault": "Callout Manager में कोई रंग सेट नहीं था, इसलिए उसका डिफ़ॉल्ट ग्रे इस्तेमाल किया गया।",
 
 	// Import — Admonition
 	"import.warn.cmThemeConditionPartial":
@@ -977,8 +957,7 @@ export const hi: Record<string, string> = {
 		"Callout Manager का कस्टम CSS इंपोर्ट नहीं होता। केवल समर्थित आइकन और रंग सेटिंग लाई जा सकती हैं।",
 	"import.warn.cmSchemeIcon":
 		"Callout Studio दोनों रंग योजनाओं के लिए एक ही आइकन इस्तेमाल करता है; इंपोर्ट किया गया आइकन दोनों में इस्तेमाल होगा।",
-	"import.err.cmDuplicateId":
-		"इस इंपोर्ट में ID {{value}} पहले से मौजूद ID {{other}} से टकराती है, इसलिए उसे छोड़ दिया गया।",
+	"import.err.cmDuplicateId": "इस इंपोर्ट में ID {{value}} पहले से मौजूद ID {{other}} से टकराती है, इसलिए उसे छोड़ दिया गया।",
 	"import.admTitle": "Admonition से आयात करें",
 	"import.admInstructions":
 		"हर admonition अपने नाम, आइकन और रंग के साथ एक callout बन जाता " +
@@ -997,8 +976,7 @@ export const hi: Record<string, string> = {
 	"import.warn.admIconUnknown":
 		'"{{value}}" नाम का कोई आइकन किसी भी आइकन लाइब्रेरी में नहीं ' + "मिला, इसलिए डिफ़ॉल्ट आइकन उपयोग किया गया।",
 	"import.warn.admIconUnknownExisting":
-		'"{{value}}" नाम का कोई आइकन किसी भी आइकन लाइब्रेरी में नहीं ' +
-		'मिला, इसलिए "{{id}}" ने अपना पुराना आइकन ही रखा।',
+		'"{{value}}" नाम का कोई आइकन किसी भी आइकन लाइब्रेरी में नहीं ' + 'मिला, इसलिए "{{id}}" ने अपना पुराना आइकन ही रखा।',
 	"import.warn.admUnsupportedOptions": "Admonition के ये विकल्प इंपोर्ट नहीं किए जाते: {{fields}}।",
 	"import.warn.admImageSkipped": "अपलोड किया गया चित्र पढ़ा नहीं जा सका और इंपोर्ट नहीं हुआ।",
 	"import.warn.admIconWithCss":
@@ -1020,24 +998,20 @@ export const hi: Record<string, string> = {
 		"समान रंग वाले {{count}} सहेजे गए रंगों को मिला दिया गया: {{names}}। इन्हें उपयोग करने वाले callout अपने रंग बनाए रखते हैं और अब बचे हुए रंग से लिंक हैं।",
 	"editor.colorsDescDeleted": "इस callout का सहेजा गया रंग हटा दिया गया है। {{link}}",
 	"editor.colorsDescDeletedLink": "पुनर्स्थापित करें",
-	"palette.colorExists":
-		'ये रंग "{{name}}" के समान हैं। दो सहेजे गए रंग एक जैसे नहीं हो सकते — अलग दिखाने के लिए एक रंग बदलें।',
-	"palette.colorExistsUse":
-		'ये रंग "{{name}}" के समान हैं। दो सहेजे गए रंग एक जैसे नहीं हो सकते — एक रंग बदलें, या {{link}}।',
+	"palette.colorExists": 'ये रंग "{{name}}" के समान हैं। दो सहेजे गए रंग एक जैसे नहीं हो सकते — अलग दिखाने के लिए एक रंग बदलें।',
+	"palette.colorExistsUse": 'ये रंग "{{name}}" के समान हैं। दो सहेजे गए रंग एक जैसे नहीं हो सकते — एक रंग बदलें, या {{link}}।',
 	"palette.colorExistsUseLink": "मौजूदा वाला उपयोग करें",
 	"locale.downloading": "अनुवाद डाउनलोड हो रहा है…",
 	"locale.downloaded": "अनुवाद डाउनलोड हो गया।",
 	"locale.notDownloaded": "{{name}} अभी डाउनलोड नहीं हुआ है",
 	"locale.retry": "पुनः प्रयास करें",
-	"locale.diskWriteFailed":
-		"Callout Studio अनुवाद को डिस्क पर सहेज नहीं सका, इसलिए अगली बार इसे फिर डाउनलोड करना होगा।",
+	"locale.diskWriteFailed": "Callout Studio अनुवाद को डिस्क पर सहेज नहीं सका, इसलिए अगली बार इसे फिर डाउनलोड करना होगा।",
 	"settings.websiteBox": "वेबसाइट",
 	"notice.noteCopyNoCallouts": "इस नोट में किसी दूसरे ऐप में दिखाने के लिए कोई callout नहीं है।",
 	"notice.noteCopyNeedsCss":
 		"दूसरे ऐप को आपके callout का CSS भी चाहिए: सेटिंग्स → Callout Studio → {{export}} → {{format}}।",
 	"notice.noteCopyFailed": "इस नोट की प्रति नहीं बनाई जा सकी। विवरण के लिए डेवलपर कंसोल देखें।",
-	"notice.fileNotSaved":
-		"फ़ाइल सहेजी नहीं जा सकी। Obsidian को अपडेट करके पुनः प्रयास करें, या यह काम कंप्यूटर पर करें।",
+	"notice.fileNotSaved": "फ़ाइल सहेजी नहीं जा सकी। Obsidian को अपडेट करके पुनः प्रयास करें, या यह काम कंप्यूटर पर करें।",
 	"notice.webFilesCreated": "वेबसाइट की फ़ाइलें सहेज ली गईं।",
 	"notice.webFilesUpdated": "वेबसाइट की फ़ाइलें अपडेट हो गईं।",
 	"notice.webFilesUnchanged": "वेबसाइट की फ़ाइलें पहले से अप-टू-डेट हैं।",
@@ -1057,10 +1031,8 @@ export const hi: Record<string, string> = {
 		'CSS स्वीकार करने वाले Markdown ऐप्स के लिए, जैसे VS Code। यह फ़ाइल ऐप की सेटिंग्स में जोड़ें। जिस भी नोट को वहाँ देखना हो, उसके मेनू में "{{command}}" चुनें और वह प्रति खोलें। किसी callout में बदलाव के बाद फिर से निर्यात करें।',
 	"web.title": "वेब पर प्रकाशित करें",
 	"web.command": "वेब पर प्रकाशित करें",
-	"web.desc":
-		"अपने callouts को वैसे ही दिखाएँ जैसे आपने उन्हें Obsidian Publish, Quartz या Digital Garden पर सेट किया है।",
+	"web.desc": "अपने callouts को वैसे ही दिखाएँ जैसे आपने उन्हें Obsidian Publish, Quartz या Digital Garden पर सेट किया है।",
 	"web.setUp": "सेट अप करें",
-	"web.phoneDesc": "इसे कंप्यूटर या टैबलेट पर सेट करें। उसके बाद इसकी फ़ाइलें इस फ़ोन पर भी अप-टू-डेट रहती हैं।",
 	"web.openFailed": "साइडबार में “वेब पर प्रकाशित करें” नहीं खोला जा सका।",
 	"web.closeSettings": "साइडबार में “वेब पर प्रकाशित करें” देखने के लिए सेटिंग बंद करें।",
 	"web.intro": "वह सेवा चुनें जो आपकी साइट को होस्ट करती है।",
@@ -1085,19 +1057,14 @@ export const hi: Record<string, string> = {
 	"web.filesPublish":
 		"Callout Studio आपके वॉल्ट की रूट में दो फ़ाइलें जोड़ता है: publish.js और publish.css। ये फ़ाइलें यहाँ Obsidian की फ़ाइल सूची में नहीं दिखतीं, क्योंकि ये कोड फ़ाइलें हैं, Markdown नहीं।",
 	"web.filesNote": "आपके callouts के काम करने के लिए यह नोट ज़रूरी है। कृपया इसे पढ़ें।",
-	"web.noteChooseToo":
-		"अगर कोई प्लगइन केवल वही नोट प्रकाशित करता है जो आप चुनते हैं, तो इसे भी उसी के साथ प्रकाशित करें।",
+	"web.noteChooseToo": "अगर कोई प्लगइन केवल वही नोट प्रकाशित करता है जो आप चुनते हैं, तो इसे भी उसी के साथ प्रकाशित करें।",
 	"web.statusStale": "पुराना है। इन फ़ाइलों के लिखे जाने के बाद आपके callouts बदल गए हैं।",
 	"web.statusElsewhere":
 		"किसी दूसरे डिवाइस पर, अन्य callouts या संस्करणों के साथ लिखी गईं। यह डिवाइस इन्हें नहीं छेड़ता। “अभी अपडेट करें” इन्हें इस डिवाइस के संस्करण से बदल देता है।",
-	"web.statusEdited":
-		"हाथ से बदला गया है, इसलिए आपकी साइट इसे पढ़ नहीं सकती। “अभी अपडेट करें” आपके callouts वापस रख देता है।",
-	"web.statusDuplicates":
-		"अन्य नोट्स में भी {{key}} प्रॉपर्टी है: {{files}}। उन्हें हटा दें, ताकि आपकी साइट केवल यही नोट पढ़े।",
-	"web.noteSwitchedOff":
-		"dg-publish बंद है, इसलिए Digital Garden यह नोट प्रकाशित नहीं करेगा। इसकी प्रॉपर्टीज़ में इसे चालू करें।",
-	"web.noteNotMarked":
-		"{{key}} बंद है, इसलिए {{publisher}} यह नोट प्रकाशित नहीं करेगा। इसकी प्रॉपर्टीज़ में इसे चालू करें।",
+	"web.statusEdited": "हाथ से बदला गया है, इसलिए आपकी साइट इसे पढ़ नहीं सकती। “अभी अपडेट करें” आपके callouts वापस रख देता है।",
+	"web.statusDuplicates": "अन्य नोट्स में भी {{key}} प्रॉपर्टी है: {{files}}। उन्हें हटा दें, ताकि आपकी साइट केवल यही नोट पढ़े।",
+	"web.noteSwitchedOff": "dg-publish बंद है, इसलिए Digital Garden यह नोट प्रकाशित नहीं करेगा। इसकी प्रॉपर्टीज़ में इसे चालू करें।",
+	"web.noteNotMarked": "{{key}} बंद है, इसलिए {{publisher}} यह नोट प्रकाशित नहीं करेगा। इसकी प्रॉपर्टीज़ में इसे चालू करें।",
 	"web.noteOutsideFolder": "{{publisher}} केवल {{folder}} से प्रकाशित करता है। नोट को वहाँ ले जाएँ।",
 	"web.noteExcludedFolder": "{{publisher}} इस फ़ोल्डर से प्रकाशित नहीं करता। नोट को किसी दूसरे फ़ोल्डर में ले जाएँ।",
 	"web.write": "फ़ाइलें बनाएँ",
@@ -1105,6 +1072,7 @@ export const hi: Record<string, string> = {
 	"web.update": "अभी अपडेट करें",
 	"web.copy": "कॉपी करें",
 	"web.rowQuartzPlugin": "Quartz प्लगइन इंस्टॉल करें",
+	"web.quartzOnComputer": "इसे एक बार कंप्यूटर पर करें। वहाँ “{{panel}}” खोलें और इस चरण का पालन करें।",
 	"web.quartzVersion": "Quartz संस्करण",
 	"web.quartzVersionDesc": "quartz.config.yaml फ़ाइल वाली साइट Quartz 5 है। अन्यथा यह Quartz 4 है।",
 	"web.quartzVersion4": "Quartz 4",
@@ -1130,8 +1098,6 @@ export const hi: Record<string, string> = {
 	"web.stepGardenOpenPlugins": "Digital Garden के Publication Center में Site → Plugins → Browse & install पर जाएँ।",
 	"web.stepGardenGoPlugins": "Site → Plugins → Browse & install पर जाएँ।",
 	"web.stepGardenSearch": "Callout Studio खोजें और उसे इंस्टॉल करें।",
-	"web.gardenNotListed":
-		"सूची में Callout Studio नहीं मिल रहा? Install from GitHub URL तक नीचे स्क्रॉल करें और यह पता चिपकाएँ:",
 	"web.rowPublishDomain": "कस्टम डोमेन",
 	"web.stepPublishDomain": "इनलाइन या हेडिंग callouts इस्तेमाल करने के लिए आपको कस्टम डोमेन सेट अप करना होगा।",
 	"web.stepPublishDomainWhy":
@@ -1152,8 +1118,7 @@ export const hi: Record<string, string> = {
 		"जब आपके callouts बदलते हैं, Callout Studio नोट को अपने-आप अपडेट कर देता है। बदलाव अपनी साइट पर देखने के लिए आपको नोट को दोबारा प्रकाशित करना होगा।",
 	"web.donePublish":
 		"जब आपके callouts बदलते हैं, Callout Studio दोनों फ़ाइलें अपने-आप अपडेट कर देता है। बस उन्हें दोबारा प्रकाशित करें।",
-	"web.doneQuartz":
-		"जब आपके callouts बदलते हैं, Callout Studio नोट को अपने-आप अपडेट कर देता है। आपका अगला बिल्ड उसे उठा लेगा।",
+	"web.doneQuartz": "जब आपके callouts बदलते हैं, Callout Studio नोट को अपने-आप अपडेट कर देता है। आपका अगला बिल्ड उसे उठा लेगा।",
 	"quickInsert.readingViewHint": "यह नोट रीडिंग व्यू में खुला है, इसलिए कुछ भी नहीं डाला जा सकता।",
 	"quickInsert.readingView": "callout डालने के लिए सोर्स मोड या लाइव प्रीव्यू पर स्विच करें।",
 	"quickInsert.noCursorHint": "इस नोट में कोई कर्सर नहीं है, इसलिए डालने के लिए कोई स्थान नहीं है।",
@@ -1190,8 +1155,7 @@ export const hi: Record<string, string> = {
 		"स्थानीय रिकवरी कॉपी सहेजी नहीं जा सकी। उपलब्ध स्टोरेज जांचें, फिर पुनः प्रयास करें। सहेजना सफल होने तक अपना ड्राफ़्ट खुला रखें।",
 	"saveStatus.retryFailed":
 		"सहेजना अभी भी अवरुद्ध है। कारण जानने के लिए Callout Studio सेटिंग्स में सहेजने की स्थिति जांचें, फिर पुनः प्रयास करें।",
-	"saveStatus.reviewDraft":
-		"आने वाली सेटिंग्स और रिकवरी जांच पूरी हो गई हैं। आपका ड्राफ़्ट अपरिवर्तित है। इसे जांचें और फिर से सहेजें।",
+	"saveStatus.reviewDraft": "आने वाली सेटिंग्स और रिकवरी जांच पूरी हो गई हैं। आपका ड्राफ़्ट अपरिवर्तित है। इसे जांचें और फिर से सहेजें।",
 	"saveStatus.settingsArrived": "मौजूदा सेटिंग्स आ गईं और लोड हो गईं। कोई प्रतिस्थापन फ़ाइल नहीं बनाई गई।",
 	"saveStatus.syncConflict":
 		"आने वाली सेटिंग्स एक callout के साथ टकराती हैं जो अधूरे नोट अपडेट के लिए आवश्यक है। आपका ड्राफ़्ट और लंबित अपडेट रखे गए हैं। पुनः प्रयास करने से पहले सेटिंग्स के टकराव को हल करें।",
@@ -1215,8 +1179,7 @@ export const hi: Record<string, string> = {
 	"portable.help": "रूपांतरण के बारे में",
 	"portable.roleLink": "शीर्षक का लिंक",
 	"portable.convertSelected": "चुने हुए बदलें",
-	"portable.selectionSummary":
-		"{{total}} में से {{selected}} प्रतिस्थापन चुने गए · {{links}} शीर्षक लिंक अपडेट होंगे",
+	"portable.selectionSummary": "{{total}} में से {{selected}} प्रतिस्थापन चुने गए · {{links}} शीर्षक लिंक अपडेट होंगे",
 	"portable.selectionSummaryNoLinks": "{{total}} में से {{selected}} प्रतिस्थापन चुने गए",
 	"portable.selectionConflict": "इस चयन से शीर्षक लिंक अस्पष्ट हो जाएँगे। आपका पिछला चयन रखा गया है।",
 	"portable.selectAll": "सभी चुनें",
@@ -1228,8 +1191,7 @@ export const hi: Record<string, string> = {
 	"portable.closeSettings": "साइडबार में रूपांतरण की समीक्षा करने के लिए सेटिंग्स बंद करें।",
 	"portable.retry": "फिर कोशिश करें",
 	"portable.blockedAmbiguous": "यह शीर्षक छोड़ दिया गया है क्योंकि इसके लिंक का लक्ष्य अस्पष्ट है।",
-	"portable.blockedTarget":
-		"यह शीर्षक छोड़ दिया गया है क्योंकि इसके लिंक के लक्ष्य को सुरक्षित रूप से बनाए नहीं रखा जा सकता।",
+	"portable.blockedTarget": "यह शीर्षक छोड़ दिया गया है क्योंकि इसके लिंक के लक्ष्य को सुरक्षित रूप से बनाए नहीं रखा जा सकता।",
 	"portable.recovery":
 		"कुछ बदलाव बाकी हैं। प्लगइन को दोबारा शुरू या अक्षम करने से पहले यह रूपांतरण और शीर्षक लिंक अपडेट पूरा करें; बाकी योजना केवल मेमोरी में रहती है।",
 	"portable.recoveryChanged":
@@ -1267,12 +1229,10 @@ export const hi: Record<string, string> = {
 	"portable.errorEditor": "समीक्षा अपने आप अपडेट करने के लिए खुले नोट सहेजें।",
 	"portable.errorChanged": "नोट बदल गए हैं। रूपांतरण से पहले अपडेट हुए बदलावों की समीक्षा करें।",
 	"portable.errorBusy": "एक और रूपांतरण चल रहा है। उसके पूरा होने तक प्रतीक्षा करें।",
-	"portable.error":
-		"वॉल्ट को सुरक्षित रूप से पढ़ा या अपडेट नहीं किया जा सका। फ़ाइलों की पहुँच जाँचें, फिर कोशिश करें।",
+	"portable.error": "वॉल्ट को सुरक्षित रूप से पढ़ा या अपडेट नहीं किया जा सका। फ़ाइलों की पहुँच जाँचें, फिर कोशिश करें।",
 	"portable.blockedConverting": "एक रूपांतरण पहले से चल रहा है। उसके पूरा होने तक प्रतीक्षा करें।",
 	"portable.blockedUpdating": "समीक्षा अभी अपडेट हो रही है। रूपांतरण से पहले उसके पूरा होने तक प्रतीक्षा करें।",
-	"portable.blockedEditing":
-		"पहले प्रतिस्थापन का संपादन पूरा करें: उसे सहेजने के लिए Enter दबाएँ या छोड़ने के लिए Esc दबाएँ।",
+	"portable.blockedEditing": "पहले प्रतिस्थापन का संपादन पूरा करें: उसे सहेजने के लिए Enter दबाएँ या छोड़ने के लिए Esc दबाएँ।",
 	"portable.blockedNothingSelected": "रूपांतरण के लिए कम से कम एक प्रतिस्थापन चुनें।",
 	"settings.maintenance": "खतरनाक क्षेत्र",
 
@@ -1312,8 +1272,7 @@ export const hi: Record<string, string> = {
 	"saveStatus.guide.recoveryRetry": "पक्का करें कि इस डिवाइस में कुछ खाली स्टोरेज है, फिर फिर कोशिश करें चुनें।",
 	"saveStatus.guide.recoveryDiscard":
 		"अगर इससे मदद न मिले, तो रिकवरी कॉपी हटाएँ चुनें। पहले एक हू-बहू कॉपी सहेजी जाती है, और आपकी सेटिंग्स फ़ाइल को छुआ नहीं जाता।",
-	"saveStatus.guide.newerVersion":
-		"सेटिंग्स → कम्युनिटी प्लगइन्स में जाकर Callout Studio अपडेट करें, फिर Obsidian को रीलोड करें।",
+	"saveStatus.guide.newerVersion": "सेटिंग्स → कम्युनिटी प्लगइन्स में जाकर Callout Studio अपडेट करें, फिर Obsidian को रीलोड करें।",
 	"saveStatus.missingNotice":
 		"आपके नोट सुरक्षित हैं। Callout Studio ने सहेजना रोक दिया है क्योंकि उसे अभी अपनी सेटिंग्स फ़ाइल नहीं मिल रही।",
 	"statusBar.paused": "सेविंग रुकी हुई है",
@@ -1327,8 +1286,7 @@ export const hi: Record<string, string> = {
 	"recovery.unreadable": "सेटिंग के रूप में नहीं पढ़ा जा सकता",
 	"recovery.same": "आपके मौजूदा सेटअप जैसा ही",
 	"recovery.restore": "पुनर्स्थापित करें",
-	"recovery.stale":
-		"कुछ भी पुनर्स्थापित नहीं हुआ: आपकी सेटिंग बदल गई या जाँची नहीं जा सकीं। इस विंडो को फिर से खोलें और सूची देखें।",
+	"recovery.stale": "कुछ भी पुनर्स्थापित नहीं हुआ: आपकी सेटिंग बदल गई या जाँची नहीं जा सकीं। इस विंडो को फिर से खोलें और सूची देखें।",
 	"notice.recoveryCopyStale":
 		"आपकी सेटिंग सेव हो गईं, लेकिन इस डिवाइस की रिकवरी कॉपी अपडेट नहीं हो सकी। इस डिवाइस पर उपलब्ध स्टोरेज जाँचें। आपके अगले बदलाव पर Callout Studio फिर कोशिश करेगा।",
 	"notice.blockedWhilePaused":
@@ -1358,8 +1316,7 @@ export const hi: Record<string, string> = {
 	"import.confirmAction": "इम्पोर्ट करें",
 	"import.backupFailed":
 		"कुछ भी इम्पोर्ट नहीं हुआ: आपके मौजूदा सेटअप का बैकअप पहले सेव नहीं किया जा सका। उपलब्ध स्टोरेज जाँचें, फिर कोशिश करें।",
-	"import.notSaved":
-		"इम्पोर्ट दिख रहा है लेकिन अभी सेव नहीं हो सका। Callout Studio सेटिंग में सेविंग की स्थिति जाँचें।",
+	"import.notSaved": "इम्पोर्ट दिख रहा है लेकिन अभी सेव नहीं हो सका। Callout Studio सेटिंग में सेविंग की स्थिति जाँचें।",
 
 	"recovery.summaryCallouts": "{{callouts}} सहेजे गए callout प्रकार",
 	"recovery.summaryChanges": "अभी की तुलना में {{count}} अंतर",

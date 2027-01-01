@@ -1157,8 +1157,6 @@ export const de: Record<string, string> = {
 	"web.desc":
 		"Zeigen Sie Ihre Callouts auf Obsidian Publish, Quartz oder Digital Garden so an, wie Sie sie eingerichtet haben.",
 	"web.setUp": "Einrichten",
-	"web.phoneDesc":
-		"Richten Sie dies auf einem Computer oder Tablet ein. Danach bleiben die Dateien auch auf diesem Telefon aktuell.",
 	"web.openFailed": "Die Seitenleiste „Im Web veröffentlichen“ konnte nicht geöffnet werden.",
 	"web.closeSettings": "Schließen Sie die Einstellungen, um „Im Web veröffentlichen“ in der Seitenleiste zu sehen.",
 	"web.intro": "Wählen Sie den Dienst, der Ihre Website hostet.",
@@ -1204,6 +1202,8 @@ export const de: Record<string, string> = {
 	"web.update": "Jetzt aktualisieren",
 	"web.copy": "Kopieren",
 	"web.rowQuartzPlugin": "Das Quartz-Plugin installieren",
+	"web.quartzOnComputer":
+		"Erledigen Sie dies einmal an einem Computer. Öffnen Sie dort „{{panel}}“ und folgen Sie diesem Schritt.",
 	"web.quartzVersion": "Quartz-Version",
 	"web.quartzVersionDesc":
 		"Eine Website mit einer Datei quartz.config.yaml ist Quartz 5. Andernfalls ist es Quartz 4.",
@@ -1231,8 +1231,6 @@ export const de: Record<string, string> = {
 		"Gehen Sie im Publication Center von Digital Garden zu Site → Plugins → Browse & install.",
 	"web.stepGardenGoPlugins": "Gehen Sie zu Site → Plugins → Browse & install.",
 	"web.stepGardenSearch": "Suchen Sie nach Callout Studio und installieren Sie es.",
-	"web.gardenNotListed":
-		"Callout Studio steht nicht in der Liste? Scrollen Sie nach unten zu Install from GitHub URL und fügen Sie diese Adresse ein:",
 	"web.rowPublishDomain": "Eigene Domain",
 	"web.stepPublishDomain":
 		"Um Inline- oder Überschrift-Callouts zu verwenden, müssen Sie eine eigene Domain einrichten.",
