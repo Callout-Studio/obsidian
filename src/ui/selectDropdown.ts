@@ -114,6 +114,8 @@ export class SelectDropdown {
 	private change?: (value: string) => void;
 	/** Called when the user picks any option, the current one included. */
 	private pick?: (value: string) => void;
+	/** What waits until the menu has closed (`whenClosed`). */
+	private waiting?: () => void;
 	/** The menu while it is open, or `null` while it is closed. */
 	private menu: Menu | null = null;
 	private disabled = false;
@@ -234,6 +236,17 @@ export class SelectDropdown {
 		return this;
 	}
 
+	/**
+	 * Run `callback` now, or once the open menu has closed. For a caller that
+	 * draws its dropdown anew when something else changed: Obsidian closes a
+	 * menu whose field has left the page, under the finger about to choose.
+	 * Only the last callback is kept, as only the last drawing matters.
+	 */
+	whenClosed(callback: () => void): void {
+		if (this.menu) this.waiting = callback;
+		else callback();
+	}
+
 	/** Close the menu if it is open. */
 	close(): void {
 		this.menu?.hide();
@@ -313,6 +326,9 @@ export class SelectDropdown {
 			const active = control.ownerDocument.activeElement;
 			const focusLost = active === null || active === control.ownerDocument.body;
 			if (hadFocus && focusLost && !this.destroyed) control.focus({ preventScroll: true });
+			const { waiting } = this;
+			this.waiting = undefined;
+			waiting?.();
 		});
 
 		this.menu = menu;

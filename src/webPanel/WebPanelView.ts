@@ -53,7 +53,8 @@
  *   offers Create note again at once; install the Quartz plugin in a site
  *   whose configuration is in the vault and its step answers.
  *   It listens for the files it is about and reads them again, a moment
- *   after the last change. It never writes because something changed: only
+ *   after the last change; while the list of services is open, the panel is
+ *   drawn anew only once it closes. It never writes because something changed: only
  *   the button does that, and from then on `manager/web/autoUpdate.ts`.
  * - **The service is a list at the top, not a row of tabs.** Three names do
  *   not fit across a sidebar, and nearly every vault has one service. It is
@@ -139,21 +140,14 @@ import {
 	type WebTargetStatus,
 } from "../manager/web/writeTarget";
 import { showNotice } from "../ui/mascot/mascotNotices";
-import { SelectDropdown } from "../ui/selectDropdown";
+import type { SelectDropdown } from "../ui/selectDropdown";
 import { ConfirmModal } from "../settings/ConfirmModal";
 import { drawChooseService } from "./chooseServicePage";
 import { openWebNote } from "./openWebNote";
+import { drawServicePicker } from "./servicePicker";
 import { actionsHere, onCorePluginsChange, runAction, type PanelAction } from "./siteActions";
 import { WEB_PANEL_VIEW } from "./viewType";
-import {
-	SERVICE_ICON,
-	prerequisiteWords,
-	rowWords,
-	serviceName,
-	summaryText,
-	type RowPart,
-	type WordsContext,
-} from "./webPanelCopy";
+import { prerequisiteWords, rowWords, summaryText, type RowPart, type WordsContext } from "./webPanelCopy";
 import {
 	addAction,
 	addCode,
@@ -163,7 +157,6 @@ import {
 	drawPrerequisite,
 	drawRow,
 	drawRows,
-	drawServiceBadge,
 } from "./webPanelFrame";
 
 /** The plugin, as far as the panel is concerned. */
@@ -201,6 +194,8 @@ export class WebPanelView extends ItemView {
 	/** Where each service's note is (Digital Garden, Quartz); missing until it was looked for. */
 	private readonly notes = new Map<WebTargetId, WebNoteLocation>();
 	private scrollEl: HTMLElement | null = null;
+	/** The list of services at the top, as last drawn. */
+	private picker: SelectDropdown | null = null;
 	private stopListening: (() => void) | null = null;
 	private timer?: number;
 	private reading = false;
@@ -358,7 +353,12 @@ export class WebPanelView extends ItemView {
 		const generation = this.generation;
 		await this.readAll();
 		if (generation !== this.generation) return;
-		this.draw();
+		// An open list of services stays open: the drawing waits for it, and is
+		// not needed where a choice in the list has drawn the panel already.
+		const { picker } = this;
+		picker?.whenClosed(() => {
+			if (this.picker === picker) this.draw();
+		});
 		this.readMissed();
 	}
 
@@ -489,12 +489,10 @@ export class WebPanelView extends ItemView {
 	}
 
 	/**
-	 * The top of the panel, which stays put: a caption, then the service, each
-	 * with its icon and, while something needs the user, a triangle
-	 * (`drawServiceBadge`), the chosen one's in the field too. Until one is
-	 * chosen the field says to choose below, and is off: the page under it
-	 * asks. Where the chosen one is not set up yet, that is also read out, as
-	 * a live region: a screen reader hears it change, and the eye has the
+	 * The top of the panel, which stays put: a caption, then the list of
+	 * services (`servicePicker.ts`), off until one is chosen: the page under
+	 * it asks. Where the chosen one is not set up yet, that is also read out,
+	 * as a live region: a screen reader hears it change, and the eye has the
 	 * steps.
 	 */
 	private drawTop(root: HTMLElement, id: WebTargetId | undefined): void {
@@ -502,30 +500,14 @@ export class WebPanelView extends ItemView {
 		// The caption names the list. The list carries the same words as its
 		// own name, so a screen reader is not told them twice.
 		top.createDiv({ cls: "cs-web-top-label", text: t("web.serviceLabel"), attr: { "aria-hidden": "true" } });
-		const picker = new SelectDropdown(top, t("web.serviceLabel"), {
-			fieldIcon: true,
-			placeholder: t("web.serviceChooseBelow"),
+		const picker = drawServicePicker(top, {
+			services: this.order(),
+			selected: id,
+			verdictOf: (service) => (this.loaded ? this.checklist(service).verdict : null),
+			onChoose: (service) => this.choose(service),
 		});
-		picker.controlEl.dataset.csKey = "service";
-		picker.setOptions(
-			this.order().map((service) => {
-				const verdict = this.loaded ? this.checklist(service).verdict : null;
-				return {
-					value: service,
-					label: serviceName(service),
-					icon: SERVICE_ICON[service],
-					...(verdict ? { badge: (el: HTMLElement) => drawServiceBadge(el, verdict) } : {}),
-				};
-			}),
-		);
-		picker.setValue(id ?? "");
-		if (!id) {
-			picker.setDisabled(true);
-			return;
-		}
-		picker.onChange((value) => {
-			if (isWebTargetId(value)) this.choose(value);
-		});
+		this.picker = picker;
+		if (!id) return;
 		this.pointOut(picker.el);
 		if (!this.loaded) return;
 		top.createDiv({
