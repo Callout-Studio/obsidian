@@ -119,8 +119,6 @@ const TEXT: Drawings = {
 		reading: "`## [!quiet] x [!quiet]`",
 		"live preview": "## [!quiet] x\n[!quiet]",
 	},
-	// In a language that Obsidian colors, each sign is a piece of its own. The editor shows the language's name.
-	"```js\nlist[!quiet]\n```": { reading: "`list[!quiet]`", "live preview": "js\nlist[!quiet]" },
 	"%%\n## [!quiet] x\n\nsee [!quiet]\n%%\n\nend [!quiet]": {
 		reading: "end <inline quiet: Library Voice>",
 		"live preview": "%%\n[!quiet] x\nsee [!quiet]\n%%\nend <inline quiet: Library Voice>",

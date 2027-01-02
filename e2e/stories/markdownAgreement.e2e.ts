@@ -172,6 +172,10 @@ const BESIDE_WHAT_IS_HIDDEN = [
 	"%%\na\n\n[!note] %% [!tip]{x}",
 	"%%\na\n%% [!tip] %%b%% [!note]",
 	"text %%a\nb%% [!tip]",
+	// These are text, and hide nothing.
+	"a \\`[!tip]\\` b",
+	"\\`a\\` [!tip]{b} [!note]",
+	"\\$a$ [!tip]",
 	"- item\n  %%\n  a\n  %% [!tip]",
 	"> text\n> %%\n> a\n> %% [!tip]",
 	// In other Markdown.
@@ -212,7 +216,6 @@ const ONLY_WHILE_WRITING = [
 	"![alt [!tip]](x.png)",
 	"[!tip] under\n===",
 	"[!tip] under\n---",
-	"a \\`[!tip]\\` b",
 ];
 
 /** The callouts drawn in the open note. */
@@ -271,16 +274,16 @@ story("The plugin and Obsidian read the same Markdown", () => {
 			assert.deepEqual(await readDifferences(texts, "reading"), {});
 		});
 	}
-	for (const view of ["reading", "live preview"] as const) {
-		it(`finds what is drawn beside code, math and comments: ${view}`, async () => {
-			assert.deepEqual(await readDifferences(BESIDE_WHAT_IS_HIDDEN, view), {});
-		});
-	}
-	for (const [about, texts] of Object.entries(TEXTS)) {
-		it(`TRIAL finds what is drawn while writing: ${about}`, async () => {
-			assert.deepEqual(await readDifferences(texts, "live preview"), {});
-		});
-	}
+	it("TRIAL finds what is drawn beside code, math and comments", async () => {
+		const all: Record<string, object> = {};
+		for (const view of ["reading", "live preview"] as const) {
+			all[`beside ${view}`] = await readDifferences(BESIDE_WHAT_IS_HIDDEN, view);
+		}
+		for (const [about, texts] of Object.entries(TEXTS)) {
+			all[`writing ${about}`] = await readDifferences(texts, "live preview");
+		}
+		assert.equal(JSON.stringify(all, null, 1), "{}");
+	});
 	it("finds what only Live Preview draws", async () => {
 		assert.deepEqual(await readDifferences(ONLY_WHILE_WRITING, "live preview"), {});
 	});

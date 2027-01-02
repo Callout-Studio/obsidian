@@ -29,6 +29,7 @@ import {
 	RENDERED_HEADING_TOKEN_RE,
 	parseHeadingRefDisplayText,
 	scanLineForCalloutTokens,
+	scanVisibleLineForCalloutTokens,
 	tokenEnd,
 } from "../editor/calloutTokens";
 import { calloutTokenLabel, splitCalloutMetadata } from "../utils/calloutId";
@@ -627,7 +628,7 @@ function transformContentPills(
 		let spliced = false;
 		for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
 			const text = node as Text;
-			const tokens = scanLineForCalloutTokens(text.data);
+			const tokens = scanVisibleLineForCalloutTokens(text.data, text.data);
 			for (const token of tokens) {
 				if (token.role !== "inline") continue;
 				// The payload may be closed inside this node (`content`) or run
@@ -708,8 +709,9 @@ function transformInlinePills(
 	for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
 		const text = node.textContent ?? "";
 		// Rendered text is never a blockquote/heading source line, so every
-		// token the shared classifier finds here is an inline candidate.
-		for (const token of scanLineForCalloutTokens(text, {
+		// token the shared classifier finds here is an inline candidate. Nor is it
+		// Markdown any more: a backtick or a `%%` that is left in it is only text.
+		for (const token of scanVisibleLineForCalloutTokens(text, text, {
 			inlineContent: host.settings.inlineCallouts.allowContent,
 		})) {
 			if (token.role !== "inline") continue;

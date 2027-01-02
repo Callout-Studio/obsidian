@@ -1,5 +1,5 @@
 /** Keep source escape decisions attached to text as content pills split it. */
-import { scanLineForCalloutTokens, stripWikilinks } from "../editor/calloutTokens";
+import { scanLineForCalloutTokens, scanVisibleLineForCalloutTokens, stripWikilinks } from "../editor/calloutTokens";
 import { iterateMarkdownSourceLines } from "../editor/markdownExclusions";
 import { blankInlineMath } from "../editor/inlineContent";
 import { splitCalloutMetadata } from "../utils/calloutId";
@@ -31,7 +31,8 @@ export function createInlineEscapePlan(
 			node.parentElement?.closest(excludeSelector) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
 	});
 	for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-		for (const token of scanLineForCalloutTokens(node.textContent ?? "", { inlineContent: false })) {
+		const text = node.textContent ?? "";
+		for (const token of scanVisibleLineForCalloutTokens(text, text, { inlineContent: false })) {
 			if (token.role !== "inline" || (token.from === 0 && isHeadingLeading(node as Text))) continue;
 			candidates.push({ node: node as Text, from: token.from, key: keyOf(token.rawId, token.metadata) });
 		}
