@@ -234,7 +234,7 @@ export function* iterateMarkdownSourceLines(content: string, alone = false): Gen
 }
 
 /** Line-only helper; document consumers must use iterateMarkdownSourceLines. */
-export function maskInlineCode(line: string): string {
+export function maskInlineCode(line: string, mask = " "): string {
 	const pairs = backtickPairs(line);
 	let out = "",
 		start = 0;
@@ -242,7 +242,7 @@ export function maskInlineCode(line: string): string {
 		if (line[at] !== "`" || line[at - 1] === "`" || isMarkdownEscaped(line, at)) continue;
 		const end = pairs.get(at);
 		if (end === undefined) continue;
-		out += line.slice(start, at) + " ".repeat(end - at);
+		out += line.slice(start, at) + mask.repeat(end - at);
 		start = end;
 		at = end - 1;
 	}

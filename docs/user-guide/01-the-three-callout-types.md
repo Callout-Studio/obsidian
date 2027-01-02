@@ -52,6 +52,10 @@ Want an [!example]{inline callout}? Add `[!type]{text}` inside a sentence.
 
 The `{` must touch the closing `]`.
 
+Inside code, math or a `%%` comment, a callout stays as you typed it. The rest of the line is drawn as usual, so you can write one right after them.
+
+Keep inline code on one line. If it goes on in the next line, Live Preview takes what comes after it for code too, and a callout there shows only in Reading view.
+
 ## Picking from the autocomplete menu
 
 Type `[!` in any of the three positions. A menu of your callouts opens.

@@ -139,6 +139,70 @@ const TEXTS = {
 };
 
 /**
+ * Code, math and comments hide what is inside them, and nothing else on their line. Obsidian's
+ * editor and Reading view each have a reader of their own for them, so both are asked.
+ */
+const BESIDE_WHAT_IS_HIDDEN = [
+	// At the start of the line.
+	"`code` text [!tip]{x}",
+	"`code`[!tip]",
+	"`a` [!tip] `b` [!note]",
+	"`[!tip]` text [!note]",
+	"`a` **[!tip]** [!note]",
+	"**`a`** [!tip]",
+	"==`a`== [!tip]",
+	"``a ` b`` [!tip]",
+	"```a``` [!tip]",
+	"`a\\` [!tip]",
+	"`%%` [!tip] `%%`",
+	"`$` [!tip] `$`",
+	"$x$ [!tip]",
+	"$$x$$ [!tip]",
+	"$[!tip]$ $x$ [!note]",
+	"%%a%% [!tip]",
+	"%%a%%[!tip]",
+	"%% a %% %% b %% [!tip]",
+	"<!-- a --> [!tip]",
+	"#math [!tip]",
+	"#comments [!tip]",
+	"text\n`a` [!tip]\n$x$ [!note]\n%%a%% [!bug]",
+	// Where one that began on a line above ends.
+	"%%\na\n%% [!tip]",
+	"%%\na [!note] %% b [!tip]",
+	"%%\na\n\n[!note] %% [!tip]{x}",
+	"%%\na\n%% [!tip] %%b%% [!note]",
+	"text %%a\nb%% [!tip]",
+	"- item\n  %%\n  a\n  %% [!tip]",
+	"> text\n> %%\n> a\n> %% [!tip]",
+	// In other Markdown.
+	"- `a` [!tip]",
+	"1. `a` [!tip]",
+	"- [ ] `a` [!tip]",
+	"> `a` [!tip]",
+	"> ``a`` [!tip]",
+	"> ``[!tip]`` [!note]",
+	"> [!note] T\n> `a` [!tip]",
+	"> [!note] T\n> %%a%% [!tip]",
+	"| `a` [!tip] | b |\n| - | - |\n| $x$ [!note] | %%c%% [!bug] |",
+	"## `a` [!tip]",
+	"## $x$ [!tip]",
+	"## %%a%% [!tip]",
+	"[^1]: `a` [!tip]\n\nx[^1]",
+	// Its own text goes on past a brace in them, and it can be no callout after them too.
+	"`{` [!tip]{a `}` b} c}",
+	"[!tip]{a $}$ b}",
+	"[!tip]{a %%}%% b} [!note]",
+	"`a` \\[!tip] [!note]",
+	"`a` [!tip](https://example.com) [!note]",
+	"`a` [[Note#[!tip] T]] [!note]",
+	"$5 [!tip] $6",
+	"```\n`a` [!tip]\n```\n`a` [!note]",
+	"```js\nlist[!tip]\n```\n[!note]",
+	"```yaml\na: [!tip]\n```\n[!note]",
+	"---\na: [!tip]\n---\n`a` [!note]",
+];
+
+/**
  * Here only Live Preview draws a callout, and the plugin goes by that: Reading view has
  * the words of a link or an image, or a heading that is written in another way.
  */
@@ -205,6 +269,16 @@ story("The plugin and Obsidian read the same Markdown", () => {
 	for (const [about, texts] of Object.entries(TEXTS)) {
 		it(`finds what is drawn: ${about}`, async () => {
 			assert.deepEqual(await readDifferences(texts, "reading"), {});
+		});
+	}
+	for (const view of ["reading", "live preview"] as const) {
+		it(`finds what is drawn beside code, math and comments: ${view}`, async () => {
+			assert.deepEqual(await readDifferences(BESIDE_WHAT_IS_HIDDEN, view), {});
+		});
+	}
+	for (const [about, texts] of Object.entries(TEXTS)) {
+		it(`TRIAL finds what is drawn while writing: ${about}`, async () => {
+			assert.deepEqual(await readDifferences(texts, "live preview"), {});
 		});
 	}
 	it("finds what only Live Preview draws", async () => {

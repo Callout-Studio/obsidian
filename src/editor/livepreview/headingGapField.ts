@@ -71,7 +71,8 @@ function buildGaps(state: EditorState, host: LivePreviewHost): DecorationSet {
 		const line = doc.line(n);
 		if (line.from >= frontier) break;
 		if (line.text.indexOf("[!") === -1) continue;
-		// Skip fenced code / frontmatter, exactly as the bar decoration does.
+		// Skip fenced code / frontmatter. Only a heading gets a gap, and it is what
+		// its line starts with, so the first node answers for all of it.
 		if (SKIP_NODE_RE.test(tree.resolveInner(line.from, 1).name)) continue;
 		const tokens = editorLineCalloutTokens(state, line.from, line.text);
 		// Native `> [!id]` block callouts belong to Obsidian's rendering.

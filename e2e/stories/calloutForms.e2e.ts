@@ -57,6 +57,18 @@ const INLINE: Drawings = {
 	"[!quiet] a [!quiet|purple] b": "<inline quiet: Library Voice> a <inline quiet|purple: Library Voice> b",
 	"word[!quiet]word": "word<inline quiet: Library Voice>word",
 	"==mark [!quiet]== *it [!quiet]*": "mark <inline quiet: Library Voice> it <inline quiet: Library Voice>",
+	// A line can start with something that holds no callouts, and go on with one.
+	"`code` text [!quiet]{x}": "`code` text <inline quiet: x>",
+	"`[!quiet]` text [!quiet]": "`[!quiet]` text <inline quiet: Library Voice>",
+	"$x$ text [!quiet]": "$…$ text <inline quiet: Library Voice>",
+	"%%hidden%% text [!quiet]": {
+		reading: "text <inline quiet: Library Voice>",
+		"live preview": "%%hidden%% text <inline quiet: Library Voice>",
+	},
+	"%%\nhidden\n%% text [!quiet]": {
+		reading: "text <inline quiet: Library Voice>",
+		"live preview": "%%\nhidden\n%% text <inline quiet: Library Voice>",
+	},
 	"text\n[!quiet] line two": {
 		reading: "text <inline quiet: Library Voice> line two",
 		"live preview": "text\n<inline quiet: Library Voice> line two",
@@ -95,6 +107,11 @@ const TEXT: Drawings = {
 	"a `\\[!quiet]` b [!quiet] c": "a `\\[!quiet]` b <inline quiet: Library Voice> c",
 	"see `[!quiet]` here": "see `[!quiet]` here",
 	"see $[!quiet]$ here": "see $…$ here",
+	// Obsidian's editor ends inline code with its line, and takes the second backtick for a new start.
+	"`code\nmore` [!quiet]": {
+		reading: "`code more` <inline quiet: Library Voice>",
+		"live preview": "`code`\nmore`[!quiet]`",
+	},
 	"$$\n[!quiet]\n$$": "$…$",
 	"[!quiet](https://example.com)": "!quiet",
 	"[[Other]] and [[Other|[!quiet] x]]": "Other and [!quiet] x",
@@ -102,6 +119,8 @@ const TEXT: Drawings = {
 		reading: "`## [!quiet] x [!quiet]`",
 		"live preview": "## [!quiet] x\n[!quiet]",
 	},
+	// In a language that Obsidian colors, each sign is a piece of its own. The editor shows the language's name.
+	"```js\nlist[!quiet]\n```": { reading: "`list[!quiet]`", "live preview": "js\nlist[!quiet]" },
 	"%%\n## [!quiet] x\n\nsee [!quiet]\n%%\n\nend [!quiet]": {
 		reading: "end <inline quiet: Library Voice>",
 		"live preview": "%%\n[!quiet] x\nsee [!quiet]\n%%\nend <inline quiet: Library Voice>",
@@ -117,6 +136,7 @@ const LINKS: Drawings = {
 	"[[#[!quiet] My Title]]": "<link quiet>My Title",
 	"[[#[!quiet]]]": "<link quiet>Library Voice",
 	"[[#[!shh]]]": "<link shh>Shh",
+	"`code` [[#[!shh]]]": "`code` <link shh>Shh",
 	"[[#[!quiet]|Quiet]]": "<link quiet>Quiet",
 	"[[#[!plain]]]": "<link plain (no icon)>Plain",
 	"[[#[!mystery]]]": "<link mystery?>mystery",
