@@ -40,6 +40,28 @@ import { renderPayloadInto } from "./contentPillRender";
 import { toggleHeadingFold } from "./fold";
 import { calloutStudioCaretDrop } from "./refresh";
 
+/** A trial of other ways to place the cursor in a pill that stands after its source. */
+function trialWaits(view: EditorView, pos: number, afterSource: boolean): boolean {
+	const way = afterSource ? (window as unknown as { trialWay?: number }).trialWay : 0;
+	const doc = view.dom.ownerDocument;
+	if (way === 1) {
+		// On release of the button.
+		doc.addEventListener("mouseup", () => window.setTimeout(() => dropCaret(view, pos), 0), { once: true });
+		return true;
+	}
+	if (way === 2) {
+		// As the icon of a heading does: shown on release, with Obsidian's own marks.
+		view.dispatch({ selection: EditorSelection.cursor(pos) });
+		view.focus();
+		return true;
+	}
+	if (way === 3) {
+		// Now, and once more on release.
+		doc.addEventListener("mouseup", () => window.setTimeout(() => dropCaret(view, pos), 0), { once: true });
+	}
+	return false;
+}
+
 /**
  * Where the source of a clicked pill can start, the likeliest first.
  *
@@ -165,7 +187,7 @@ export class CalloutTokenWidget extends WidgetType {
 				// swallow it (see resolveFrom and ignoreEvent).
 				if (from === null) return;
 				evt.preventDefault(); // take over focus/selection ourselves
-				dropCaret(view, from + 2);
+				dropCaret(view, from + 2, this.afterSource);
 			});
 		}
 
@@ -264,7 +286,8 @@ export class CalloutTokenWidget extends WidgetType {
  * reveals its half on mouse release. Opening ours a beat earlier is the
  * two-stage flash the freeze was added to prevent.
  */
-function dropCaret(view: EditorView, pos: number): void {
+function dropCaret(view: EditorView, pos: number, afterSource = false): void {
+	if (trialWaits(view, pos, afterSource)) return;
 	view.focus();
 	view.dispatch({
 		selection: EditorSelection.cursor(pos),
@@ -425,7 +448,7 @@ export class CalloutContentPillWidget extends WidgetType {
 			if (from === null) return;
 			evt.preventDefault(); // take over focus/selection ourselves
 			const offset = this.clickOffset(payload, evt);
-			dropCaret(view, this.payloadStart(from) + offset);
+			dropCaret(view, this.payloadStart(from) + offset, this.afterSource);
 		});
 		return el;
 	}

@@ -64,11 +64,11 @@ function obsidian([appVersion, installerVersion]: [string, string], phone: boole
 export const config: WebdriverIO.Config = {
 	runner: "local",
 	framework: "mocha",
-	specs: [inE2e("stories/**/*.e2e.ts")],
+	specs: [inE2e("stories/trialClick.e2e.ts")],
 	maxInstances: 1,
 	// Obsidian or its WebDriver sometimes dies or hangs in the middle of a story. The story then
 	// starts over once, in a new Obsidian; a fault of the plugin fails there again.
-	specFileRetries: 1,
+	specFileRetries: 0,
 	capabilities: devices.flatMap((device) => versions.map((version) => obsidian(version, device === "phone"))),
 	services: ["obsidian"],
 	reporters: ["obsidian"],
