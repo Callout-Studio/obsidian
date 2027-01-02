@@ -420,7 +420,8 @@ export function scanLineForCalloutTokens(rawLine: string, options: ScanLineOptio
  * Reading view and the web renderer (`web/core.ts`) scan text that is rendered
  * already: every code span and comment there was resolved by whatever rendered
  * the page, so the text is its own visible line — and the lexer, which the web
- * bundle would otherwise carry to every site for nothing, stays out of it. `visible` must be `rawLine` with hidden characters blanked, same length.
+ * bundle would otherwise carry to every site for nothing, stays out of it.
+ * `visible` must be `rawLine` with hidden characters blanked, same length.
  */
 export function scanVisibleLineForCalloutTokens(
 	rawLine: string,
