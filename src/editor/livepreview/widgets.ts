@@ -15,7 +15,7 @@
 import { WidgetType } from "@codemirror/view";
 import type { EditorView } from "@codemirror/view";
 import { EditorSelection } from "@codemirror/state";
-import { Component, Keymap, setIcon } from "obsidian";
+import { Component, Keymap, livePreviewState, setIcon } from "obsidian";
 import type { App } from "obsidian";
 import type { CalloutRegistry } from "../../manager/CalloutRegistry";
 import { contentPayloadStart, findWikilinkCalloutRefs } from "../calloutTokens";
@@ -41,23 +41,19 @@ import { toggleHeadingFold } from "./fold";
 import { calloutStudioCaretDrop } from "./refresh";
 
 /** A trial of other ways to place the cursor in a pill that stands after its source. */
-function trialWaits(view: EditorView, pos: number, afterSource: boolean): boolean {
-	const way = afterSource ? (window as unknown as { trialWay?: number }).trialWay : 0;
+function trialWaits(view: EditorView, pos: number, labelEnd: number | null, evt?: MouseEvent): boolean {
+	const way = labelEnd === null ? 0 : (window as unknown as { trialWay?: number }).trialWay;
 	const doc = view.dom.ownerDocument;
-	if (way === 1) {
-		// On release of the button.
-		doc.addEventListener("mouseup", () => window.setTimeout(() => dropCaret(view, pos), 0), { once: true });
+	if (way === 4 || way === 6) evt?.stopPropagation();
+	if (way === 6) doc.addEventListener("mouseup", (up) => up.stopPropagation(), { once: true, capture: true });
+	if (way === 5) {
+		dropCaret(view, labelEnd!);
+		const whenCoreIsDone = (): void => {
+			if (view.plugin(livePreviewState)?.mousedown) window.requestAnimationFrame(whenCoreIsDone);
+			else dropCaret(view, pos);
+		};
+		doc.addEventListener("mouseup", () => window.setTimeout(whenCoreIsDone, 0), { once: true });
 		return true;
-	}
-	if (way === 2) {
-		// As the icon of a heading does: shown on release, with Obsidian's own marks.
-		view.dispatch({ selection: EditorSelection.cursor(pos) });
-		view.focus();
-		return true;
-	}
-	if (way === 3) {
-		// Now, and once more on release.
-		doc.addEventListener("mouseup", () => window.setTimeout(() => dropCaret(view, pos), 0), { once: true });
 	}
 	return false;
 }
@@ -187,7 +183,7 @@ export class CalloutTokenWidget extends WidgetType {
 				// swallow it (see resolveFrom and ignoreEvent).
 				if (from === null) return;
 				evt.preventDefault(); // take over focus/selection ourselves
-				dropCaret(view, from + 2, this.afterSource);
+				dropCaret(view, from + 2, this.afterSource ? from + this.sourceLen : null, evt);
 			});
 		}
 
@@ -286,8 +282,8 @@ export class CalloutTokenWidget extends WidgetType {
  * reveals its half on mouse release. Opening ours a beat earlier is the
  * two-stage flash the freeze was added to prevent.
  */
-function dropCaret(view: EditorView, pos: number, afterSource = false): void {
-	if (trialWaits(view, pos, afterSource)) return;
+function dropCaret(view: EditorView, pos: number, labelEnd: number | null = null, evt?: MouseEvent): void {
+	if (trialWaits(view, pos, labelEnd, evt)) return;
 	view.focus();
 	view.dispatch({
 		selection: EditorSelection.cursor(pos),
@@ -448,7 +444,7 @@ export class CalloutContentPillWidget extends WidgetType {
 			if (from === null) return;
 			evt.preventDefault(); // take over focus/selection ourselves
 			const offset = this.clickOffset(payload, evt);
-			dropCaret(view, this.payloadStart(from) + offset, this.afterSource);
+			dropCaret(view, this.payloadStart(from) + offset, this.afterSource ? from + this.sourceLen : null, evt);
 		});
 		return el;
 	}

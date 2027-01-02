@@ -6,54 +6,60 @@ import { closeWelcome } from "../support/firstLaunch";
 import { openNote, readWriting } from "../support/notes";
 import { isPhone, press, story } from "../support/story";
 
-const CASES: [string, number][] = [
-	["[!quiet][!quiet][!quiet]", 1],
-	["[!quiet][!quiet]", 1],
-	["[!quiet][!quiet]{two} x", 1],
-	["[text][!quiet][!quiet]", 0],
-	["see [!quiet] here", 0],
-	["[!quiet]{one}[!quiet][!quiet]{two}", 2],
-	["[!quiet] [!quiet]", 1],
+/** What to write, which pill to press, and the ways to try. */
+const CASES: [string, number, number[]][] = [
+	["[!quiet][!quiet][!quiet]", 1, [0, 4, 5, 6]],
+	["[!quiet][!quiet]", 1, [0, 4, 5, 6]],
+	["[!quiet][!quiet]{two} x", 1, [0, 4]],
+	["see [!quiet] here", 0, [0]],
 ];
 
 interface Trial {
 	trialWay: number;
 	trialLog: string[];
-	trialPointer?: boolean;
 }
 
-/** Keep every change of the selection, with who made it. */
+/** Keep every change of the editor and every event of the mouse, with the time and who made it. */
 const listen = (way: number): Promise<void> =>
-	browser.executeObsidian(({ app }, chosen) => {
+	browser.executeObsidian(({ app, obsidian }, chosen) => {
 		const page = window as unknown as Trial;
 		page.trialWay = chosen;
-		page.trialLog = [];
+		const log: string[] = (page.trialLog = []);
 		const view = (app.workspace.activeEditor!.editor as unknown as { cm: unknown }).cm as {
 			dispatch: (...specs: unknown[]) => void;
+			plugin: (plugin: unknown) => { mousedown: boolean } | null;
+			contentDOM: HTMLElement;
 			state: { selection: { main: { anchor: number; head: number } } };
-			trialled?: boolean;
 		};
-		if (!view.trialled) {
-			view.trialled = true;
-			const dispatch = view.dispatch;
-			view.dispatch = (...specs) => {
-				const before = view.state.selection.main;
-				dispatch(...specs);
-				const after = view.state.selection.main;
-				if (before.anchor === after.anchor && before.head === after.head) return;
-				const stack = (new Error().stack ?? "").split("\n").slice(2, 9);
-				page.trialLog.push(
-					`${before.anchor}-${before.head} => ${after.anchor}-${after.head} ${stack.map((line) => line.trim()).join(" < ")}`,
-				);
-			};
-		}
-		if (!page.trialPointer) {
-			page.trialPointer = true;
-			for (const type of ["mousedown", "mouseup", "click", "touchstart", "touchend"]) {
+		const held = (): string => (view.plugin(obsidian.livePreviewState)?.mousedown ? "held" : "free");
+		const pills = (): number => view.contentDOM.querySelectorAll(".cs-inline-callout").length;
+		const write = (words: string): void => {
+			log.push(`${Math.round(performance.now())} ${held()} ${pills()} ${words}`);
+		};
+		const dispatch = view.dispatch;
+		view.dispatch = (...specs) => {
+			const before = view.state.selection.main.head;
+			dispatch(...specs);
+			const asked = (specs as Record<string, unknown>[]).map((spec) => {
+				const { anchor, main } = (spec.selection ?? {}) as { anchor?: number; main?: { head: number } };
+				return `${Object.keys(spec).join("+")} to ${anchor ?? main?.head} ${String(spec.userEvent)}`;
+			});
+			const frames = (new Error().stack ?? "").split("\n").slice(2, 6);
+			write(
+				`${before} => ${view.state.selection.main.head} (${asked.join("; ")}) ${frames
+					.map((frame) => frame.trim())
+					.join(" < ")}`,
+			);
+		};
+		for (const type of ["mousedown", "mouseup"]) {
+			for (const capture of [true, false]) {
 				document.addEventListener(
 					type,
-					(event) => page.trialLog.push(`${type} on ${(event.target as Element).className}`),
-					true,
+					(event) => {
+						if (page.trialLog !== log) return;
+						write(`${type} ${capture ? "down" : "bubbled"} on ${(event.target as Element).className}`);
+					},
+					{ capture },
 				);
 			}
 		}
@@ -62,9 +68,8 @@ const listen = (way: number): Promise<void> =>
 const readLog = (): Promise<string[]> =>
 	browser.execute(() => {
 		const page = window as unknown as Trial;
-		const log = page.trialLog;
-		page.trialLog = [];
-		return log;
+		page.trialWay = -1;
+		return page.trialLog;
 	});
 
 const look = async (): Promise<string> =>
@@ -77,26 +82,25 @@ story("A trial of clicks", () => {
 		await addCallouts(ownCallout("quiet", "Library Voice"));
 		const phone = await isPhone();
 		let note = 0;
-		for (const [markdown, index] of CASES) {
-			const ways = markdown.startsWith("see") || markdown.includes("] [") ? [0] : [0, 1, 2, 3];
+		for (const [markdown, index, ways] of CASES) {
 			for (const way of ways) {
-				note++;
-				await openNote(`Trial ${note}.md`, `Top\n\n${markdown}\n`, "live preview");
-				const pill = $(".cm-content").$$(".cs-inline-callout")[index]!;
-				await pill.waitForDisplayed();
-				await listen(way);
-				const said: string[] = [];
-				if (phone) await press(pill);
-				else {
-					await pill.waitForStable();
-					await browser.action("pointer").move({ origin: pill }).down().perform(true);
-					said.push(`down ${await look()}`);
-					await browser.action("pointer").up().perform();
+				for (const slow of phone ? [false] : [false, true]) {
+					note++;
+					await openNote(`Trial ${note}.md`, `Top\n\n${markdown}\n`, "live preview");
+					const pill = $(".cm-content").$$(".cs-inline-callout")[index]!;
+					await pill.waitForDisplayed();
+					await listen(way);
+					if (slow) {
+						await pill.waitForStable();
+						await browser.action("pointer").move({ origin: pill }).down().pause(400).up().perform(true);
+					} else await press(pill);
+					const said = [`at once ${await look()}`];
+					await browser.pause(1000);
+					said.push(`later ${await look()}`);
+					console.log(
+						`TRIAL ${markdown} way ${way}${slow ? " slow" : ""}\n  ${[...said, ...(await readLog())].join("\n  ")}\nEND`,
+					);
 				}
-				said.push(`up ${await look()}`);
-				await browser.pause(1000);
-				said.push(`later ${await look()}`);
-				console.log(`TRIAL ${markdown} pill ${index} way ${way}\n  ${[...said, ...(await readLog())].join("\n  ")}`);
 			}
 		}
 	});
