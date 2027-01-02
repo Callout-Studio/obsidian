@@ -260,7 +260,7 @@ async function readDifferences(texts: string[], mode: NoteMode): Promise<Record<
 		// On a computer the cursor is in the callout at the top, which is then not drawn.
 		const compared = (callouts: string[]): string =>
 			callouts.filter((callout) => mode === "reading" || callout !== "block start").join();
-		const drawn = compared(await settled(readDrawnCallouts));
+		const drawn = compared(await settled(readDrawnCallouts).catch(() => []));
 		const found = compared(readFound(note));
 		if (drawn !== found) different[markdown] = { drawn, found };
 	}
@@ -275,9 +275,17 @@ story("The plugin and Obsidian read the same Markdown", () => {
 		});
 	}
 	it("TRIAL finds what is drawn beside code, math and comments", async () => {
+		const links = [
+			"[[50%% off]] [!tip]",
+			"[a](https://example.com/?q=%%) [!tip]",
+			"50%% off [!tip]",
+			"$$\nx\n$$ [!tip]",
+			"`a\nb` [!tip]",
+		];
 		const all: Record<string, object> = {};
 		for (const view of ["reading", "live preview"] as const) {
 			all[`beside ${view}`] = await readDifferences(BESIDE_WHAT_IS_HIDDEN, view);
+			all[`links ${view}`] = await readDifferences(links, view);
 		}
 		for (const [about, texts] of Object.entries(TEXTS)) {
 			all[`writing ${about}`] = await readDifferences(texts, "live preview");
