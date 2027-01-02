@@ -26,6 +26,17 @@ rest of their line.
 
 In Source mode nothing is drawn.
 
+### Pills side by side
+
+Obsidian's editor reads `[!tip][!note]` as a reference link, `[text][label]`. It hides the
+label itself, in one piece with the `]` before it. Two hidden parts then end at the same
+place, and CodeMirror draws only the one that starts first. That one is Obsidian's, so a
+widget in place of `[!note]` would not be drawn.
+
+`isLinkLabel()` in `sourceTokens.ts` finds such a callout by the name of its node in the
+syntax tree. Its text is hidden as usual, but the widget stands right after it, where
+Obsidian hides nothing (`pillDecorations()` in `calloutViewPlugin.ts`).
+
 ## When the raw text shows
 
 The user must be able to edit the callout. So when the cursor touches a callout, the

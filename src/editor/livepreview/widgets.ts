@@ -40,6 +40,35 @@ import { renderPayloadInto } from "./contentPillRender";
 import { toggleHeadingFold } from "./fold";
 import { calloutStudioCaretDrop } from "./refresh";
 
+/**
+ * Where the source of a clicked pill can start, the likeliest first.
+ *
+ * `posAtDOM` reports EITHER edge of a replaced range, so each answer is a place to
+ * check against the text. Obsidian's fork of `posFromDOM` does not throw for a node it
+ * cannot place in its tile tree (upstream CodeMirror does): it quietly returns 0 or the
+ * document length. Hence the point that was actually clicked, as a second answer, and
+ * only starts that are inside the document.
+ */
+function sourceStarts(
+	view: EditorView,
+	el: HTMLElement,
+	evt: MouseEvent,
+	sourceLen: number,
+	afterSource: boolean,
+): number[] {
+	const answers: number[] = [];
+	try {
+		answers.push(view.posAtDOM(el));
+	} catch {
+		// Nothing to add; the coordinate reading below may still answer.
+	}
+	const at = view.posAtCoords({ x: evt.clientX, y: evt.clientY });
+	if (at !== null) answers.push(at);
+	return answers
+		.flatMap((pos) => (afterSource ? [pos - sourceLen, pos] : [pos, pos - sourceLen]))
+		.filter((from) => from >= 0 && from + sourceLen <= view.state.doc.length);
+}
+
 export class CalloutTokenWidget extends WidgetType {
 	/**
 	 * Snapshot of everything that affects the rendered DOM, taken at build
@@ -65,6 +94,8 @@ export class CalloutTokenWidget extends WidgetType {
 		 * caret short by the metadata's width.
 		 */
 		private readonly sourceLen = rawId.length + 3,
+		/** Whether it stands right after its source, and not in place of it. */
+		private readonly afterSource = false,
 	) {
 		super();
 		this.renderKey = this.computeRenderKey();
@@ -86,6 +117,7 @@ export class CalloutTokenWidget extends WidgetType {
 			// keeps a span width one short of the token it now stands for —
 			// putting the caret in the wrong place after a `|` is typed.
 			String(this.sourceLen),
+			this.afterSource ? "after" : "",
 			unknown ? "u" : "",
 			def?.id ?? "",
 			// The label the name span draws, not `displayName`: an alias token
@@ -187,38 +219,11 @@ export class CalloutTokenWidget extends WidgetType {
 		return el;
 	}
 
-	/**
-	 * Document offset of this token's `[`, or null when no reading of the DOM
-	 * can be trusted.
-	 *
-	 * `posAtDOM` reports EITHER edge of a replaced range, so the two readings
-	 * have to be told apart by what the document actually holds there — and the
-	 * answer can also be neither. Obsidian's fork of `posFromDOM` does not throw
-	 * for a node it cannot place in its tile tree (upstream CodeMirror does): it
-	 * quietly returns 0 or the document length. Subtracting `sourceLen` from
-	 * that used to hand `EditorSelection.cursor()` a negative offset, which
-	 * throws INSIDE this listener — so the click did nothing at all, while
-	 * arrow keys still revealed the pill because they never come this way.
-	 *
-	 * Hence: test every candidate against the text, and fall back to the point
-	 * that was actually clicked before giving up.
-	 */
+	/** Document offset of this token's `[`, or null when no reading of the DOM can be trusted. */
 	private resolveFrom(view: EditorView, el: HTMLElement, evt: MouseEvent): number | null {
-		const doc = view.state.doc;
-		const candidates: number[] = [];
-		try {
-			const pos = view.posAtDOM(el);
-			candidates.push(pos, pos - this.sourceLen);
-		} catch {
-			// Nothing to add; the coordinate reading below may still answer.
-		}
-		const at = view.posAtCoords({ x: evt.clientX, y: evt.clientY });
-		if (at !== null) candidates.push(at, at - this.sourceLen);
-		for (const from of candidates) {
-			if (from < 0 || from + this.sourceLen > doc.length) continue;
-			if (doc.sliceString(from, from + 2) === "[!") return from;
-		}
-		return null;
+		const { doc } = view.state;
+		const starts = sourceStarts(view, el, evt, this.sourceLen, this.afterSource);
+		return starts.find((from) => doc.sliceString(from, from + 2) === "[!") ?? null;
 	}
 
 	override ignoreEvent(event: Event): boolean {
@@ -337,6 +342,8 @@ export class CalloutContentPillWidget extends WidgetType {
 		 * span: neither `rawId` nor `payload` implies it on their own.
 		 */
 		private readonly sourceLen: number,
+		/** Whether it stands right after its source, and not in place of it. */
+		private readonly afterSource: boolean,
 	) {
 		super();
 		const { def, unknown } = resolveCalloutDef(registry, rawId);
@@ -352,6 +359,7 @@ export class CalloutContentPillWidget extends WidgetType {
 			// differently in a different note.
 			this.sourcePath,
 			String(this.sourceLen),
+			this.afterSource ? "after" : "",
 			unknown ? "u" : "",
 			def?.id ?? "",
 			iconKey,
@@ -429,36 +437,22 @@ export class CalloutContentPillWidget extends WidgetType {
 
 	/**
 	 * Document offset of this pill's `[`, or null when no reading of the DOM
-	 * can be trusted (same contract, and the same Obsidian-fork hazard, as
-	 * CalloutTokenWidget.resolveFrom — a `posFromDOM` that answers 0 instead of
-	 * throwing used to turn into a negative caret offset and an exception).
+	 * can be trusted.
 	 *
-	 * `posAtDOM` may report either edge of a replaced range, so the answer has
-	 * to be checked. Checking for a leading `[!` is not enough: two pills
+	 * Checking for a leading `[!` is not enough here: two pills
 	 * written back to back (`[!warning]{a}[!warning]{b}`) put a `[!` right after
 	 * the first one, so an end-edge resolution reads as a start and the caret
 	 * lands in the neighbouring pill. The payload is what actually identifies
 	 * THIS pill, so that is what gets tested.
 	 */
 	private resolveFrom(view: EditorView, el: HTMLElement, evt: MouseEvent): number | null {
-		const doc = view.state.doc;
-		const candidates: number[] = [];
-		try {
-			const pos = view.posAtDOM(el);
-			candidates.push(pos, pos - this.sourceLen);
-		} catch {
-			// Nothing to add; the coordinate reading below may still answer.
-		}
-		const at = view.posAtCoords({ x: evt.clientX, y: evt.clientY });
-		if (at !== null) candidates.push(at, at - this.sourceLen);
-		for (const from of candidates) {
-			if (from < 0 || from + this.sourceLen > doc.length) continue;
+		const { doc } = view.state;
+		const starts = sourceStarts(view, el, evt, this.sourceLen, this.afterSource);
+		const holdsPayload = (from: number): boolean => {
 			const start = this.payloadStart(from);
-			if (doc.sliceString(start, start + this.payload.length) === this.payload) {
-				return from;
-			}
-		}
-		return null;
+			return doc.sliceString(start, start + this.payload.length) === this.payload;
+		};
+		return starts.find(holdsPayload) ?? null;
 	}
 
 	/**

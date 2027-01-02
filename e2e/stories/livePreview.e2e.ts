@@ -129,4 +129,15 @@ story("A note while it is edited", () => {
 			await drawn("Library Voice", "");
 		});
 	}
+
+	it("shows the source of the callout that is pressed, with others right beside it", async () => {
+		const pill = "<inline quiet: Library Voice>";
+		await openNote("Side by side.md", "Top\n\n[!quiet][!quiet][!quiet]\n", "live preview");
+		await looksLike("Top", pill + pill + pill);
+		await press($(".cm-content").$$(".cs-inline-callout")[1]!);
+		await looksLike("Top", `${pill}[!quiet]${pill}`);
+		assert.match(await readWriting(), /\[!quiet\]\[!‸quiet\]\[!quiet\]/);
+		await browser.keys(Key.ArrowUp);
+		await looksLike("Top", pill + pill + pill);
+	});
 });

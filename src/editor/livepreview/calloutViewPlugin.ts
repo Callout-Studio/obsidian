@@ -15,7 +15,9 @@
  * - Inline token  → replace widget (pill) unless the selection touches it,
  *   in which case the raw text is revealed for editing. A pill carrying a
  *   `{…}` payload is replaced WHOLE, payload included, which is what keeps it a
- *   single indivisible element (see CalloutContentPillWidget).
+ *   single indivisible element (see CalloutContentPillWidget). Right after
+ *   another `[…]` the pill stands at the end of its hidden source instead
+ *   (see pillDecorations).
  * - Title-less reference link (`[[#[!id]]]`) → ONE replace widget over the
  *   whole link.
  * - The token widgets — heading token, pills, whole links — go in a set of
@@ -26,7 +28,14 @@
  * Active in Live Preview only (source mode shows raw markdown, matching how
  * Obsidian treats its own callouts).
  */
-import { Decoration, EditorView, ViewPlugin, type DecorationSet, type ViewUpdate } from "@codemirror/view";
+import {
+	Decoration,
+	EditorView,
+	ViewPlugin,
+	type DecorationSet,
+	type ViewUpdate,
+	type WidgetType,
+} from "@codemirror/view";
 import { Prec, RangeSetBuilder, type EditorSelection } from "@codemirror/state";
 import { syntaxTree } from "@codemirror/language";
 import { editorInfoField, livePreviewState } from "obsidian";
@@ -45,7 +54,7 @@ import {
 	resolveCalloutDef,
 	shouldRenderToken,
 } from "../renderShared";
-import { editorLineCalloutTokens, excludedEditorRange, visibleLineText } from "./sourceTokens";
+import { editorLineCalloutTokens, excludedEditorRange, isLinkLabel, visibleLineText } from "./sourceTokens";
 import { isHeadingFoldEnabled, resolveMarkdownView } from "../headingFold";
 import { CalloutContentPillWidget, CalloutTokenWidget, HeadingFoldArrowWidget, HeadingRefLinkWidget } from "./widgets";
 import { getFoldedLines, foldsChanged } from "./fold";
@@ -369,6 +378,30 @@ export function buildDecorations(
 	};
 }
 
+/** A decoration that starts inside a line. `raised` ones go in BuiltDecorations.raised. */
+interface MidLineDecoration {
+	from: number;
+	to: number;
+	deco: Decoration;
+	raised?: true;
+}
+
+/**
+ * Draws a pill over its source, unless Obsidian hides that source itself. It does so with
+ * the second callout in `[!tip][!note]`, which it reads as the label of a link: its replace
+ * starts one character before the callout, at the `]`, and covers it. CodeMirror skips a
+ * replace that ends where the one before it did, whatever its precedence, and the pill
+ * would be skipped with it. So there the pill stands at the end of its source, and the
+ * source is hidden on its own.
+ */
+function pillDecorations(from: number, to: number, widget: WidgetType, isLabel: boolean): MidLineDecoration[] {
+	if (!isLabel) return [{ from, to, deco: Decoration.replace({ widget }), raised: true }];
+	return [
+		{ from, to, deco: Decoration.replace({}), raised: true },
+		{ from: to, to, deco: Decoration.widget({ widget, side: 1 }), raised: true },
+	];
+}
+
 function decorateLine(
 	builder: RangeSetBuilder<Decoration>,
 	/** BuiltDecorations.raised, filled in line order like `builder`. */
@@ -428,9 +461,8 @@ function decorateLine(
 
 	// Mid-line decorations. Pills, wikilink refs and the heading-title mark
 	// interleave in arbitrary order, so they are collected first and added
-	// sorted — RangeSetBuilder requires sorted insertion. `raised` ones go in
-	// BuiltDecorations.raised.
-	const midLine: Array<{ from: number; to: number; deco: Decoration; raised?: true }> = [];
+	// sorted — RangeSetBuilder requires sorted insertion.
+	const midLine: MidLineDecoration[] = [];
 
 	for (const token of tokens) {
 		const from = lineFrom + token.from;
@@ -557,19 +589,17 @@ function decorateLine(
 		// touches them — that is the only editing affordance either one has.
 		if (selectionTouches(from, end)) continue;
 
+		const isLabel = isLinkLabel(view.state, from);
 		// Content pill: the token, the braces and the payload, all replaced by
 		// ONE widget, which is what makes it a single indivisible element (see
 		// CalloutContentPillWidget for why a mark around live document text
 		// cannot be).
 		//
-		// Empty content takes the plain path below instead: a pill with nothing
+		// Empty content gets the plain widget instead: a pill with nothing
 		// to render is just the token, and the plain widget draws that better.
-		if (token.content && token.content.to > token.content.from + 2) {
-			midLine.push({
-				from,
-				to: end,
-				deco: Decoration.replace({
-					widget: new CalloutContentPillWidget(
+		const widget =
+			token.content && token.content.to > token.content.from + 2
+				? new CalloutContentPillWidget(
 						host.app,
 						token.rawId,
 						token.metadata,
@@ -577,29 +607,19 @@ function decorateLine(
 						token.content.text,
 						contentSourcePath,
 						end - from,
-					),
-				}),
-				raised: true,
-			});
-			continue;
-		}
-
-		midLine.push({
-			from,
-			to: end,
-			deco: Decoration.replace({
-				widget: new CalloutTokenWidget(
-					host.app,
-					token.rawId,
-					host.registry,
-					"inline",
-					true,
-					token.metadata,
-					end - from,
-				),
-			}),
-			raised: true,
-		});
+						isLabel,
+					)
+				: new CalloutTokenWidget(
+						host.app,
+						token.rawId,
+						host.registry,
+						"inline",
+						true,
+						token.metadata,
+						end - from,
+						isLabel,
+					);
+		midLine.push(...pillDecorations(from, end, widget, isLabel));
 	}
 
 	// Index into `midLine` where the current link's ref entries begin; a
