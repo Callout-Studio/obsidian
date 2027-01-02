@@ -199,12 +199,13 @@ const TEXTS = {
 		"```\n`a` [!tip]\n```\n`a` [!note]",
 		"```js\nlist[!tip]\n```\n[!note]",
 		"```yaml\na: [!tip]\n```\n[!note]",
+		"> ```js\n> list[!tip]\n> ```\n> `a` [!note]",
 		"---\na: [!tip]\n---\n`a` [!note]",
 	],
 };
 
 /** What Live Preview reads in the same way. In the other texts, Obsidian's editor itself differs from Reading view. */
-const ALSO_WHILE_WRITING = ["beside code, math and comments", "code blocks", "frontmatter", "headings"] as const;
+const ALSO_WHILE_WRITING = ["beside code, math and comments", "frontmatter", "headings"] as const;
 
 /**
  * Here only Live Preview draws a callout, and the plugin goes by that: Reading view has
