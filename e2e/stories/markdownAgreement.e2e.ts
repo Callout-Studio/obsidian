@@ -121,7 +121,6 @@ const TEXTS = {
 		"[!tip]{}",
 		"\\[!tip]",
 		"![!tip]",
-		"[!tip][!note]",
 		"[!tip]-[!note]",
 		"[[!tip]]",
 		"[ [!tip] ]",
@@ -135,6 +134,21 @@ const TEXTS = {
 		"x[!tip]y",
 		"[!עברית] and [!日本語]",
 		"[!tip]^block-id\n\n[!note] ^id",
+	],
+	"side by side": [
+		"[!tip][!note]",
+		"[!tip][!note][!bug]",
+		"[!tip][!note][!bug][!info]",
+		"[!tip][!note] [!bug][!info]",
+		"[!tip][!note]{x}[!bug]",
+		"[!tip]{x}[!note]",
+		"[!tip|pink][!note|blue]",
+		"- [!tip][!note]",
+		"- [ ] [!tip][!note]",
+		"**[!tip][!note]**",
+		"`a` [!tip][!note]",
+		"[text][!note]",
+		"[text][!note][!tip]",
 	],
 	// Code, math and comments hide what is inside them, and nothing else on their line.
 	"beside code, math and comments": [
@@ -205,7 +219,7 @@ const TEXTS = {
 };
 
 /** What Live Preview reads in the same way. In the other texts, Obsidian's editor itself differs from Reading view. */
-const ALSO_WHILE_WRITING = ["beside code, math and comments", "frontmatter", "headings"] as const;
+const ALSO_WHILE_WRITING = ["beside code, math and comments", "frontmatter", "headings", "side by side"] as const;
 
 /**
  * Here only Live Preview draws a callout, and the plugin goes by that: Reading view has

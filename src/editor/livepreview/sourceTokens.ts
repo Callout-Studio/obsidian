@@ -61,6 +61,14 @@ export function excludedEditorRange(state: EditorState, from: number, to: number
 	return visibleLineText(state, line.from, line.text).slice(start, end) !== line.text.slice(start, end);
 }
 
+/**
+ * Whether Obsidian's editor reads the callout at `from` as the label of a link, as it does
+ * with the second one in `[!tip][!note]`.
+ */
+export function isLinkLabel(state: EditorState, from: number): boolean {
+	return syntaxTree(state).resolveInner(from, 1).name.includes("link-string");
+}
+
 /** The text of the line above the one at `from`. */
 function lineAbove(state: EditorState, from: number): string {
 	const { number } = state.doc.lineAt(from);

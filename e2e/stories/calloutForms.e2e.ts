@@ -56,6 +56,10 @@ const INLINE: Drawings = {
 	"see [!mystery] here": "see <inline mystery?: mystery> here",
 	"[!quiet] a [!quiet|purple] b": "<inline quiet: Library Voice> a <inline quiet|purple: Library Voice> b",
 	"word[!quiet]word": "word<inline quiet: Library Voice>word",
+	// Obsidian's editor takes the second one for the label of a link, and hides it.
+	"[!quiet][!shh]": "<inline quiet: Library Voice><inline shh: Shh>",
+	"see [!shh][!quiet|purple][!shh] here":
+		"see <inline shh: Shh><inline quiet|purple: Library Voice><inline shh: Shh> here",
 	"==mark [!quiet]== *it [!quiet]*": "mark <inline quiet: Library Voice> it <inline quiet: Library Voice>",
 	// A line can start with something that holds no callouts, and go on with one.
 	"`code` text [!quiet]{x}": "`code` text <inline quiet: x>",
@@ -88,6 +92,7 @@ const WITH_TEXT: Drawings = {
 	"see [!quiet]{a {b} c} here": "see <inline quiet: a {b} c> here",
 	"see [!quiet]{a `}` b} here": "see <inline quiet: a `}` b> here",
 	"[!quiet]{one}[!shh]{two} [!quiet]{three}": "<inline quiet: one><inline shh: two> <inline quiet: three>",
+	"[!shh][!quiet]{one}[!shh]": "<inline shh: Shh><inline quiet: one><inline shh: Shh>",
 	"[!quiet]{a}{b}": "<inline quiet: a>{b}",
 	// No text of its own: the braces are empty, or do not touch the bracket.
 	"see [!quiet]{} here": "see <inline quiet: Library Voice> here",
