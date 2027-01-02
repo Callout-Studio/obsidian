@@ -136,7 +136,76 @@ const TEXTS = {
 		"[!עברית] and [!日本語]",
 		"[!tip]^block-id\n\n[!note] ^id",
 	],
+	// Code, math and comments hide what is inside them, and nothing else on their line.
+	"beside code, math and comments": [
+		// At the start of the line.
+		"`code` text [!tip]{x}",
+		"`code`[!tip]",
+		"`a` [!tip] `b` [!note]",
+		"`[!tip]` text [!note]",
+		"`a` **[!tip]** [!note]",
+		"**`a`** [!tip]",
+		"==`a`== [!tip]",
+		"``a ` b`` [!tip]",
+		"```a``` [!tip]",
+		"`a\\` [!tip]",
+		"`%%` [!tip] `%%`",
+		"`$` [!tip] `$`",
+		"$x$ [!tip]",
+		"$$x$$ [!tip]",
+		"$[!tip]$ $x$ [!note]",
+		"%%a%% [!tip]",
+		"%%a%%[!tip]",
+		"%% a %% %% b %% [!tip]",
+		"<!-- a --> [!tip]",
+		"#math [!tip]",
+		"#comments [!tip]",
+		"text\n`a` [!tip]\n$x$ [!note]\n%%a%% [!bug]",
+		// Where one that began on a line above ends.
+		"%%\na\n%% [!tip]",
+		"%%\na [!note] %% b [!tip]",
+		"%%\na\n\n[!note] %% [!tip]{x}",
+		"%%\na\n%% [!tip] %%b%% [!note]",
+		"text %%a\nb%% [!tip]",
+		"- item\n  %%\n  a\n  %% [!tip]",
+		"> text\n> %%\n> a\n> %% [!tip]",
+		// These are text, and hide nothing.
+		"a \\`[!tip]\\` b",
+		"\\`a\\` [!tip]{b} [!note]",
+		"\\$a$ [!tip]",
+		// In other Markdown.
+		"- `a` [!tip]",
+		"1. `a` [!tip]",
+		"- [ ] `a` [!tip]",
+		"> `a` [!tip]",
+		"> ``a`` [!tip]",
+		"> ``[!tip]`` [!note]",
+		"> [!note] T\n> `a` [!tip]",
+		"> [!note] T\n> %%a%% [!tip]",
+		"| `a` [!tip] | b |\n| - | - |\n| $x$ [!note] | %%c%% [!bug] |",
+		"## `a` [!tip]",
+		"## $x$ [!tip]",
+		"## %%a%% [!tip]",
+		"[^1]: `a` [!tip]\n\nx[^1]",
+		// Its own text goes on past a brace in them, and it can be no callout after them too.
+		"`{` [!tip]{a `}` b} c}",
+		"[!tip]{a $}$ b}",
+		"[!tip]{a %%}%% b} [!note]",
+		"`a` \\[!tip] [!note]",
+		"`a` [!tip](https://example.com) [!note]",
+		"`a` [[Note#[!tip] T]] [!note]",
+		"$5 [!tip] $6",
+		"[a](https://example.com/?q=%%) [!tip]",
+		"```\n`a` [!tip]\n```\n`a` [!note]",
+		"```js\nlist[!tip]\n```\n[!note]",
+		"```yaml\na: [!tip]\n```\n[!note]",
+		"> ```js\n> list[!tip]\n> ```\n> `a` [!note]",
+		"---\na: [!tip]\n---\n`a` [!note]",
+	],
 };
+
+/** What Live Preview reads in the same way. In the other texts, Obsidian's editor itself differs from Reading view. */
+const ALSO_WHILE_WRITING = ["beside code, math and comments", "frontmatter", "headings"] as const;
 
 /**
  * Here only Live Preview draws a callout, and the plugin goes by that: Reading view has
@@ -148,7 +217,6 @@ const ONLY_WHILE_WRITING = [
 	"![alt [!tip]](x.png)",
 	"[!tip] under\n===",
 	"[!tip] under\n---",
-	"a \\`[!tip]\\` b",
 ];
 
 /** The callouts drawn in the open note. */
@@ -205,6 +273,11 @@ story("The plugin and Obsidian read the same Markdown", () => {
 	for (const [about, texts] of Object.entries(TEXTS)) {
 		it(`finds what is drawn: ${about}`, async () => {
 			assert.deepEqual(await readDifferences(texts, "reading"), {});
+		});
+	}
+	for (const about of ALSO_WHILE_WRITING) {
+		it(`finds what is drawn while writing: ${about}`, async () => {
+			assert.deepEqual(await readDifferences(TEXTS[about], "live preview"), {});
 		});
 	}
 	it("finds what only Live Preview draws", async () => {

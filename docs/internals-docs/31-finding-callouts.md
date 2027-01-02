@@ -38,7 +38,7 @@ the `>`, the bullets and the spaces at the start of a line:
 lists with its own code (`placeOf`). If you change a rule for lists, check both.
 
 The rules are only right if Obsidian reads a note in the same way. So
-`e2e/stories/markdownAgreement.e2e.ts` opens about 120 short notes in the real Obsidian and
+`e2e/stories/markdownAgreement.e2e.ts` opens about 180 short notes in the real Obsidian and
 compares what is drawn with what the plugin finds. If you find a note that they read
 differently, add it there first, and then change the code. Examples that say exactly what is
 found are in `tests/documentCallouts.test.ts`.

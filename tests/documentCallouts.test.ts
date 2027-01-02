@@ -56,6 +56,13 @@ const exclusions: Array<[string, string, string[]]> = [
 	["unclosed comment", "[!first] %% [!fake]\n[!also-fake]", ["first"]],
 	["empty comment", "%%%%[!real]", ["real"]],
 	["comment delimiter inside code", "`%% [!fake]` [!real]", ["real"]],
+	[
+		"comment delimiter in a link's address",
+		"[a](https://example.com/?q=%%) [!real]\n\n[!also-real]",
+		["real", "also-real"],
+	],
+	["comment delimiter in an image's address", "![a](a%%b.png)[!real]", ["real"]],
+	["comment delimiter in brackets that are no address", "[a](50%% off) [!fake]", []],
 	["comment inside multiline code", "text ``%%\n[!fake]\n%%`` [!real]", ["real"]],
 	["comment inside fence", "```\n%% [!fake]\n```\n[!real]", ["real"]],
 	["comment inside indented code", "    %% [!fake]\n[!real]", ["real"]],

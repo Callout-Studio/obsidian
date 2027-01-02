@@ -45,7 +45,7 @@ import {
 	resolveCalloutDef,
 	shouldRenderToken,
 } from "../renderShared";
-import { editorLineCalloutTokens, excludedEditorRange } from "./sourceTokens";
+import { editorLineCalloutTokens, excludedEditorRange, visibleLineText } from "./sourceTokens";
 import { isHeadingFoldEnabled, resolveMarkdownView } from "../headingFold";
 import { CalloutContentPillWidget, CalloutTokenWidget, HeadingFoldArrowWidget, HeadingRefLinkWidget } from "./widgets";
 import { getFoldedLines, foldsChanged } from "./fold";
@@ -99,9 +99,6 @@ interface BuiltDecorations {
 	 */
 	raised: DecorationSet;
 }
-
-/** Syntax-tree node names whose content must never be decorated. */
-const SKIP_NODE_RE = /codeblock|frontmatter|yaml|inline-code|math|comment/i;
 
 /** True when `text[i]` is a space or tab (bounds-safe). */
 function isSpaceAt(text: string, i: number): boolean {
@@ -294,7 +291,8 @@ export function createCalloutViewPlugin(host: LivePreviewHost) {
 	return plugin;
 }
 
-function buildDecorations(
+/** What Live Preview draws on the lines that are on the screen. */
+export function buildDecorations(
 	view: EditorView,
 	host: LivePreviewHost,
 	/** Frozen snapshot, not `view.state.selection` — see the plugin class. */
@@ -310,7 +308,6 @@ function buildDecorations(
 	const builder = new RangeSetBuilder<Decoration>();
 	const raisedBuilder = new RangeSetBuilder<Decoration>();
 	const doc = view.state.doc;
-	const tree = syntaxTree(view.state);
 	// Owning file, for resolving links and embeds inside a content pill's
 	// payload. Resolved once per rebuild rather than per pill (it walks the open
 	// markdown leaves), and "" is a fine answer: an unowned editor — a settings
@@ -351,7 +348,6 @@ function buildDecorations(
 					raisedBuilder,
 					view,
 					host,
-					tree,
 					selection,
 					focused,
 					line.from,
@@ -379,7 +375,6 @@ function decorateLine(
 	raisedBuilder: RangeSetBuilder<Decoration>,
 	view: EditorView,
 	host: LivePreviewHost,
-	tree: ReturnType<typeof syntaxTree>,
 	selection: EditorSelection,
 	focused: boolean,
 	lineFrom: number,
@@ -392,9 +387,6 @@ function decorateLine(
 	/** Owning file path, for links inside a content pill's payload. */
 	contentSourcePath: string,
 ): void {
-	// Skip whole lines inside fenced code / frontmatter.
-	if (SKIP_NODE_RE.test(tree.resolveInner(lineFrom, 1).name)) return;
-
 	const tokens = editorLineCalloutTokens(view.state, lineFrom, lineText, {
 		inlineContent: host.settings.inlineCallouts.allowContent,
 	});
@@ -405,7 +397,10 @@ function decorateLine(
 	// callouts, but their token is hidden (optionally behind the callout's
 	// icon) so the displayed link reads `#Title`.
 	const refSettings = host.settings.headingCallouts;
-	const refs = headingEnabled && refSettings.refCleanTitles ? findWikilinkCalloutRefs(lineText) : [];
+	const refs =
+		headingEnabled && refSettings.refCleanTitles
+			? findWikilinkCalloutRefs(visibleLineText(view.state, lineFrom, lineText))
+			: [];
 	if (tokens.length === 0 && refs.length === 0) return;
 
 	// Native block callouts belong to Obsidian's own rendering.
@@ -558,10 +553,6 @@ function decorateLine(
 		if (nested.has(token)) continue;
 
 		const end = lineFrom + tokenEnd(token);
-		// Per-token guard for constructs the line-level check can't see
-		// (inline code via multi-backtick spans, inline math, …).
-		if (excludedEditorRange(view.state, from, to)) continue;
-
 		// Both kinds of pill reveal their raw source whole while the selection
 		// touches them — that is the only editing affordance either one has.
 		if (selectionTouches(from, end)) continue;

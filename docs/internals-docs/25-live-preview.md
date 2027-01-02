@@ -21,7 +21,8 @@ decorations:
 | Fold arrow of a heading | A widget at the end of the line |
 
 Only the visible lines are read, and only if they contain `[!`. So a long note costs
-the same as a short one. Code, math and frontmatter are skipped.
+the same as a short one. Code, math, comments and frontmatter are skipped, but never the
+rest of their line.
 
 In Source mode nothing is drawn.
 
@@ -115,7 +116,7 @@ All in `src/editor/livepreview/`:
 | `calloutViewPlugin.ts` | Finds the callouts and makes the decorations |
 | `widgets.ts` | The widgets and their clicks |
 | `contentPillRender.ts` | Draws the text inside a pill |
-| `sourceTokens.ts` | Skips code, math and frontmatter |
+| `sourceTokens.ts` | Skips code, math, comments and frontmatter |
 | `fold.ts` | The fold arrow |
 | `headingGapField.ts` | The space above a heading |
 | `refresh.ts` | Redraws every open editor |

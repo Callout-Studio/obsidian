@@ -20,6 +20,17 @@ export function isMarkdownEscaped(source: string, at: number): boolean {
 	return slashes % 2 === 1;
 }
 
+/** Longer than any address has to be. It keeps a line of many `%%` linear. */
+const MAX_ADDRESS = 2048;
+
+/** Whether `at` is in the address of a link or an image, `[text](address)`. A `%%` there starts no comment. */
+function inLinkAddress(line: string, at: number): boolean {
+	return (
+		/\]\([^\s()]*$/.test(line.slice(Math.max(0, at - MAX_ADDRESS), at)) &&
+		/^[^\s()]*\)/.test(line.slice(at, at + MAX_ADDRESS))
+	);
+}
+
 /** Index exact backtick-run matches once: unmatched runs never cause quadratic searches. */
 function backtickPairs(source: string): Map<number, number> {
 	const runs = Array.from(source.matchAll(/`+/g));
@@ -189,7 +200,7 @@ export function* iterateMarkdownSourceSteps(content: string, alone = false): Gen
 					at = to;
 					continue;
 				}
-				if (lineText.startsWith("%%", at) && !isMarkdownEscaped(lineText, at)) {
+				if (lineText.startsWith("%%", at) && !isMarkdownEscaped(lineText, at) && !inLinkAddress(lineText, at)) {
 					parts.push("\0\0");
 					at += 2;
 					comment = true;
@@ -234,7 +245,7 @@ export function* iterateMarkdownSourceLines(content: string, alone = false): Gen
 }
 
 /** Line-only helper; document consumers must use iterateMarkdownSourceLines. */
-export function maskInlineCode(line: string): string {
+export function maskInlineCode(line: string, mask = " "): string {
 	const pairs = backtickPairs(line);
 	let out = "",
 		start = 0;
@@ -242,7 +253,7 @@ export function maskInlineCode(line: string): string {
 		if (line[at] !== "`" || line[at - 1] === "`" || isMarkdownEscaped(line, at)) continue;
 		const end = pairs.get(at);
 		if (end === undefined) continue;
-		out += line.slice(start, at) + " ".repeat(end - at);
+		out += line.slice(start, at) + mask.repeat(end - at);
 		start = end;
 		at = end - 1;
 	}
