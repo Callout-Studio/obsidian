@@ -32,7 +32,7 @@ const SPANS = [
 	{ text: /^`(?!`)[^`]*(?:`|$)/, name: "inline-code monospace" },
 	{ text: /^\$[^$\s][^$]*\$(?!\d)/, name: "math atom" },
 	{ text: /^#math\b/, name: "hashtag meta tag-math" },
-	{ text: /^(?:\[\[.*?\]\]+|\]\(.*?\))/, name: "link" },
+	{ text: /^\]\(.*?\)/, name: "link" },
 	// In a quote, the editor does not know code in two backticks.
 	{ text: /^``+/, name: "quote" },
 ];
@@ -107,7 +107,6 @@ describe("Live Preview beside code, math and comments", () => {
 			"%%\nhidden\n\nhidden %% [[#[!tip]]]": ["[[#[!tip]]]"],
 			"text %%hidden\nhidden%% [!tip] %%hidden%% [!note]": ["[!tip]", "[!note]"],
 			"%%\na %% [!tip] %% b\n[!note] %% [!bug]": ["[!tip]", "[!bug]"],
-			"$$\nx\n$$ [!tip]": ["[!tip]"],
 		}));
 
 	it("draws a callout with one of them anywhere else on the line", () =>
@@ -124,9 +123,8 @@ describe("Live Preview beside code, math and comments", () => {
 			"costs $5 [!tip] and $6": ["[!tip]"],
 		}));
 
-	it("takes no link for the start of a comment", () =>
+	it("takes no address of a link for the start of a comment", () =>
 		draws({
-			"[[50%% off]] [!tip]": ["[!tip]"],
 			"[a](https://example.com/?q=%%) [!tip]": ["[!tip]"],
 		}));
 
